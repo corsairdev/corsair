@@ -1,0 +1,361 @@
+---
+title: "incident.io API: Actions"
+sidebarTitle: "Actions"
+description: "incident.io API reference for Actions: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actions.create`
+
+Create Actions V3 (POST /v3/actions).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.actions.create({ description: 'Call the fire brigade', incident_id: '01FCNDV6P870EA6S7TK1DSYD5H' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_id` | `string` | No | ID of the user this action is assigned to |
+| `description` | `string` | Yes | Description of the action. Supports Markdown. |
+| `incident_id` | `string` | Yes | Unique identifier of the incident the action belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  assignee?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    slack_user_id?: string | null
+  } | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actions.delete`
+
+Delete Actions V3 (DELETE /v3/actions/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.actions.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`actions.get`
+
+Show Actions V3 (GET /v3/actions/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.actions.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  assignee?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    slack_user_id?: string | null
+  } | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List Actions V3 (GET /v3/actions).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.actions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An action's ID. This endpoint will return a list of actions after this ID in relation to the API response order. |
+| `incident_id` | `string` | No | Find actions related to this incident |
+| `incident_mode` | `standard \| retrospective \| test \| tutorial \| stream` | No | Filter to actions from incidents of the given mode. If not set, only actions from `standard` and `retrospective` incidents are returned |
+| `created_at` | `Record<string, string[]>` | No | Filter on action created at timestamp. Accepted operators are 'gte', 'lte' and 'date_range'. |
+| `updated_at` | `Record<string, string[]>` | No | Filter on action updated at timestamp. Accepted operators are 'gte', 'lte' and 'date_range'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  assignee?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    slack_user_id?: string | null
+  } | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`actions.replace`
+
+Update Actions V3 (PUT /v3/actions/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.actions.replace({ id: '01FCNDV6P870EA6S7TK1DSYDG0', description: 'Call the fire brigade', status: 'outstanding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the action |
+| `assignee_id` | `string \| null` | No | ID of the user this action is assigned to. Set to null to unassign. |
+| `description` | `string` | Yes | Description of the action. Supports Markdown. |
+| `status` | `outstanding \| completed \| deleted \| not_doing` | Yes | Status of the action. Setting this to `deleted` is not allowed; use the delete endpoint instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  assignee?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    role?: string | null,
+    slack_user_id?: string | null
+  } | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

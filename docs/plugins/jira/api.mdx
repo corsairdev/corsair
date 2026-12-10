@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Jira: every `jira.api.*` operation with input and output types."
+title: "Jira API reference"
+sidebarTitle: "API"
+description: "API reference for the Jira plugin in Corsair: every `jira.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `jira.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -46,14 +45,13 @@ await corsair.jira.api.comments.add({});
 <AccordionGroup>
 <Accordion title="author full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }
 ```
 </Accordion>
@@ -130,14 +128,13 @@ await corsair.jira.api.comments.get({});
 <AccordionGroup>
 <Accordion title="author full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }
 ```
 </Accordion>
@@ -151,7 +148,7 @@ await corsair.jira.api.comments.get({});
 
 `comments.list`
 
-List all comments on a Jira issue
+Comments on one issue, 100 per page by default; page with start_at until startAt plus the count reaches total. Bodies are ADF JSON
 
 **Risk:** `read`
 
@@ -165,8 +162,8 @@ await corsair.jira.api.comments.list({});
 |------|------|----------|-------------|
 | `issue_id_or_key` | `string` | Yes | — |
 | `start_at` | `number` | No | — |
-| `max_results` | `number` | No | — |
-| `order_by` | `string` | No | — |
+| `max_results` | `number` | No | Page size, default 100. |
+| `order_by` | `string` | No | "created" or "-created". |
 
 
 
@@ -182,7 +179,7 @@ await corsair.jira.api.comments.list({});
 <AccordionGroup>
 <Accordion title="comments full type">
 
-```ts
+```text
 {
   id?: string,
   self?: string,
@@ -191,8 +188,7 @@ await corsair.jira.api.comments.list({});
     displayName?: string,
     emailAddress?: string,
     active?: boolean,
-    avatarUrls?: {
-    }
+    avatarUrls?: Record<string, string>
   },
   body?: any,
   renderedBody?: string,
@@ -244,14 +240,13 @@ await corsair.jira.api.comments.update({});
 <AccordionGroup>
 <Accordion title="author full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }
 ```
 </Accordion>
@@ -327,7 +322,7 @@ await corsair.jira.api.groups.getAll({});
 <AccordionGroup>
 <Accordion title="groups full type">
 
-```ts
+```text
 {
   groupId?: string,
   name?: string,
@@ -372,7 +367,7 @@ await corsair.jira.api.issues.addAttachment({});
 <AccordionGroup>
 <Accordion title="Output full type">
 
-```ts
+```text
 {
   id?: string,
   self?: string,
@@ -437,7 +432,7 @@ await corsair.jira.api.issues.assign({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `issue_id_or_key` | `string` | Yes | — |
-| `account_id` | `string` | No | — |
+| `account_id` | `string \| null` | No | — |
 
 
 
@@ -472,7 +467,7 @@ await corsair.jira.api.issues.bulkCreate({});
 <AccordionGroup>
 <Accordion title="issues full type">
 
-```ts
+```text
 {
   project_key: string,
   summary: string,
@@ -497,7 +492,7 @@ await corsair.jira.api.issues.bulkCreate({});
 <AccordionGroup>
 <Accordion title="issues full type">
 
-```ts
+```text
 {
   id?: string,
   key?: string,
@@ -515,7 +510,7 @@ await corsair.jira.api.issues.bulkCreate({});
 
 `issues.bulkFetch`
 
-Bulk fetch multiple Jira issues by ID or key
+Fetch up to 100 issues by id or key per call. fields is an array here, a comma-separated string in issues.search
 
 **Risk:** `read`
 
@@ -527,8 +522,8 @@ await corsair.jira.api.issues.bulkFetch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `issue_ids_or_keys` | `string[]` | Yes | — |
-| `fields` | `string[]` | No | — |
+| `issue_ids_or_keys` | `string[]` | Yes | Up to 100 per call. |
+| `fields` | `string[]` | No | Array of field ids, unlike the comma-separated string in issues.search. |
 | `expand` | `string` | No | — |
 
 
@@ -543,7 +538,7 @@ await corsair.jira.api.issues.bulkFetch({});
 <AccordionGroup>
 <Accordion title="issues full type">
 
-```ts
+```text
 {
   id: string,
   key?: string,
@@ -565,16 +560,14 @@ await corsair.jira.api.issues.bulkFetch({});
       displayName?: string,
       emailAddress?: string,
       active?: boolean,
-      avatarUrls?: {
-      }
+      avatarUrls?: Record<string, string>
     } | null,
     reporter?: {
       accountId?: string,
       displayName?: string,
       emailAddress?: string,
       active?: boolean,
-      avatarUrls?: {
-      }
+      avatarUrls?: Record<string, string>
     },
     priority?: {
       id?: string,
@@ -723,7 +716,7 @@ await corsair.jira.api.issues.edit({});
 
 `issues.get`
 
-Get a Jira issue by ID or key
+Get one issue with all fields unless fields limits them. description is ADF JSON, not plain text
 
 **Risk:** `read`
 
@@ -736,8 +729,8 @@ await corsair.jira.api.issues.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `issue_id_or_key` | `string` | Yes | — |
-| `fields` | `string` | No | — |
-| `expand` | `string` | No | — |
+| `fields` | `string` | No | Comma-separated field ids, e.g. "summary,status". All fields by default. |
+| `expand` | `string` | No | Comma-separated; "renderedFields" returns HTML versions of rich-text fields. |
 
 
 
@@ -753,7 +746,7 @@ await corsair.jira.api.issues.get({});
 <AccordionGroup>
 <Accordion title="fields full type">
 
-```ts
+```text
 {
   summary?: string,
   description?: any,
@@ -771,16 +764,14 @@ await corsair.jira.api.issues.get({});
     displayName?: string,
     emailAddress?: string,
     active?: boolean,
-    avatarUrls?: {
-    }
+    avatarUrls?: Record<string, string>
   } | null,
   reporter?: {
     accountId?: string,
     displayName?: string,
     emailAddress?: string,
     active?: boolean,
-    avatarUrls?: {
-    }
+    avatarUrls?: Record<string, string>
   },
   priority?: {
     id?: string,
@@ -843,7 +834,7 @@ await corsair.jira.api.issues.getTransitions({});
 <AccordionGroup>
 <Accordion title="transitions full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -933,7 +924,7 @@ await corsair.jira.api.issues.removeWatcher({});
 
 `issues.search`
 
-Search issues using JQL
+JQL search. Returns only the issue id unless fields is set. No total: page with next_page_token until isLast is true. JQL must be bounded, e.g. project = ABC AND ...
 
 **Risk:** `read`
 
@@ -945,10 +936,10 @@ await corsair.jira.api.issues.search({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jql` | `string` | Yes | — |
-| `next_page_token` | `string` | No | — |
-| `max_results` | `number` | No | — |
-| `fields` | `string` | No | — |
+| `jql` | `string` | Yes | Must be bounded by a search restriction, e.g. assignee = currentUser() ORDER BY updated DESC; "ORDER BY key DESC" alone is rejected. |
+| `next_page_token` | `string` | No | nextPageToken from the previous response; omit for the first page. |
+| `max_results` | `number` | No | Page size, default 50. Jira may return fewer when many fields are requested. |
+| `fields` | `string` | No | Comma-separated field ids, e.g. "summary,status,assignee". "*all" returns every field. Without it only the id comes back. |
 | `expand` | `string` | No | — |
 
 
@@ -967,7 +958,7 @@ await corsair.jira.api.issues.search({});
 <AccordionGroup>
 <Accordion title="issues full type">
 
-```ts
+```text
 {
   id: string,
   key?: string,
@@ -989,16 +980,14 @@ await corsair.jira.api.issues.search({});
       displayName?: string,
       emailAddress?: string,
       active?: boolean,
-      avatarUrls?: {
-      }
+      avatarUrls?: Record<string, string>
     } | null,
     reporter?: {
       accountId?: string,
       displayName?: string,
       emailAddress?: string,
       active?: boolean,
-      avatarUrls?: {
-      }
+      avatarUrls?: Record<string, string>
     },
     priority?: {
       id?: string,
@@ -1140,14 +1129,13 @@ await corsair.jira.api.projects.get({});
 <AccordionGroup>
 <Accordion title="lead full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }
 ```
 </Accordion>
@@ -1177,17 +1165,7 @@ await corsair.jira.api.projects.getRoles({});
 
 
 
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+**Output:** `Record<string, string>`
 
 
 ---
@@ -1196,7 +1174,7 @@ await corsair.jira.api.projects.getRoles({});
 
 `projects.list`
 
-List Jira projects
+Projects the user can browse, 50 per page (max 100). query matches key or name
 
 **Risk:** `read`
 
@@ -1208,7 +1186,7 @@ await corsair.jira.api.projects.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | No | — |
+| `query` | `string` | No | Case-insensitive match on project key or name. |
 | `order_by` | `string` | No | — |
 | `start_at` | `number` | No | — |
 | `max_results` | `number` | No | — |
@@ -1229,7 +1207,7 @@ await corsair.jira.api.projects.list({});
 <AccordionGroup>
 <Accordion title="values full type">
 
-```ts
+```text
 {
   id?: string,
   key?: string,
@@ -1241,8 +1219,7 @@ await corsair.jira.api.projects.list({});
     displayName?: string,
     emailAddress?: string,
     active?: boolean,
-    avatarUrls?: {
-    }
+    avatarUrls?: Record<string, string>
   },
   self?: string
 }[]
@@ -1303,7 +1280,7 @@ await corsair.jira.api.sprints.create({});
 
 `sprints.list`
 
-List sprints for a Jira board
+Sprints of one board; get board_id from sprints.listBoards. state is comma-separated future, active, closed: set active for the current sprint
 
 **Risk:** `read`
 
@@ -1315,8 +1292,8 @@ await corsair.jira.api.sprints.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `board_id` | `number` | Yes | — |
-| `state` | `string` | No | — |
+| `board_id` | `number` | Yes | Board id from sprints.listBoards. |
+| `state` | `string` | No | Comma-separated: future, active, closed. Use "active" for the current sprint. |
 | `start_at` | `number` | No | — |
 | `max_results` | `number` | No | — |
 
@@ -1334,7 +1311,7 @@ await corsair.jira.api.sprints.list({});
 <AccordionGroup>
 <Accordion title="values full type">
 
-```ts
+```text
 {
   id?: number,
   name?: string,
@@ -1392,7 +1369,7 @@ await corsair.jira.api.sprints.listBoards({});
 <AccordionGroup>
 <Accordion title="values full type">
 
-```ts
+```text
 {
   id?: number,
   name?: string,
@@ -1473,14 +1450,13 @@ await corsair.jira.api.users.find({});
 <AccordionGroup>
 <Accordion title="Output full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }[]
 ```
 </Accordion>
@@ -1493,7 +1469,7 @@ await corsair.jira.api.users.find({});
 
 `users.getAll`
 
-Get all Jira users
+Jira accounts 50 per page, inactive and deleted users included; page with start_at
 
 **Risk:** `read`
 
@@ -1515,14 +1491,13 @@ await corsair.jira.api.users.getAll({});
 <AccordionGroup>
 <Accordion title="Output full type">
 
-```ts
+```text
 {
   accountId?: string,
   displayName?: string,
   emailAddress?: string,
   active?: boolean,
-  avatarUrls?: {
-  }
+  avatarUrls?: Record<string, string>
 }[]
 ```
 </Accordion>
@@ -1554,19 +1529,9 @@ await corsair.jira.api.users.getCurrent({});
 | `displayName` | `string` | No | — |
 | `emailAddress` | `string` | No | — |
 | `active` | `boolean` | No | — |
-| `avatarUrls` | `object` | No | — |
+| `avatarUrls` | `Record<string, string>` | No | — |
 | `timeZone` | `string` | No | — |
 | `locale` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="avatarUrls full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 

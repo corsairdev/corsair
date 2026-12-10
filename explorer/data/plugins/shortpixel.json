@@ -1,0 +1,1074 @@
+{
+  "id": "shortpixel",
+  "displayName": "ShortPixel",
+  "description": "ShortPixel image optimization (Reducer and Post-Reducer APIs), Adaptive Images CDN URLs and CDN domain management.",
+  "npmPackageName": "@corsair-dev/shortpixel",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 1
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "shortpixel.api.account.status",
+      "shortPath": "account.status",
+      "description": "Read the API key's credits: monthly and one-time quota, calls used, captions quota, plan. Pass siteUrl to also check that ShortPixel can reach that site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Also check that ShortPixel can reach this site, e.g. https://example.com (answers DomainCheck)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "{ Code: number | string, Message?: string | null } | null"
+          },
+          {
+            "key": "APICallsMade",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "APICallsFree",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "APICallsQuota",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "APICallsQuotaOneTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "APICallsMadeOneTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "CaptionsCallsQuota",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "CaptionsCallsMade",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "CaptionsCallsRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DateSubscription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DomainCheck",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Unlimited",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "PlanType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PlanCode",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.add",
+      "shortPath": "domains.add",
+      "description": "Add a domain to the ShortPixel CDN and associate it with this key. Safe to repeat; a domain another account owns is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.purgeCdn",
+      "shortPath": "domains.purgeCdn",
+      "description": "Purge every file of a domain owned by this key from the CDN cache and from ShortPixel storage. example.com and www.example.com are purged separately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.purgeStorage",
+      "shortPath": "domains.purgeStorage",
+      "description": "Delete every file ShortPixel stores for a domain owned by this key. example.com and www.example.com are purged separately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.read",
+      "shortPath": "domains.read",
+      "description": "Read the CDN status of a domain: 2 OK, 1 credits almost used up, -1 used up, -2 used up a while ago, -3 unreachable, plus quota and whether an account owns it. Needs no key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "HasAccount",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Unlimited",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "FreeCredits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UsedFreeCredits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "CDNQuota",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UsedCDN",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TemporaryRedirectOrigin",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.revoke",
+      "shortPath": "domains.revoke",
+      "description": "Remove this key's association with a CDN domain. Only the owner's key can do it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.set",
+      "shortPath": "domains.set",
+      "description": "Associate an existing CDN domain that has no owner with this key. Does not create the domain.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.domains.usage",
+      "shortPath": "domains.usage",
+      "description": "Read CDN traffic and credits used per day for a domain owned by this key, with the account's quotas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, e.g. example.com (www.example.com is a separate domain)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "APIQuota",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "APIQuotaOneTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DaysToReset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "IsSubaccount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "IsAlias",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RemainingCDNTraffic",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UsedCDNTraffic",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "FreeAPICalls",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PaidAPICalls",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PaidAPICallsOneTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "CDNQuota",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Unlimited",
+            "optional": true,
+            "type": "boolean | string | null"
+          },
+          {
+            "key": "UsedCDN",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "UsedCredits",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.images.adaptive",
+      "shortPath": "images.adaptive",
+      "description": "Fetch an image through the Adaptive Images CDN with the given resize, crop, quality and format settings, and return it base64 with its size and type. Uses the domain's CDN traffic and credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imageUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Absolute URL of the image (or CSS/JS file)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "top | right | bottom | left | center",
+            "description": "Crop side when width and height are both set; default smart."
+          },
+          {
+            "key": "specialCrop",
+            "optional": true,
+            "type": "string",
+            "description": "Offset:size[:resize], e.g. 700x1000:2400x1000:480x200."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "lossy | glossy | lossless | lqip"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "webp | avif | auto",
+            "description": "Next-gen format when the browser accepts it."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ret",
+            "optional": true,
+            "type": "wait | img | blank",
+            "description": "While processing: wait, redirect to the original, or blank."
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string",
+            "description": "Cache key segment (default \"client\")."
+          },
+          {
+            "key": "cdn",
+            "optional": true,
+            "type": "boolean",
+            "description": "true (default) uses cdn.shortpixel.ai; false uses no-cdn.shortpixel.ai."
+          },
+          {
+            "key": "includeData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the image as base64 (default true)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.images.adaptiveUrl",
+      "shortPath": "images.adaptiveUrl",
+      "description": "Build an Adaptive Images CDN URL that resizes, crops, compresses and converts an image on the fly. Makes no request; the image domain must be associated with the account (domains.add).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imageUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Absolute URL of the image (or CSS/JS file)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "top | right | bottom | left | center",
+            "description": "Crop side when width and height are both set; default smart."
+          },
+          {
+            "key": "specialCrop",
+            "optional": true,
+            "type": "string",
+            "description": "Offset:size[:resize], e.g. 700x1000:2400x1000:480x200."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "lossy | glossy | lossless | lqip"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "webp | avif | auto",
+            "description": "Next-gen format when the browser accepts it."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ret",
+            "optional": true,
+            "type": "wait | img | blank",
+            "description": "While processing: wait, redirect to the original, or blank."
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string",
+            "description": "Cache key segment (default \"client\")."
+          },
+          {
+            "key": "cdn",
+            "optional": true,
+            "type": "boolean",
+            "description": "true (default) uses cdn.shortpixel.ai; false uses no-cdn.shortpixel.ai."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.images.checkUpload",
+      "shortPath": "images.checkUpload",
+      "description": "Check uploaded files that were still processing, by the OriginalURL images.upload returned. Only checks the status; pass the same settings as the upload.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lossy",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "1 lossy (default), 2 glossy, 0 lossless."
+          },
+          {
+            "key": "wait",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds (0-30) to wait for the result before answering. Code 1 means still processing: call again with the same URL."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "0 | 2 | 3 | 4",
+            "description": "AI upscale factor: 2, 3 or 4; 0 for none."
+          },
+          {
+            "key": "resize",
+            "optional": true,
+            "type": "0 | 1 | 3 | 4",
+            "description": "0 none, 1 outer (cover the box), 3 inner (fit in the box), 4 AI smart crop."
+          },
+          {
+            "key": "resizeWidth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resizeHeight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cmyk2rgb",
+            "optional": true,
+            "type": "boolean",
+            "description": "Convert CMYK to RGB (default on)."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep EXIF data (default off)."
+          },
+          {
+            "key": "convertto",
+            "optional": true,
+            "type": "string",
+            "description": "Extra formats: \"+webp\", \"+avif\", \"+webp|+avif\" (also optimize the original) or \"webp\", \"avif\", \"jpg\", \"png\", \"gif\"."
+          },
+          {
+            "key": "bgRemove",
+            "optional": true,
+            "type": "string",
+            "description": "AI background removal: \"1\" transparent, \"#rrggbb\" or \"#rrggbbxx\" color, or a background image URL."
+          },
+          {
+            "key": "bgRemoveFormat",
+            "optional": true,
+            "type": "orig | auto",
+            "description": "auto switches to PNG when the result needs transparency."
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetch the image again and re-optimize instead of reusing a result."
+          },
+          {
+            "key": "fileUrls",
+            "optional": false,
+            "type": "string[]",
+            "description": "OriginalURL values from an earlier images.upload answer that was still processing (code 1)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "unknown"
+      }
+    },
+    {
+      "path": "shortpixel.api.images.cleanup",
+      "shortPath": "images.cleanup",
+      "description": "Drop optimized results for up to 100 image URLs from ShortPixel, so the next optimize of the same URL starts fresh. The download URLs stop working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any[]"
+      }
+    },
+    {
+      "path": "shortpixel.api.images.optimize",
+      "shortPath": "images.optimize",
+      "description": "Optimize up to 100 public image or PDF URLs (Reducer API): lossy, glossy or lossless, resize or AI smart crop, AI upscale, AI background removal, WebP/AVIF conversion. Spends one credit per image that shrinks by more than 5%; each extra WebP/AVIF copy (convertto +webp/+avif) and the AI options (upscale, background removal) use more credits. Status.Code 1 means still processing: call again with the same URLs; 2 means done, with download URLs and sizes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lossy",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "1 lossy (default), 2 glossy, 0 lossless."
+          },
+          {
+            "key": "wait",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds (0-30) to wait for the result before answering. Code 1 means still processing: call again with the same URL."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "0 | 2 | 3 | 4",
+            "description": "AI upscale factor: 2, 3 or 4; 0 for none."
+          },
+          {
+            "key": "resize",
+            "optional": true,
+            "type": "0 | 1 | 3 | 4",
+            "description": "0 none, 1 outer (cover the box), 3 inner (fit in the box), 4 AI smart crop."
+          },
+          {
+            "key": "resizeWidth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resizeHeight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cmyk2rgb",
+            "optional": true,
+            "type": "boolean",
+            "description": "Convert CMYK to RGB (default on)."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep EXIF data (default off)."
+          },
+          {
+            "key": "convertto",
+            "optional": true,
+            "type": "string",
+            "description": "Extra formats: \"+webp\", \"+avif\", \"+webp|+avif\" (also optimize the original) or \"webp\", \"avif\", \"jpg\", \"png\", \"gif\"."
+          },
+          {
+            "key": "bgRemove",
+            "optional": true,
+            "type": "string",
+            "description": "AI background removal: \"1\" transparent, \"#rrggbb\" or \"#rrggbbxx\" color, or a background image URL."
+          },
+          {
+            "key": "bgRemoveFormat",
+            "optional": true,
+            "type": "orig | auto",
+            "description": "auto switches to PNG when the result needs transparency."
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetch the image again and re-optimize instead of reusing a result."
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "Public image (or PDF) URLs, at most 100."
+          },
+          {
+            "key": "paramList",
+            "optional": true,
+            "type": "{ lossy?: 0 | 1 | 2, wait?: number, upscale?: 0 | 2 | 3 | 4, resize?: 0 | 1 | 3 | 4, resizeWidth?: number, resizeHeight?: number, cmyk2rgb?: boolean, keepExif?: boolean, convertto?: string, bgRemove?: string, bgRemoveFormat?: orig | auto, refresh?: boolean }[]",
+            "description": "Per-URL settings, same length and order as urls."
+          },
+          {
+            "key": "returnData",
+            "optional": true,
+            "type": "any[]",
+            "description": "Any list; ShortPixel returns it unchanged."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "unknown"
+      }
+    },
+    {
+      "path": "shortpixel.api.images.optimizeSync",
+      "shortPath": "images.optimizeSync",
+      "description": "Optimize one public image URL and return the optimized file itself, base64 (reducer-sync). Same settings and credit cost as images.optimize.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lossy",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "1 lossy (default), 2 glossy, 0 lossless."
+          },
+          {
+            "key": "wait",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds (0-30) to wait for the result before answering. Code 1 means still processing: call again with the same URL."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "0 | 2 | 3 | 4",
+            "description": "AI upscale factor: 2, 3 or 4; 0 for none."
+          },
+          {
+            "key": "resize",
+            "optional": true,
+            "type": "0 | 1 | 3 | 4",
+            "description": "0 none, 1 outer (cover the box), 3 inner (fit in the box), 4 AI smart crop."
+          },
+          {
+            "key": "resizeWidth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resizeHeight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cmyk2rgb",
+            "optional": true,
+            "type": "boolean",
+            "description": "Convert CMYK to RGB (default on)."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep EXIF data (default off)."
+          },
+          {
+            "key": "convertto",
+            "optional": true,
+            "type": "string",
+            "description": "Extra formats: \"+webp\", \"+avif\", \"+webp|+avif\" (also optimize the original) or \"webp\", \"avif\", \"jpg\", \"png\", \"gif\"."
+          },
+          {
+            "key": "bgRemove",
+            "optional": true,
+            "type": "string",
+            "description": "AI background removal: \"1\" transparent, \"#rrggbb\" or \"#rrggbbxx\" color, or a background image URL."
+          },
+          {
+            "key": "bgRemoveFormat",
+            "optional": true,
+            "type": "orig | auto",
+            "description": "auto switches to PNG when the result needs transparency."
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetch the image again and re-optimize instead of reusing a result."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Public image URL."
+          },
+          {
+            "key": "includeData",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the image as base64 (default true)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.images.status",
+      "shortPath": "images.status",
+      "description": "Check whether ShortPixel has a result for an image URL sent to images.optimize (code 0 Not found when it has none).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "An image URL sent to images.optimize."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "{ Code: number | string, Message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shortpixel.api.images.upload",
+      "shortPath": "images.upload",
+      "description": "Upload up to 10 image files (base64) and optimize them (Post-Reducer API). Same settings and credit cost as images.optimize. A file still processing (code 1) returns a temporary OriginalURL: poll it with images.checkUpload instead of uploading again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lossy",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "1 lossy (default), 2 glossy, 0 lossless."
+          },
+          {
+            "key": "wait",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds (0-30) to wait for the result before answering. Code 1 means still processing: call again with the same URL."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "0 | 2 | 3 | 4",
+            "description": "AI upscale factor: 2, 3 or 4; 0 for none."
+          },
+          {
+            "key": "resize",
+            "optional": true,
+            "type": "0 | 1 | 3 | 4",
+            "description": "0 none, 1 outer (cover the box), 3 inner (fit in the box), 4 AI smart crop."
+          },
+          {
+            "key": "resizeWidth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resizeHeight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cmyk2rgb",
+            "optional": true,
+            "type": "boolean",
+            "description": "Convert CMYK to RGB (default on)."
+          },
+          {
+            "key": "keepExif",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep EXIF data (default off)."
+          },
+          {
+            "key": "convertto",
+            "optional": true,
+            "type": "string",
+            "description": "Extra formats: \"+webp\", \"+avif\", \"+webp|+avif\" (also optimize the original) or \"webp\", \"avif\", \"jpg\", \"png\", \"gif\"."
+          },
+          {
+            "key": "bgRemove",
+            "optional": true,
+            "type": "string",
+            "description": "AI background removal: \"1\" transparent, \"#rrggbb\" or \"#rrggbbxx\" color, or a background image URL."
+          },
+          {
+            "key": "bgRemoveFormat",
+            "optional": true,
+            "type": "orig | auto",
+            "description": "auto switches to PNG when the result needs transparency."
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetch the image again and re-optimize instead of reusing a result."
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ filename: string, contentBase64: string, path?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "unknown"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "shortpixel.db.domains.search",
+      "entityName": "domains",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "status",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "hasAccount",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "cdnQuota",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "usedCdn",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "freeCredits",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "usedFreeCredits",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        }
+      ]
+    }
+  ],
+  "category": "design"
+}

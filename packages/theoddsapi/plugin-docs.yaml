@@ -1,0 +1,70 @@
+displayName: The Odds API
+domain: the-odds-api.com
+description: "Sports betting odds from The Odds API: live and upcoming games with each bookmaker's moneyline, spread, totals, outright and player-prop prices across US, UK, EU and AU books, live and recent scores, events, markets, teams and players, and historical odds snapshots since 2020 (12 read-only operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Get a key at https://the-odds-api.com (the free Starter plan has 500
+  credits a month; the key arrives by email).
+
+  - **Credits**: `sports.list` and `events.list` are free. Odds cost 1
+  credit per market per region (`markets: "h2h,spreads"` with `regions:
+  "us,uk"` costs 4), scores cost 1 (2 with `daysFrom`), markets and
+  participants cost 1, and an empty answer costs nothing. Historical odds
+  cost 10 per market per region and need a paid plan; a free key gets a
+  401 `HISTORICAL_UNAVAILABLE_ON_FREE_USAGE_PLAN`. Each description gives
+  the cost.
+  - **Sports and events**: take `sport` keys from `sports.list`
+  (`basketball_nba`, `soccer_epl`; `upcoming` means the next games in any
+  sport) and event ids from `events.list`.
+  - **Bookmakers**: pass `regions` (`us`, `us2`, `uk`, `eu`, `au`...) or
+  `bookmakers` (`draftkings,fanduel`); one of them is required for odds.
+  - `events.odds` takes any market key (player props, alternate lines,
+  periods); `odds.get` takes the featured ones (`h2h`, `spreads`, `totals`,
+  `outrights`).
+  - Errors carry The Odds API's reason, for example `The Odds API 401:
+  Usage quota has been reached. OUT_OF_USAGE_CREDITS`.
+  - Every operation only reads (`read`). With a database, sports and events
+  (teams and start times, never prices) are kept locally.
+examples:
+  read:
+    path: odds.get
+    title: NBA moneylines and spreads from US books
+    args: {"sport": "basketball_nba", "regions": "us", "markets": "h2h,spreads", "oddsFormat": "american"}
+apiNotes:
+  odds.get: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+  events.odds: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+  events.markets: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+  historical.odds: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+  historical.eventOdds: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+  historical.eventMarkets: |
+    Pass `regions` or `bookmakers` (at least one). Each is optional on its own, but the call is refused without either.
+apiExamples:
+  sports.list:
+    args: {}
+  odds.get:
+    args: {"sport": "basketball_nba", "regions": "us", "markets": "h2h"}
+  scores.get:
+    args: {"sport": "basketball_nba", "daysFrom": 1}
+  events.list:
+    args: {"sport": "basketball_nba"}
+  events.odds:
+    args: {"sport": "americanfootball_nfl", "eventId": "<id of an upcoming NFL event from events.list>", "regions": "us", "markets": "player_pass_tds"}
+  events.markets:
+    args: {"sport": "basketball_nba", "eventId": "<id of an upcoming NBA event from events.list>", "regions": "us"}
+  participants.list:
+    args: {"sport": "basketball_nba"}
+  historical.odds:
+    args: {"sport": "basketball_nba", "regions": "us", "markets": "h2h", "date": "2025-10-18T12:00:00Z"}
+  historical.events:
+    args: {"sport": "basketball_nba", "date": "2025-10-18T12:00:00Z"}
+  historical.eventOdds:
+    args: {"sport": "basketball_nba", "eventId": "bbde7751a144b98ed150d7a5f7dc8f87", "regions": "us", "date": "2025-10-18T12:00:00Z"}
+  historical.eventMarkets:
+    args: {"sport": "basketball_nba", "eventId": "bbde7751a144b98ed150d7a5f7dc8f87", "regions": "us", "date": "2025-10-18T12:00:00Z"}
+  odds.legacy:
+    args: {"sport": "basketball_nba", "region": "us", "mkt": "h2h"}

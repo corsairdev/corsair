@@ -1,0 +1,284 @@
+---
+title: "Float API: Roles"
+sidebarTitle: "Roles"
+description: "Float API reference for Roles: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Add a new role (POST /roles).
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.roles.create({ name: 'Sarah-Jane Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the role |
+| `default_hourly_rate` | `string \| number` | No | Default hourly rate applied to a fee-based project/phase team member using this role |
+| `cost_rate_history` | `object[]` | No | `expand` field. List of cost rates applied to people with the role and the effective date when they apply from |
+| `people_ids` | `number[]` | No | `expand` field. List of all people by `people_id` that are currently assigned to the role |
+| `people_count` | `number` | No | `expand` field. Count of all people currently assigned to the role |
+
+<AccordionGroup>
+<Accordion title="cost_rate_history full type">
+
+```text
+{
+  rate: string,
+  effective_date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the role |
+| `name` | `string \| null` | No | The name of the role |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied to a fee-based project/phase team member using this role |
+| `created` | `string \| null` | No | Date/time this record was created |
+| `created_by` | `number \| null` | No | ID of the account that created this record |
+| `modified` | `string \| null` | No | Date/time this record was last modified |
+| `modified_by` | `number \| null` | No | ID of the account that last modified this record |
+| `cost_rate_history` | `object[] \| null` | No | `expand` field. List of cost rates applied to people with the role and the effective date when they apply from |
+| `people_ids` | `number[] \| null` | No | `expand` field. List of all people by `people_id` that are currently assigned to the role |
+| `people_count` | `number \| null` | No | `expand` field. Count of all people currently assigned to the role |
+
+<AccordionGroup>
+<Accordion title="cost_rate_history full type">
+
+```text
+{
+  rate?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role (DELETE /roles/&#123;role_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.roles.delete({ role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number` | Yes | The role's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Retrieve a single role.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.roles.get({ role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number` | Yes | The role's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `cost_rate_history`, `people_ids`,`people_count` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the role |
+| `name` | `string \| null` | No | The name of the role |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied to a fee-based project/phase team member using this role |
+| `created` | `string \| null` | No | Date/time this record was created |
+| `created_by` | `number \| null` | No | ID of the account that created this record |
+| `modified` | `string \| null` | No | Date/time this record was last modified |
+| `modified_by` | `number \| null` | No | ID of the account that last modified this record |
+| `cost_rate_history` | `object[] \| null` | No | `expand` field. List of cost rates applied to people with the role and the effective date when they apply from |
+| `people_ids` | `number[] \| null` | No | `expand` field. List of all people by `people_id` that are currently assigned to the role |
+| `people_count` | `number \| null` | No | `expand` field. Count of all people currently assigned to the role |
+
+<AccordionGroup>
+<Accordion title="cost_rate_history full type">
+
+```text
+{
+  rate?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List roles (GET /roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `cost_rate_history`, `people_ids`,`people_count` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  default_hourly_rate?: string | number | null,
+  created?: string | null,
+  created_by?: number | null,
+  modified?: string | null,
+  modified_by?: number | null,
+  cost_rate_history?: {
+    rate?: string | null,
+    effective_date?: string | null
+  }[] | null,
+  people_ids?: number[] | null,
+  people_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a role, read-only fields are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.roles.update({ role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number` | Yes | The role's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `cost_rate_history`, `people_ids`,`people_count` |
+| `name` | `string` | No | The name of the role |
+| `default_hourly_rate` | `string \| number` | No | Default hourly rate applied to a fee-based project/phase team member using this role |
+| `cost_rate_history` | `object[]` | No | `expand` field. List of cost rates applied to people with the role and the effective date when they apply from |
+| `people_ids` | `number[]` | No | `expand` field. List of all people by `people_id` that are currently assigned to the role |
+| `people_count` | `number` | No | `expand` field. Count of all people currently assigned to the role |
+
+<AccordionGroup>
+<Accordion title="cost_rate_history full type">
+
+```text
+{
+  rate: string,
+  effective_date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the role |
+| `name` | `string \| null` | No | The name of the role |
+| `default_hourly_rate` | `string \| number \| null` | No | Default hourly rate applied to a fee-based project/phase team member using this role |
+| `created` | `string \| null` | No | Date/time this record was created |
+| `created_by` | `number \| null` | No | ID of the account that created this record |
+| `modified` | `string \| null` | No | Date/time this record was last modified |
+| `modified_by` | `number \| null` | No | ID of the account that last modified this record |
+| `cost_rate_history` | `object[] \| null` | No | `expand` field. List of cost rates applied to people with the role and the effective date when they apply from |
+| `people_ids` | `number[] \| null` | No | `expand` field. List of all people by `people_id` that are currently assigned to the role |
+| `people_count` | `number \| null` | No | `expand` field. Count of all people currently assigned to the role |
+
+<AccordionGroup>
+<Accordion title="cost_rate_history full type">
+
+```text
+{
+  rate?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

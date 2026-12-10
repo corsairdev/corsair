@@ -1,0 +1,465 @@
+---
+title: "Microsoft Advertising API: Experiments"
+sidebarTitle: "Experiments"
+description: "Microsoft Advertising API reference for Experiments: 4 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`experiments.add`
+
+Adds experiments and creates experiment campaigns based on existing campaigns in an account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.experiments.add({
+	Experiments: [{
+		Name: 'Bid strategy test - trail shoes',
+		BaseCampaignId: '804003141',
+		TrafficSplitPercent: 50,
+		StartDate: { Year: 2027, Month: 3, Day: 1 },
+		EndDate: { Year: 2027, Month: 3, Day: 31 },
+		ExperimentStatus: 'Active',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Experiments` | `object[] \| null` | No | The list of experiments to add. You can add 100 experiments per service request. You can create up to 10 nonconcurrent experiments per base campaign, whether they are added at the same time or across multiple service requests. |
+
+<AccordionGroup>
+<Accordion title="Experiments full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    BaseCampaignId?: string | null,
+    ExperimentCampaignId?: string | null,
+    TrafficSplitPercent?: number | null,
+    ExperimentArms?: (
+      {
+        Id?: string | null,
+        CampaignIds?: string[] | null,
+        TrafficSplit?: number | null,
+        IsControlArm?: boolean | null
+      } | null
+    )[] | null,
+    StartDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    EndDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ExperimentStatus?: string | null,
+    ExperimentType?: string | null,
+    ExperimentSubType?: string | null,
+    ExperimentCampaignType?: string | null,
+    MarketingObjective?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExperimentIds` | `(string \| null)[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`experiments.deleteMany`
+
+Deletes one or more experiments. If the experiment is not in a Graduated state, then the experiment campaign will also be deleted by this service operation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.experiments.deleteMany({
+	ExperimentIds: ['678912300'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ExperimentIds` | `string[] \| null` | No | A maximum of 100 experiment identifiers to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`experiments.listByIds`
+
+Gets experiments by experiment identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.experiments.listByIds({
+	ReturnAdditionalFields: 'ExperimentSubType',
+	ExperimentIds: ['678912300'],
+	PageInfo: { Index: 0, Size: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ReturnAdditionalFields` | `string \| null` | No | Return additional fields with the Experiment object. |
+| `ExperimentIds` | `string[] \| null` | No | The identifiers of the experiments to get. The maximum size of the list is 5,000 items per service request. If this element is not specified, the operation will return all active experiments in the ad account. An ad account can contain at most 5,000 experiments. |
+| `PageInfo` | `object \| null` | No | Reserved for future use. |
+
+<AccordionGroup>
+<Accordion title="PageInfo full type">
+
+```text
+{
+  Index?: number | null,
+  Size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Experiments` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Experiments full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    Name?: string | null | null,
+    BaseCampaignId?: string | null | null,
+    ExperimentCampaignId?: string | null | null,
+    TrafficSplitPercent?: number | null | null,
+    ExperimentArms?: (
+      {
+        Id?: string | null | null,
+        CampaignIds?: string[] | null | null,
+        TrafficSplit?: number | null | null,
+        IsControlArm?: boolean | null | null
+      } | null
+    )[] | null | null,
+    StartDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    ExperimentStatus?: string | null | null,
+    ExperimentType?: string | null | null,
+    ExperimentSubType?: string | null | null,
+    ExperimentCampaignType?: string | null | null,
+    MarketingObjective?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`experiments.update`
+
+Updates up to 100 experiments (`Experiments`, each with its `Id`) in the account named by the `CustomerAccountId` header: name, traffic split, start and end dates, status. Items that fail come back in `PartialErrors`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.experiments.update({
+	Experiments: [{ Id: '678912300' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Experiments` | `object[] \| null` | No | An array of Experiment objects to update within the account. You can update a maximum of 100 experiments in a single call. The account is determined by the required *CustomerAccountId* header element. |
+
+<AccordionGroup>
+<Accordion title="Experiments full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    BaseCampaignId?: string | null,
+    ExperimentCampaignId?: string | null,
+    TrafficSplitPercent?: number | null,
+    ExperimentArms?: (
+      {
+        Id?: string | null,
+        CampaignIds?: string[] | null,
+        TrafficSplit?: number | null,
+        IsControlArm?: boolean | null
+      } | null
+    )[] | null,
+    StartDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    EndDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ExperimentStatus?: string | null,
+    ExperimentType?: string | null,
+    ExperimentSubType?: string | null,
+    ExperimentCampaignType?: string | null,
+    MarketingObjective?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

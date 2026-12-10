@@ -1,9 +1,8 @@
 ---
-title: API
+title: "Google Calendar API reference"
+sidebarTitle: "API"
 description: "API reference for Google Calendar: every `googlecalendar.api.*` operation with input and output types."
 ---
-
-Every `googlecalendar.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -15,7 +14,7 @@ Every `googlecalendar.api.*` operation is listed below with parameter shapes and
 
 `calendar.getAvailability`
 
-Get free/busy availability for a calendar
+Busy time ranges only, no event details; use events.getMany to see the events
 
 **Risk:** `read`
 
@@ -27,17 +26,17 @@ await corsair.googlecalendar.api.calendar.getAvailability({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `timeMin` | `string` | Yes | — |
-| `timeMax` | `string` | Yes | — |
+| `timeMin` | `string` | Yes | RFC 3339 with a time zone offset, e.g. "2025-06-03T00:00:00-07:00". |
+| `timeMax` | `string` | Yes | RFC 3339 with a time zone offset, e.g. "2025-06-04T00:00:00-07:00". |
 | `timeZone` | `string` | No | — |
 | `groupExpansionMax` | `number` | No | — |
 | `calendarExpansionMax` | `number` | No | — |
-| `items` | `object[]` | No | — |
+| `items` | `object[]` | No | Calendars to check, by calendar id (usually an email address). |
 
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   id: string
 }[]
@@ -60,17 +59,30 @@ await corsair.googlecalendar.api.calendar.getAvailability({});
 <AccordionGroup>
 <Accordion title="calendars full type">
 
-```ts
-{
-}
+```text
+Record<string, {
+  busy?: {
+    start?: string,
+    end?: string
+  }[],
+  errors?: {
+    domain?: string,
+    reason?: string
+  }[]
+}>
 ```
 </Accordion>
 
 <Accordion title="groups full type">
 
-```ts
-{
-}
+```text
+Record<string, {
+  calendars?: string[],
+  errors?: {
+    domain?: string,
+    reason?: string
+  }[]
+}>
 ```
 </Accordion>
 </AccordionGroup>
@@ -108,7 +120,7 @@ await corsair.googlecalendar.api.events.create({});
 <AccordionGroup>
 <Accordion title="event full type">
 
-```ts
+```text
 {
   summary?: string,
   description?: string,
@@ -210,7 +222,7 @@ await corsair.googlecalendar.api.events.create({});
 <AccordionGroup>
 <Accordion title="creator full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -222,7 +234,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="organizer full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -234,7 +246,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="start full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -245,7 +257,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="end full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -256,7 +268,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="originalStartTime full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -267,7 +279,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="attendees full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -285,7 +297,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="reminders full type">
 
-```ts
+```text
 {
   useDefault?: boolean,
   overrides?: {
@@ -298,7 +310,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="conferenceData full type">
 
-```ts
+```text
 {
   createRequest?: {
     requestId?: string,
@@ -335,7 +347,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="attachments full type">
 
-```ts
+```text
 {
   fileUrl?: string,
   title?: string,
@@ -348,7 +360,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="source full type">
 
-```ts
+```text
 {
   url?: string,
   title?: string
@@ -358,7 +370,7 @@ await corsair.googlecalendar.api.events.create({});
 
 <Accordion title="gadget full type">
 
-```ts
+```text
 {
   type?: string,
   title?: string,
@@ -367,8 +379,7 @@ await corsair.googlecalendar.api.events.create({});
   width?: number,
   height?: number,
   display?: string,
-  preferences?: {
-  }
+  preferences?: Record<string, string>
 }
 ```
 </Accordion>
@@ -410,7 +421,7 @@ await corsair.googlecalendar.api.events.delete({});
 
 `events.get`
 
-Get a specific calendar event
+Get one event by its event id, not the iCalUID. For one occurrence of a recurring event, use the instance id from events.getMany with singleEvents true
 
 **Risk:** `read`
 
@@ -422,8 +433,8 @@ await corsair.googlecalendar.api.events.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `calendarId` | `string` | No | — |
-| `id` | `string` | Yes | — |
+| `calendarId` | `string` | No | Calendar ID. Defaults to "primary". |
+| `id` | `string` | Yes | Event id, not the iCalUID. Occurrences of a recurring event have their own ids. |
 | `timeZone` | `string` | No | — |
 | `maxAttendees` | `number` | No | — |
 
@@ -473,7 +484,7 @@ await corsair.googlecalendar.api.events.get({});
 <AccordionGroup>
 <Accordion title="creator full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -485,7 +496,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="organizer full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -497,7 +508,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="start full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -508,7 +519,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="end full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -519,7 +530,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="originalStartTime full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -530,7 +541,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="attendees full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -548,7 +559,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="reminders full type">
 
-```ts
+```text
 {
   useDefault?: boolean,
   overrides?: {
@@ -561,7 +572,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="conferenceData full type">
 
-```ts
+```text
 {
   createRequest?: {
     requestId?: string,
@@ -598,7 +609,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="attachments full type">
 
-```ts
+```text
 {
   fileUrl?: string,
   title?: string,
@@ -611,7 +622,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="source full type">
 
-```ts
+```text
 {
   url?: string,
   title?: string
@@ -621,7 +632,7 @@ await corsair.googlecalendar.api.events.get({});
 
 <Accordion title="gadget full type">
 
-```ts
+```text
 {
   type?: string,
   title?: string,
@@ -630,8 +641,7 @@ await corsair.googlecalendar.api.events.get({});
   width?: number,
   height?: number,
   display?: string,
-  preferences?: {
-  }
+  preferences?: Record<string, string>
 }
 ```
 </Accordion>
@@ -645,7 +655,7 @@ await corsair.googlecalendar.api.events.get({});
 
 `events.getMany`
 
-List calendar events
+List events in a time window. Set singleEvents true or recurring events appear once; page with pageToken until nextPageToken is empty
 
 **Risk:** `read`
 
@@ -657,14 +667,14 @@ await corsair.googlecalendar.api.events.getMany({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `calendarId` | `string` | No | — |
-| `timeMin` | `string` | No | — |
-| `timeMax` | `string` | No | — |
+| `calendarId` | `string` | No | Calendar ID. Defaults to "primary". |
+| `timeMin` | `string` | No | RFC 3339 with a time zone offset, e.g. "2025-06-03T00:00:00-07:00" or "2025-06-03T00:00:00Z"; a plain date is rejected. Lower bound on event end time, exclusive. |
+| `timeMax` | `string` | No | RFC 3339 with a time zone offset, e.g. "2025-06-04T00:00:00-07:00" or "2025-06-04T00:00:00Z"; a plain date is rejected. Upper bound on event start time, exclusive. |
 | `timeZone` | `string` | No | — |
 | `updatedMin` | `string` | No | — |
-| `singleEvents` | `boolean` | No | — |
-| `maxResults` | `number` | No | — |
-| `pageToken` | `string` | No | — |
+| `singleEvents` | `boolean` | No | Defaults to false, which returns a recurring event once instead of its occurrences. Set true to expand occurrences; orderBy "startTime" needs it. |
+| `maxResults` | `number` | No | Page size, default 250. A page can be short or empty while more remain; follow nextPageToken. |
+| `pageToken` | `string` | No | nextPageToken from the previous response. |
 | `q` | `string` | No | — |
 | `orderBy` | `startTime \| updated` | No | — |
 | `iCalUID` | `string` | No | — |
@@ -692,7 +702,7 @@ await corsair.googlecalendar.api.events.getMany({});
 <AccordionGroup>
 <Accordion title="defaultReminders full type">
 
-```ts
+```text
 {
   method?: email | popup,
   minutes?: number
@@ -702,7 +712,7 @@ await corsair.googlecalendar.api.events.getMany({});
 
 <Accordion title="items full type">
 
-```ts
+```text
 {
   id?: string,
   status?: confirmed | tentative | cancelled,
@@ -824,8 +834,7 @@ await corsair.googlecalendar.api.events.getMany({});
     width?: number,
     height?: number,
     display?: string,
-    preferences?: {
-    }
+    preferences?: Record<string, string>
   },
   eventType?: default | outOfOffice | focusTime | workingLocation | birthday | fromGmail
 }[]
@@ -865,7 +874,7 @@ await corsair.googlecalendar.api.events.update({});
 <AccordionGroup>
 <Accordion title="event full type">
 
-```ts
+```text
 {
   summary?: string,
   description?: string,
@@ -967,7 +976,7 @@ await corsair.googlecalendar.api.events.update({});
 <AccordionGroup>
 <Accordion title="creator full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -979,7 +988,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="organizer full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -991,7 +1000,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="start full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -1002,7 +1011,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="end full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -1013,7 +1022,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="originalStartTime full type">
 
-```ts
+```text
 {
   date?: string,
   dateTime?: string,
@@ -1024,7 +1033,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="attendees full type">
 
-```ts
+```text
 {
   id?: string,
   email?: string,
@@ -1042,7 +1051,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="reminders full type">
 
-```ts
+```text
 {
   useDefault?: boolean,
   overrides?: {
@@ -1055,7 +1064,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="conferenceData full type">
 
-```ts
+```text
 {
   createRequest?: {
     requestId?: string,
@@ -1092,7 +1101,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="attachments full type">
 
-```ts
+```text
 {
   fileUrl?: string,
   title?: string,
@@ -1105,7 +1114,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="source full type">
 
-```ts
+```text
 {
   url?: string,
   title?: string
@@ -1115,7 +1124,7 @@ await corsair.googlecalendar.api.events.update({});
 
 <Accordion title="gadget full type">
 
-```ts
+```text
 {
   type?: string,
   title?: string,
@@ -1124,8 +1133,7 @@ await corsair.googlecalendar.api.events.update({});
   width?: number,
   height?: number,
   display?: string,
-  preferences?: {
-  }
+  preferences?: Record<string, string>
 }
 ```
 </Accordion>

@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Gmail: every `gmail.api.*` operation with input and output types."
+title: "Gmail API reference"
+sidebarTitle: "API"
+description: "API reference for the Gmail plugin in Corsair: every `gmail.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `gmail.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -33,7 +32,7 @@ await corsair.gmail.api.drafts.create({});
 <AccordionGroup>
 <Accordion title="draft full type">
 
-```ts
+```text
 {
   message?: {
     raw?: string,
@@ -56,7 +55,7 @@ await corsair.gmail.api.drafts.create({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -78,7 +77,21 @@ await corsair.gmail.api.drafts.create({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }
@@ -148,7 +161,7 @@ await corsair.gmail.api.drafts.get({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -170,7 +183,21 @@ await corsair.gmail.api.drafts.get({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }
@@ -186,7 +213,7 @@ await corsair.gmail.api.drafts.get({});
 
 `drafts.list`
 
-List drafts in the mailbox
+Returns only draft id and message id/threadId. Use drafts.get to read subject and body
 
 **Risk:** `read`
 
@@ -216,7 +243,7 @@ await corsair.gmail.api.drafts.list({});
 <AccordionGroup>
 <Accordion title="drafts full type">
 
-```ts
+```text
 {
   id?: string,
   message?: {
@@ -240,7 +267,21 @@ await corsair.gmail.api.drafts.list({});
         size?: number,
         data?: string
       },
-      parts: lazy
+      parts: {
+        partId?: string,
+        mimeType?: string,
+        filename?: string,
+        headers?: {
+          name?: string,
+          value?: string
+        }[],
+        body?: {
+          attachmentId?: string,
+          size?: number,
+          data?: string
+        },
+        parts: (recursive)
+      }[]
     },
     raw?: string
   }
@@ -276,7 +317,7 @@ await corsair.gmail.api.drafts.send({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   raw?: string,
   threadId?: string
@@ -296,7 +337,7 @@ await corsair.gmail.api.drafts.send({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -304,7 +345,7 @@ await corsair.gmail.api.drafts.send({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -318,7 +359,21 @@ await corsair.gmail.api.drafts.send({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -351,7 +406,7 @@ await corsair.gmail.api.drafts.update({});
 <AccordionGroup>
 <Accordion title="draft full type">
 
-```ts
+```text
 {
   message?: {
     raw?: string,
@@ -374,7 +429,7 @@ await corsair.gmail.api.drafts.update({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -396,7 +451,21 @@ await corsair.gmail.api.drafts.update({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }
@@ -432,7 +501,7 @@ await corsair.gmail.api.labels.create({});
 <AccordionGroup>
 <Accordion title="label full type">
 
-```ts
+```text
 {
   name?: string,
   messageListVisibility?: show | hide,
@@ -466,7 +535,7 @@ await corsair.gmail.api.labels.create({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -544,7 +613,7 @@ await corsair.gmail.api.labels.get({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -586,7 +655,7 @@ await corsair.gmail.api.labels.list({});
 <AccordionGroup>
 <Accordion title="labels full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -633,7 +702,7 @@ await corsair.gmail.api.labels.update({});
 <AccordionGroup>
 <Accordion title="label full type">
 
-```ts
+```text
 {
   name?: string,
   messageListVisibility?: show | hide,
@@ -667,7 +736,7 @@ await corsair.gmail.api.labels.update({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -714,7 +783,7 @@ await corsair.gmail.api.messages.batchModify({});
 
 `messages.get`
 
-Get a specific message
+Read one message. Default format is full, with body text base64url-encoded in payload.body.data, or for multipart messages in payload.parts[].body.data (parts nest); use format metadata for headers only.
 
 **Risk:** `read`
 
@@ -728,8 +797,8 @@ await corsair.gmail.api.messages.get({});
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
 | `id` | `string` | Yes | — |
-| `format` | `minimal \| full \| raw \| metadata` | No | — |
-| `metadataHeaders` | `string[]` | No | — |
+| `format` | `minimal \| full \| raw \| metadata` | No | Defaults to full: parsed payload. metadata: headers only (pick them with metadataHeaders). minimal: ids and labels. raw: whole RFC 2822 message, base64url-encoded. |
+| `metadataHeaders` | `string[]` | No | Header names to return, e.g. ["From","Subject"]; format must be metadata. |
 
 
 
@@ -742,7 +811,7 @@ await corsair.gmail.api.messages.get({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -750,7 +819,7 @@ await corsair.gmail.api.messages.get({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -764,7 +833,21 @@ await corsair.gmail.api.messages.get({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -774,11 +857,50 @@ await corsair.gmail.api.messages.get({});
 
 ---
 
+### getAttachment
+
+`messages.getAttachment`
+
+Fetch an attachment of a message by partId (shown in messages.get with format full, or in a database search of messages fetched with format full) or attachmentId. Returns the file like Drive files.download: inline when small, otherwise saved by the host and returned as fileId
+
+**Risk:** `read`
+
+```ts
+await corsair.gmail.api.messages.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | — |
+| `messageId` | `string` | Yes | — |
+| `partId` | `string` | No | partId of an attachment part, e.g. "1.2"; shown in messages.get with format full, or in a database search of messages fetched with format full. Give partId or attachmentId |
+| `attachmentId` | `string` | No | Gmail attachmentId, if already known. Give partId or attachmentId; with partId, the part's own attachment is read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ### list
 
 `messages.list`
 
-List messages in a mailbox
+Search messages with structured fields (keywords, from, to, subject, after, before, hasAttachment, label, in, isUnread, ...) or a raw q; no Gmail syntax needed. Returns only id and threadId per message, no subject or body. Use messages.get to read one
 
 **Risk:** `read`
 
@@ -791,11 +913,29 @@ await corsair.gmail.api.messages.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
-| `q` | `string` | No | — |
-| `maxResults` | `number` | No | — |
+| `q` | `string` | No | Same syntax as the Gmail search box, e.g. "from:alice newer_than:7d" or "after:2025/01/31 has:attachment". Optional: prefer the structured fields below; when both are given, a message must match both. |
+| `keywords` | `string[]` | No | Words that must all appear in the message (AND logic) |
+| `exactPhrase` | `string` | No | Exact phrase that must appear in the message |
+| `anyOf` | `string[]` | No | At least one of these words must appear (OR logic, minimum 2 items) |
+| `exclude` | `string[]` | No | Words that must not appear in the message |
+| `subject` | `string` | No | Words that must appear in the subject line |
+| `from` | `string[]` | No | Sender: email address or name; several match any of them |
+| `to` | `string[]` | No | Recipient in the To field: email address or name; several match any of them |
+| `cc` | `string[]` | No | Recipient in the Cc field: email address or name; several match any of them |
+| `after` | `string` | No | Only messages sent on or after this date (YYYY-MM-DD) |
+| `before` | `string` | No | Only messages sent before this date (YYYY-MM-DD) |
+| `hasAttachment` | `boolean` | No | true: only messages with an attachment |
+| `filename` | `string` | No | Attachment file name or type, e.g. "report.pdf" or "pdf" |
+| `label` | `string` | No | Label name (not id), e.g. "work". Spaces in a name are written as hyphens. |
+| `in` | `inbox \| sent \| drafts \| trash \| spam \| snoozed \| anywhere` | No | Mailbox location; "anywhere" also searches spam and trash |
+| `isUnread` | `boolean` | No | true: only unread messages; false: only read messages |
+| `isStarred` | `boolean` | No | true: only starred messages; false: only unstarred ones |
+| `larger` | `number \| string` | No | Bytes, or a number with a K, M or G suffix such as "5M" |
+| `smaller` | `number \| string` | No | Bytes, or a number with a K, M or G suffix such as "5M" |
+| `maxResults` | `number` | No | Defaults to 100, at most 500. Follow nextPageToken for more. |
 | `pageToken` | `string` | No | — |
-| `labelIds` | `string[]` | No | — |
-| `includeSpamTrash` | `boolean` | No | — |
+| `labelIds` | `string[]` | No | Label ids such as INBOX, UNREAD or Label_123, not label names; all of them must match. labels.list returns the ids. |
+| `includeSpamTrash` | `boolean` | No | Spam and trash are left out unless this is true. |
 
 
 
@@ -810,7 +950,7 @@ await corsair.gmail.api.messages.list({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -832,7 +972,21 @@ await corsair.gmail.api.messages.list({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }[]
@@ -876,7 +1030,7 @@ await corsair.gmail.api.messages.modify({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -884,7 +1038,7 @@ await corsair.gmail.api.messages.modify({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -898,7 +1052,21 @@ await corsair.gmail.api.messages.modify({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -939,7 +1107,7 @@ await corsair.gmail.api.messages.send({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -947,7 +1115,7 @@ await corsair.gmail.api.messages.send({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -961,7 +1129,21 @@ await corsair.gmail.api.messages.send({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -1001,7 +1183,7 @@ await corsair.gmail.api.messages.trash({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -1009,7 +1191,7 @@ await corsair.gmail.api.messages.trash({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1023,7 +1205,21 @@ await corsair.gmail.api.messages.trash({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -1063,7 +1259,7 @@ await corsair.gmail.api.messages.untrash({});
 | `labelIds` | `string[]` | No | — |
 | `snippet` | `string` | No | — |
 | `historyId` | `string` | No | — |
-| `internalDate` | `string \| number \| Date` | No | — |
+| `internalDate` | `string \| number \| Date \| null` | No | — |
 | `sizeEstimate` | `number` | No | — |
 | `payload` | `object` | No | — |
 | `raw` | `string` | No | Full RFC 2822 message in base64url encoding (when format=raw). Not plain text — decode base64url before reading headers/body. |
@@ -1071,7 +1267,7 @@ await corsair.gmail.api.messages.untrash({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1085,7 +1281,21 @@ await corsair.gmail.api.messages.untrash({});
     size?: number,
     data?: string
   },
-  parts: lazy
+  parts: {
+    partId?: string,
+    mimeType?: string,
+    filename?: string,
+    headers?: {
+      name?: string,
+      value?: string
+    }[],
+    body?: {
+      attachmentId?: string,
+      size?: number,
+      data?: string
+    },
+    parts: (recursive)
+  }[]
 }
 ```
 </Accordion>
@@ -1101,7 +1311,7 @@ await corsair.gmail.api.messages.untrash({});
 
 `threads.get`
 
-Get a specific thread
+Get every message in a thread. format works as in messages.get
 
 **Risk:** `read`
 
@@ -1115,8 +1325,8 @@ await corsair.gmail.api.threads.get({});
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
 | `id` | `string` | Yes | — |
-| `format` | `minimal \| full \| metadata` | No | — |
-| `metadataHeaders` | `string[]` | No | — |
+| `format` | `minimal \| full \| metadata` | No | Defaults to full: parsed payload for every message. metadata: headers only. minimal: ids and labels. |
+| `metadataHeaders` | `string[]` | No | Header names to return, e.g. ["From","Subject"]; format must be metadata. |
 
 
 
@@ -1132,7 +1342,7 @@ await corsair.gmail.api.threads.get({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1154,7 +1364,21 @@ await corsair.gmail.api.threads.get({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }[]
@@ -1170,7 +1394,7 @@ await corsair.gmail.api.threads.get({});
 
 `threads.list`
 
-List threads in the mailbox
+Returns thread id and snippet only, no messages. Use threads.get for the messages
 
 **Risk:** `read`
 
@@ -1183,11 +1407,11 @@ await corsair.gmail.api.threads.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
-| `q` | `string` | No | — |
-| `maxResults` | `number` | No | — |
+| `q` | `string` | No | Same syntax as the Gmail search box, e.g. "from:alice newer_than:7d" or "after:2025/01/31 has:attachment". |
+| `maxResults` | `number` | No | Defaults to 100, at most 500. Follow nextPageToken for more. |
 | `pageToken` | `string` | No | — |
-| `labelIds` | `string[]` | No | — |
-| `includeSpamTrash` | `boolean` | No | — |
+| `labelIds` | `string[]` | No | Label ids such as INBOX, UNREAD or Label_123, not label names; all of them must match. labels.list returns the ids. |
+| `includeSpamTrash` | `boolean` | No | Spam and trash are left out unless this is true. |
 
 
 
@@ -1202,7 +1426,7 @@ await corsair.gmail.api.threads.list({});
 <AccordionGroup>
 <Accordion title="threads full type">
 
-```ts
+```text
 {
   id?: string,
   snippet?: string,
@@ -1228,7 +1452,21 @@ await corsair.gmail.api.threads.list({});
         size?: number,
         data?: string
       },
-      parts: lazy
+      parts: {
+        partId?: string,
+        mimeType?: string,
+        filename?: string,
+        headers?: {
+          name?: string,
+          value?: string
+        }[],
+        body?: {
+          attachmentId?: string,
+          size?: number,
+          data?: string
+        },
+        parts: (recursive)
+      }[]
     },
     raw?: string
   }[]
@@ -1276,7 +1514,7 @@ await corsair.gmail.api.threads.modify({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1298,7 +1536,21 @@ await corsair.gmail.api.threads.modify({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }[]
@@ -1343,7 +1595,7 @@ await corsair.gmail.api.threads.trash({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1365,7 +1617,21 @@ await corsair.gmail.api.threads.trash({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }[]
@@ -1410,7 +1676,7 @@ await corsair.gmail.api.threads.untrash({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1432,7 +1698,21 @@ await corsair.gmail.api.threads.untrash({});
       size?: number,
       data?: string
     },
-    parts: lazy
+    parts: {
+      partId?: string,
+      mimeType?: string,
+      filename?: string,
+      headers?: {
+        name?: string,
+        value?: string
+      }[],
+      body?: {
+        attachmentId?: string,
+        size?: number,
+        data?: string
+      },
+      parts: (recursive)
+    }[]
   },
   raw?: string
 }[]

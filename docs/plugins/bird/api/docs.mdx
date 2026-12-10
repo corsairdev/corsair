@@ -1,0 +1,100 @@
+---
+title: "Bird API: Docs"
+sidebarTitle: "Docs"
+description: "Bird API reference for Docs: 2 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPage
+
+`docs.getPage`
+
+Get a documentation page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.docs.getPage({ slug: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Slug of the page to read, as returned in the `slug` field of a search result (for example `guides/email/contacts`). Use `index` for the documentation landing page. |
+| `view` | `full \| request \| response` | No | Sections to read from an API reference. Other documentation pages return full content for every view. Defaults to `full`. |
+| `locale` | `string` | No | Documentation locale to read, as a language-region code such as `en-us`. Defaults to `en-us` when omitted or unavailable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Slug of the page, echoing the requested slug. |
+| `locale` | `string \| null` | No | Documentation locale the page was drawn from. |
+| `url` | `string \| null` | No | Absolute URL of the page, suitable to cite as the source of an answer. |
+| `markdown` | `string \| null` | No | The requested page content as Markdown, limited to the selected view for API references. |
+
+
+
+---
+
+## getSearch
+
+`docs.getSearch`
+
+Get documentation search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.docs.getSearch({ q: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The text to search the documentation for. Must not be blank. |
+| `locale` | `string` | No | Documentation locale to search, as a language-region code such as `en-us`. Defaults to `en-us` when omitted or unavailable. |
+| `limit` | `number` | No | Maximum number of results to return (1–25). |
+| `contents` | `snippet \| highlights` | No | How much of each matching section to return. `snippet` (the default) returns a short preview; `highlights` additionally returns the passages that match the query. For the full text, fetch a result's `markdown_url`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | The search query that produced these results. |
+| `locale` | `string \| null` | No | The documentation locale the results were drawn from. |
+| `results` | `object[] \| null` | No | Matching documentation sections, ordered by descending relevance. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  title?: string | null,
+  section?: string | null,
+  slug?: string | null,
+  url?: string | null,
+  doc_url?: string | null,
+  markdown_url?: string | null,
+  snippet?: string | null,
+  highlights?: string[] | null,
+  token_estimate?: number | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

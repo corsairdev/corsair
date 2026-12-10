@@ -1,5 +1,5 @@
 import { request } from 'corsair/http';
-import { makeGithubRequest } from './client';
+import { GithubAPIError, makeGithubRequest } from './client';
 
 jest.mock('corsair/http', () => ({ request: jest.fn() }));
 
@@ -201,5 +201,188 @@ describe('makeGithubRequest request body casing', () => {
 			expect.anything(),
 			expect.objectContaining({ body: undefined }),
 		);
+	});
+});
+
+// GitHub's reason for a refusal is in the body; the status text alone
+// ("Forbidden") leaves the agent nothing to tell the person.
+describe('makeGithubRequest error messages', () => {
+	beforeEach(() => mockRequest.mockReset());
+
+	/** What corsair/http's ApiError carries for a failed call. */
+	function apiError(status: number, statusText: string, body: unknown) {
+		return Object.assign(new Error(statusText), { status, statusText, body });
+	}
+
+	it("keeps GitHub's message and explains an app that can't reach the repository", async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(403, 'Forbidden', {
+				message: 'Resource not accessible by integration',
+				documentation_url:
+					'https://docs.github.com/rest/issues/issues#create-an-issue',
+				status: '403',
+			}),
+		);
+
+		const error = await makeGithubRequest('/repos/o/r/issues', 'token', {
+			method: 'POST',
+			body: { title: 'Bug' },
+		}).catch((caught: unknown) => caught);
+
+		expect(error).toBeInstanceOf(GithubAPIError);
+		const githubError = error as GithubAPIError;
+		expect(githubError.code).toBe(403);
+		expect(githubError.message).toMatch(
+			/^GitHub 403 Forbidden: Resource not accessible by integration\. /,
+		);
+		expect(githubError.message).toContain("isn't installed on the account");
+		expect(githubError.documentationUrl).toBe(
+			'https://docs.github.com/rest/issues/issues#create-an-issue',
+		);
+		// The fields a host reads to tell a provider's refusal from its own
+		// failure, as on corsair/http's ApiError.
+		expect(githubError.status).toBe(403);
+		expect(githubError.statusText).toBe('Forbidden');
+		expect(githubError.body).toMatchObject({
+			message: 'Resource not accessible by integration',
+		});
+	});
+
+	it('leaves status off an error that never reached GitHub', async () => {
+		mockRequest.mockRejectedValueOnce(new Error('fetch failed'));
+
+		const error = await makeGithubRequest('/user', 'token').catch(
+			(caught: unknown) => caught,
+		);
+
+		expect(error).toBeInstanceOf(GithubAPIError);
+		expect('status' in (error as object)).toBe(false);
+		expect((error as Error).message).toBe('fetch failed');
+	});
+
+	it('points a token without access at the token, not an app install', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(403, 'Forbidden', {
+				message: 'Resource not accessible by personal access token',
+			}),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/r/issues', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toMatch(
+			/^GitHub 403 Forbidden: Resource not accessible by personal access token\. The access token /,
+		);
+		expect(error.message).not.toContain('Installed GitHub Apps');
+	});
+
+	it('keeps the echoed input of a validation error out of the body', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(422, 'Unprocessable Entity', {
+				message: 'Validation Failed',
+				errors: [
+					{
+						resource: 'User',
+						field: 'email',
+						code: 'invalid',
+						value: 'someone@example.com',
+					},
+				],
+			}),
+		);
+
+		const error = (await makeGithubRequest('/user', 'token', {
+			method: 'PATCH',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.body).toEqual({
+			message: 'Validation Failed',
+			errors: [{ resource: 'User', field: 'email', code: 'invalid' }],
+		});
+		expect(JSON.stringify(error)).not.toContain('someone@example.com');
+		expect(error.message).not.toContain('someone@example.com');
+	});
+
+	it('lists the field errors of a 422', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(422, 'Unprocessable Entity', {
+				message: 'Validation Failed',
+				errors: [
+					{ resource: 'Issue', field: 'title', code: 'missing_field' },
+					{ message: 'Label does not exist' },
+				],
+			}),
+		);
+
+		await expect(
+			makeGithubRequest('/repos/o/r/issues', 'token', { method: 'POST' }),
+		).rejects.toThrow(
+			'GitHub 422 Unprocessable Entity: Validation Failed (title missing_field; Label does not exist)',
+		);
+	});
+
+	it('adds no hint to an ordinary 403 such as a rate limit, and keeps Retry-After', async () => {
+		mockRequest.mockRejectedValueOnce(
+			Object.assign(
+				apiError(403, 'Forbidden', { message: 'API rate limit exceeded' }),
+				{ retryAfter: 60 },
+			),
+		);
+
+		const error = (await makeGithubRequest('/user', 'token').catch(
+			(caught: unknown) => caught,
+		)) as GithubAPIError;
+
+		expect(error.message).toBe('GitHub 403 Forbidden: API rate limit exceeded');
+		expect(error.retryAfter).toBe(60);
+	});
+
+	it('falls back to the status text when the body says nothing', async () => {
+		mockRequest.mockRejectedValueOnce(apiError(404, 'Not Found', undefined));
+
+		await expect(makeGithubRequest('/user', 'token')).rejects.toThrow(
+			/^GitHub 404 Not Found$/,
+		);
+	});
+
+	it('explains a 404 on a repository the connection may not see', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(404, 'Not Found', { message: 'Not Found' }),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/private-repo', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toMatch(
+			/^GitHub 404 Not Found: Not Found\. GitHub answers 404 both when this doesn't exist and when it sits in a private repository/,
+		);
+		expect(error.status).toBe(404);
+	});
+
+	it('keeps input that GitHub quotes in its message out of the error', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(422, 'Unprocessable Entity', {
+				message:
+					'Invalid request.\n\nFor \'properties/milestone\', "someone@example.com" is not an integer.',
+				errors: [
+					"For 'properties/assignee', someone@example.com is not a string.",
+				],
+			}),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/r/issues', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toContain(
+			"For 'properties/milestone', <value> is not an integer.",
+		);
+		expect(error.message).toContain(
+			"For 'properties/assignee', <value> is not a string.",
+		);
+		expect(JSON.stringify(error)).not.toContain('someone@example.com');
+		expect(error.message).not.toContain('someone@example.com');
 	});
 });

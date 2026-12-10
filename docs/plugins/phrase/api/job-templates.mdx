@@ -1,0 +1,493 @@
+---
+title: "Phrase Strings API: Job Templates"
+sidebarTitle: "Job Templates"
+description: "Phrase Strings API reference for Job Templates: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobTemplates.create`
+
+Create a new job template.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.jobTemplates.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | Yes | Job template name |
+| `briefing` | `string` | No | Briefing for the translators |
+| `autotranslate` | `boolean` | No | Automatically translate the job using machine translation. |
+| `exclude_linked_child_keys` | `boolean` | No | Exclude linked child keys from jobs created from this template. Defaults to `false`. |
+| `source_locale_id` | `string` | No | The API id of the source language. This locale will be set as source locale for the job template. If not provided, the project default locale will be used. |
+| `owner_id` | `string` | No | Code of the account member to set as the job template owner. The referenced user must also be a member of the project; passing the code of an account member who is not a project member returns a 404. When omitted or blank, no owner is pre-set; the user who creates a job from this template is assigned as owner at job-creation time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `briefing` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | When `true`, jobs created from this template are auto-translated on creation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `exclude_linked_child_keys` | `boolean \| null` | No | `true` if jobs created from this template exclude linked child keys. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`jobTemplates.delete`
+
+Delete an existing job template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.jobTemplates.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`jobTemplates.get`
+
+Get details on a single job template for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.jobTemplates.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `briefing` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | When `true`, jobs created from this template are auto-translated on creation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `exclude_linked_child_keys` | `boolean \| null` | No | `true` if jobs created from this template exclude linked child keys. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobTemplates.list`
+
+List all job templates for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.jobTemplates.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  briefing?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  branch?: {
+    base_project_id?: string | null,
+    branch_project_id?: string | null,
+    name?: string | null,
+    base?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    merged_at?: string | null,
+    merged_by?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      gravatar_uid?: string | null
+    } | null,
+    state?: string | null,
+    child_branches?: string[] | null
+  } | null,
+  autotranslate_enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`jobTemplates.update`
+
+Update an existing job template.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.jobTemplates.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0', name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | Yes | Job template name |
+| `briefing` | `string \| null` | No | Briefing for the translators. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `autotranslate` | `boolean` | No | Automatically translate the job using machine translation. |
+| `exclude_linked_child_keys` | `boolean` | No | Exclude linked child keys from jobs created from this template. |
+| `source_locale_id` | `string` | No | The API id of the source language. This locale will be set as source locale for the job template. If not provided, the project default locale will be used. |
+| `owner_id` | `string` | No | Code of the account member to set as the job template owner. The referenced user must also be a member of the project; passing the code of an account member who is not a project member returns a 404. Pass an empty string to clear a previously set owner; when blank, jobs created from this template will default to assigning the job creator as owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `briefing` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | When `true`, jobs created from this template are auto-translated on creation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `exclude_linked_child_keys` | `boolean \| null` | No | `true` if jobs created from this template exclude linked child keys. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

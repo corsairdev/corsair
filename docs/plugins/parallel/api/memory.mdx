@@ -1,0 +1,136 @@
+---
+title: "Parallel API: Memory"
+sidebarTitle: "Memory"
+description: "Parallel API reference for Memory: 3 `parallel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`memory.clear`
+
+Clear a memory scope
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.memory.clear({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_scope_key` | `string \| null` | No | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## evict
+
+`memory.evict`
+
+Evict a memory source
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.memory.evict({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_scope_key` | `string \| null` | No | — |
+| `kind` | `task \| monitor \| findall` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## retrieve
+
+`memory.retrieve`
+
+Retrieve memories
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.memory.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_scope_key` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `kind` | `task \| monitor \| findall \| null` | No | — |
+| `since` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    kind: task,
+    id: string,
+    updated_at: string,
+    input_excerpt: string,
+    output_excerpt: string
+  } | {
+    kind: monitor,
+    id: string,
+    updated_at: string,
+    input_excerpt: string,
+    status: active | cancelled | string,
+    matched_events?: {
+      event_id: string,
+      event_group_id: string,
+      detected_at: string,
+      excerpt: string
+    }[]
+  } | {
+    kind: findall,
+    id: string,
+    updated_at: string,
+    input_excerpt: string,
+    matched_count: number
+  } | {
+    kind: string,
+    id: string,
+    updated_at: string,
+    input_excerpt: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "LinkedIn plugin"
+sidebarTitle: "Overview"
 description: "Professional network for profiles, company pages, posts, and B2B social marketing."
 ---
 
@@ -7,7 +8,7 @@ Use **LinkedIn** through Corsair: one client, typed API calls, local DB sync.
 
 **What you get:**
 
-- 22 typed API operations
+- 28 typed API operations
 - 1 synced entity (`users`) for fast `.search()` / `.list()`
 
 ## Setup
@@ -17,16 +18,20 @@ Use **LinkedIn** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/linkedin
+npm install corsair @corsair-dev/linkedin better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/linkedin
+yarn add corsair @corsair-dev/linkedin better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/linkedin
+pnpm install corsair @corsair-dev/linkedin better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/linkedin
+bun add corsair @corsair-dev/linkedin better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -40,10 +45,13 @@ import { linkedin } from '@corsair-dev/linkedin';
 
 export const corsair = createCorsair({
 	plugins: [
-		linkedin(),
+		linkedin({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,13 +59,26 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **LinkedIn** — your tenants connect through Hub when they sign in.
+
+```ts
+linkedin({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your LinkedIn OAuth app.
 
@@ -89,11 +110,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`ads.getAudienceCounts`**
+**`ads.getAnalytics`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.linkedin.api.ads.getAudienceCounts({});
+await tenant.linkedin.api.ads.getAnalytics({});
 ```
 
 

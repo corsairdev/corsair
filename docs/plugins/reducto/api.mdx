@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Reducto: every `reducto.api.*` operation with input and output types."
+title: "Reducto API reference"
+sidebarTitle: "API"
+description: "API reference for the Reducto plugin in Corsair: every `reducto.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `reducto.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -69,11 +68,11 @@ await corsair.reducto.api.classify.classify({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `classification_schema` | `object[]` | No | — |
-| `category_groups` | `object` | No | — |
-| `page_range` | `object[]` | No | — |
-| `document_metadata` | `string` | No | — |
+| `category_groups` | `Record<string, any>` | No | — |
+| `page_range` | `object \| object[] \| number[] \| null` | No | — |
+| `document_metadata` | `string \| null` | No | — |
 | `model` | `default \| accurate` | No | — |
 | `priority` | `boolean` | No | — |
 | `force_url_result` | `boolean` | No | — |
@@ -81,7 +80,7 @@ await corsair.reducto.api.classify.classify({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -91,7 +90,7 @@ string | string[] | {
 
 <Accordion title="classification_schema full type">
 
-```ts
+```text
 {
   category: string,
   criteria: string[]
@@ -99,24 +98,16 @@ string | string[] | {
 ```
 </Accordion>
 
-<Accordion title="category_groups full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="page_range full type">
 
-```ts
+```text
 {
   start?: number | null,
   end?: number | null
 } | {
   start?: number | null,
   end?: number | null
-}[] | number[]
+}[] | number[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -129,13 +120,13 @@ string | string[] | {
 |------|------|----------|-------------|
 | `job_id` | `string` | Yes | — |
 | `result` | `object` | Yes | — |
-| `duration` | `number` | No | — |
-| `usage` | `object` | No | — |
+| `duration` | `number \| null` | No | — |
+| `usage` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result full type">
 
-```ts
+```text
 {
   category: string
 } | {
@@ -148,12 +139,12 @@ string | string[] | {
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null,
   num_categories: number
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -178,11 +169,11 @@ await corsair.reducto.api.classify.classifyAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `classification_schema` | `object[]` | No | — |
-| `category_groups` | `object` | No | — |
-| `page_range` | `object[]` | No | — |
-| `document_metadata` | `string` | No | — |
+| `category_groups` | `Record<string, any>` | No | — |
+| `page_range` | `object \| object[] \| number[] \| null` | No | — |
+| `document_metadata` | `string \| null` | No | — |
 | `model` | `default \| accurate` | No | — |
 | `priority` | `boolean` | No | — |
 | `force_url_result` | `boolean` | No | — |
@@ -191,7 +182,7 @@ await corsair.reducto.api.classify.classifyAsync({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -201,7 +192,7 @@ string | string[] | {
 
 <Accordion title="classification_schema full type">
 
-```ts
+```text
 {
   category: string,
   criteria: string[]
@@ -209,33 +200,24 @@ string | string[] | {
 ```
 </Accordion>
 
-<Accordion title="category_groups full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="page_range full type">
 
-```ts
+```text
 {
   start?: number | null,
   end?: number | null
 } | {
   start?: number | null,
   end?: number | null
-}[] | number[]
+}[] | number[] | null
 ```
 </Accordion>
 
 <Accordion title="async full type">
 
-```ts
+```text
 {
-  metadata?: {
-  } | null,
+  metadata?: Record<string, any> | null,
   priority?: boolean,
   webhook?: {
     mode: direct,
@@ -282,16 +264,16 @@ await corsair.reducto.api.edit.edit({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document_url` | `object` | Yes | — |
+| `document_url` | `string \| object` | Yes | — |
 | `edit_instructions` | `string` | Yes | — |
 | `edit_options` | `object` | No | — |
-| `form_schema` | `any[]` | No | — |
+| `form_schema` | `any[] \| null` | No | — |
 | `priority` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="document_url full type">
 
-```ts
+```text
 string | {
   file_id: string,
   presigned_url?: string | null
@@ -301,7 +283,7 @@ string | {
 
 <Accordion title="edit_options full type">
 
-```ts
+```text
 {
   color?: string,
   font_size?: number | null,
@@ -320,18 +302,18 @@ string | {
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `document_url` | `string` | Yes | — |
-| `job_id` | `string` | No | — |
-| `form_schema` | `any[]` | No | — |
-| `usage` | `object` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `form_schema` | `any[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -356,17 +338,17 @@ await corsair.reducto.api.edit.editAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document_url` | `object` | Yes | — |
+| `document_url` | `string \| object` | Yes | — |
 | `edit_instructions` | `string` | Yes | — |
 | `edit_options` | `object` | No | — |
-| `form_schema` | `any[]` | No | — |
+| `form_schema` | `any[] \| null` | No | — |
 | `priority` | `boolean` | No | — |
 | `webhook` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="document_url full type">
 
-```ts
+```text
 string | {
   file_id: string,
   presigned_url?: string | null
@@ -376,7 +358,7 @@ string | {
 
 <Accordion title="edit_options full type">
 
-```ts
+```text
 {
   color?: string,
   font_size?: number | null,
@@ -389,7 +371,7 @@ string | {
 
 <Accordion title="webhook full type">
 
-```ts
+```text
 {
   mode: direct,
   url: string
@@ -434,7 +416,7 @@ await corsair.reducto.api.extract.extract({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `parsing` | `object` | No | — |
 | `instructions` | `object` | No | — |
 | `settings` | `object` | No | — |
@@ -442,7 +424,7 @@ await corsair.reducto.api.extract.extract({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -452,7 +434,7 @@ string | string[] | {
 
 <Accordion title="parsing full type">
 
-```ts
+```text
 {
   enhance?: {
     agentic?: {
@@ -472,21 +454,21 @@ string | string[] | {
       chunk_size?: number | null,
       chunk_overlap?: number
     },
-    filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+    filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
     embedding_optimized?: boolean
   },
   formatting?: {
     add_page_markers?: boolean,
     table_output_format?: html | json | md | jsonbbox | dynamic | csv,
     merge_tables?: boolean,
-    include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+    include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
   },
   spreadsheet?: {
     split_large_tables?: {
       enabled?: boolean,
       size?: number
     },
-    include?: cell_colors | formula | dropdowns[],
+    include?: (cell_colors | formula | dropdowns)[],
     clustering?: accurate | fast | disabled,
     exclude?: string[],
     max_cell_count?: number | null
@@ -497,7 +479,7 @@ string | string[] | {
     force_url_result?: boolean,
     force_file_extension?: string | null,
     return_ocr_data?: boolean,
-    return_images?: figure | table | page[],
+    return_images?: (figure | table | page)[],
     embed_pdf_metadata?: boolean,
     extract_document_properties?: boolean,
     embed_pdf_metadata_dpi?: number,
@@ -519,7 +501,7 @@ string | string[] | {
 
 <Accordion title="instructions full type">
 
-```ts
+```text
 {
   schema?: any,
   system_prompt?: string
@@ -529,7 +511,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   include_images?: boolean,
   optimize_for_latency?: boolean,
@@ -560,16 +542,16 @@ string | string[] | {
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `usage` | `object` | Yes | — |
-| `result` | `object` | Yes | — |
-| `citations` | `object` | No | — |
-| `job_id` | `string` | No | — |
-| `duration` | `number` | No | — |
-| `studio_link` | `string` | No | — |
+| `result` | `any[] \| Record<string, any> \| object` | Yes | — |
+| `citations` | `any[] \| object \| null` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `studio_link` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null,
@@ -580,9 +562,8 @@ string | string[] | {
 
 <Accordion title="result full type">
 
-```ts
-any[] | {
-} | {
+```text
+any[] | Record<string, any> | {
   type: url,
   url: string,
   result_id: string
@@ -592,12 +573,12 @@ any[] | {
 
 <Accordion title="citations full type">
 
-```ts
+```text
 any[] | {
   type: url,
   url: string,
   result_id: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -622,7 +603,7 @@ await corsair.reducto.api.extract.extractAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `parsing` | `object` | No | — |
 | `instructions` | `object` | No | — |
 | `settings` | `object` | No | — |
@@ -632,7 +613,7 @@ await corsair.reducto.api.extract.extractAsync({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -642,7 +623,7 @@ string | string[] | {
 
 <Accordion title="parsing full type">
 
-```ts
+```text
 {
   enhance?: {
     agentic?: {
@@ -662,21 +643,21 @@ string | string[] | {
       chunk_size?: number | null,
       chunk_overlap?: number
     },
-    filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+    filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
     embedding_optimized?: boolean
   },
   formatting?: {
     add_page_markers?: boolean,
     table_output_format?: html | json | md | jsonbbox | dynamic | csv,
     merge_tables?: boolean,
-    include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+    include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
   },
   spreadsheet?: {
     split_large_tables?: {
       enabled?: boolean,
       size?: number
     },
-    include?: cell_colors | formula | dropdowns[],
+    include?: (cell_colors | formula | dropdowns)[],
     clustering?: accurate | fast | disabled,
     exclude?: string[],
     max_cell_count?: number | null
@@ -687,7 +668,7 @@ string | string[] | {
     force_url_result?: boolean,
     force_file_extension?: string | null,
     return_ocr_data?: boolean,
-    return_images?: figure | table | page[],
+    return_images?: (figure | table | page)[],
     embed_pdf_metadata?: boolean,
     extract_document_properties?: boolean,
     embed_pdf_metadata_dpi?: number,
@@ -709,7 +690,7 @@ string | string[] | {
 
 <Accordion title="instructions full type">
 
-```ts
+```text
 {
   schema?: any,
   system_prompt?: string
@@ -719,7 +700,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   include_images?: boolean,
   optimize_for_latency?: boolean,
@@ -744,10 +725,9 @@ string | string[] | {
 
 <Accordion title="async full type">
 
-```ts
+```text
 {
-  metadata?: {
-  } | null,
+  metadata?: Record<string, any> | null,
   priority?: boolean,
   webhook?: {
     mode: direct,
@@ -824,8 +804,25 @@ await corsair.reducto.api.files.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `custom` | Yes | — |
-| `extension` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | — |
+| `extension` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -834,7 +831,7 @@ await corsair.reducto.api.files.upload({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `file_id` | `string` | Yes | — |
-| `presigned_url` | `string` | No | — |
+| `presigned_url` | `string \| null` | No | — |
 
 
 
@@ -862,17 +859,7 @@ await corsair.reducto.api.jobs.cancel({});
 
 
 
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | null | undefined
-```
-</Accordion>
-</AccordionGroup>
+**Output:** `Record<string, any> \| null \| undefined`
 
 
 ---
@@ -933,17 +920,17 @@ await corsair.reducto.api.jobs.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `string` | Yes | — |
-| `result` | `any` | No | — |
-| `progress` | `number` | No | — |
-| `reason` | `string` | No | — |
-| `error` | `any` | No | — |
-| `type` | `string` | No | — |
-| `source` | `any` | No | — |
-| `num_pages` | `number` | No | — |
-| `total_pages` | `number` | No | — |
-| `duration` | `number` | No | — |
-| `created_at` | `string` | No | — |
-| `bucket` | `any` | No | — |
+| `result` | `any \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `error` | `any \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `num_pages` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `bucket` | `any \| null` | No | — |
 
 
 
@@ -966,7 +953,7 @@ await corsair.reducto.api.jobs.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `exclude_configs` | `boolean` | No | — |
-| `cursor` | `string` | No | — |
+| `cursor` | `string \| null` | No | — |
 | `limit` | `number` | No | — |
 
 
@@ -976,12 +963,12 @@ await corsair.reducto.api.jobs.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `jobs` | `object[]` | Yes | — |
-| `next_cursor` | `string` | No | — |
+| `next_cursor` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="jobs full type">
 
-```ts
+```text
 {
   job_id: string,
   status: string,
@@ -1020,7 +1007,7 @@ await corsair.reducto.api.parse.parse({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `enhance` | `object` | No | — |
 | `retrieval` | `object` | No | — |
 | `formatting` | `object` | No | — |
@@ -1030,7 +1017,7 @@ await corsair.reducto.api.parse.parse({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1040,7 +1027,7 @@ string | string[] | {
 
 <Accordion title="enhance full type">
 
-```ts
+```text
 {
   agentic?: {
     scope: text | table | figure,
@@ -1058,14 +1045,14 @@ string | string[] | {
 
 <Accordion title="retrieval full type">
 
-```ts
+```text
 {
   chunking?: {
     chunk_mode?: variable | section | page | disabled | block | page_sections,
     chunk_size?: number | null,
     chunk_overlap?: number
   },
-  filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+  filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
   embedding_optimized?: boolean
 }
 ```
@@ -1073,25 +1060,25 @@ string | string[] | {
 
 <Accordion title="formatting full type">
 
-```ts
+```text
 {
   add_page_markers?: boolean,
   table_output_format?: html | json | md | jsonbbox | dynamic | csv,
   merge_tables?: boolean,
-  include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+  include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
 }
 ```
 </Accordion>
 
 <Accordion title="spreadsheet full type">
 
-```ts
+```text
 {
   split_large_tables?: {
     enabled?: boolean,
     size?: number
   },
-  include?: cell_colors | formula | dropdowns[],
+  include?: (cell_colors | formula | dropdowns)[],
   clustering?: accurate | fast | disabled,
   exclude?: string[],
   max_cell_count?: number | null
@@ -1101,14 +1088,14 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   ocr_system?: standard | legacy,
   extraction_mode?: ocr | hybrid,
   force_url_result?: boolean,
   force_file_extension?: string | null,
   return_ocr_data?: boolean,
-  return_images?: figure | table | page[],
+  return_images?: (figure | table | page)[],
   embed_pdf_metadata?: boolean,
   extract_document_properties?: boolean,
   embed_pdf_metadata_dpi?: number,
@@ -1138,15 +1125,15 @@ string | string[] | {
 | `duration` | `number` | Yes | — |
 | `usage` | `object` | Yes | — |
 | `result` | `object` | Yes | — |
-| `response_type` | `string` | No | — |
-| `pdf_url` | `string` | No | — |
-| `studio_link` | `string` | No | — |
-| `document_properties` | `object` | No | — |
+| `response_type` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `studio_link` | `string \| null` | No | — |
+| `document_properties` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null
@@ -1156,7 +1143,7 @@ string | string[] | {
 
 <Accordion title="result full type">
 
-```ts
+```text
 {
   type: full,
   chunks: {
@@ -1173,16 +1160,15 @@ string | string[] | {
         page: number,
         original_page?: number
       },
-      confidence?: string,
+      confidence?: string | null,
       granular_confidence?: {
         parse_confidence?: number | null,
         extract_confidence?: number | null
-      },
+      } | null,
       image_url?: string | null,
-      chart_data?: string[],
-      merged_tables?: any[],
-      extra?: {
-      }
+      chart_data?: string[] | null,
+      merged_tables?: any[] | null,
+      extra?: Record<string, any> | null
     }[],
     enriched?: string | null,
     enrichment_success?: boolean
@@ -1198,9 +1184,9 @@ string | string[] | {
         page: number,
         original_page?: number
       },
-      confidence?: number,
-      chunk_index?: number,
-      rotation?: number
+      confidence?: number | null,
+      chunk_index?: number | null,
+      rotation?: number | null
     }[],
     lines?: {
       text: string,
@@ -1212,11 +1198,11 @@ string | string[] | {
         page: number,
         original_page?: number
       },
-      confidence?: number,
-      chunk_index?: number,
-      rotation?: number
+      confidence?: number | null,
+      chunk_index?: number | null,
+      rotation?: number | null
     }[]
-  },
+  } | null,
   custom?: any | null
 } | {
   type: url,
@@ -1228,7 +1214,7 @@ string | string[] | {
 
 <Accordion title="document_properties full type">
 
-```ts
+```text
 {
   title?: string | null,
   author?: string | null,
@@ -1239,7 +1225,7 @@ string | string[] | {
   last_modified_by?: string | null,
   created_at?: string | null,
   modified_at?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1264,7 +1250,7 @@ await corsair.reducto.api.parse.parseAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `enhance` | `object` | No | — |
 | `retrieval` | `object` | No | — |
 | `formatting` | `object` | No | — |
@@ -1276,7 +1262,7 @@ await corsair.reducto.api.parse.parseAsync({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1286,7 +1272,7 @@ string | string[] | {
 
 <Accordion title="enhance full type">
 
-```ts
+```text
 {
   agentic?: {
     scope: text | table | figure,
@@ -1304,14 +1290,14 @@ string | string[] | {
 
 <Accordion title="retrieval full type">
 
-```ts
+```text
 {
   chunking?: {
     chunk_mode?: variable | section | page | disabled | block | page_sections,
     chunk_size?: number | null,
     chunk_overlap?: number
   },
-  filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+  filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
   embedding_optimized?: boolean
 }
 ```
@@ -1319,25 +1305,25 @@ string | string[] | {
 
 <Accordion title="formatting full type">
 
-```ts
+```text
 {
   add_page_markers?: boolean,
   table_output_format?: html | json | md | jsonbbox | dynamic | csv,
   merge_tables?: boolean,
-  include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+  include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
 }
 ```
 </Accordion>
 
 <Accordion title="spreadsheet full type">
 
-```ts
+```text
 {
   split_large_tables?: {
     enabled?: boolean,
     size?: number
   },
-  include?: cell_colors | formula | dropdowns[],
+  include?: (cell_colors | formula | dropdowns)[],
   clustering?: accurate | fast | disabled,
   exclude?: string[],
   max_cell_count?: number | null
@@ -1347,14 +1333,14 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   ocr_system?: standard | legacy,
   extraction_mode?: ocr | hybrid,
   force_url_result?: boolean,
   force_file_extension?: string | null,
   return_ocr_data?: boolean,
-  return_images?: figure | table | page[],
+  return_images?: (figure | table | page)[],
   embed_pdf_metadata?: boolean,
   extract_document_properties?: boolean,
   embed_pdf_metadata_dpi?: number,
@@ -1375,10 +1361,9 @@ string | string[] | {
 
 <Accordion title="async full type">
 
-```ts
+```text
 {
-  metadata?: {
-  } | null,
+  metadata?: Record<string, any> | null,
   priority?: boolean,
   webhook?: {
     mode: direct,
@@ -1425,14 +1410,14 @@ await corsair.reducto.api.pipeline.run({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `pipeline_id` | `string` | Yes | — |
 | `settings` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1442,7 +1427,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   document_password?: string | null
 }
@@ -1463,7 +1448,7 @@ string | string[] | {
 <AccordionGroup>
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null
@@ -1492,7 +1477,7 @@ await corsair.reducto.api.pipeline.runAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `pipeline_id` | `string` | Yes | — |
 | `settings` | `object` | No | — |
 | `async` | `object` | No | — |
@@ -1500,7 +1485,7 @@ await corsair.reducto.api.pipeline.runAsync({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1510,7 +1495,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   document_password?: string | null
 }
@@ -1519,10 +1504,9 @@ string | string[] | {
 
 <Accordion title="async full type">
 
-```ts
+```text
 {
-  metadata?: {
-  } | null,
+  metadata?: Record<string, any> | null,
   priority?: boolean,
   webhook?: {
     mode: direct,
@@ -1569,7 +1553,7 @@ await corsair.reducto.api.split.split({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `parsing` | `object` | No | — |
 | `split_description` | `object[]` | Yes | — |
 | `split_rules` | `string` | No | — |
@@ -1578,7 +1562,7 @@ await corsair.reducto.api.split.split({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1588,7 +1572,7 @@ string | string[] | {
 
 <Accordion title="parsing full type">
 
-```ts
+```text
 {
   enhance?: {
     agentic?: {
@@ -1608,21 +1592,21 @@ string | string[] | {
       chunk_size?: number | null,
       chunk_overlap?: number
     },
-    filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+    filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
     embedding_optimized?: boolean
   },
   formatting?: {
     add_page_markers?: boolean,
     table_output_format?: html | json | md | jsonbbox | dynamic | csv,
     merge_tables?: boolean,
-    include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+    include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
   },
   spreadsheet?: {
     split_large_tables?: {
       enabled?: boolean,
       size?: number
     },
-    include?: cell_colors | formula | dropdowns[],
+    include?: (cell_colors | formula | dropdowns)[],
     clustering?: accurate | fast | disabled,
     exclude?: string[],
     max_cell_count?: number | null
@@ -1633,7 +1617,7 @@ string | string[] | {
     force_url_result?: boolean,
     force_file_extension?: string | null,
     return_ocr_data?: boolean,
-    return_images?: figure | table | page[],
+    return_images?: (figure | table | page)[],
     embed_pdf_metadata?: boolean,
     extract_document_properties?: boolean,
     embed_pdf_metadata_dpi?: number,
@@ -1655,7 +1639,7 @@ string | string[] | {
 
 <Accordion title="split_description full type">
 
-```ts
+```text
 {
   name: string,
   description: string,
@@ -1666,7 +1650,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   table_cutoff?: truncate | preserve,
   allow_page_overlap?: boolean,
@@ -1685,14 +1669,14 @@ string | string[] | {
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `usage` | `object` | Yes | — |
-| `result` | `object` | Yes | — |
-| `job_id` | `string` | No | — |
-| `duration` | `number` | No | — |
+| `result` | `object \| Record<string, any>` | Yes | — |
+| `job_id` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   num_pages: number,
   credits?: number | null
@@ -1702,7 +1686,7 @@ string | string[] | {
 
 <Accordion title="result full type">
 
-```ts
+```text
 {
   splits: {
     name: string,
@@ -1712,8 +1696,7 @@ string | string[] | {
   type: url,
   url: string,
   result_id: string
-} | {
-}
+} | Record<string, any>
 ```
 </Accordion>
 </AccordionGroup>
@@ -1738,7 +1721,7 @@ await corsair.reducto.api.split.splitAsync({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | — |
+| `input` | `string \| string[] \| object` | Yes | — |
 | `parsing` | `object` | No | — |
 | `split_description` | `object[]` | Yes | — |
 | `split_rules` | `string` | No | — |
@@ -1748,7 +1731,7 @@ await corsair.reducto.api.split.splitAsync({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   file_id: string,
   presigned_url?: string | null
@@ -1758,7 +1741,7 @@ string | string[] | {
 
 <Accordion title="parsing full type">
 
-```ts
+```text
 {
   enhance?: {
     agentic?: {
@@ -1778,21 +1761,21 @@ string | string[] | {
       chunk_size?: number | null,
       chunk_overlap?: number
     },
-    filter_blocks?: Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature[],
+    filter_blocks?: (Header | Footer | Title | Section Header | Page Number | List Item | Figure | Table | Key Value | Text | Comment | Signature)[],
     embedding_optimized?: boolean
   },
   formatting?: {
     add_page_markers?: boolean,
     table_output_format?: html | json | md | jsonbbox | dynamic | csv,
     merge_tables?: boolean,
-    include?: change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks[]
+    include?: (change_tracking | highlight | comments | hyperlinks | signatures | ignore_watermarks)[]
   },
   spreadsheet?: {
     split_large_tables?: {
       enabled?: boolean,
       size?: number
     },
-    include?: cell_colors | formula | dropdowns[],
+    include?: (cell_colors | formula | dropdowns)[],
     clustering?: accurate | fast | disabled,
     exclude?: string[],
     max_cell_count?: number | null
@@ -1803,7 +1786,7 @@ string | string[] | {
     force_url_result?: boolean,
     force_file_extension?: string | null,
     return_ocr_data?: boolean,
-    return_images?: figure | table | page[],
+    return_images?: (figure | table | page)[],
     embed_pdf_metadata?: boolean,
     extract_document_properties?: boolean,
     embed_pdf_metadata_dpi?: number,
@@ -1825,7 +1808,7 @@ string | string[] | {
 
 <Accordion title="split_description full type">
 
-```ts
+```text
 {
   name: string,
   description: string,
@@ -1836,7 +1819,7 @@ string | string[] | {
 
 <Accordion title="settings full type">
 
-```ts
+```text
 {
   table_cutoff?: truncate | preserve,
   allow_page_overlap?: boolean,
@@ -1849,10 +1832,9 @@ string | string[] | {
 
 <Accordion title="async full type">
 
-```ts
+```text
 {
-  metadata?: {
-  } | null,
+  metadata?: Record<string, any> | null,
   priority?: boolean,
   webhook?: {
     mode: direct,

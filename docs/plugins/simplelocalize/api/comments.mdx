@@ -1,0 +1,136 @@
+---
+title: "SimpleLocalize API: Comments"
+sidebarTitle: "Comments"
+description: "SimpleLocalize API reference for Comments: 2 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Adds a comment to one translation (key, namespace, language), posted as the personal token's user, who needs write access to the language. Project members can see it in the editor. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.comments.create({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	language: 'de',
+	content: 'Is \'Jetzt bezahlen\' too long for the mobile button?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Namespace of the translation key |
+| `key` | `string` | Yes | Translation key |
+| `language` | `string` | Yes | Language key the comment is for |
+| `content` | `string` | Yes | Comment content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists the comments on one translation (key, namespace and language): author, content and time. Paged with page (from 0) and size. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.comments.list({ key: 'checkout.pay_button', language: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  votes?: number | null,
+  userVote?: number | null,
+  suggestedTranslation?: string | null,
+  suggestedTranslationApprovedAt?: string | null,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    profileImageUrl?: string | null,
+    isAnonymous?: boolean | null,
+    acceptedSuggestions?: number | null
+  } | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  canDelete?: boolean | null,
+  canModify?: boolean | null,
+  canIgnore?: boolean | null,
+  modifiedAt?: string | null,
+  ignoredAt?: string | null,
+  link?: string | null,
+  namespace?: string | null,
+  translationKey?: string | null,
+  languageKey?: string | null,
+  sourceText?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```text
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,289 @@
+---
+title: "Files.com API: Public Keys"
+sidebarTitle: "Public Keys"
+description: "Files.com API reference for Public Keys: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`publicKeys.create`
+
+Create Public Key (POST /api/rest/v1/public_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.publicKeys.create({ title: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `title` | `string` | Yes | Internal reference for key. |
+| `public_key` | `string` | No | Actual contents of SSH key. |
+| `generate_keypair` | `boolean` | No | If true, generate a new SSH key pair. Can not be used with `public_key` |
+| `generate_private_key_password` | `string` | No | Password for the private key. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+| `generate_algorithm` | `string` | No | Type of key to generate. One of rsa, dsa, ecdsa, ed25519. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+| `generate_length` | `number` | No | Length of key to generate. If algorithm is ecdsa, this is the signature size. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Public key ID |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `title` | `string \| null` | No | Public key title |
+| `created_at` | `string \| null` | No | Public key created at date/time |
+| `expires_at` | `string \| null` | No | Public key expiration date/time |
+| `expired` | `boolean \| null` | No | Is this public key expired? |
+| `fingerprint` | `string \| null` | No | Public key fingerprint (MD5) |
+| `fingerprint_sha256` | `string \| null` | No | Public key fingerprint (SHA256) |
+| `status` | `string \| null` | No | Only returned when generating keys. Can be invalid, not_generated, generating, complete |
+| `last_login_at` | `string \| null` | No | Key's most recent login time via SFTP |
+| `generated_private_key` | `string \| null` | No | Available for 60 minutes after key creation, only to the API key or login session that requested generation. |
+| `generated_public_key` | `string \| null` | No | Only returned when generating keys. Public key generated for the user. |
+| `username` | `string \| null` | No | Username of the user this public key is associated with |
+| `user_id` | `number \| null` | No | User ID this public key is associated with |
+
+
+
+---
+
+## delete
+
+`publicKeys.delete`
+
+Delete Public Key (DELETE /api/rest/v1/public_keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.publicKeys.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Public Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`publicKeys.get`
+
+Show Public Key (GET /api/rest/v1/public_keys/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.publicKeys.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Public Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Public key ID |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `title` | `string \| null` | No | Public key title |
+| `created_at` | `string \| null` | No | Public key created at date/time |
+| `expires_at` | `string \| null` | No | Public key expiration date/time |
+| `expired` | `boolean \| null` | No | Is this public key expired? |
+| `fingerprint` | `string \| null` | No | Public key fingerprint (MD5) |
+| `fingerprint_sha256` | `string \| null` | No | Public key fingerprint (SHA256) |
+| `status` | `string \| null` | No | Only returned when generating keys. Can be invalid, not_generated, generating, complete |
+| `last_login_at` | `string \| null` | No | Key's most recent login time via SFTP |
+| `generated_private_key` | `string \| null` | No | Available for 60 minutes after key creation, only to the API key or login session that requested generation. |
+| `generated_public_key` | `string \| null` | No | Only returned when generating keys. Public key generated for the user. |
+| `username` | `string \| null` | No | Username of the user this public key is associated with |
+| `user_id` | `number \| null` | No | User ID this public key is associated with |
+
+
+
+---
+
+## list
+
+`publicKeys.list`
+
+List Public Keys (GET /api/rest/v1/public_keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.publicKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `user_id`, `title` or `created_at`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `created_at` and `workspace_id`. Valid field combinations are `[ workspace_id, created_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `created_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  expired?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_sha256?: string | null,
+  status?: string | null,
+  last_login_at?: string | null,
+  generated_private_key?: string | null,
+  generated_public_key?: string | null,
+  username?: string | null,
+  user_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`publicKeys.update`
+
+Update Public Key (PATCH /api/rest/v1/public_keys/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.publicKeys.update({ id: 1, title: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Public Key ID. |
+| `title` | `string` | Yes | Internal reference for key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Public key ID |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `title` | `string \| null` | No | Public key title |
+| `created_at` | `string \| null` | No | Public key created at date/time |
+| `expires_at` | `string \| null` | No | Public key expiration date/time |
+| `expired` | `boolean \| null` | No | Is this public key expired? |
+| `fingerprint` | `string \| null` | No | Public key fingerprint (MD5) |
+| `fingerprint_sha256` | `string \| null` | No | Public key fingerprint (SHA256) |
+| `status` | `string \| null` | No | Only returned when generating keys. Can be invalid, not_generated, generating, complete |
+| `last_login_at` | `string \| null` | No | Key's most recent login time via SFTP |
+| `generated_private_key` | `string \| null` | No | Available for 60 minutes after key creation, only to the API key or login session that requested generation. |
+| `generated_public_key` | `string \| null` | No | Only returned when generating keys. Public key generated for the user. |
+| `username` | `string \| null` | No | Username of the user this public key is associated with |
+| `user_id` | `number \| null` | No | User ID this public key is associated with |
+
+
+
+---
+

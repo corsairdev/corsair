@@ -12,13 +12,22 @@ export const postFields = /* groq */ `
 
 export const allPostsQuery = defineQuery(/* groq */ `
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
-    ${postFields}
+    ${postFields},
+    "updatedAt": _updatedAt
   }
 `);
 
 export const postBySlugQuery = defineQuery(/* groq */ `
   *[_type == "post" && slug.current == $slug][0] {
-    ${postFields}
+    ${postFields},
+    "updatedAt": _updatedAt,
+    metaTitle,
+    metaDescription,
+    targetKeywords,
+    coverImage,
+    socialShareImage,
+    faqs[]{ _key, question, answer },
+    jsonLd
   }
 `);
 

@@ -1,0 +1,1476 @@
+---
+title: "Microsoft Advertising API: Ad Groups"
+sidebarTitle: "Ad Groups"
+description: "Microsoft Advertising API reference for Ad Groups: 5 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`adGroups.add`
+
+Adds new ad groups to a specified campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.adGroups.add({
+	CampaignId: '804003141',
+	AdGroups: [{
+		Name: 'Waterproof trail shoes',
+		CpcBid: { Amount: 1.25 },
+		Status: 'Paused',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign to add the ad groups to. |
+| `AdGroups` | `object[] \| null` | No | An array of AdGroup objects to add to the specified campaign. You can add a maximum of 1,000 ad groups in a single call. Each campaign can have up to 20,000 ad groups. |
+| `ReturnInheritedBidStrategyTypes` | `boolean \| null` | No | Reserved for future use. |
+
+<AccordionGroup>
+<Accordion title="AdGroups full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    StartDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    EndDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    Language?: string | null,
+    Status?: Active | Paused | Expired | Deleted | null,
+    PrivacyStatus?: Unknown | Active | TargetingTooNarrow | Pending | null,
+    CpcBid?: {
+      Amount?: number | null
+    } | null,
+    Network?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | InHousePromotion | null,
+    AdRotation?: {
+      Type?: OptimizeForClicks | RotateAdsEvenly | null,
+      StartDate?: string | null,
+      EndDate?: string | null
+    } | null,
+    AudienceAdsBidAdjustment?: number | null,
+    TrackingUrlTemplate?: string | null,
+    FinalUrlSuffix?: string | null,
+    UrlCustomParameters?: {
+      Parameters?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null,
+    BiddingScheme?: {
+      Type?: CommissionBiddingScheme | null,
+      CommissionRate?: number | null
+    } | {
+      Type?: CostPerSale | CostPerSaleBiddingScheme | null,
+      TargetCostPerSale?: number | null
+    } | {
+      Type?: EnhancedCpc | EnhancedCpcBiddingScheme | null
+    } | {
+      Type?: InheritFromParent | InheritFromParentBiddingScheme | null,
+      InheritedBidStrategyType?: string | null
+    } | {
+      Type?: ManualCpaBiddingScheme | null,
+      ManualCpi?: number | null
+    } | {
+      Type?: ManualCpc | ManualCpcBiddingScheme | null,
+      ManualCpc?: number | null
+    } | {
+      Type?: ManualCpm | ManualCpmBiddingScheme | null,
+      MaxCpm?: number | null
+    } | {
+      Type?: ManualCpv | ManualCpvBiddingScheme | null
+    } | {
+      Type?: MaxClicks | MaxClicksBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversionValueBiddingScheme | null,
+      TargetRoas?: number | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversions | MaxConversionsBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: MaxRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: PercentCpcBiddingScheme | null,
+      MaxPercentCpc?: number | null
+    } | {
+      Type?: TargetCpa | TargetCpaBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: TargetImpressionShareBiddingScheme | null,
+      TargetImpressionShare?: number | null,
+      TargetAdPosition?: string | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: TargetCpm | null
+    } | {
+      Type?: TargetRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetRoas?: number | null
+    } | null,
+    Settings?: (
+      {
+        Type?: AISearchSetting | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        SearchTermMatchingOptOut?: boolean | null,
+        AISearchEnabled?: boolean | null,
+        PageFeedIds?: string[] | null
+      } | {
+        Type?: AppSetting | null,
+        AppStore?: string | null,
+        AppId?: string | null
+      } | {
+        Type?: BaseDomainSetting | null,
+        BaseDomain?: string | null
+      } | {
+        Type?: BrandExclusionSetting | null,
+        ProductAdsOptOut?: boolean | null
+      } | {
+        Type?: CallToActionSetting | null,
+        AutomatedCallToActionOptOut?: boolean | null,
+        CallToActionOptOut?: boolean | null
+      } | {
+        Type?: CampaignFrequencyCapSetting | null,
+        TimeGranularity?: HOUR | DAY | WEEK | null,
+        CapValue?: number | null
+      } | {
+        Type?: CampaignPageFeedSetting | null,
+        PageFeedIds?: string[] | null
+      } | {
+        Type?: CoOpSetting | null,
+        BidOption?: BidValue | BidBoost | null,
+        BidBoostValue?: number | null,
+        BidMaxValue?: number | null
+      } | {
+        Type?: DisclaimerSetting | null,
+        DisclaimerAdsEnabled?: boolean | null
+      } | {
+        Type?: DynamicFeedSetting | null,
+        FeedId?: string | null
+      } | {
+        Type?: DynamicSearchAdsSetting | null,
+        DomainName?: string | null,
+        Language?: string | null,
+        Source?: All | SystemIndex | AdvertiserSuppliedUrls | null,
+        PageFeedIds?: string[] | null,
+        DynamicDescriptionEnabled?: boolean | null
+      } | {
+        Type?: HotelSetting | null,
+        HotelAdGroupType?: string | null
+      } | {
+        Type?: ImpressionTrackingSetting | null,
+        ImpressionTrackingUrl?: string | null
+      } | {
+        Type?: NetworkDistributionSetting | null,
+        NetworkOption?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | InHousePromotion | null
+      } | {
+        Type?: NewCustomerAcquisitionGoalSetting | null,
+        NewCustomerAcquisitionGoalId?: string | null,
+        NewCustomerAcquisitionBidOnlyMode?: boolean | null,
+        AdditionalConversionValue?: number | null
+      } | {
+        Type?: PerformanceMaxSetting | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        PageFeedIds?: string[] | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        CostPerSaleOptOut?: boolean | null
+      } | {
+        Type?: ReachOptimizationGoalSetting | null,
+        OptimizationGoal?: Unspecified | MaxImpressions | MaxUniqueReach | null
+      } | {
+        Type?: ResponsiveSearchAdsSetting | null,
+        AutoGeneratedAssetsEnabled?: boolean | null
+      } | {
+        Type?: ShoppingSetting | null,
+        Priority?: number | null,
+        SalesCountryCode?: string | null,
+        StoreId?: string | null,
+        LocalInventoryAdsEnabled?: boolean | null,
+        ShoppableAdsEnabled?: boolean | null,
+        FeedLabel?: string | null
+      } | {
+        Type?: TargetSetting | null,
+        Details?: (
+          {
+            CriterionTypeGroup?: Unknown | Gender | Age | Audience | CompanyName | JobFunction | Industry | IncomeRange | JobSeniority | CustomLinkedIn | null,
+            TargetAndBid?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        Type?: ThirdPartyMeasurementSetting | null,
+        Details?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          }[] | null
+        )[] | null
+      } | {
+        Type?: UnifiedAutomationSetting | null,
+        ChannelOptimizationOptOut?: boolean | null,
+        AudienceOptimizationOptOut?: boolean | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        SearchTermMatchingOptOut?: boolean | null
+      } | {
+        Type?: VanityPharmaSetting | null,
+        DisplayUrlMode?: ManufacturerWebsiteUrl | WebsiteDescription | null,
+        WebsiteDescription?: Unspecified | PrescriptionTreatmentWebsite_En | PrescriptionTreatmentWebsite_Es | PrescriptionDeviceWebsite_En | PrescriptionDeviceWebsite_Es | MedicalDeviceWebsite_En | MedicalDeviceWebsite_Es | PreventativeTreatmentWebsite_En | PreventativeTreatmentWebsite_Es | PrescriptionContraceptionWebsite_En | PrescriptionContraceptionWebsite_Es | PrescriptionVaccineWebsite_En | PrescriptionVaccineWebsite_Es | null
+      } | {
+        Type?: VerifiedTrackingSetting | null,
+        Details?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          }[] | null
+        )[] | null
+      } | null
+    )[] | null,
+    AdScheduleUseSearcherTimeZone?: boolean | null,
+    AdGroupType?: string | null,
+    CpvBid?: {
+      Amount?: number | null
+    } | null,
+    CpmBid?: {
+      Amount?: number | null
+    } | null,
+    McpaBid?: {
+      Amount?: number | null
+    } | null,
+    MultimediaAdsBidAdjustment?: number | null,
+    CommissionRate?: {
+      Type?: RateBid | null,
+      RateAmount?: {
+        Amount?: number | null
+      } | null
+    } | null,
+    PercentCpcBid?: {
+      Type?: RateBid | null,
+      RateAmount?: {
+        Amount?: number | null
+      } | null
+    } | null,
+    UseOptimizedTargeting?: boolean | null,
+    UsePredictiveTargeting?: boolean | null,
+    FrequencyCapSettings?: (
+      {
+        TimeGranularity?: HOUR | DAY | WEEK | null,
+        CapValue?: number | null
+      } | null
+    )[] | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AdGroupIds` | `(string \| null)[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+| `InheritedBidStrategyTypes` | `string[] \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`adGroups.deleteMany`
+
+Deletes one or more ad groups from the specified campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.adGroups.deleteMany({
+	CampaignId: '804003141',
+	AdGroupIds: ['1351079986'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The campaign that contains the ad groups to delete. |
+| `AdGroupIds` | `string[] \| null` | No | A maximum of 1,000 identifiers of the ad groups to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByCampaignId
+
+`adGroups.listByCampaignId`
+
+Gets the ad groups within the specified campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adGroups.listByCampaignId({ CampaignId: '804003141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that contains the ad groups to get. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned ad group. The additional field values enable you to get the latest features using the current version of Campaign Management API, and in the next version the corresponding elements will be included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AdGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AdGroups full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    Name?: string | null | null,
+    StartDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    Language?: string | null | null,
+    Status?: string | null | null,
+    PrivacyStatus?: string | null | null,
+    CpcBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    Network?: string | null | null,
+    AdRotation?: {
+      Type?: string | null | null,
+      StartDate?: string | null | null,
+      EndDate?: string | null | null
+    } | null | null,
+    AudienceAdsBidAdjustment?: number | null | null,
+    TrackingUrlTemplate?: string | null | null,
+    FinalUrlSuffix?: string | null | null,
+    UrlCustomParameters?: {
+      Parameters?: (
+        {
+          Key?: string | null | null,
+          Value?: string | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    BiddingScheme?: {
+      Type?: string | null | null,
+      CommissionRate?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetCostPerSale?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      InheritedBidStrategyType?: string | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpi?: number | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpm?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      TargetRoas?: number | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxPercentCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetImpressionShare?: number | null | null,
+      TargetAdPosition?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetRoas?: number | null | null
+    } | null | null,
+    Settings?: (
+      {
+        Type?: string | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        SearchTermMatchingOptOut?: boolean | null | null,
+        AISearchEnabled?: boolean | null | null,
+        PageFeedIds?: string[] | null | null
+      } | {
+        Type?: string | null | null,
+        AppStore?: string | null | null,
+        AppId?: string | null | null
+      } | {
+        Type?: string | null | null,
+        BaseDomain?: string | null | null
+      } | {
+        Type?: string | null | null,
+        ProductAdsOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        AutomatedCallToActionOptOut?: boolean | null | null,
+        CallToActionOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        TimeGranularity?: string | null | null,
+        CapValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        PageFeedIds?: string[] | null | null
+      } | {
+        Type?: string | null | null,
+        BidOption?: string | null | null,
+        BidBoostValue?: number | null | null,
+        BidMaxValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        DisclaimerAdsEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        FeedId?: string | null | null
+      } | {
+        Type?: string | null | null,
+        DomainName?: string | null | null,
+        Language?: string | null | null,
+        Source?: string | null | null,
+        PageFeedIds?: string[] | null | null,
+        DynamicDescriptionEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        HotelAdGroupType?: string | null | null
+      } | {
+        Type?: string | null | null,
+        ImpressionTrackingUrl?: string | null | null
+      } | {
+        Type?: string | null | null,
+        NetworkOption?: string | null | null
+      } | {
+        Type?: string | null | null,
+        NewCustomerAcquisitionGoalId?: string | null | null,
+        NewCustomerAcquisitionBidOnlyMode?: boolean | null | null,
+        AdditionalConversionValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        PageFeedIds?: string[] | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        CostPerSaleOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        OptimizationGoal?: string | null | null
+      } | {
+        Type?: string | null | null,
+        AutoGeneratedAssetsEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        Priority?: number | null | null,
+        SalesCountryCode?: string | null | null,
+        StoreId?: string | null | null,
+        LocalInventoryAdsEnabled?: boolean | null | null,
+        ShoppableAdsEnabled?: boolean | null | null,
+        FeedLabel?: string | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            CriterionTypeGroup?: string | null | null,
+            TargetAndBid?: boolean | null | null
+          } | null
+        )[] | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            Key?: string | null | null,
+            Value?: string | null | null
+          }[] | null
+        )[] | null | null
+      } | {
+        Type?: string | null | null,
+        ChannelOptimizationOptOut?: boolean | null | null,
+        AudienceOptimizationOptOut?: boolean | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        SearchTermMatchingOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        DisplayUrlMode?: string | null | null,
+        WebsiteDescription?: string | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            Key?: string | null | null,
+            Value?: string | null | null
+          }[] | null
+        )[] | null | null
+      } | null
+    )[] | null | null,
+    AdScheduleUseSearcherTimeZone?: boolean | null | null,
+    AdGroupType?: string | null | null,
+    CpvBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    CpmBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    McpaBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    MultimediaAdsBidAdjustment?: number | null | null,
+    CommissionRate?: {
+      Type?: string | null | null,
+      RateAmount?: {
+        Amount?: number | null | null
+      } | null | null
+    } | null | null,
+    PercentCpcBid?: {
+      Type?: string | null | null,
+      RateAmount?: {
+        Amount?: number | null | null
+      } | null | null
+    } | null | null,
+    UseOptimizedTargeting?: boolean | null | null,
+    UsePredictiveTargeting?: boolean | null | null,
+    FrequencyCapSettings?: (
+      {
+        TimeGranularity?: string | null | null,
+        CapValue?: number | null | null
+      } | null
+    )[] | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`adGroups.listByIds`
+
+Gets the specified ad groups within the specified campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adGroups.listByIds({
+	CampaignId: '804003141',
+	AdGroupIds: ['1351079986'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that contains the ad groups to get. |
+| `AdGroupIds` | `string[] \| null` | No | A maximum of 1,000 identifiers of the ad groups to get. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned ad group. The additional field values enable you to get the latest features using the current version of Campaign Management API, and in the next version the corresponding elements will be included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AdGroups` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AdGroups full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    Name?: string | null | null,
+    StartDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Year?: number | null | null,
+      Month?: number | null | null,
+      Day?: number | null | null
+    } | null | null,
+    Language?: string | null | null,
+    Status?: string | null | null,
+    PrivacyStatus?: string | null | null,
+    CpcBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    Network?: string | null | null,
+    AdRotation?: {
+      Type?: string | null | null,
+      StartDate?: string | null | null,
+      EndDate?: string | null | null
+    } | null | null,
+    AudienceAdsBidAdjustment?: number | null | null,
+    TrackingUrlTemplate?: string | null | null,
+    FinalUrlSuffix?: string | null | null,
+    UrlCustomParameters?: {
+      Parameters?: (
+        {
+          Key?: string | null | null,
+          Value?: string | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    BiddingScheme?: {
+      Type?: string | null | null,
+      CommissionRate?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetCostPerSale?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      InheritedBidStrategyType?: string | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpi?: number | null | null
+    } | {
+      Type?: string | null | null,
+      ManualCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpm?: number | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      TargetRoas?: number | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null,
+      MaxPercentCpc?: number | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetCpa?: number | null | null
+    } | {
+      Type?: string | null | null,
+      TargetImpressionShare?: number | null | null,
+      TargetAdPosition?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null
+    } | {
+      Type?: string | null | null
+    } | {
+      Type?: string | null | null,
+      MaxCpc?: {
+        Amount?: number | null | null
+      } | null | null,
+      TargetRoas?: number | null | null
+    } | null | null,
+    Settings?: (
+      {
+        Type?: string | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        SearchTermMatchingOptOut?: boolean | null | null,
+        AISearchEnabled?: boolean | null | null,
+        PageFeedIds?: string[] | null | null
+      } | {
+        Type?: string | null | null,
+        AppStore?: string | null | null,
+        AppId?: string | null | null
+      } | {
+        Type?: string | null | null,
+        BaseDomain?: string | null | null
+      } | {
+        Type?: string | null | null,
+        ProductAdsOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        AutomatedCallToActionOptOut?: boolean | null | null,
+        CallToActionOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        TimeGranularity?: string | null | null,
+        CapValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        PageFeedIds?: string[] | null | null
+      } | {
+        Type?: string | null | null,
+        BidOption?: string | null | null,
+        BidBoostValue?: number | null | null,
+        BidMaxValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        DisclaimerAdsEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        FeedId?: string | null | null
+      } | {
+        Type?: string | null | null,
+        DomainName?: string | null | null,
+        Language?: string | null | null,
+        Source?: string | null | null,
+        PageFeedIds?: string[] | null | null,
+        DynamicDescriptionEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        HotelAdGroupType?: string | null | null
+      } | {
+        Type?: string | null | null,
+        ImpressionTrackingUrl?: string | null | null
+      } | {
+        Type?: string | null | null,
+        NetworkOption?: string | null | null
+      } | {
+        Type?: string | null | null,
+        NewCustomerAcquisitionGoalId?: string | null | null,
+        NewCustomerAcquisitionBidOnlyMode?: boolean | null | null,
+        AdditionalConversionValue?: number | null | null
+      } | {
+        Type?: string | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        PageFeedIds?: string[] | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        CostPerSaleOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        OptimizationGoal?: string | null | null
+      } | {
+        Type?: string | null | null,
+        AutoGeneratedAssetsEnabled?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        Priority?: number | null | null,
+        SalesCountryCode?: string | null | null,
+        StoreId?: string | null | null,
+        LocalInventoryAdsEnabled?: boolean | null | null,
+        ShoppableAdsEnabled?: boolean | null | null,
+        FeedLabel?: string | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            CriterionTypeGroup?: string | null | null,
+            TargetAndBid?: boolean | null | null
+          } | null
+        )[] | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            Key?: string | null | null,
+            Value?: string | null | null
+          }[] | null
+        )[] | null | null
+      } | {
+        Type?: string | null | null,
+        ChannelOptimizationOptOut?: boolean | null | null,
+        AudienceOptimizationOptOut?: boolean | null | null,
+        FinalUrlExpansionOptOut?: boolean | null | null,
+        AutoGeneratedTextOptOut?: boolean | null | null,
+        AutoGeneratedImageOptOut?: boolean | null | null,
+        SearchTermMatchingOptOut?: boolean | null | null
+      } | {
+        Type?: string | null | null,
+        DisplayUrlMode?: string | null | null,
+        WebsiteDescription?: string | null | null
+      } | {
+        Type?: string | null | null,
+        Details?: (
+          {
+            Key?: string | null | null,
+            Value?: string | null | null
+          }[] | null
+        )[] | null | null
+      } | null
+    )[] | null | null,
+    AdScheduleUseSearcherTimeZone?: boolean | null | null,
+    AdGroupType?: string | null | null,
+    CpvBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    CpmBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    McpaBid?: {
+      Amount?: number | null | null
+    } | null | null,
+    MultimediaAdsBidAdjustment?: number | null | null,
+    CommissionRate?: {
+      Type?: string | null | null,
+      RateAmount?: {
+        Amount?: number | null | null
+      } | null | null
+    } | null | null,
+    PercentCpcBid?: {
+      Type?: string | null | null,
+      RateAmount?: {
+        Amount?: number | null | null
+      } | null | null
+    } | null | null,
+    UseOptimizedTargeting?: boolean | null | null,
+    UsePredictiveTargeting?: boolean | null | null,
+    FrequencyCapSettings?: (
+      {
+        TimeGranularity?: string | null | null,
+        CapValue?: number | null | null
+      } | null
+    )[] | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`adGroups.update`
+
+Updates the specified ad groups in a campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.adGroups.update({
+	CampaignId: '804003141',
+	AdGroups: [{
+		Id: '1351079986',
+		CpcBid: { Amount: 1.4 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the ad groups to update. |
+| `AdGroups` | `object[] \| null` | No | An array that can contain a maximum of 1,000 AdGroup objects to update. |
+| `UpdateAudienceAdsBidAdjustment` | `boolean \| null` | No | Determines whether or not the service should use the *AudienceAdsBidAdjustment* element of each specified AdGroup during update. |
+| `ReturnInheritedBidStrategyTypes` | `boolean \| null` | No | Reserved for future use. |
+
+<AccordionGroup>
+<Accordion title="AdGroups full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    StartDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    EndDate?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    Language?: string | null,
+    Status?: Active | Paused | Expired | Deleted | null,
+    PrivacyStatus?: Unknown | Active | TargetingTooNarrow | Pending | null,
+    CpcBid?: {
+      Amount?: number | null
+    } | null,
+    Network?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | InHousePromotion | null,
+    AdRotation?: {
+      Type?: OptimizeForClicks | RotateAdsEvenly | null,
+      StartDate?: string | null,
+      EndDate?: string | null
+    } | null,
+    AudienceAdsBidAdjustment?: number | null,
+    TrackingUrlTemplate?: string | null,
+    FinalUrlSuffix?: string | null,
+    UrlCustomParameters?: {
+      Parameters?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null,
+    BiddingScheme?: {
+      Type?: CommissionBiddingScheme | null,
+      CommissionRate?: number | null
+    } | {
+      Type?: CostPerSale | CostPerSaleBiddingScheme | null,
+      TargetCostPerSale?: number | null
+    } | {
+      Type?: EnhancedCpc | EnhancedCpcBiddingScheme | null
+    } | {
+      Type?: InheritFromParent | InheritFromParentBiddingScheme | null,
+      InheritedBidStrategyType?: string | null
+    } | {
+      Type?: ManualCpaBiddingScheme | null,
+      ManualCpi?: number | null
+    } | {
+      Type?: ManualCpc | ManualCpcBiddingScheme | null,
+      ManualCpc?: number | null
+    } | {
+      Type?: ManualCpm | ManualCpmBiddingScheme | null,
+      MaxCpm?: number | null
+    } | {
+      Type?: ManualCpv | ManualCpvBiddingScheme | null
+    } | {
+      Type?: MaxClicks | MaxClicksBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversionValueBiddingScheme | null,
+      TargetRoas?: number | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: MaxConversions | MaxConversionsBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: MaxRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: PercentCpcBiddingScheme | null,
+      MaxPercentCpc?: number | null
+    } | {
+      Type?: TargetCpa | TargetCpaBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetCpa?: number | null
+    } | {
+      Type?: TargetImpressionShareBiddingScheme | null,
+      TargetImpressionShare?: number | null,
+      TargetAdPosition?: string | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null
+    } | {
+      Type?: TargetCpm | null
+    } | {
+      Type?: TargetRoasBiddingScheme | null,
+      MaxCpc?: {
+        Amount?: number | null
+      } | null,
+      TargetRoas?: number | null
+    } | null,
+    Settings?: (
+      {
+        Type?: AISearchSetting | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        SearchTermMatchingOptOut?: boolean | null,
+        AISearchEnabled?: boolean | null,
+        PageFeedIds?: string[] | null
+      } | {
+        Type?: AppSetting | null,
+        AppStore?: string | null,
+        AppId?: string | null
+      } | {
+        Type?: BaseDomainSetting | null,
+        BaseDomain?: string | null
+      } | {
+        Type?: BrandExclusionSetting | null,
+        ProductAdsOptOut?: boolean | null
+      } | {
+        Type?: CallToActionSetting | null,
+        AutomatedCallToActionOptOut?: boolean | null,
+        CallToActionOptOut?: boolean | null
+      } | {
+        Type?: CampaignFrequencyCapSetting | null,
+        TimeGranularity?: HOUR | DAY | WEEK | null,
+        CapValue?: number | null
+      } | {
+        Type?: CampaignPageFeedSetting | null,
+        PageFeedIds?: string[] | null
+      } | {
+        Type?: CoOpSetting | null,
+        BidOption?: BidValue | BidBoost | null,
+        BidBoostValue?: number | null,
+        BidMaxValue?: number | null
+      } | {
+        Type?: DisclaimerSetting | null,
+        DisclaimerAdsEnabled?: boolean | null
+      } | {
+        Type?: DynamicFeedSetting | null,
+        FeedId?: string | null
+      } | {
+        Type?: DynamicSearchAdsSetting | null,
+        DomainName?: string | null,
+        Language?: string | null,
+        Source?: All | SystemIndex | AdvertiserSuppliedUrls | null,
+        PageFeedIds?: string[] | null,
+        DynamicDescriptionEnabled?: boolean | null
+      } | {
+        Type?: HotelSetting | null,
+        HotelAdGroupType?: string | null
+      } | {
+        Type?: ImpressionTrackingSetting | null,
+        ImpressionTrackingUrl?: string | null
+      } | {
+        Type?: NetworkDistributionSetting | null,
+        NetworkOption?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | InHousePromotion | null
+      } | {
+        Type?: NewCustomerAcquisitionGoalSetting | null,
+        NewCustomerAcquisitionGoalId?: string | null,
+        NewCustomerAcquisitionBidOnlyMode?: boolean | null,
+        AdditionalConversionValue?: number | null
+      } | {
+        Type?: PerformanceMaxSetting | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        PageFeedIds?: string[] | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        CostPerSaleOptOut?: boolean | null
+      } | {
+        Type?: ReachOptimizationGoalSetting | null,
+        OptimizationGoal?: Unspecified | MaxImpressions | MaxUniqueReach | null
+      } | {
+        Type?: ResponsiveSearchAdsSetting | null,
+        AutoGeneratedAssetsEnabled?: boolean | null
+      } | {
+        Type?: ShoppingSetting | null,
+        Priority?: number | null,
+        SalesCountryCode?: string | null,
+        StoreId?: string | null,
+        LocalInventoryAdsEnabled?: boolean | null,
+        ShoppableAdsEnabled?: boolean | null,
+        FeedLabel?: string | null
+      } | {
+        Type?: TargetSetting | null,
+        Details?: (
+          {
+            CriterionTypeGroup?: Unknown | Gender | Age | Audience | CompanyName | JobFunction | Industry | IncomeRange | JobSeniority | CustomLinkedIn | null,
+            TargetAndBid?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        Type?: ThirdPartyMeasurementSetting | null,
+        Details?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          }[] | null
+        )[] | null
+      } | {
+        Type?: UnifiedAutomationSetting | null,
+        ChannelOptimizationOptOut?: boolean | null,
+        AudienceOptimizationOptOut?: boolean | null,
+        FinalUrlExpansionOptOut?: boolean | null,
+        AutoGeneratedTextOptOut?: boolean | null,
+        AutoGeneratedImageOptOut?: boolean | null,
+        SearchTermMatchingOptOut?: boolean | null
+      } | {
+        Type?: VanityPharmaSetting | null,
+        DisplayUrlMode?: ManufacturerWebsiteUrl | WebsiteDescription | null,
+        WebsiteDescription?: Unspecified | PrescriptionTreatmentWebsite_En | PrescriptionTreatmentWebsite_Es | PrescriptionDeviceWebsite_En | PrescriptionDeviceWebsite_Es | MedicalDeviceWebsite_En | MedicalDeviceWebsite_Es | PreventativeTreatmentWebsite_En | PreventativeTreatmentWebsite_Es | PrescriptionContraceptionWebsite_En | PrescriptionContraceptionWebsite_Es | PrescriptionVaccineWebsite_En | PrescriptionVaccineWebsite_Es | null
+      } | {
+        Type?: VerifiedTrackingSetting | null,
+        Details?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          }[] | null
+        )[] | null
+      } | null
+    )[] | null,
+    AdScheduleUseSearcherTimeZone?: boolean | null,
+    AdGroupType?: string | null,
+    CpvBid?: {
+      Amount?: number | null
+    } | null,
+    CpmBid?: {
+      Amount?: number | null
+    } | null,
+    McpaBid?: {
+      Amount?: number | null
+    } | null,
+    MultimediaAdsBidAdjustment?: number | null,
+    CommissionRate?: {
+      Type?: RateBid | null,
+      RateAmount?: {
+        Amount?: number | null
+      } | null
+    } | null,
+    PercentCpcBid?: {
+      Type?: RateBid | null,
+      RateAmount?: {
+        Amount?: number | null
+      } | null
+    } | null,
+    UseOptimizedTargeting?: boolean | null,
+    UsePredictiveTargeting?: boolean | null,
+    FrequencyCapSettings?: (
+      {
+        TimeGranularity?: HOUR | DAY | WEEK | null,
+        CapValue?: number | null
+      } | null
+    )[] | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+| `InheritedBidStrategyTypes` | `string[] \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,753 @@
+---
+title: "Mercury API: Accounts"
+sidebarTitle: "Accounts"
+description: "Mercury API reference for Accounts: 5 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTransaction
+
+`accounts.getTransaction`
+
+Get transaction by ID. Mercury GET /api/v1/account/&#123;accountId&#125;/transaction/&#123;transactionId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.getTransaction({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304', transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID for a Mercury account. |
+| `transactionId` | `string` | Yes | ID for this transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | ID for a Mercury account. |
+| `accountingStatus` | `object \| null` | No | A transaction's accounting review and sync status, for the accounting integration connected to the organization (e.g. QuickBooks, Xero, NetSuite). |
+| `amount` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bankDescription` | `string \| null \| null` | No | — |
+| `cardId` | `string \| null \| null` | No | Id of the card behind this transaction, present on card payments and refunds (debit or credit); null otherwise, including for card-related fee transactions. Fetch the card's details (kind, cardholder, last four, etc.) via the Cards API (`GET /cards/{cardId}`). Supersedes the kind-specific `details.creditCardInfo.id` / `details.debitCardInfo.id`. |
+| `categoryData` | `object \| null` | No | Represents an expense category for transaction classification. |
+| `checkNumber` | `string \| null \| null` | No | Present for check deposits and mailed checks; Nothing otherwise. |
+| `compliantWithReceiptPolicy` | `boolean \| null` | No | — |
+| `counterpartyId` | `string \| null` | No | ID for a Mercury account. |
+| `counterpartyName` | `string \| null` | No | — |
+| `counterpartyNickname` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creditAccountPeriodId` | `string \| null \| null` | No | ID for the credit statement period |
+| `currencyExchangeInfo` | `object \| null` | No | — |
+| `dashboardLink` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+| `estimatedDeliveryDate` | `string \| null` | No | — |
+| `externalMemo` | `string \| null \| null` | No | — |
+| `failedAt` | `string \| null \| null` | No | — |
+| `feeId` | `string \| null \| null` | No | ID for this transaction |
+| `generalLedgerCodeName` | `string \| null \| null` | No | Deprecated: use transactionGlAllocations instead. This field does not reflect GL codes assigned via Mercury auto-categorization rules. Preserved for backwards compatibility. |
+| `glAllocations` | `object[] \| null` | No | GL code allocations assigned to this transaction via a connected accounting software integration (e.g. QuickBooks, Xero, NetSuite). Each allocation has a GL code name and the amount allocated to it; amounts sum to the transaction total when the transaction is fully categorized. Empty if no GL codes have been assigned. Distinct from Mercury custom categories (see transactionCategoryData). |
+| `hasGeneratedReceipt` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | ID for this transaction |
+| `kind` | `string \| null` | No | — |
+| `merchant` | `object \| null` | No | Merchant information for card transactions |
+| `mercuryCategory` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `postedAt` | `string \| null \| null` | No | — |
+| `reasonForFailure` | `string \| null \| null` | No | — |
+| `relatedTransactions` | `object[] \| null` | No | — |
+| `requestId` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trackingNumber` | `string \| null \| null` | No | Present for transactions that have tracking numbers (e.g., RTP, ACH, wires); Nothing otherwise. |
+
+<AccordionGroup>
+<Accordion title="accountingStatus full type">
+
+```text
+{
+  erroredAt?: string | null | null,
+  excludedAt?: string | null | null,
+  reviewedAt?: string | null | null,
+  status?: string | null,
+  syncStartedAt?: string | null | null,
+  syncedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentType?: string | null,
+  fileName?: string | null,
+  id?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categoryData full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  visibleForCardSpend?: boolean | null,
+  visibleForOther?: boolean | null,
+  visibleForReimbursements?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="currencyExchangeInfo full type">
+
+```text
+{
+  convertedFromAmount?: number | null,
+  convertedFromCurrency?: string | null,
+  convertedToAmount?: number | null,
+  convertedToCurrency?: string | null,
+  exchangeRate?: number | null,
+  feeAmount?: number | null,
+  feePercentage?: number | null,
+  feeTransactionId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    postalCode?: string | null,
+    state?: string | null | null
+  } | null | null,
+  creditCardInfo?: {
+    email?: string | null | null,
+    id?: string | null,
+    paymentMethod?: string | null
+  } | null | null,
+  debitCardInfo?: {
+    id?: string | null
+  } | null | null,
+  domesticWireRoutingInfo?: {
+    accountNumber?: string | null,
+    address?: {
+      address1?: string | null,
+      address2?: string | null | null,
+      city?: string | null,
+      country?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null | null,
+    bankName?: string | null | null,
+    routingNumber?: string | null
+  } | null | null,
+  electronicRoutingInfo?: {
+    accountNumber?: string | null,
+    address?: {
+      address1?: string | null,
+      address2?: string | null | null,
+      city?: string | null,
+      country?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null | null,
+    bankName?: string | null | null,
+    electronicAccountType?: string | null,
+    routingNumber?: string | null
+  } | null | null,
+  internationalWireRoutingInfo?: {
+    address?: {
+      address1?: string | null,
+      address2?: string | null | null,
+      city?: string | null,
+      country?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null | null,
+    bankDetails?: {
+      bankCityState?: string | null,
+      bankCountry?: string | null,
+      bankName?: string | null
+    } | null | null,
+    correspondentInfo?: {
+      bankName?: string | null | null,
+      routingNumber?: string | null | null,
+      swiftCode?: string | null | null
+    } | null | null,
+    countrySpecific?: {
+      argentina?: {
+        legalId?: string | null
+      } | null | null,
+      australia?: {
+        bsbCode?: string | null
+      } | null | null,
+      brazil?: {
+        legalId?: string | null
+      } | null | null,
+      canada?: {
+        bankCode?: string | null,
+        transitNumber?: string | null
+      } | null | null,
+      chile?: {
+        legalId?: string | null
+      } | null | null,
+      colombia?: {
+        legalId?: string | null
+      } | null | null,
+      dominicanRepublic?: {
+        accountType?: string | null,
+        legalId?: string | null
+      } | null | null,
+      honduras?: {
+        accountType?: string | null,
+        legalId?: string | null
+      } | null | null,
+      india?: {
+        ifscCode?: string | null
+      } | null | null,
+      indonesia?: {
+        bankCode?: string | null
+      } | null | null,
+      kazakhstan?: {
+        legalId?: string | null
+      } | null | null,
+      pakistan?: {
+        legalId?: string | null,
+        legalIdType?: string | null
+      } | null | null,
+      paraguay?: {
+        legalId?: string | null
+      } | null | null,
+      philippines?: {
+        routingNumber?: string | null
+      } | null | null,
+      russia?: {
+        inn?: string | null
+      } | null | null,
+      southAfrica?: {
+        branchCode?: string | null
+      } | null | null
+    } | null,
+    emailAddress?: string | null | null,
+    iban?: string | null,
+    phoneNumber?: string | null | null,
+    swiftCode?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="glAllocations full type">
+
+```text
+{
+  amount?: number | null,
+  className?: string | null | null,
+  departmentName?: string | null | null,
+  description?: string | null | null,
+  glCodeName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  amount?: number | null | null,
+  category?: string | null | null,
+  categoryCode?: string | null | null,
+  currency?: string | null | null,
+  id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="relatedTransactions full type">
+
+```text
+{
+  accountId?: string | null,
+  amount?: number | null,
+  id?: string | null,
+  relationKind?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Get all accounts. Mercury GET /api/v1/accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the account to start the page after (exclusive). When provided, results will begin with the account immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the account to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | List of accounts in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  accountNumber?: string | null,
+  availableBalance?: number | null,
+  canReceiveTransactions?: boolean | null | null,
+  canSendRealTimePayments?: boolean | null,
+  createdAt?: string | null,
+  currentBalance?: number | null,
+  dashboardLink?: string | null,
+  id?: string | null,
+  kind?: string | null,
+  legalBusinessName?: string | null,
+  name?: string | null,
+  nickname?: string | null | null,
+  routingNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCards
+
+`accounts.listCards`
+
+Get cards for account. Mercury GET /api/v1/account/&#123;accountId&#125;/cards.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.listCards({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID for a Mercury account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  cardId?: string | null,
+  createdAt?: string | null,
+  lastFourDigits?: string | null,
+  nameOnCard?: string | null,
+  network?: string | null,
+  physicalCardStatus?: string | null | null,
+  spendLimit?: {
+    amountCents?: number | null,
+    atmAmountCents?: number | null | null,
+    interval?: string | null
+  } | null,
+  status?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatements
+
+`accounts.listStatements`
+
+Get account statements. Mercury GET /api/v1/account/&#123;accountId&#125;/statements.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.listStatements({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'desc' |
+| `start_after` | `string` | No | The ID of the statement to start the page after (exclusive). When provided, results will begin with the statement immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the statement to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `start` | `string` | No | Filter statements where the period start date is on or after this date. Format: YYYY-MM-DD |
+| `end` | `string` | No | Filter statements where the period start date is on or before this date. If the date is in the future, defaults to the current date. Format: YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `statements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statements full type">
+
+```text
+{
+  accountNumber?: string | null,
+  companyLegalAddress?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    name?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null,
+  companyLegalName?: string | null,
+  downloadUrl?: string | null,
+  ein?: string | null | null,
+  endDate?: string | null,
+  endingBalance?: number | null,
+  id?: string | null,
+  routingNumber?: string | null,
+  startDate?: string | null,
+  transactions?: {
+    createdAt?: string | null,
+    id?: string | null,
+    postedAt?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`accounts.listTransactions`
+
+List account transactions. Mercury GET /api/v1/account/&#123;accountId&#125;/transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.listTransactions({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start` | `string` | No | Earliest date to filter transactions. If not provided, defaults to 30 days before the current date. Format: YYYY-MM-DD or ISO 8601 string |
+| `end` | `string` | No | Latest date to filter transactions. If not provided, defaults to the current date. Format: YYYY-MM-DD or ISO 8601 string |
+| `search` | `string` | No | Search term to filter transactions by description, note, recipient memo, or counterparty name |
+| `status` | `pending \| sent \| cancelled \| failed \| reversed \| blocked` | No | — |
+| `offset` | `number` | No | Number of results to skip for pagination |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'desc' |
+| `requestId` | `string` | No | ID returned from /account/:id/request-send-money |
+| `mercuryCategory` | `string` | No | Name of mercuryCategory you want to filter on. Merchant Type in the UI. |
+| `categoryId` | `string` | No | UUID of a custom category. Can be returned from /categories endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  accountId?: string | null,
+  accountingStatus?: {
+    erroredAt?: string | null | null,
+    excludedAt?: string | null | null,
+    reviewedAt?: string | null | null,
+    status?: string | null,
+    syncStartedAt?: string | null | null,
+    syncedAt?: string | null | null
+  } | null | null,
+  amount?: number | null,
+  attachments?: {
+    attachmentType?: string | null,
+    fileName?: string | null,
+    id?: string | null | null,
+    url?: string | null
+  }[] | null,
+  bankDescription?: string | null | null,
+  cardId?: string | null | null,
+  categoryData?: {
+    id?: string | null,
+    name?: string | null,
+    visibleForCardSpend?: boolean | null,
+    visibleForOther?: boolean | null,
+    visibleForReimbursements?: boolean | null
+  } | null | null,
+  checkNumber?: string | null | null,
+  compliantWithReceiptPolicy?: boolean | null,
+  counterpartyId?: string | null,
+  counterpartyName?: string | null,
+  counterpartyNickname?: string | null | null,
+  createdAt?: string | null,
+  creditAccountPeriodId?: string | null | null,
+  currencyExchangeInfo?: {
+    convertedFromAmount?: number | null,
+    convertedFromCurrency?: string | null,
+    convertedToAmount?: number | null,
+    convertedToCurrency?: string | null,
+    exchangeRate?: number | null,
+    feeAmount?: number | null,
+    feePercentage?: number | null,
+    feeTransactionId?: string | null | null
+  } | null | null,
+  dashboardLink?: string | null,
+  details?: {
+    address?: {
+      address1?: string | null,
+      address2?: string | null | null,
+      city?: string | null,
+      postalCode?: string | null,
+      state?: string | null | null
+    } | null | null,
+    creditCardInfo?: {
+      email?: string | null | null,
+      id?: string | null,
+      paymentMethod?: string | null
+    } | null | null,
+    debitCardInfo?: {
+      id?: string | null
+    } | null | null,
+    domesticWireRoutingInfo?: {
+      accountNumber?: string | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null | null,
+        city?: string | null,
+        country?: string | null,
+        postalCode?: string | null,
+        region?: string | null
+      } | null | null,
+      bankName?: string | null | null,
+      routingNumber?: string | null
+    } | null | null,
+    electronicRoutingInfo?: {
+      accountNumber?: string | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null | null,
+        city?: string | null,
+        country?: string | null,
+        postalCode?: string | null,
+        region?: string | null
+      } | null | null,
+      bankName?: string | null | null,
+      electronicAccountType?: string | null,
+      routingNumber?: string | null
+    } | null | null,
+    internationalWireRoutingInfo?: {
+      address?: {
+        address1?: string | null,
+        address2?: string | null | null,
+        city?: string | null,
+        country?: string | null,
+        postalCode?: string | null,
+        region?: string | null
+      } | null | null,
+      bankDetails?: {
+        bankCityState?: string | null,
+        bankCountry?: string | null,
+        bankName?: string | null
+      } | null | null,
+      correspondentInfo?: {
+        bankName?: string | null | null,
+        routingNumber?: string | null | null,
+        swiftCode?: string | null | null
+      } | null | null,
+      countrySpecific?: {
+        argentina?: {
+          legalId?: string | null
+        } | null | null,
+        australia?: {
+          bsbCode?: string | null
+        } | null | null,
+        brazil?: {
+          legalId?: string | null
+        } | null | null,
+        canada?: {
+          bankCode?: string | null,
+          transitNumber?: string | null
+        } | null | null,
+        chile?: {
+          legalId?: string | null
+        } | null | null,
+        colombia?: {
+          legalId?: string | null
+        } | null | null,
+        dominicanRepublic?: {
+          accountType?: string | null,
+          legalId?: string | null
+        } | null | null,
+        honduras?: {
+          accountType?: string | null,
+          legalId?: string | null
+        } | null | null,
+        india?: {
+          ifscCode?: string | null
+        } | null | null,
+        indonesia?: {
+          bankCode?: string | null
+        } | null | null,
+        kazakhstan?: {
+          legalId?: string | null
+        } | null | null,
+        pakistan?: {
+          legalId?: string | null,
+          legalIdType?: string | null
+        } | null | null,
+        paraguay?: {
+          legalId?: string | null
+        } | null | null,
+        philippines?: {
+          routingNumber?: string | null
+        } | null | null,
+        russia?: {
+          inn?: string | null
+        } | null | null,
+        southAfrica?: {
+          branchCode?: string | null
+        } | null | null
+      } | null,
+      emailAddress?: string | null | null,
+      iban?: string | null,
+      phoneNumber?: string | null | null,
+      swiftCode?: string | null
+    } | null | null
+  } | null | null,
+  estimatedDeliveryDate?: string | null,
+  externalMemo?: string | null | null,
+  failedAt?: string | null | null,
+  feeId?: string | null | null,
+  generalLedgerCodeName?: string | null | null,
+  glAllocations?: {
+    amount?: number | null,
+    className?: string | null | null,
+    departmentName?: string | null | null,
+    description?: string | null | null,
+    glCodeName?: string | null
+  }[] | null,
+  hasGeneratedReceipt?: boolean | null,
+  id?: string | null,
+  kind?: string | null,
+  merchant?: {
+    amount?: number | null | null,
+    category?: string | null | null,
+    categoryCode?: string | null | null,
+    currency?: string | null | null,
+    id?: string | null | null
+  } | null | null,
+  mercuryCategory?: string | null | null,
+  note?: string | null | null,
+  postedAt?: string | null | null,
+  reasonForFailure?: string | null | null,
+  relatedTransactions?: {
+    accountId?: string | null,
+    amount?: number | null,
+    id?: string | null,
+    relationKind?: string | null
+  }[] | null,
+  requestId?: string | null | null,
+  status?: string | null,
+  trackingNumber?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

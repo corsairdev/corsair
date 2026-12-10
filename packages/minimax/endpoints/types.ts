@@ -40,8 +40,6 @@ const TextModelSchema = z
 	.string()
 	.min(1)
 	.default(DEFAULT_MINIMAX_TEXT_MODEL)
-	// The docs and explorer inspect the outer wrapper for optional fields.
-	.optional()
 	.describe(
 		`Recommended: ${MINIMAX_TEXT_MODELS.join(', ')}. Explicit model IDs are preserved.`,
 	);

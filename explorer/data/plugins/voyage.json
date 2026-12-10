@@ -1,0 +1,131 @@
+{
+  "id": "voyage",
+  "displayName": "Voyage",
+  "description": "Embed text and rerank documents with Voyage, billed per call.",
+  "npmPackageName": "@corsair-dev/voyage",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "voyage.api.embed.create",
+      "shortPath": "embed.create",
+      "description": "Embed text and return the vector",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Embedding model id"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Text to embed"
+          },
+          {
+            "key": "input_type",
+            "optional": true,
+            "type": "query | document"
+          },
+          {
+            "key": "output_dimension",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Tokens this call used"
+          },
+          {
+            "key": "embeddings",
+            "optional": false,
+            "type": "number[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "voyage.api.rerank.create",
+      "shortPath": "rerank.create",
+      "description": "Score documents against a query and return the order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Rerank model id"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index: number, score: number }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "ai"
+}

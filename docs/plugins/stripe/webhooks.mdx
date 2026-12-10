@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "Stripe incoming webhooks: event paths, payloads, and response data."
+title: "Stripe webhooks"
+sidebarTitle: "Webhooks"
+description: "Stripe incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The Stripe plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/stripe/overview) for setup context and the exact URL shape).
@@ -36,9 +37,23 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -58,27 +73,27 @@ A charge attempt failed
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `charge.failed` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -94,8 +109,7 @@ A charge attempt failed
     payment_intent?: string | null,
     failure_code?: string | null,
     failure_message?: string | null,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -107,7 +121,7 @@ A charge attempt failed
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -134,8 +148,7 @@ A charge attempt failed
       payment_intent?: string | null,
       failure_code?: string | null,
       failure_message?: string | null,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -175,27 +188,27 @@ A charge was refunded
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `charge.refunded` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -211,8 +224,7 @@ A charge was refunded
     payment_intent?: string | null,
     failure_code?: string | null,
     failure_message?: string | null,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -224,7 +236,7 @@ A charge was refunded
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -251,8 +263,7 @@ A charge was refunded
       payment_intent?: string | null,
       failure_code?: string | null,
       failure_message?: string | null,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -292,27 +303,27 @@ A charge was successfully completed
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `charge.succeeded` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -328,8 +339,7 @@ A charge was successfully completed
     payment_intent?: string | null,
     failure_code?: string | null,
     failure_message?: string | null,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -341,7 +351,7 @@ A charge was successfully completed
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -368,8 +378,7 @@ A charge was successfully completed
       payment_intent?: string | null,
       failure_code?: string | null,
       failure_message?: string | null,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -411,27 +420,27 @@ A coupon was created
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `coupon.created` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -447,8 +456,7 @@ A coupon was created
     valid?: boolean,
     created?: number,
     livemode?: boolean,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -460,7 +468,7 @@ A coupon was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -487,8 +495,7 @@ A coupon was created
       valid?: boolean,
       created?: number,
       livemode?: boolean,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -528,27 +535,27 @@ A coupon was deleted
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `coupon.deleted` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -564,8 +571,7 @@ A coupon was deleted
     valid?: boolean,
     created?: number,
     livemode?: boolean,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -577,7 +583,7 @@ A coupon was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -604,8 +610,7 @@ A coupon was deleted
       valid?: boolean,
       created?: number,
       livemode?: boolean,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -647,27 +652,27 @@ A new customer was created
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `customer.created` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -680,8 +685,7 @@ A new customer was created
     balance?: number,
     created?: number,
     livemode?: boolean,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -693,7 +697,7 @@ A new customer was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -717,8 +721,7 @@ A new customer was created
       balance?: number,
       created?: number,
       livemode?: boolean,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -758,27 +761,27 @@ A customer was deleted
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `customer.deleted` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -791,8 +794,7 @@ A customer was deleted
     balance?: number,
     created?: number,
     livemode?: boolean,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -804,7 +806,7 @@ A customer was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -828,8 +830,7 @@ A customer was deleted
       balance?: number,
       created?: number,
       livemode?: boolean,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -869,27 +870,27 @@ A customer was updated
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `customer.updated` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -902,8 +903,7 @@ A customer was updated
     balance?: number,
     created?: number,
     livemode?: boolean,
-    metadata?: {
-    }
+    metadata?: Record<string, string>
   }
 }
 ```
@@ -915,7 +915,7 @@ A customer was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -939,8 +939,7 @@ A customer was updated
       balance?: number,
       created?: number,
       livemode?: boolean,
-      metadata?: {
-      }
+      metadata?: Record<string, string>
     }
   }
 }
@@ -982,27 +981,27 @@ A payment intent payment failed
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `payment_intent.payment_failed` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -1017,8 +1016,7 @@ A payment intent payment failed
     client_secret?: string | null,
     canceled_at?: number | null,
     cancellation_reason?: string | null,
-    metadata?: {
-    },
+    metadata?: Record<string, string>,
     last_payment_error?: {
       code?: string,
       message?: string,
@@ -1035,7 +1033,7 @@ A payment intent payment failed
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -1061,8 +1059,7 @@ A payment intent payment failed
       client_secret?: string | null,
       canceled_at?: number | null,
       cancellation_reason?: string | null,
-      metadata?: {
-      },
+      metadata?: Record<string, string>,
       last_payment_error?: {
         code?: string,
         message?: string,
@@ -1107,27 +1104,27 @@ A payment intent succeeded
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `payment_intent.succeeded` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
   object: {
     id: string,
@@ -1142,8 +1139,7 @@ A payment intent succeeded
     client_secret?: string | null,
     canceled_at?: number | null,
     cancellation_reason?: string | null,
-    metadata?: {
-    },
+    metadata?: Record<string, string>,
     last_payment_error?: {
       code?: string,
       message?: string,
@@ -1160,7 +1156,7 @@ A payment intent succeeded
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -1186,8 +1182,7 @@ A payment intent succeeded
       client_secret?: string | null,
       canceled_at?: number | null,
       cancellation_reason?: string | null,
-      metadata?: {
-      },
+      metadata?: Record<string, string>,
       last_payment_error?: {
         code?: string,
         message?: string,
@@ -1234,30 +1229,29 @@ Stripe webhook endpoint connectivity test
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `object` | `event` | Yes | — |
-| `api_version` | `string` | No | — |
+| `api_version` | `string \| null` | No | — |
 | `created` | `number` | Yes | — |
 | `livemode` | `boolean` | Yes | — |
 | `type` | `v2.core.event_destination.ping` | Yes | — |
-| `request` | `object` | No | — |
+| `request` | `object \| null` | No | — |
 | `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="request full type">
 
-```ts
+```text
 {
   id?: string | null,
   idempotency_key?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="data full type">
 
-```ts
+```text
 {
-  object: {
-  }
+  object: Record<string, any>
 }
 ```
 </Accordion>
@@ -1268,7 +1262,7 @@ Stripe webhook endpoint connectivity test
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   id: string,
   object: event,
@@ -1281,8 +1275,7 @@ Stripe webhook endpoint connectivity test
     idempotency_key?: string | null
   } | null,
   data: {
-    object: {
-    }
+    object: Record<string, any>
   }
 }
 ```

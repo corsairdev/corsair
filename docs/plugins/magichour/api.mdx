@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Magic Hour: every `magichour.api.*` operation with input and output types."
+title: "Magic Hour API reference"
+sidebarTitle: "API"
+description: "API reference for the Magic Hour plugin in Corsair: every `magichour.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `magichour.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -31,30 +30,30 @@ await corsair.magichour.api.account.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `email` | `string` | No | — |
+| `email` | `string \| null` | Yes | — |
 | `tier` | `free \| creator \| pro \| business` | Yes | — |
 | `credits` | `number` | Yes | — |
-| `subscription` | `object` | No | — |
+| `subscription` | `object \| null` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="subscription full type">
 
-```ts
+```text
 {
-  name?: string | null,
+  name: string | null,
   status: active | past_due,
   price: {
     amount: number,
     currency: string
   },
-  discount?: {
-    percent_off?: number | null,
-    amount_off?: number | null
+  discount: {
+    percent_off: number | null,
+    amount_off: number | null
   } | null,
-  billing_interval?: month | year | | null,
-  current_period_end?: string | null,
+  billing_interval: month | year | "" | null,
+  current_period_end: string | null,
   cancel_at_period_end: boolean
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -88,7 +87,7 @@ await corsair.magichour.api.audio.voiceCloner({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   audio_file_path: string
 }
@@ -97,7 +96,7 @@ await corsair.magichour.api.audio.voiceCloner({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string
 }
@@ -140,7 +139,7 @@ await corsair.magichour.api.audio.voiceGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string,
   voice_name: string
@@ -214,19 +213,19 @@ await corsair.magichour.api.audioProjects.getDetails({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `name` | `string` | No | — |
+| `name` | `string \| null` | Yes | — |
 | `status` | `draft \| queued \| rendering \| complete \| error \| canceled` | Yes | — |
 | `type` | `string` | Yes | — |
 | `created_at` | `string` | Yes | — |
 | `enabled` | `boolean` | Yes | — |
 | `credits_charged` | `number` | Yes | — |
 | `downloads` | `object[]` | No | — |
-| `error` | `object` | No | — |
+| `error` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="downloads full type">
 
-```ts
+```text
 {
   url: string,
   expires_at: string
@@ -236,11 +235,11 @@ await corsair.magichour.api.audioProjects.getDetails({});
 
 <Accordion title="error full type">
 
-```ts
+```text
 {
   message: string,
   code: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -273,7 +272,7 @@ await corsair.magichour.api.faceDetection.detect({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   target_file_path: string
 }
@@ -326,7 +325,7 @@ await corsair.magichour.api.faceDetection.getDetails({});
 <AccordionGroup>
 <Accordion title="faces full type">
 
-```ts
+```text
 {
   path: string,
   url: string
@@ -362,7 +361,7 @@ await corsair.magichour.api.files.generateUploadUrls({});
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   type: video | audio | image,
   extension: string
@@ -382,7 +381,7 @@ await corsair.magichour.api.files.generateUploadUrls({});
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   upload_url: string,
   expires_at: string,
@@ -423,16 +422,16 @@ await corsair.magichour.api.files.savedItemsList({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `next_cursor` | `string` | No | — |
+| `next_cursor` | `string \| null` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   id: string,
   type: character | reference | voice | moodboard | brand_kit,
-  name?: string | null,
+  name: string | null,
   assets: {
     file_path: string,
     media_kind: IMAGE | VIDEO | AUDIO,
@@ -501,7 +500,7 @@ await corsair.magichour.api.imageProjects.getDetails({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `name` | `string` | No | — |
+| `name` | `string \| null` | Yes | — |
 | `status` | `draft \| queued \| rendering \| complete \| error \| canceled` | Yes | — |
 | `image_count` | `number` | Yes | — |
 | `type` | `string` | Yes | — |
@@ -509,12 +508,12 @@ await corsair.magichour.api.imageProjects.getDetails({});
 | `enabled` | `boolean` | Yes | — |
 | `credits_charged` | `number` | Yes | — |
 | `downloads` | `object[]` | No | — |
-| `error` | `object` | No | — |
+| `error` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="downloads full type">
 
-```ts
+```text
 {
   url: string,
   expires_at: string
@@ -524,11 +523,11 @@ await corsair.magichour.api.imageProjects.getDetails({});
 
 <Accordion title="error full type">
 
-```ts
+```text
 {
   message: string,
   code: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -561,7 +560,7 @@ await corsair.magichour.api.images.backgroundRemover({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string,
   background_image_file_path?: string
@@ -606,7 +605,7 @@ await corsair.magichour.api.images.bodySwap({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   person_file_path: string,
   scene_file_path: string
@@ -650,7 +649,7 @@ await corsair.magichour.api.images.clothesChanger({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   person_file_path: string,
   garment_file_path: string,
@@ -696,7 +695,7 @@ await corsair.magichour.api.images.faceEditor({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string
 }
@@ -705,7 +704,7 @@ await corsair.magichour.api.images.faceEditor({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   enhance_face?: boolean,
   eyebrow_direction?: number,
@@ -762,7 +761,7 @@ await corsair.magichour.api.images.faceSwapPhoto({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   face_swap_mode?: all-faces | individual-faces,
   source_file_path?: string,
@@ -812,7 +811,7 @@ await corsair.magichour.api.images.gifGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string
 }
@@ -856,7 +855,7 @@ await corsair.magichour.api.images.headshotGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt?: string
 }
@@ -865,7 +864,7 @@ await corsair.magichour.api.images.headshotGenerator({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string
 }
@@ -909,7 +908,7 @@ await corsair.magichour.api.images.headSwap({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   body_file_path: string,
   head_file_path: string
@@ -958,7 +957,7 @@ await corsair.magichour.api.images.imageEditor({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string
 }
@@ -967,7 +966,7 @@ await corsair.magichour.api.images.imageEditor({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_paths?: string[]
 }
@@ -1014,7 +1013,7 @@ await corsair.magichour.api.images.imageGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string,
   tool?: string
@@ -1060,7 +1059,7 @@ await corsair.magichour.api.images.imageUpscaler({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   mode?: pro | preserve | balanced | creative,
   prompt?: string
@@ -1070,7 +1069,7 @@ await corsair.magichour.api.images.imageUpscaler({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string
 }
@@ -1113,7 +1112,7 @@ await corsair.magichour.api.images.memeGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   topic: string,
   template: string,
@@ -1158,7 +1157,7 @@ await corsair.magichour.api.images.photoColorizer({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string
 }
@@ -1202,7 +1201,7 @@ await corsair.magichour.api.images.qrCodeGenerator({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   art_style: string
 }
@@ -1275,7 +1274,7 @@ await corsair.magichour.api.videoProjects.getDetails({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `name` | `string` | No | — |
+| `name` | `string \| null` | Yes | — |
 | `status` | `draft \| queued \| rendering \| complete \| error \| canceled` | Yes | — |
 | `type` | `string` | Yes | — |
 | `created_at` | `string` | Yes | — |
@@ -1286,23 +1285,23 @@ await corsair.magichour.api.videoProjects.getDetails({});
 | `end_seconds` | `number` | Yes | — |
 | `credits_charged` | `number` | Yes | — |
 | `fps` | `number` | Yes | — |
-| `error` | `object` | No | — |
+| `error` | `object \| null` | No | — |
 | `downloads` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="error full type">
 
-```ts
+```text
 {
   message: string,
   code: string
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="downloads full type">
 
-```ts
+```text
 {
   url: string,
   expires_at: string
@@ -1344,7 +1343,7 @@ await corsair.magichour.api.videos.animation({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   art_style: string,
   art_style_custom?: string,
@@ -1358,7 +1357,7 @@ await corsair.magichour.api.videos.animation({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   audio_source: none | file | youtube,
   audio_file_path?: string,
@@ -1408,7 +1407,7 @@ await corsair.magichour.api.videos.audioToVideo({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   audio_file_path: string,
   image_file_path?: string
@@ -1418,7 +1417,7 @@ await corsair.magichour.api.videos.audioToVideo({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt?: string
 }
@@ -1464,7 +1463,7 @@ await corsair.magichour.api.videos.autoSubtitleGenerator({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   video_file_path: string
 }
@@ -1473,7 +1472,7 @@ await corsair.magichour.api.videos.autoSubtitleGenerator({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   template?: karaoke | cinematic | minimalist | highlight,
   custom_config?: {
@@ -1532,7 +1531,7 @@ await corsair.magichour.api.videos.characterReplace({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   video_file_path: string,
   image_file_path: string
@@ -1542,7 +1541,7 @@ await corsair.magichour.api.videos.characterReplace({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   mode?: replace | animate,
   selection_mode?: auto | point,
@@ -1594,7 +1593,7 @@ await corsair.magichour.api.videos.faceSwap({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   version?: v1 | v2 | default
 }
@@ -1603,7 +1602,7 @@ await corsair.magichour.api.videos.faceSwap({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   face_swap_mode?: all-faces | individual-faces,
   image_file_path?: string,
@@ -1659,7 +1658,7 @@ await corsair.magichour.api.videos.imageToVideo({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt?: string
 }
@@ -1668,7 +1667,7 @@ await corsair.magichour.api.videos.imageToVideo({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string,
   end_image_file_path?: string
@@ -1716,7 +1715,7 @@ await corsair.magichour.api.videos.lipSync({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   audio_file_path: string,
   video_source: file | youtube,
@@ -1728,7 +1727,7 @@ await corsair.magichour.api.videos.lipSync({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   generation_mode?: lite | standard | pro
 }
@@ -1775,7 +1774,7 @@ await corsair.magichour.api.videos.talkingPhoto({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string,
   audio_file_path: string
@@ -1785,7 +1784,7 @@ await corsair.magichour.api.videos.talkingPhoto({});
 
 <Accordion title="style full type">
 
-```ts
+```text
 {
   generation_mode?: realistic | prompted | pro | standard | stable | expressive,
   prompt?: string
@@ -1835,7 +1834,7 @@ await corsair.magichour.api.videos.textToVideo({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string
 }
@@ -1844,7 +1843,7 @@ await corsair.magichour.api.videos.textToVideo({});
 
 <Accordion title="references full type">
 
-```ts
+```text
 {
   name: string,
   file_path: string
@@ -1891,7 +1890,7 @@ await corsair.magichour.api.videos.ugcAd({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   image_file_path: string
 }
@@ -1939,7 +1938,7 @@ await corsair.magichour.api.videos.videoEditor({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   prompt: string
 }
@@ -1948,7 +1947,7 @@ await corsair.magichour.api.videos.videoEditor({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   video_file_path: string
 }
@@ -1995,7 +1994,7 @@ await corsair.magichour.api.videos.videoToVideo({});
 <AccordionGroup>
 <Accordion title="style full type">
 
-```ts
+```text
 {
   art_style: string,
   version?: v1 | v2 | default,
@@ -2008,7 +2007,7 @@ await corsair.magichour.api.videos.videoToVideo({});
 
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   video_source: file | youtube,
   video_file_path?: string,
@@ -2057,7 +2056,7 @@ await corsair.magichour.api.videos.videoTranslator({});
 <AccordionGroup>
 <Accordion title="assets full type">
 
-```ts
+```text
 {
   video_file_path: string
 }

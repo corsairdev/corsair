@@ -1,0 +1,924 @@
+---
+title: "Unipile API: Messages"
+sidebarTitle: "Messages"
+description: "Unipile API reference for Messages: 12 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addReaction
+
+`messages.addReaction`
+
+React to a message with an emoji; the other participants see it. WhatsApp, Telegram and Instagram keep one reaction per person (a new one replaces it); some providers allow only a fixed set
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.addReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to add the reaction to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string` | Yes | The emoji unicode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Delete a message the account sent. WhatsApp and Telegram delete it for everyone; some providers leave a 'deleted' placeholder, and WhatsApp can report success outside its time limit without deleting
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.messages.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## edit
+
+`messages.edit`
+
+Edit the text of a message the account sent. Instagram allows it for 15 minutes; WhatsApp can report success outside its limits without editing
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to modify. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | The new textual content of the message. It's recommended not to use HTML or Markdown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The unique identifier of the message for the provider. |
+| `text` | `string \| null` | No | The text content of the message. |
+| `sender_id` | `string \| null` | No | The ID of the user who sent the message. |
+| `chat_id` | `string \| null` | No | The ID of the chat where the message was sent. |
+| `timestamp` | `string \| null` | No | The timestamp of the message. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `is_sender` | `boolean \| null` | No | Is the current user the sender of the message. |
+| `is_hidden` | `boolean \| null` | No | Is the message hidden. Hidden messages are usually not displayed in the chat but can be as last message is chats list. |
+| `is_seen` | `boolean \| null` | No | Is the message seen by other participants. |
+| `is_delivered` | `boolean \| null` | No | Is the message delivered to the other participants. |
+| `is_deleted` | `boolean \| null` | No | Is the message deleted. Some providers show the message as deleted in the chat. |
+| `is_edited` | `boolean \| null` | No | Is the message edited. Some providers adds an "edited" mark on the message in the chat. |
+| `is_pinned` | `boolean \| null` | No | Is the message pinned. Pinned messages are usually displayed at the top of the chat. |
+| `is_event` | `boolean \| null` | No | Is the message an event. Events are special messages that are not displayed in the chat but can be used to trigger actions. |
+| `is_mentionned` | `boolean \| null` | No | Is the message mentionning the current user. Usually to notify. |
+| `view_mode` | `string \| null` | No | How the ephemeral content of this message may be viewed: `once` for a single opening, `replayable` when the sender allowed it to be opened again. |
+| `event_type` | `number \| null` | No | The type of message event. 0 : Unknown (Not implemented) 1 : Chat name update 2 : Chat description update 3 : New participant added to the chat group 4 : Partic… |
+| `event_metadata` | `object \| null` | No | — |
+| `content_relation` | `object \| null` | No | — |
+| `reactions_counter` | `object[] \| null` | No | A list of reactions to the element. |
+| `sender` | `object \| null` | No | The user who sent the message. |
+| `provider` | `string \| null` | No | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+| `attachments` | `object[] \| null` | No | List of message attachments. |
+| `hyperlinks` | `object[] \| null` | No | List of message hyperlinks. |
+| `quoted` | `object \| null` | No | The quoted message. |
+| `forwarded` | `object \| null` | No | Contains the original message if this message was forwarded from another chat, depending on provider support. |
+| `specifics` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event_metadata full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  reason?: string | null,
+  title?: string | null,
+  description?: string | null,
+  call_id?: string | null,
+  is_video?: boolean | null,
+  link?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  message_id?: string | null,
+  is_pin?: boolean | null,
+  subject?: string | null,
+  reaction?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_relation full type">
+
+```text
+{
+  type: string,
+  attachment_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hyperlinks full type">
+
+```text
+{
+  url: string,
+  starts_at: number,
+  length: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quoted full type">
+
+```text
+{
+  object: string,
+  id: string,
+  text?: string | null,
+  specifics?: any | null,
+  attachments: any[],
+  sender?: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: any | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwarded full type">
+
+```text
+{
+  text?: string | null,
+  specifics?: any | null,
+  attachments: any[],
+  sender?: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: any | null
+  } | null,
+  object: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forward
+
+`messages.forward`
+
+Forward a message to another chat (to_chat_id). WhatsApp and Telegram ignore the extra text; not on LinkedIn Sales Navigator or Recruiter. Sends immediately and is never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.forward({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to forward. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `to_chat_id` | `string` | Yes | The ID of the Chat to forward the message to. |
+| `text` | `string` | No | Text to be attached to the forwarded message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `message_id` | `string` | Yes | The ID of the message created in the destination chat. |
+| `chat_id` | `string` | Yes | The ID of the Chat where the message was forwarded to. |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Get one message: text, sender, attachments, reactions, and read and delivery state. Not on LinkedIn Sales Navigator or Recruiter
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.messages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to retrieve. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The unique identifier of the message for the provider. |
+| `text` | `string \| null` | No | The text content of the message. |
+| `sender_id` | `string` | Yes | The ID of the user who sent the message. |
+| `chat_id` | `string` | Yes | The ID of the chat where the message was sent. |
+| `timestamp` | `string` | Yes | The timestamp of the message. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `is_sender` | `boolean` | Yes | Is the current user the sender of the message. |
+| `is_hidden` | `boolean` | Yes | Is the message hidden. Hidden messages are usually not displayed in the chat but can be as last message is chats list. |
+| `is_seen` | `boolean` | Yes | Is the message seen by other participants. |
+| `is_delivered` | `boolean` | Yes | Is the message delivered to the other participants. |
+| `is_deleted` | `boolean` | Yes | Is the message deleted. Some providers show the message as deleted in the chat. |
+| `is_edited` | `boolean` | Yes | Is the message edited. Some providers adds an "edited" mark on the message in the chat. |
+| `is_pinned` | `boolean` | Yes | Is the message pinned. Pinned messages are usually displayed at the top of the chat. |
+| `is_event` | `boolean` | Yes | Is the message an event. Events are special messages that are not displayed in the chat but can be used to trigger actions. |
+| `is_mentionned` | `boolean` | Yes | Is the message mentionning the current user. Usually to notify. |
+| `view_mode` | `string \| null` | No | How the ephemeral content of this message may be viewed: `once` for a single opening, `replayable` when the sender allowed it to be opened again. |
+| `event_type` | `number \| null` | No | The type of message event. 0 : Unknown (Not implemented) 1 : Chat name update 2 : Chat description update 3 : New participant added to the chat group 4 : Partic… |
+| `event_metadata` | `object \| null` | No | — |
+| `content_relation` | `object \| null` | No | — |
+| `reactions_counter` | `object[]` | Yes | A list of reactions to the element. |
+| `provider` | `string` | Yes | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+| `attachments` | `object[]` | Yes | List of message attachments. |
+| `hyperlinks` | `object[]` | Yes | List of message hyperlinks. |
+| `specifics` | `object \| null` | No | Object containing provider-specific message data. |
+| `sender` | `object \| null` | No | The user who sent the message. |
+| `quoted` | `object \| null` | No | The quoted message. |
+| `forwarded` | `object \| null` | No | Contains the original message if this message was forwarded from another chat, depending on provider support. |
+
+<AccordionGroup>
+<Accordion title="event_metadata full type">
+
+```text
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  reason?: string | null,
+  title?: string | null,
+  description?: string | null,
+  call_id?: string | null,
+  is_video?: boolean | null,
+  link?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  message_id?: string | null,
+  is_pin?: boolean | null,
+  subject?: string | null,
+  reaction?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content_relation full type">
+
+```text
+{
+  type: string,
+  attachment_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions_counter full type">
+
+```text
+{
+  reaction: string,
+  count: number
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="hyperlinks full type">
+
+```text
+{
+  url: string,
+  starts_at: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  type?: string | null,
+  subject?: string | null,
+  interactive?: {
+    type: string,
+    title?: string | null,
+    footer?: string | null,
+    buttons: any[],
+    selected_button?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    contact_name?: string | null,
+    messaging_identifier?: string | null,
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    website_url?: string | null,
+    portfolio_url?: string | null,
+    services_page_url?: string | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quoted full type">
+
+```text
+{
+  object: string,
+  id: string,
+  text?: string | null,
+  attachments: any[],
+  sender?: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: Record<string, any> | null
+  } | null,
+  specifics?: {
+    interactive?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="forwarded full type">
+
+```text
+{
+  text?: string | null,
+  attachments: any[],
+  object: string,
+  sender?: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: Record<string, any> | null
+  } | null,
+  specifics?: {
+    interactive?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`messages.getAttachment`
+
+Download a message attachment. Returns the type and size only, unless include_content is set (then base64, up to max_bytes). Attachments marked is_unavailable cannot be downloaded
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.messages.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_content` | `boolean` | No | Return the file itself as base64 in content_base64. Off by default: only the type and size come back |
+| `max_bytes` | `number` | No | Largest file to return with include_content (default 5 MB); bigger files come back without content |
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | MIME type Unipile sent |
+| `size_bytes` | `number` | Yes | Size of the file in bytes |
+| `filename` | `string \| null` | No | File name from Content-Disposition, when sent |
+| `content_base64` | `string \| null` | No | The file as base64, only with include_content |
+| `content_omitted` | `string \| null` | No | Why content_base64 is missing although include_content was set |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List the messages in a chat on any provider, newest first, with sender, read and delivery state
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.messages.list({ account_id: 'acc_9f2c1d7e', chat_id: 'chat_5a6b7c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `chat_id` | `string` | Yes | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+| `user_id` | `string` | No | Only messages from this sender |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  chat_id: string,
+  sender_id: string,
+  text?: string | null,
+  timestamp: string,
+  is_sender?: boolean | null,
+  is_seen?: boolean | null,
+  is_delivered?: boolean | null,
+  is_deleted?: boolean | null,
+  is_edited?: boolean | null,
+  is_event?: boolean | null,
+  provider?: string | null,
+  attachments?: any[] | null,
+  sender?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  quoted?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReactions
+
+`messages.listReactions`
+
+List who reacted to a message with what. LinkedIn Classic, WhatsApp, Telegram and Instagram (counts are already on the message)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.messages.listReactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to retrieve reactions from. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  value: string,
+  is_sender: boolean,
+  sender: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`messages.markRead`
+
+Mark someone else's message as read (the sender may see a read receipt). Does not change the chat's read state; not on LinkedIn Sales Navigator or Recruiter
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.markRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to mark as read. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## pin
+
+`messages.pin`
+
+Pin or unpin a message (pin_status false unpins). WhatsApp, Telegram and Instagram; WhatsApp pins expire after 24 hours, 7 or 30 days
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.pin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message to pin or unpin. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `pin_status` | `boolean` | Yes | Set to `true` to pin the message in the chat, or `false` to unpin it. |
+| `specifics` | `object` | No | Object containing provider-specific pin data. |
+
+<AccordionGroup>
+<Accordion title="specifics full type">
+
+```text
+{
+  whatsapp?: {
+    pin_duration?: 24_hours | 7_days | 30_days
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## removeReaction
+
+`messages.removeReaction`
+
+Remove the account's own reaction from a message (pass the same emoji)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.messages.removeReaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat where the message is. |
+| `message_id` | `string` | Yes | The ID of the Message where the reaction is. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `reaction` | `string` | Yes | The emoji unicode to be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message in an existing chat on any provider, optionally with attachments or as a reply (quote_id). WhatsApp sends one attachment per message; LinkedIn caps attachments at 20 MB. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.messages.send({ account_id: 'acc_9f2c1d7e', chat_id: 'chat_5a6b7c', text: 'Does Tuesday at 10 work?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `chat_id` | `string` | Yes | — |
+| `text` | `string` | Yes | Message text. Plain text; Unipile advises against HTML |
+| `quote_id` | `string` | No | ID of a message to reply to |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type: string,
+  send_mode?: file | native
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `message_id` | `string \| string[] \| null` | No | — |
+
+
+
+---
+

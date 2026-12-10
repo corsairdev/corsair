@@ -1,0 +1,1553 @@
+{
+  "id": "mireye",
+  "displayName": "Mireye",
+  "description": "Fetch cited facts about any US location, enrich and search parcels, search building permits, run batch jobs and ask Mireye Agent.",
+  "npmPackageName": "@corsair-dev/mireye",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 34,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.mireye.ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "mireye.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account the API key belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.account.listRequests",
+      "shortPath": "account.listRequests",
+      "description": "List the API calls of the last 30 days, free and paid, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 1-100 (default 25)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.ask",
+      "shortPath": "agent.ask",
+      "description": "Give Mireye Agent a search, research or analysis task in plain language. The Agent is free, but it runs paid Search, Enrich and Proximity calls on the balance with no cap unless maxCostUsd is set. A slow answer comes back with status running: poll agent.getTurn.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The task in plain language."
+          },
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "An earlier conversation_id, to ask a follow-up."
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": true,
+            "type": "string",
+            "description": "Spending cap for this question, such as \"2.00\" (at most \"25.00\"). Without it there is no cap. If the plan costs more, nothing runs and the turn is awaiting_confirmation."
+          },
+          {
+            "key": "targetResultId",
+            "optional": true,
+            "type": "string",
+            "description": "The earlier table a follow-up is about, such as \"t1.s1\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmation",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "funds",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "time_limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.cancelTurn",
+      "shortPath": "agent.cancelTurn",
+      "description": "Cancel an Agent turn that is awaiting confirmation or running.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "conversation_id from agent.ask."
+          },
+          {
+            "key": "turnId",
+            "optional": false,
+            "type": "string",
+            "description": "turn_id from agent.ask."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmation",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "funds",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "time_limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.confirmTurn",
+      "shortPath": "agent.confirmTurn",
+      "description": "Approve an Agent turn that is awaiting_confirmation, optionally with a higher maxCostUsd. Its paid calls run and are charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "conversation_id from agent.ask."
+          },
+          {
+            "key": "turnId",
+            "optional": false,
+            "type": "string",
+            "description": "turn_id from agent.ask."
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": true,
+            "type": "string",
+            "description": "A higher cap, such as the quote_usd from the confirmation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmation",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "funds",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "time_limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.getResultRows",
+      "shortPath": "agent.getResultRows",
+      "description": "Read one page of rows from an Agent result table (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "conversation_id from agent.ask."
+          },
+          {
+            "key": "resultId",
+            "optional": false,
+            "type": "string",
+            "description": "A results[].id from the answer, such as \"t1.s1\"."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "row_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.getTurn",
+      "shortPath": "agent.getTurn",
+      "description": "Read an Agent turn until its status is no longer running (waits up to 25 seconds per call).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "conversation_id from agent.ask."
+          },
+          {
+            "key": "turnId",
+            "optional": false,
+            "type": "string",
+            "description": "turn_id from agent.ask."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmation",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "funds",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "time_limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.agent.resumeTurn",
+      "shortPath": "agent.resumeTurn",
+      "description": "Resume an Agent turn that stopped with needs_funds after the balance was topped up. Finished work is not charged again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "conversation_id from agent.ask."
+          },
+          {
+            "key": "turnId",
+            "optional": false,
+            "type": "string",
+            "description": "turn_id from agent.ask."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled."
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmation",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "funds",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "time_limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.billing.get",
+      "shortPath": "billing.get",
+      "description": "Get the plan and billing state of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.fieldRequests.create",
+      "shortPath": "fieldRequests.create",
+      "description": "Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it and notifies callback.email or callback.webhook_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string, example_locations: { address?: string | null, lat?: number | null, lng?: number | null, polygon?: {} | null, claimed_value?: string | null, note?: string | null }[], use_case?: string | null, decision_threshold?: string | null, area_of_interest?: { level?: city | county | state | region | national | null, names?: string[] } | null, expected_volume?: { locations?: number | null, geography?: string | null, cadence?: one_off | recurring | null } | null, freshness?: { max_staleness?: string | null, changes_how_often?: string | null } | null, constraints?: { must_not_be?: string[], already_have?: string[], acceptable_substitutes?: string[] } | null, known_sources?: { suggested?: { name?: string | null, url?: string | null, note?: string | null, why?: string | null }[], excluded?: { name?: string | null, url?: string | null, note?: string | null, why?: string | null }[] } | null, deadline?: string | null, output_preference?: { value_kind?: boolean | category | number | distance | geometry | null, units?: string | null, buckets_ok?: boolean | null } | null, requested_fields?: { ask: string }[], idempotency_key?: string | null, callback?: { webhook_url?: string | null, email?: string | null } | null, context_blob?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "mireye.api.fieldRequests.get",
+      "shortPath": "fieldRequests.get",
+      "description": "Poll a field request: status, queue position, ETA and the resume call once the field is live.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "mireye.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List the Fetch fields and presets, with sources and units (free, no key needed).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contract",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "us_envelope",
+            "optional": false,
+            "type": "Record<string, number>"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ name?: string | null, layer?: string | null, type?: string | null, unit?: string | null, description?: string | null, interpretation_hints?: string | null, null_meaning?: string | null, nullable?: boolean | null, source?: string | null, source_url?: string | null, ttl_seconds?: number | null, presets: string[], billing: { currency?: string | null, price_usd?: string | null, unit?: string | null }, derivation?: Record<string, JsonValue> | null, label?: string | null, priority?: number | null, source_short_name?: string | null }[]"
+          },
+          {
+            "key": "presets",
+            "optional": false,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "billing",
+            "optional": false,
+            "type": "{ currency?: string | null, price_usd?: string | null, unit?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.fields.listEnrich",
+      "shortPath": "fields.listEnrich",
+      "description": "List every Enrich field ID and preset, with types, units, hints and price.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pricing",
+            "optional": false,
+            "type": "{ currency?: string | null, unit?: string | null, price_usd?: string | null, plan_prices_usd: Record<string, string>, charged_when?: string | null }"
+          },
+          {
+            "key": "presets",
+            "optional": false,
+            "type": "{ name?: string | null, description?: string | null, fields: string[] }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ name?: string | null, type?: string | null, unit?: string | null, description?: string | null, interpretation_hints?: string | null, null_meaning?: string | null, nullable?: boolean | null, source?: string | null, label?: string | null, priority?: number | null, source_short_name?: string | null, presets: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.fields.listSearch",
+      "shortPath": "fields.listSearch",
+      "description": "List every Search filter and output field, with its filter operators, hints and price.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pricing",
+            "optional": false,
+            "type": "{ currency?: string | null, unit?: string | null, price_usd?: string | null, plan_prices_usd: Record<string, string>, charged_when?: string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ name?: string | null, type?: string | null, unit?: string | null, description?: string | null, interpretation_hints?: string | null, null_meaning?: string | null, nullable?: boolean | null, source?: string | null, label?: string | null, priority?: number | null, source_short_name?: string | null, filter_ops: string[], returnable?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.locations.enrich",
+      "shortPath": "locations.enrich",
+      "description": "Match one US address or coordinate to a parcel and return the fields you choose (owner, zoning, valuation and more). Charged per matched parcel from the Mireye balance ($0.02 on Free); max_cost_usd caps it. Check parcel_match.status first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lat?: number | null, lng?: number | null, address?: string | null, max_cost_usd?: string | null, fields?: string[] | null, preset?: (parcel | zoning | buildings | valuation | legal | power | access | water | terrain | environment | climate | hazards | market | constraints)[] | null, permits?: {} | null, permits_limit?: number | null }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lng",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          },
+          {
+            "key": "resolved_location",
+            "optional": false,
+            "type": "{ lat?: number | null, lng?: number | null, source?: string | null }"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ accuracy?: number | null, accuracy_type?: string | null, match_type?: string | null, normalized_address?: string | null, provider?: string | null, source?: string | null, parcel_grade?: boolean | null, precision_note?: string | null } | null"
+          },
+          {
+            "key": "analysis_point",
+            "optional": true,
+            "type": "{ lat?: number | null, lng?: number | null, method?: string | null, source?: string | null } | null"
+          },
+          {
+            "key": "parcel_match",
+            "optional": false,
+            "type": "{ status?: string | null, parcel?: { parcelnumb?: string | null, address?: string | null, source?: string | null, match_type?: string | null, match_distance_m?: number | null } | null, candidates?: { parcelnumb?: string | null, address?: string | null, source?: string | null, match_type?: string | null, match_distance_m?: number | null }[], reason?: string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, { value: JsonValue, source?: string | null, confidence?: string | null, interpretation_hints?: string | null, unit?: string | null, flags?: string[] | null }>"
+          },
+          {
+            "key": "permit_fields_unavailable",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "permits",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.locations.fetch",
+      "shortPath": "locations.fetch",
+      "description": "Fetch free public, source-cited fields (flood, fire, terrain, power, broadband…) for a US address or coordinate. Check partial_failures and each field status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lng",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Field names from fields.list. Mireye enforces its own limit."
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string | null",
+            "description": "Get preset names from fields.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lat",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lng",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, { value: JsonValue, source?: string | null, source_url?: string | null, fetched_at?: string | null, status?: string }>"
+          },
+          {
+            "key": "partial_failures",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ accuracy?: number | null, accuracy_type?: string | null, match_type?: string | null, normalized_address?: string | null, provider?: string | null, source?: string | null, parcel_grade?: boolean, precision_note?: string | null } | null"
+          },
+          {
+            "key": "resolved_location",
+            "optional": true,
+            "type": "{ lat: number, lng: number, source: address | coordinate } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.locations.fetchBatch",
+      "shortPath": "locations.fetchBatch",
+      "description": "Fetch the same free public fields for up to 25 locations in one request. Check each result for ok and partial_failures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields?: string[] | null, preset?: terrain | flood_risk | wildfire_underwrite | land_cover | site_selection | building_lookup | points_of_interest | utilities | boundaries | solar_siting | wind_siting | storage_siting | data_center_siting | grid_interconnect | natural_hazard | null, locations: { lat?: number | null, lng?: number | null, address?: string | null }[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fetched_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ lat: number, lng: number, fields: Record<string, { value: JsonValue, source?: string | null, source_url?: string | null, fetched_at?: string | null, status?: string }>, partial_failures: JsonValue[], geocode?: { accuracy?: number | null, accuracy_type?: string | null, match_type?: string | null, normalized_address?: string | null, provider?: string | null, source?: string | null, parcel_grade?: boolean, precision_note?: string | null } | null, resolved_location?: { lat: number, lng: number, source: address | coordinate } | null, index?: number | null, ok: true } | { index?: number | null, ok: false, error: JsonValue })[]"
+          },
+          {
+            "key": "replayed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.locations.geocode",
+      "shortPath": "locations.geocode",
+      "description": "Resolve a US street address to a coordinate, with its match accuracy (free). A coordinate is not parcel identity: use locations.enrich for that.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accuracy",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "accuracy_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "match_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel_grade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "precision_note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lng",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.locations.proximity",
+      "shortPath": "locations.proximity",
+      "description": "Distance, nearest, screen and labor-shed calculations. Straight-line work and labor estimates are free; driving work is charged from the Mireye balance ($0.004 per calculation, $0.02 per nearest result on Free); max_cost_usd caps it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ op: distance, origins: string[], destinations: string[], mode?: driving | straightline, units?: miles | km, max_cost_usd?: string | null } | { op: nearest, origin: string, set: string, n?: number, filters?: Record<string, number | string | string[]> | null, mode?: driving | straightline, max_cost_usd?: string | null, radius_m?: number | null, return?: candidates | count } | { op: screen, origins: string[], anchors: string[], max_minutes: number, min_minutes?: number | null, max_cost_usd?: string | null } | { op: labor_shed, origin: string, minutes: number, max_cost_usd?: string | null, estimate?: boolean, include?: demographics[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Stable key for this paid request; a retry with the same key is not charged again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.meta.plans",
+      "shortPath": "meta.plans",
+      "description": "Mireye's public price list and allowance rules, to see what a call costs before making it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "mireye.api.operations.get",
+      "shortPath": "operations.get",
+      "description": "Read a paid operation by the operation_id from a billing receipt or an error, to recover a lost response without paying twice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "mireye.api.parcels.search",
+      "shortPath": "parcels.search",
+      "description": "Find parcels in one state that match all filters, with the output fields you choose. One charge per page from the Mireye balance ($0.20 on Free), even for an empty page; follow next_cursor for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ max_cost_usd?: string | null, filters: { field: string, op: eq | ne | lt | lte | gt | gte | in | between | intersects | within | match, value: JsonValue }[], limit?: number, cursor?: string | null, fields?: string[] }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          },
+          {
+            "key": "matches",
+            "optional": false,
+            "type": "{ parcelnumb?: string | null, address?: string | null, state2?: string | null, county?: string | null, scity?: string | null, szip5?: string | null, source?: string | null, pvd_gisacre?: number | null, analysis_point: { lat?: number | null, lng?: number | null, method?: string | null }, fields: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remarks",
+            "optional": false,
+            "type": "{ code?: string | null, message?: string | null, path?: string, hint?: string, candidates?: number, matches?: number }[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.permits.byParcel",
+      "shortPath": "permits.byParcel",
+      "description": "One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Each row returned is charged as one permit row ($0.012 on Free); limit 0 counts for free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where: { county?: string | null, state?: string | null, county_fips?: string | null, parcels?: string[] | null }, filters?: { date_field?: filed | issued | finaled | earliest, date_from?: string | null, date_to?: string | null, status?: string[] | null, category?: string[] | null, work_tags?: string[] | null, tags_match?: any | all, include_reissued?: boolean, min_date_precision?: day | month | year | null }, with?: { work_tags?: string[] | null, category?: string[] | null, since?: string | null } | null, sort?: permit_count_desc | latest_date_desc, limit?: number, cursor?: string | null, max_cost_usd?: string | number | null }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{ parcel_id?: string | null, permit_address?: string | null, permit_count?: number | null, latest_date?: string | null, open_permits?: number | null, tags?: Record<string, { count?: number | null, latest_date?: string | null }> | null, coverage?: string | null }[] | null",
+            "description": "One row per parcel."
+          },
+          {
+            "key": "total_parcels",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "coverage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.permits.coverage",
+      "shortPath": "permits.coverage",
+      "description": "List which permit offices in one state are collected and how complete each is (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "countyFips",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "authorityId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.permits.lookup",
+      "shortPath": "permits.lookup",
+      "description": "Look up building permits by id. Charged per permit found from the Mireye balance ($0.012 on Free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permits",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "coverage",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.permits.search",
+      "shortPath": "permits.search",
+      "description": "Search US building permits by place and filters. Charged per permit returned ($0.012 on Free); limit 0 counts for free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where: { county?: string | null, authority_id?: string | null, state?: string | null, city?: string | null, county_fips?: string | null, lat?: number | null, lng?: number | null, radius_m?: number | null, geojson?: {} | null, parcel?: { address?: string | null, lat?: number | null, lng?: number | null, parcel_id?: string | null } | null, zip?: string | null, parcels?: { address?: string | null, lat?: number | null, lng?: number | null, parcel_id?: string | null }[] | null }, filters?: { date_field?: filed | issued | finaled | earliest, date_from?: string | null, date_to?: string | null, earliest_from?: string | null, latest_to?: string | null, issued_since?: string | null, updated_since?: string | null, status?: string[] | null, category?: string[] | null, use_class?: string[] | null, work_tags?: string[] | null, detail_tags?: string[] | null, tags_match?: any | all, valuation_min_usd?: number | null, valuation_max_usd?: number | null, exclude_flagged_valuation?: boolean, contractor?: string | null, contractor_id?: string | null, include_undated?: boolean, include_reissued?: boolean, min_date_precision?: day | month | year | null }, sort?: date_desc | date_asc | valuation_desc | distance, limit?: number, cursor?: string | null, max_cost_usd?: string | number | null, limit_per_parcel?: number | null }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permits",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "coverage",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.permits.stats",
+      "shortPath": "permits.stats",
+      "description": "Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures. Each group returned is charged as one permit row ($0.012 on Free); limit 0 counts for free. Set max_cost_usd to cap it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ where: { county?: string | null, authority_id?: string | null, state?: string | null, city?: string | null, county_fips?: string | null, lat?: number | null, lng?: number | null, radius_m?: number | null, geojson?: {} | null, parcel?: { address?: string | null, lat?: number | null, lng?: number | null, parcel_id?: string | null } | null, zip?: string | null }, filters?: { date_field?: filed | issued | finaled | earliest, date_from?: string | null, date_to?: string | null, earliest_from?: string | null, latest_to?: string | null, issued_since?: string | null, updated_since?: string | null, status?: string[] | null, category?: string[] | null, use_class?: string[] | null, work_tags?: string[] | null, detail_tags?: string[] | null, tags_match?: any | all, valuation_min_usd?: number | null, valuation_max_usd?: number | null, exclude_flagged_valuation?: boolean, contractor?: string | null, contractor_id?: string | null, include_undated?: boolean, include_reissued?: boolean, min_date_precision?: day | month | year | null }, group_by: string, measures?: string[], limit?: number, max_cost_usd?: string | number | null }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ operation_id?: string | null, currency?: string | null, charged_usd?: string | null, pricing_version?: string | null, replayed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.permits.vocabulary",
+      "shortPath": "permits.vocabulary",
+      "description": "List the values every permit filter accepts (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.runs.downloadArtifact",
+      "shortPath": "runs.downloadArtifact",
+      "description": "Download a finished run as CSV text or a GeoJSON FeatureCollection (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csv | geojson",
+            "description": "csv: one row per location. geojson: a FeatureCollection with one Point per location."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Poll a run: status, progress and, once done, the result. Runs expire after 30 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.runs.submit",
+      "shortPath": "runs.submit",
+      "description": "Submit a fetch_batch job and get a run_id at once; poll it with runs.get. Fetch is free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ kind: fetch_batch, request: { fields?: string[] | null, preset?: terrain | flood_risk | wildfire_underwrite | land_cover | site_selection | building_lookup | points_of_interest | utilities | boundaries | solar_siting | wind_siting | storage_siting | data_center_siting | grid_interconnect | natural_hazard | null, locations: { lat?: number | null, lng?: number | null, address?: string | null }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "mireye.api.wallet.get",
+      "shortPath": "wallet.get",
+      "description": "Get the Mireye balance: plan, available and reserved dollars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active_plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "available_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_usd",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.wallet.getControls",
+      "shortPath": "wallet.getControls",
+      "description": "Get the spending controls: paused, monthly limit and what this period has used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paused",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "monthly_limit_usd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "consumed_usd",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mireye.api.wallet.listOperations",
+      "shortPath": "wallet.listOperations",
+      "description": "List paid operations with what each charged, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 1-100 (default 25)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operations",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_usd",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "data"
+}

@@ -1,0 +1,4210 @@
+---
+title: "SignNow API: Organizations"
+sidebarTitle: "Organizations"
+description: "SignNow API reference for Organizations: 67 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity.get
+
+`organizations.activity.get`
+
+Get organization activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.activity.get({ date_from: 'Quarterly planning', date_to: 'Quarterly planning', org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `any` | Yes | Start of the period, as a Unix timestamp. The period between `date_from` and `date_to` must be shorter than `31` days. |
+| `date_to` | `any` | Yes | End of the period, as a Unix timestamp. Must be less than `31` days after `date_from`. |
+| `org_id` | `any` | Yes | ID of the organization where the organization activity is retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Activity statistics of the organization for the requested period. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  senders?: number | null,
+  signers?: number | null,
+  documents?: number | null,
+  recipients?: number | null,
+  active_users?: number | null,
+  sent_documents?: number | null,
+  signed_documents?: number | null,
+  average_complete_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## admins.create
+
+`organizations.admins.create`
+
+Add moderator or admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.admins.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', type: 'password', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `type` | `string` | Yes | User's type of access in the organization. Possible values: `moderator`, `admin`. |
+| `email` | `string` | Yes | Email of the user invited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | User added as an admin or moderator. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  email?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## admins.delete
+
+`organizations.admins.delete`
+
+Remove admin/moderator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.admins.delete({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', admin_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the admin/moderator is removed. |
+| `admin_id` | `any` | Yes | ID of the user whose role is changed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## admins.list
+
+`organizations.admins.list`
+
+Get the list of admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.admins.list({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Admins and moderators of the organization. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  email?: string | null,
+  status?: string | null,
+  full_name?: string | null,
+  subscription?: {
+    type?: string | null,
+    status?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## admins.update
+
+`organizations.admins.update`
+
+Change admin/moderator role.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.admins.update({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420', type: 'password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the role is changed. |
+| `user_id` | `any` | Yes | ID of the user whose role is changed. |
+| `type` | `string` | Yes | The type of role that is assigned. Possible values: `moderator`, `admin`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## adminsAccept.create
+
+`organizations.adminsAccept.create`
+
+Accept invite to be admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.adminsAccept.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization that sent the invitation. |
+| `user_id` | `any` | Yes | ID of the invited user. Must match the owner of the access token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## adminsDecline.create
+
+`organizations.adminsDecline.create`
+
+Decline invite to be admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.adminsDecline.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization that sent the invitation. |
+| `user_id` | `any` | Yes | ID of the invited user. Must match the owner of the access token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## allowedTeamAdmins.create
+
+`organizations.allowedTeamAdmins.create`
+
+Set an allowed team admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.allowedTeamAdmins.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the allowed admin is set. |
+| `email` | `string` | Yes | Email address of the allowed team admin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## allowedTeamAdmins.get
+
+`organizations.allowedTeamAdmins.get`
+
+Get allowed team admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.allowedTeamAdmins.get({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the allowed admin is set. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Users allowed to be team admins in the organization. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  active?: boolean | null,
+  created?: number | null,
+  updated?: number | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## allowedTeamAdmins.update
+
+`organizations.allowedTeamAdmins.update`
+
+Activate/deactivate allowed team admins.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.allowedTeamAdmins.update({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', email: 'recipient@northwind.test', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the allowed admin is set. |
+| `email` | `string` | Yes | Email address of the allowed team admin. |
+| `active` | `boolean` | Yes | Boolean. Activate or deactivate the allowed team admin. Possible values: `true` - activate, `false` - deactivate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brand.delete
+
+`organizations.brand.delete`
+
+Unassign brand from organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brand.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '2274bf62786844e981584543275cdc0c88d67d45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of an organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `string` | Yes | ID of the brand that should not be default anymore. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brand.get
+
+`organizations.brand.get`
+
+Get brand assigned to organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brand.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of an organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Brand. An empty array when no brand is assigned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null,
+  level?: string | null,
+  title?: string | null,
+  resources?: Record<string, {
+    data?: {
+    } | null,
+    link?: string | null
+  }> | null,
+  unique_id?: string | null,
+  owner_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brand.update
+
+`organizations.brand.update`
+
+Assign brand to organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.brand.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '2274bf62786844e981584543275cdc0c88d67d45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of an organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `string` | Yes | ID of the brand that should be default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## brands.create
+
+`organizations.brands.create`
+
+Create organization brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brands.create({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', title: 'HR documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `title` | `string` | Yes | Brand name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brands.delete
+
+`organizations.brands.delete`
+
+Delete an organization brand.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brands.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brands.getOrganizationBrand
+
+`organizations.brands.getOrganizationBrand`
+
+Get an organization brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brands.getOrganizationBrand({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Brand. An empty array when no brand is assigned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null,
+  title?: string | null,
+  resources?: Record<string, {
+    data?: {
+    } | null,
+    link?: string | null
+  }> | null,
+  unique_id?: string | null,
+  owner_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brands.getOrganizationBrands
+
+`organizations.brands.getOrganizationBrands`
+
+Get organization brands.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brands.getOrganizationBrands({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of organization brands. |
+| `meta` | `object \| null` | No | Pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | null,
+  title?: string | null,
+  resources?: Record<string, {
+    data?: {
+    } | null,
+    link?: string | null
+  }> | null,
+  unique_id?: string | null,
+  owner_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brands.update
+
+`organizations.brands.update`
+
+Update an organization brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brands.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420', title: 'HR documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `title` | `string` | Yes | Brand name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEditor.delete
+
+`organizations.brandsResourcesEditor.delete`
+
+Delete org editor brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEditor.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEditor.get
+
+`organizations.brandsResourcesEditor.get`
+
+Get org editor brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEditor.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Editor resource of the organization brand. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: {
+    date?: {
+      visibility?: boolean | null
+    } | null,
+    text?: {
+      visibility?: boolean | null
+    } | null,
+    email?: {
+      visibility?: boolean | null
+    } | null,
+    stamp?: {
+      visibility?: boolean | null
+    } | null,
+    formula?: {
+      visibility?: boolean | null
+    } | null,
+    checkbox?: {
+      visibility?: boolean | null
+    } | null,
+    dropdown?: {
+      visibility?: boolean | null
+    } | null,
+    fullname?: {
+      visibility?: boolean | null
+    } | null,
+    initials?: {
+      visibility?: boolean | null
+    } | null,
+    hyperlink?: {
+      visibility?: boolean | null
+    } | null,
+    signature?: {
+      visibility?: boolean | null
+    } | null,
+    attachment?: {
+      visibility?: boolean | null
+    } | null,
+    radiobutton?: {
+      visibility?: boolean | null
+    } | null
+  } | null,
+  sidebar?: {
+    background?: string | null,
+    visibility?: boolean | null
+  } | null,
+  toolbar?: {
+    background?: string | null,
+    visibility?: boolean | null
+  } | null,
+  settings?: {
+    visibility?: boolean | null
+  } | null,
+  auth-page?: {
+    check-pin?: {
+      phone?: {
+        body-text?: {
+          en?: string | null,
+          es?: string | null,
+          fr?: string | null
+        } | null
+      } | null,
+      password?: {
+        body-text?: {
+          en?: string | null,
+          es?: string | null,
+          fr?: string | null
+        } | null
+      } | null
+    } | null,
+    header-text?: {
+      en?: string | null,
+      es?: string | null,
+      fr?: string | null
+    } | null,
+    request-pin?: {
+      body-text?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null
+    } | null
+  } | null,
+  navigation?: {
+    visibility?: boolean | null
+  } | null,
+  sender-info?: {
+    visibility?: boolean | null,
+    contact-name?: string | null,
+    contact-email?: string | null
+  } | null,
+  close-button?: {
+    title?: {
+      editor?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null,
+      signing?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null
+    } | null,
+    visibility?: boolean | null
+  } | null,
+  progress-bar?: {
+    default-color?: string | null,
+    completed-color?: string | null
+  } | null,
+  support-chat?: {
+    visibility?: boolean | null
+  } | null,
+  accessibility?: {
+    color?: string | null,
+    border?: string | null,
+    enabled?: boolean | null,
+    background?: string | null,
+    visibility?: boolean | null,
+    hover-color?: string | null,
+    active-color?: string | null,
+    hover-border?: string | null,
+    active-border?: string | null,
+    hover-background?: string | null,
+    active-background?: string | null
+  } | null,
+  complete-page?: {
+    decline?: {
+      body-text?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null,
+      header-text?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null
+    } | null,
+    success?: {
+      body-text?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null,
+      header-text?: {
+        en?: string | null,
+        es?: string | null,
+        fr?: string | null
+      } | null
+    } | null,
+    registration?: {
+      visibility?: boolean | null
+    } | null,
+    button-download?: {
+      visibility?: boolean | null
+    } | null,
+    button-to-signnow?: {
+      visibility?: boolean | null
+    } | null
+  } | null,
+  document-name?: {
+    visibility?: boolean | null
+  } | null,
+  editing-tools?: {
+    background?: string | null
+  } | null,
+  decline-button?: {
+    visibility?: boolean | null
+  } | null,
+  default-fields?: {
+    visibility?: boolean | null
+  } | null,
+  field-settings?: {
+    visibility?: boolean | null
+  } | null,
+  page-dimension?: {
+    percent?: number | null
+  } | null,
+  preview-button?: {
+    visibility?: boolean | null
+  } | null,
+  complete-footer?: {
+    visibility?: boolean | null,
+    custom-text?: {
+      en?: string | null,
+      es?: string | null,
+      fr?: string | null
+    } | null
+  } | null,
+  continue-button?: {
+    visibility?: boolean | null
+  } | null,
+  download-button?: {
+    visibility?: boolean | null
+  } | null,
+  request-payment?: {
+    visibility?: boolean | null
+  } | null,
+  signing-settings?: {
+    guide-signers-only-through-required-fields?: boolean | null,
+    auto-apply-signatures-and-initials-to-document-fields?: boolean | null
+  } | null,
+  manage-recipients?: {
+    visibility?: boolean | null
+  } | null,
+  step-progress-bar?: {
+    visibility?: boolean | null
+  } | null,
+  thumbnails-button?: {
+    visibility?: boolean | null
+  } | null,
+  decline-invite-text?: {
+    en?: string | null,
+    es?: string | null,
+    fr?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEditor.update
+
+`organizations.brandsResourcesEditor.update`
+
+Create org editor brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEditor.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `fields` | `object` | No | Settings of the fields panel on the left sidebar. Available for embedded sending, embedded editor, and FreeForm invite. |
+| `sidebar` | `object` | No | — |
+| `toolbar` | `object` | No | Configuration of the toolbar in the header. Available for embedded sending and embedded editor. |
+| `settings` | `object` | No | Settings object that contains attributes for the Settings dropdown button. |
+| `auth-page` | `object` | No | An object that customizes the authentication page for invites protected by two-factor authentication, including phone calls, SMS, and passwords set by the sender. |
+| `navigation` | `object` | No | Navigation object that contains attributes for the Navigation elements. |
+| `sender-info` | `object` | No | — |
+| `close-button` | `object` | No | Object that defines the visibility and text for the closing options. |
+| `progress-bar` | `object` | No | Progress bar object that contains attributes for the progress bar elements. |
+| `support-chat` | `object` | No | — |
+| `accessibility` | `object` | No | Accessibility object that contains attributes for the Accessibility button. |
+| `complete-page` | `object` | No | Customization of the page that opens after a document is signed or declined. |
+| `document-name` | `object` | No | Configuration of the document name. Available for embedded signing, embedded sending (in the editor), embedded editor, FreeForm invite, and embedded view. |
+| `editing-tools` | `object` | No | Configuration of the left-side editing tools panel. Available for embedded sending, embedded editor, and FreeForm invite. |
+| `decline-button` | `object` | No | An object that determines the availability of the decline option to the recipient. |
+| `default-fields` | `object` | No | Configuration of the Default fields tab. Available for embedded sending and embedded editor. |
+| `field-settings` | `object` | No | Configuration of the Element settings in the right sidebar. The Element settings allows users to customize field settings. Available for embedded sending and embedded editor. |
+| `page-dimension` | `object` | No | — |
+| `preview-button` | `object` | No | Configuration of the Open Preview button in the toolbar. Available for embedded sending and embedded editor. |
+| `complete-footer` | `object` | No | — |
+| `continue-button` | `object` | No | Configuration of the Continue button. Available for embedded sending. |
+| `download-button` | `object` | No | An object that defines the download options for the recipient. |
+| `request-payment` | `object` | No | Configuration of the request payment option in the editor. Available for embedded sending and embedded editor. |
+| `signing-settings` | `object` | No | Settings configured for the signing experience. |
+| `manage-recipients` | `object` | No | Configuration of the Manage Recipients link. Available for embedded sending and embedded editor. |
+| `step-progress-bar` | `object` | No | Configuration of the steps progress bar. Available for embedded sending and embedded editor. |
+| `thumbnails-button` | `object` | No | Configuration of the Thumbnails button in the toolbar. Available for embedded sending and embedded editor. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  date?: {
+    visibility?: boolean
+  },
+  text?: {
+    visibility?: boolean
+  },
+  email?: {
+    visibility?: boolean
+  },
+  stamp?: {
+    visibility?: boolean
+  },
+  formula?: {
+    visibility?: boolean
+  },
+  checkbox?: {
+    visibility?: boolean
+  },
+  dropdown?: {
+    visibility?: boolean
+  },
+  fullname?: {
+    visibility?: boolean
+  },
+  initials?: {
+    visibility?: boolean
+  },
+  hyperlink?: {
+    visibility?: boolean
+  },
+  signature?: {
+    visibility?: boolean
+  },
+  attachment?: {
+    visibility?: boolean
+  },
+  radiobutton?: {
+    visibility?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sidebar full type">
+
+```text
+{
+  background?: string,
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="toolbar full type">
+
+```text
+{
+  background?: string,
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="auth-page full type">
+
+```text
+{
+  check-pin?: {
+    phone?: {
+      body-text?: {
+        en?: string,
+        es?: string,
+        fr?: string
+      }
+    },
+    password?: {
+      body-text?: {
+        en?: string,
+        es?: string,
+        fr?: string
+      }
+    }
+  },
+  header-text?: {
+    en?: string,
+    es?: string,
+    fr?: string
+  },
+  request-pin?: {
+    body-text?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  visibility?: string
+}
+```
+</Accordion>
+
+<Accordion title="sender-info full type">
+
+```text
+{
+  visibility?: boolean,
+  contact-name?: string,
+  contact-email?: string
+}
+```
+</Accordion>
+
+<Accordion title="close-button full type">
+
+```text
+{
+  title?: {
+    editor?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    },
+    signing?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    }
+  },
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="progress-bar full type">
+
+```text
+{
+  default-color?: string,
+  completed-color?: string
+}
+```
+</Accordion>
+
+<Accordion title="support-chat full type">
+
+```text
+{
+  visibility?: string
+}
+```
+</Accordion>
+
+<Accordion title="accessibility full type">
+
+```text
+{
+  color?: string,
+  border?: string,
+  enabled?: boolean,
+  background?: string,
+  visibility?: boolean,
+  hover-color?: string,
+  active-color?: string,
+  hover-border?: string,
+  active-border?: string,
+  hover-background?: string,
+  active-background?: string
+}
+```
+</Accordion>
+
+<Accordion title="complete-page full type">
+
+```text
+{
+  decline?: {
+    body-text?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    },
+    header-text?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    }
+  },
+  success?: {
+    body-text?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    },
+    header-text?: {
+      en?: string,
+      es?: string,
+      fr?: string
+    }
+  },
+  registration?: {
+    visibility?: boolean
+  },
+  button-download?: {
+    visibility?: boolean
+  },
+  button-to-signnow?: {
+    visibility?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="document-name full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="editing-tools full type">
+
+```text
+{
+  background?: string
+}
+```
+</Accordion>
+
+<Accordion title="decline-button full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="default-fields full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="field-settings full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="page-dimension full type">
+
+```text
+{
+  percent?: number
+}
+```
+</Accordion>
+
+<Accordion title="preview-button full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="complete-footer full type">
+
+```text
+{
+  visibility?: boolean,
+  custom-text?: {
+    en?: string,
+    es?: string,
+    fr?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="continue-button full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="download-button full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="request-payment full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="signing-settings full type">
+
+```text
+{
+  guide-signers-only-through-required-fields?: boolean,
+  auto-apply-signatures-and-initials-to-document-fields?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="manage-recipients full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="step-progress-bar full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="thumbnails-button full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailGeneral.delete
+
+`organizations.brandsResourcesEmailGeneral.delete`
+
+Delete org email general brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailGeneral.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailGeneral.get
+
+`organizations.brandsResourcesEmailGeneral.get`
+
+Get org email general brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailGeneral.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | General resource of the brand. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ccd?: {
+    visibility?: boolean | null
+  } | null,
+  logo?: {
+    position?: string | null
+  } | null,
+  buttons?: {
+    color?: string | null,
+    background?: string | null
+  } | null,
+  sender_email?: string | null,
+  contact_sender?: {
+    visibility?: boolean | null
+  } | null,
+  secondary_buttons?: {
+    color?: string | null,
+    background?: string | null
+  } | null,
+  signnow_references?: boolean | null,
+  hide_download_image?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailGeneral.update
+
+`organizations.brandsResourcesEmailGeneral.update`
+
+Create org email general brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailGeneral.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `ccd` | `object` | No | CCD section of the invite emails. |
+| `logo` | `object` | No | Logo object in the email. |
+| `buttons` | `object` | No | **View Document** button object. |
+| `sender_email` | `string` | No | Email address that will be prefilled in the to field when user clicks the **Contact Sender** button and an email service opens. |
+| `contact_sender` | `object` | No | Contact sender section of the emails. |
+| `secondary_buttons` | `object` | No | **Contact Sender** button object. |
+| `signnow_references` | `boolean` | No | Whether or not to show links to SignNow mobile apps. |
+| `hide_download_image` | `boolean` | No | When a signer completes a document, whether to show or hide an image instruction on how to download the completed document. |
+
+<AccordionGroup>
+<Accordion title="ccd full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  position?: string
+}
+```
+</Accordion>
+
+<Accordion title="buttons full type">
+
+```text
+{
+  color?: string,
+  background?: string
+}
+```
+</Accordion>
+
+<Accordion title="contact_sender full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="secondary_buttons full type">
+
+```text
+{
+  color?: string,
+  background?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInvite.delete
+
+`organizations.brandsResourcesEmailInvite.delete`
+
+Delete org email invite brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInvite.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInvite.get
+
+`organizations.brandsResourcesEmailInvite.get`
+
+Get org email invite brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInvite.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Email branding by language. Keys are language codes: `en`, `es`, `fr`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  en?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  es?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  fr?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailInvite.update
+
+`organizations.brandsResourcesEmailInvite.update`
+
+Create org email invite brand resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInvite.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `en` | `object` | No | Language of the email. Possible values: `en` for English, `es` for Spanish, and `fr` for French. You need to add translated texts. For more information, see [Language branding](/docs/branding-email-resources#language-branding). |
+
+<AccordionGroup>
+<Accordion title="en full type">
+
+```text
+{
+  from?: string,
+  subject?: string,
+  expiration?: string,
+  body_header?: string,
+  body_message?: string,
+  footer_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteCanceled.delete
+
+`organizations.brandsResourcesEmailInviteCanceled.delete`
+
+Delete org email canceled brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCanceled.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteCanceled.get
+
+`organizations.brandsResourcesEmailInviteCanceled.get`
+
+Get org email canceled brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCanceled.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Email branding by language. Keys are language codes: `en`, `es`, `fr`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  en?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  es?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  fr?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailInviteCanceled.update
+
+`organizations.brandsResourcesEmailInviteCanceled.update`
+
+Create org email canceled brand resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCanceled.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `en` | `object` | No | Language of the email. Possible values: `en` for English, `es` for Spanish, and `fr` for French. You need to add translated texts. For more information, see [Language branding](/docs/branding-email-resources#language-branding). |
+
+<AccordionGroup>
+<Accordion title="en full type">
+
+```text
+{
+  from?: string,
+  subject?: string,
+  body_header?: string,
+  body_message?: string,
+  footer_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteCompleted.delete
+
+`organizations.brandsResourcesEmailInviteCompleted.delete`
+
+Delete org email completed brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCompleted.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteCompleted.get
+
+`organizations.brandsResourcesEmailInviteCompleted.get`
+
+Get org email completed brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCompleted.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Email branding by language. Keys are language codes: `en`, `es`, `fr`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  en?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  es?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  fr?: {
+    from?: string | null,
+    subject?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailInviteCompleted.update
+
+`organizations.brandsResourcesEmailInviteCompleted.update`
+
+Create org email completed brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteCompleted.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `en` | `object` | No | Language of the email. Possible values: `en` for English, `es` for Spanish, and `fr` for French. You need to add translated texts. For more information, see [Language branding](/docs/branding-email-resources#language-branding). |
+
+<AccordionGroup>
+<Accordion title="en full type">
+
+```text
+{
+  from?: string,
+  subject?: string,
+  body_header?: string,
+  body_message?: string,
+  footer_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteReassign.delete
+
+`organizations.brandsResourcesEmailInviteReassign.delete`
+
+Delete org email reassign brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReassign.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteReassign.get
+
+`organizations.brandsResourcesEmailInviteReassign.get`
+
+Get org email reassign brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReassign.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Email branding by language. Keys are language codes: `en`, `es`, `fr`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  en?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null,
+    forward_message?: string | null
+  } | null,
+  es?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null,
+    forward_message?: string | null
+  } | null,
+  fr?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null,
+    forward_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailInviteReassign.update
+
+`organizations.brandsResourcesEmailInviteReassign.update`
+
+Create org email reassign brand resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReassign.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `en` | `object` | No | Language of the email. Possible values: `en` for English, `es` for Spanish, and `fr` for French. You need to add translated texts. For more information, see [Language branding](/docs/branding-email-resources#language-branding). |
+
+<AccordionGroup>
+<Accordion title="en full type">
+
+```text
+{
+  from?: string,
+  subject?: string,
+  expiration?: string,
+  body_header?: string,
+  body_message?: string,
+  footer_message?: string,
+  forward_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteReminder.delete
+
+`organizations.brandsResourcesEmailInviteReminder.delete`
+
+Delete org email reminder brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReminder.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesEmailInviteReminder.get
+
+`organizations.brandsResourcesEmailInviteReminder.get`
+
+Get org email reminder brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReminder.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Email branding by language. Keys are language codes: `en`, `es`, `fr`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  en?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  es?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null,
+  fr?: {
+    from?: string | null,
+    subject?: string | null,
+    expiration?: string | null,
+    body_header?: string | null,
+    body_message?: string | null,
+    footer_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesEmailInviteReminder.update
+
+`organizations.brandsResourcesEmailInviteReminder.update`
+
+Create org email reminder brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesEmailInviteReminder.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `en` | `object` | No | Language of the email. Possible values: `en` for English, `es` for Spanish, and `fr` for French. You need to add translated texts. For more information, see [Language branding](/docs/branding-email-resources#language-branding). |
+
+<AccordionGroup>
+<Accordion title="en full type">
+
+```text
+{
+  from?: string,
+  subject?: string,
+  expiration?: string,
+  body_header?: string,
+  body_message?: string,
+  footer_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesGeneral.delete
+
+`organizations.brandsResourcesGeneral.delete`
+
+Delete org general brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesGeneral.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesGeneral.get
+
+`organizations.brandsResourcesGeneral.get`
+
+Get org general brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesGeneral.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | General resource of the organization brand. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  icons?: {
+    color?: string | null,
+    border?: string | null,
+    background?: string | null,
+    hover-color?: string | null,
+    hover-border?: string | null,
+    hover-background?: string | null
+  } | null,
+  texts?: {
+    color?: string | null
+  } | null,
+  header?: {
+    background?: string | null
+  } | null,
+  buttons?: {
+    default?: {
+      color?: string | null,
+      border?: string | null,
+      background?: string | null,
+      hover-color?: string | null,
+      active-color?: string | null,
+      hover-border?: string | null,
+      active-border?: string | null,
+      hover-background?: string | null,
+      active-background?: string | null
+    } | null,
+    primary?: {
+      color?: string | null,
+      border?: string | null,
+      background?: string | null,
+      hover-color?: string | null,
+      active-color?: string | null,
+      hover-border?: string | null,
+      active-border?: string | null,
+      hover-background?: string | null,
+      active-background?: string | null
+    } | null,
+    dropdown?: {
+      color?: string | null,
+      border?: string | null,
+      background?: string | null,
+      hover-color?: string | null,
+      active-color?: string | null,
+      hover-border?: string | null,
+      active-border?: string | null,
+      hover-background?: string | null,
+      active-background?: string | null
+    } | null,
+    secondary?: {
+      color?: string | null,
+      border?: string | null,
+      background?: string | null,
+      hover-color?: string | null,
+      active-color?: string | null,
+      hover-border?: string | null,
+      active-border?: string | null,
+      hover-background?: string | null,
+      active-background?: string | null
+    } | null
+  } | null,
+  hyperlink?: {
+    color?: string | null,
+    hover-color?: string | null,
+    active-color?: string | null
+  } | null,
+  help-center?: {
+    visibility?: boolean | null
+  } | null,
+  consent-text?: {
+    en?: string | null,
+    es?: string | null,
+    fr?: string | null
+  } | null,
+  main-background?: string | null,
+  welcome-message?: {
+    body-text?: {
+      en?: string | null,
+      es?: string | null,
+      fr?: string | null
+    } | null,
+    visibility?: boolean | null,
+    header-text?: {
+      en?: string | null,
+      es?: string | null,
+      fr?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## brandsResourcesGeneral.update
+
+`organizations.brandsResourcesGeneral.update`
+
+Create org general brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesGeneral.update({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `icons` | `object` | No | Icons object that contains attributes for all icons in the resource. |
+| `texts` | `object` | No | Text object that contains attributes for texts in the resource. |
+| `header` | `object` | No | Header object. Contains attributes for headers. |
+| `buttons` | `object` | No | Button object that contains `primary`, `secondary`, `default`, and `dropdown` button attributes. |
+| `hyperlink` | `object` | No | Defines hyperlink colors for default, hover, and active (clicked) states. Available for embedded sending and embedded editor. |
+| `help-center` | `object` | No | — |
+| `consent-text` | `object` | No | Consent text object that contains attributes for consent text that appears when a signer opens the document. Consent text appears if sender is in organization and consent text is enabled for the organization. |
+| `main-background` | `string` | No | Main background color in HEX color code. |
+| `welcome-message` | `object` | No | Welcome message object that contains attributes for a welcome message that appears when a signer opens the document or clicks the notification icon on the header. |
+
+<AccordionGroup>
+<Accordion title="icons full type">
+
+```text
+{
+  color?: string,
+  border?: string,
+  background?: string,
+  hover-color?: string,
+  hover-border?: string,
+  hover-background?: string
+}
+```
+</Accordion>
+
+<Accordion title="texts full type">
+
+```text
+{
+  color?: string
+}
+```
+</Accordion>
+
+<Accordion title="header full type">
+
+```text
+{
+  background?: string
+}
+```
+</Accordion>
+
+<Accordion title="buttons full type">
+
+```text
+{
+  default?: {
+    color?: string,
+    border?: string,
+    background?: string,
+    hover-color?: string,
+    active-color?: string,
+    hover-border?: string,
+    active-border?: string,
+    hover-background?: string,
+    active-background?: string
+  },
+  primary?: {
+    color?: string,
+    border?: string,
+    background?: string,
+    hover-color?: string,
+    active-color?: string,
+    hover-border?: string,
+    active-border?: string,
+    hover-background?: string,
+    active-background?: string
+  },
+  dropdown?: {
+    color?: string,
+    border?: string,
+    background?: string,
+    hover-color?: string,
+    active-color?: string,
+    hover-border?: string,
+    active-border?: string,
+    hover-background?: string,
+    active-background?: string
+  },
+  secondary?: {
+    color?: string,
+    border?: string,
+    background?: string,
+    hover-color?: string,
+    active-color?: string,
+    hover-border?: string,
+    active-border?: string,
+    hover-background?: string,
+    active-background?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="hyperlink full type">
+
+```text
+{
+  color?: string,
+  hover-color?: string,
+  active-color?: string
+}
+```
+</Accordion>
+
+<Accordion title="help-center full type">
+
+```text
+{
+  visibility?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="consent-text full type">
+
+```text
+{
+  en?: string,
+  es?: string,
+  fr?: string
+}
+```
+</Accordion>
+
+<Accordion title="welcome-message full type">
+
+```text
+{
+  body-text?: {
+    en?: string,
+    es?: string,
+    fr?: string
+  },
+  visibility?: boolean,
+  header-text?: {
+    en?: string,
+    es?: string,
+    fr?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesLogo.create
+
+`organizations.brandsResourcesLogo.create`
+
+Create org logo brand resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesLogo.create({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420', logo: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `logo` | `any` | Yes | Logo file with image format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesLogo.delete
+
+`organizations.brandsResourcesLogo.delete`
+
+Delete org logo brand resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesLogo.delete({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brandsResourcesLogo.get
+
+`organizations.brandsResourcesLogo.get`
+
+Get org logo brand resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.brandsResourcesLogo.get({ organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420', brand_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `any` | Yes | ID of the organization. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+| `brand_id` | `any` | Yes | ID of the brand. Must match the pattern: [a-z0-9]&#123;40&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## create
+
+`organizations.create`
+
+Create organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.create({ name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the organization. Max length: 255 chars. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the new organization. |
+
+
+
+---
+
+## delete
+
+`organizations.delete`
+
+Delete organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.delete({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## documents.search
+
+`organizations.documents.search`
+
+Get user's documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.documents.search({ org_unique_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `any` | No | Page number of the search results. Min: `1`. Example: `?page=3` |
+| `sortName` | `any` | No | Sorts documents by document name. Possible values: `asc`, `desc`. Example: `?sort[name]=asc` |
+| `sortAdded` | `any` | No | Sorts documents by the date they were added. Possible values: `asc`, `desc`. Example: `?sort[added]=asc` |
+| `sortChanged` | `any` | No | Sorts documents by the date they were last changed. Possible values: `asc`, `desc`. Example: `?sort[changed]=asc` |
+| `per_page` | `any` | No | Number of search results per page. Min: `1`. Example: `?per_page=12` |
+| `org_unique_id` | `any` | Yes | ID of organization. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Documents that match the search filters. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  tags?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  lines?: {
+  }[] | null,
+  owner?: string | null,
+  pages?: {
+    src?: string | null,
+    size?: {
+      width?: number | null,
+      height?: number | null
+    } | null
+  }[] | null,
+  roles?: {
+    name?: string | null,
+    unique_id?: string | null,
+    signing_order?: string | null
+  }[] | null,
+  seals?: {
+  }[] | null,
+  texts?: {
+  }[] | null,
+  checks?: {
+  }[] | null,
+  fields?: {
+    id?: string | null,
+    role?: string | null,
+    type?: string | null,
+    role_id?: string | null,
+    field_id?: string | null,
+    fulfiller?: string | null,
+    element_id?: string | null,
+    originator?: string | null,
+    json_attributes?: {
+      x?: number | null,
+      y?: number | null,
+      name?: string | null,
+      width?: number | null,
+      height?: number | null,
+      required?: boolean | null,
+      page_number?: number | null,
+      allowed_types?: string[] | null
+    } | null,
+    field_request_id?: string | null,
+    template_field_id?: null | null,
+    field_request_canceled?: null | null
+  }[] | null,
+  created?: string | null,
+  inserts?: {
+  }[] | null,
+  updated?: string | null,
+  user_id?: string | null,
+  payments?: {
+  }[] | null,
+  requests?: {
+  }[] | null,
+  settings?: Record<string, boolean> | null,
+  template?: boolean | null,
+  parent_id?: string | null,
+  thumbnail?: {
+    large?: string | null,
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  hyperlinks?: {
+  }[] | null,
+  owner_name?: string | null,
+  page_count?: string | null,
+  signatures?: {
+    x?: string | null,
+    y?: string | null,
+    id?: string | null,
+    data?: string | null,
+    email?: string | null,
+    width?: string | null,
+    height?: string | null,
+    created?: string | null,
+    subtype?: string | null,
+    user_id?: string | null,
+    page_number?: string | null,
+    signature_request_id?: null | null
+  }[] | null,
+  attachments?: {
+  }[] | null,
+  exported_to?: {
+  }[] | null,
+  integrations?: {
+  }[] | null,
+  radiobuttons?: {
+  }[] | null,
+  version_time?: string | null,
+  viewer_roles?: {
+  }[] | null,
+  document_name?: string | null,
+  field_invites?: {
+    id?: string | null,
+    role?: string | null,
+    email?: string | null,
+    pfrid?: null | null,
+    status?: string | null,
+    created?: string | null,
+    pfrtype?: null | null,
+    role_id?: string | null,
+    updated?: string | null,
+    declined?: {
+    }[] | null,
+    reassign?: string | null,
+    reminder?: string | null,
+    pframount?: null | null,
+    pfrstatus?: null | null,
+    pfrcreated?: null | null,
+    id_verified?: string | null,
+    is_embedded?: boolean | null,
+    redirect_uri?: null | null,
+    delivery_type?: string | null,
+    password_type?: string | null,
+    email_statuses?: {
+    }[] | null,
+    pfrmerchant_id?: null | null,
+    signer_user_id?: string | null,
+    embedded_signer?: {
+    }[] | null,
+    expiration_time?: string | null,
+    is_draft_exists?: string | null,
+    password_method?: string | null,
+    payment_request?: null | null,
+    is_full_declined?: boolean | null,
+    pfrcurrency_name?: null | null,
+    pfrmerchant_type?: null | null,
+    is_document_locked?: string | null,
+    password_protected?: string | null,
+    pfrjson_attributes?: null | null,
+    force_new_signature?: null | null,
+    signer_phone_invite?: null | null,
+    decline_by_signature?: string | null,
+    signing_instructions?: null | null,
+    electronic_consent_id?: string | null,
+    prefill_signature_name?: null | null,
+    id_verification_required?: string | null,
+    pfrmerchant_account_name?: null | null,
+    pfrpayment_transaction_id?: null | null,
+    electronic_consent_required?: number | null,
+    required_preset_signature_name?: null | null,
+    stripe_ach_bank_account_present?: string | null,
+    stripe_ach_bank_account_verified?: string | null
+  }[] | null,
+  notary_invites?: {
+  }[] | null,
+  origin_user_id?: null | null,
+  originator_logo?: string | null,
+  routing_details?: {
+    cc?: {
+    }[] | null,
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      role_id?: string | null,
+      inviter_role?: boolean | null,
+      default_email?: string | null,
+      delivery_type?: string | null,
+      signing_order?: number | null
+    }[] | null,
+    cc_step?: {
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    viewers?: {
+    }[] | null,
+    invite_link_instructions?: null | null
+  }[] | null,
+  field_validators?: {
+  }[] | null,
+  original_filename?: string | null,
+  origin_document_id?: null | null,
+  document_group_info?: {
+    invite_id?: null | null,
+    invite_status?: null | null,
+    sign_as_merged?: boolean | null,
+    document_group_id?: null | null,
+    doc_count_in_group?: number | null,
+    document_group_name?: null | null
+  } | null,
+  enumeration_options?: {
+  }[] | null,
+  viewer_field_invites?: {
+  }[] | null,
+  signing_session_settings?: {
+    welcome_message?: null | null
+  } | null,
+  document_group_template_info?: {
+  }[] | null,
+  originator_organization_settings?: {
+    value?: string | null,
+    setting?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get admin's organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | Allowed values: positive integers from 1 to 100. |
+| `page` | `any` | No | Allowed values: any positive integer starting from 1. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Organizations in which the user is an admin or moderator. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  logo?: any | null,
+  name?: string | null,
+  active?: boolean | null,
+  has_admin?: boolean | null,
+  creator_id?: string | null,
+  membership?: {
+    role?: {
+      name?: string | null,
+      unique_id?: string | null,
+      capabilities?: {
+        edit?: boolean | null,
+        send?: boolean | null,
+        view?: boolean | null,
+        invite_request?: boolean | null,
+        documents_manage?: boolean | null,
+        workspace_create?: boolean | null,
+        workspace_users_manage?: boolean | null,
+        workspace_settings_manage?: boolean | null
+      } | null
+    } | null,
+    type?: string | null,
+    status?: string | null,
+    invited_by?: {
+      id?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  is_workspace?: boolean | null,
+  is_default_workspace?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logo.create
+
+`organizations.logo.create`
+
+Upload organization logo.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.logo.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', logo: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `logo` | `string` | Yes | @/path/to/your/file.pdf |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## logo.delete
+
+`organizations.logo.delete`
+
+Delete organization logo.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.logo.delete({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.create
+
+`organizations.members.create`
+
+Add members (POST /v2/organizations/&#123;org_id&#125;/members).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.members.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `email` | `string` | Yes | Email of the user invited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.delete
+
+`organizations.members.delete`
+
+Remove members (DELETE /v2/organizations/&#123;org_id&#125;/members/&#123;user_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.members.delete({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization where the member is removed. |
+| `user_id` | `any` | Yes | ID of the member who is removed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.list
+
+`organizations.members.list`
+
+Get the list of members.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.members.list({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortEmail` | `any` | No | Sort results in ascending or descending order. Possible values: asc/desc. Format: `?sort[email]=asc` |
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Members of the organization. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  banned?: string | null,
+  status?: string | null,
+  full_name?: string | null,
+  last_login?: {
+    ip?: string | null,
+    created_at?: number | null,
+    last_login?: number | null,
+    user_agent?: string | null,
+    application?: string | null
+  } | null,
+  subscription?: {
+    type?: string | null,
+    status?: string | null
+  } | null,
+  access_rights?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersAccept.create
+
+`organizations.membersAccept.create`
+
+Accept invite to organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.membersAccept.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization the member is invited to. |
+| `user_id` | `any` | Yes | ID of the member who is invited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## membersDecline.create
+
+`organizations.membersDecline.create`
+
+Decline invite to organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.organizations.membersDecline.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the organization the member is invited to. |
+| `user_id` | `any` | Yes | ID of the member who is invited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## membersLastLogins.export
+
+`organizations.membersLastLogins.export`
+
+Export last logins of members.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.membersLastLogins.export({ date_from: 'Quarterly planning', date_to: 'Quarterly planning', organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `any` | Yes | A timestamp that defines the timeframe for the data collection (from). |
+| `date_to` | `any` | Yes | A timestamp that defines the timeframe for the data collection (to). |
+| `organization_id` | `any` | Yes | ID of the organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## membersLastLogins.get
+
+`organizations.membersLastLogins.get`
+
+Get members' last logins.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.membersLastLogins.get({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortEmail` | `any` | No | Sort by email. Possible values: asc, desc. Format: `?sort[email]=asc` |
+| `sortUpdated` | `any` | No | Sort by the time of updated. Possible values: asc, desc. Format: `?sort[updated]=asc` |
+| `org_id` | `any` | Yes | ID of the organization. |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Last logins of the organization members. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ip?: string | null,
+  email?: string | null,
+  user_id?: string | null,
+  created_at?: number | null,
+  last_login?: number | null,
+  user_agent?: string | null,
+  application?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merchantaccount.create
+
+`organizations.merchantaccount.create`
+
+Connect to merchant account.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.merchantaccount.create({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', account_name: 'My Stripe', account_type: 'Stripe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `currency` | `string` | No | The currency used for recipient transactions. |
+| `secure_key` | `string` | No | Secure API key (secret) given by Stripe. Required if `account_type` is `Stripe`. |
+| `account_name` | `string` | Yes | Name of the new merchant account. |
+| `account_type` | `string` | Yes | The type of payment service. Allowed values: `Stripe`, `StripeConnect`. |
+| `publishable_key` | `string` | No | Publishable API key given by Stripe. Required if `account_type` is `Stripe`. |
+| `display_ach_form` | `boolean` | No | Deprecated. Boolean indicating whether to display the ACH payment form by Stripe. If `account_type` is `Stripe`, the only accepted value is `false`. Omit this parameter. |
+| `display_credit_card_form` | `boolean` | No | Boolean indicating whether to display the credit card form by Stripe. Required if `account_type` is `Stripe`, and the only accepted value is `true`. Other account types ignore this parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the merchant account. |
+
+
+
+---
+
+## merchantaccount.delete
+
+`organizations.merchantaccount.delete`
+
+Delete merchant account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.organizations.merchantaccount.delete({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', merchant_account_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `merchant_account_id` | `any` | Yes | ID of the merchant account to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. Always `success`. |
+
+
+
+---
+
+## merchantaccount.get
+
+`organizations.merchantaccount.get`
+
+Get merchant account.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.merchantaccount.get({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', merchant_account_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `merchant_account_id` | `any` | Yes | The account ID of merchant account(s) to get details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the merchant account. |
+| `currency` | `string \| null` | No | Currency of payments, in ISO 4217 format. |
+| `secure_key` | `string \| null` | No | Secret key of the Stripe account, masked. |
+| `account_name` | `string \| null` | No | Name of the merchant account. |
+| `currency_name` | `string \| null` | No | Name of the currency. |
+| `merchant_type` | `string \| null` | No | Payment provider of the merchant account, for example `Stripe`. |
+| `publishable_key` | `string \| null` | No | Publishable key of the Stripe account, masked. |
+| `display_ach_form` | `boolean \| null` | No | `true` if the Stripe ACH payment form is shown to the recipient. |
+| `merchant_account_id` | `string \| null` | No | Payment provider of the merchant account, for example `Stripe`. |
+| `display_credit_card_form` | `boolean \| null` | No | `true` if the Stripe credit card form is shown to the recipient. |
+
+
+
+---
+
+## move
+
+`organizations.move`
+
+Move users across organizations.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.move({ destination_org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_org_id` | `any` | Yes | The ID of the organization the user is being transferred to. |
+| `from` | `string` | No | ID of the organization the user is being transferred from. |
+| `user_id` | `string` | No | Id of the user who is being transferred. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## settings.get
+
+`organizations.settings.get`
+
+Get organization settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.settings.get({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Settings of the organization. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  created?: number | null,
+  setting?: string | null,
+  updated?: number | null,
+  default_value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`organizations.settings.update`
+
+Update organization settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.settings.update({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', value: '123456', setting_name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `value` | `string` | Yes | The new value of the setting. List of settings in the endpoint description. |
+| `setting_name` | `string` | Yes | The name of the setting that is changed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`organizations.update`
+
+Rename organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.update({ org_id: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `any` | Yes | ID of the requested organization. |
+| `name` | `string` | Yes | Name of the organization. Max length: 255 chars. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usersActivity.export
+
+`organizations.usersActivity.export`
+
+Export last activity of members.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.organizations.usersActivity.export({ date_from: 'Quarterly planning', date_to: 'Quarterly planning', organization_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `any` | Yes | A timestamp that defines the timeframe for the data collection (from). |
+| `date_to` | `any` | Yes | A timestamp that defines the timeframe for the data collection (to). |
+| `sortEmail` | `any` | No | Sort results by email. Possible values: asc, desc. |
+| `email` | `any` | No | Filter results by email. Format: `&filters=[{"email":{"type":"=","value":"user@mail.com"}}]` |
+| `ban` | `any` | No | Filter results by users that were banned from the organization or not. Format: `&filters=[{"ban":{"type": "=", "value": true/false}}]` |
+| `subscriptionStatus` | `any` | No | Filter results by subscription status. Possible values: active, not_active. Format: `&filters=[{"subscriptionStatus":{"type": "=", "value": active/not_active}}]` |
+| `organization_id` | `any` | Yes | ID of the organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usersActivity.get
+
+`organizations.usersActivity.get`
+
+Get users' activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.organizations.usersActivity.get({ date_from: 'Quarterly planning', date_to: 'Quarterly planning', org_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `any` | Yes | Start of the period, as a Unix timestamp. The period between `date_from` and `date_to` must be shorter than `31` days. |
+| `date_to` | `any` | Yes | End of the period, as a Unix timestamp. Must be less than `31` days after `date_from`. |
+| `org_id` | `any` | Yes | ID of the organization where the users' activity is retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Activity statistics of each member for the requested period. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  signers?: number | null,
+  documents?: number | null,
+  sent_documents?: number | null,
+  signed_documents?: number | null,
+  average_complete_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

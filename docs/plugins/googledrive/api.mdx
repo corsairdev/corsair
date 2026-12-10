@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Google Drive: every `googledrive.api.*` operation with input and output types."
+title: "Google Drive API reference"
+sidebarTitle: "API"
+description: "API reference for the Google Drive plugin in Corsair: every `googledrive.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `googledrive.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -47,8 +46,8 @@ await corsair.googledrive.api.files.copy({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -65,6 +64,7 @@ await corsair.googledrive.api.files.copy({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -81,19 +81,17 @@ await corsair.googledrive.api.files.copy({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -138,8 +136,8 @@ await corsair.googledrive.api.files.createFromText({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -156,6 +154,7 @@ await corsair.googledrive.api.files.createFromText({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -172,19 +171,17 @@ await corsair.googledrive.api.files.createFromText({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -224,7 +221,7 @@ await corsair.googledrive.api.files.delete({});
 
 `files.download`
 
-Download the content of a file
+Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back with fileId, where the host saved it (on Corsair, a Files id to pass to another app or read with files.read_text), or with contentOmitted when the host keeps no files. Google Docs, Sheets and Slides can't be downloaded; use files.export.
 
 **Risk:** `read`
 
@@ -241,7 +238,91 @@ await corsair.googledrive.api.files.download({});
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### export
+
+`files.export`
+
+Export a Google Docs, Sheets, Slides or Drawings file to a regular format: Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings unless mimeType names another, such as docx, xlsx or pptx. Drive exports up to 10 MB. The result comes back like files.download: inline up to about 700 KB, otherwise as fileId where the host saved it, or with contentOmitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.googledrive.api.files.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | The Google Docs, Sheets, Slides or Drawings file. |
+| `mimeType` | `string` | No | The format to export to, for example application/pdf or application/vnd.openxmlformats-officedocument.wordprocessingml.document. Defaults to Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### exportText
+
+`files.exportText`
+
+Google Docs only; returns the plain text of all tabs, cut at 500,000 characters. For other files use files.export or files.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.googledrive.api.files.exportText({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `mimeType` | `string` | No | — |
+| `createdTime` | `string` | No | — |
+| `modifiedTime` | `string` | No | — |
+| `webViewLink` | `string` | No | — |
+| `text` | `string` | Yes | — |
+
 
 
 ---
@@ -250,7 +331,7 @@ await corsair.googledrive.api.files.download({});
 
 `files.get`
 
-Get metadata for a specific file
+Metadata of one file; set fields to choose which, e.g. "id,name,modifiedTime,owners,webViewLink,size". For content use files.download, files.export or files.exportText.
 
 **Risk:** `read`
 
@@ -267,6 +348,7 @@ await corsair.googledrive.api.files.get({});
 | `supportsAllDrives` | `boolean` | No | — |
 | `supportsTeamDrives` | `boolean` | No | — |
 | `includePermissionsForView` | `string` | No | — |
+| `fields` | `string` | No | Response mask, e.g. "id,name,modifiedTime,owners(emailAddress),webViewLink,size". |
 
 
 
@@ -282,8 +364,8 @@ await corsair.googledrive.api.files.get({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -300,6 +382,7 @@ await corsair.googledrive.api.files.get({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -316,19 +399,17 @@ await corsair.googledrive.api.files.get({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -341,7 +422,7 @@ await corsair.googledrive.api.files.get({});
 
 `files.list`
 
-List files in Google Drive
+Lists files, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has "trashed = false". Page with nextPageToken.
 
 **Risk:** `read`
 
@@ -353,18 +434,19 @@ await corsair.googledrive.api.files.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `q` | `string` | No | — |
-| `pageSize` | `number` | No | — |
+| `q` | `string` | No | Drive query, e.g. name contains 'budget' and mimeType = 'application/pdf' and trashed = false. Strings go in single quotes; escape ' and \\ with a backslash. Folders are mimeType 'application/vnd.google-apps.folder'. |
+| `pageSize` | `number` | No | Max 1000. |
 | `pageToken` | `string` | No | — |
 | `spaces` | `string` | No | — |
-| `corpora` | `string` | No | — |
+| `corpora` | `string` | No | Defaults to "user". For shared drives use "allDrives" with includeItemsFromAllDrives and supportsAllDrives true. |
 | `driveId` | `string` | No | — |
 | `includeItemsFromAllDrives` | `boolean` | No | — |
 | `includePermissionsForView` | `string` | No | — |
-| `orderBy` | `string` | No | — |
+| `orderBy` | `string` | No | Comma-separated keys, each optionally followed by desc: "modifiedTime desc,name". |
 | `supportsAllDrives` | `boolean` | No | — |
 | `supportsTeamDrives` | `boolean` | No | — |
 | `teamDriveId` | `string` | No | — |
+| `fields` | `string` | No | Response mask, e.g. "nextPageToken,files(id,name,mimeType,modifiedTime,owners(emailAddress),webViewLink,size)". |
 
 
 
@@ -380,7 +462,7 @@ await corsair.googledrive.api.files.list({});
 <AccordionGroup>
 <Accordion title="files full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -390,10 +472,8 @@ await corsair.googledrive.api.files.list({});
   trashed?: boolean,
   explicitlyTrashed?: boolean,
   parents?: string[],
-  properties?: {
-  },
-  appProperties?: {
-  },
+  properties?: Record<string, string>,
+  appProperties?: Record<string, string>,
   spaces?: string[],
   version?: string,
   webViewLink?: string,
@@ -410,6 +490,14 @@ await corsair.googledrive.api.files.list({});
   modifiedByMe?: boolean,
   shared?: boolean,
   ownedByMe?: boolean,
+  owners?: {
+    kind?: string,
+    displayName?: string,
+    photoLink?: string,
+    me?: boolean,
+    permissionId?: string,
+    emailAddress?: string
+  }[],
   permissionIds?: string[],
   hasAugmentedPermissions?: boolean,
   folderColorRgb?: string,
@@ -469,8 +557,8 @@ await corsair.googledrive.api.files.move({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -487,6 +575,7 @@ await corsair.googledrive.api.files.move({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -503,19 +592,17 @@ await corsair.googledrive.api.files.move({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -601,28 +688,10 @@ await corsair.googledrive.api.files.update({});
 | `parents` | `string[]` | No | — |
 | `addParents` | `string` | No | — |
 | `removeParents` | `string` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `supportsAllDrives` | `boolean` | No | — |
 | `supportsTeamDrives` | `boolean` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -638,8 +707,8 @@ await corsair.googledrive.api.files.update({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -656,6 +725,7 @@ await corsair.googledrive.api.files.update({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -672,19 +742,17 @@ await corsair.googledrive.api.files.update({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -728,8 +796,8 @@ await corsair.googledrive.api.files.upload({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -746,6 +814,7 @@ await corsair.googledrive.api.files.upload({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -762,19 +831,17 @@ await corsair.googledrive.api.files.upload({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -819,8 +886,8 @@ await corsair.googledrive.api.folders.create({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -837,6 +904,7 @@ await corsair.googledrive.api.folders.create({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -853,19 +921,17 @@ await corsair.googledrive.api.folders.create({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -936,8 +1002,8 @@ await corsair.googledrive.api.folders.get({});
 | `trashed` | `boolean` | No | — |
 | `explicitlyTrashed` | `boolean` | No | — |
 | `parents` | `string[]` | No | — |
-| `properties` | `object` | No | — |
-| `appProperties` | `object` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `appProperties` | `Record<string, string>` | No | — |
 | `spaces` | `string[]` | No | — |
 | `version` | `string` | No | — |
 | `webViewLink` | `string` | No | — |
@@ -954,6 +1020,7 @@ await corsair.googledrive.api.folders.get({});
 | `modifiedByMe` | `boolean` | No | — |
 | `shared` | `boolean` | No | — |
 | `ownedByMe` | `boolean` | No | — |
+| `owners` | `object[]` | No | — |
 | `permissionIds` | `string[]` | No | — |
 | `hasAugmentedPermissions` | `boolean` | No | — |
 | `folderColorRgb` | `string` | No | — |
@@ -970,19 +1037,17 @@ await corsair.googledrive.api.folders.get({});
 | `sha256Checksum` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="owners full type">
 
-```ts
+```text
 {
-}
-```
-</Accordion>
-
-<Accordion title="appProperties full type">
-
-```ts
-{
-}
+  kind?: string,
+  displayName?: string,
+  photoLink?: string,
+  me?: boolean,
+  permissionId?: string,
+  emailAddress?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -995,7 +1060,7 @@ await corsair.googledrive.api.folders.get({});
 
 `folders.list`
 
-List folders in Google Drive
+Lists folders only. For what is inside a folder use files.list with q "'FOLDER_ID' in parents and trashed = false".
 
 **Risk:** `read`
 
@@ -1034,7 +1099,7 @@ await corsair.googledrive.api.folders.list({});
 <AccordionGroup>
 <Accordion title="files full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -1044,10 +1109,8 @@ await corsair.googledrive.api.folders.list({});
   trashed?: boolean,
   explicitlyTrashed?: boolean,
   parents?: string[],
-  properties?: {
-  },
-  appProperties?: {
-  },
+  properties?: Record<string, string>,
+  appProperties?: Record<string, string>,
   spaces?: string[],
   version?: string,
   webViewLink?: string,
@@ -1064,6 +1127,14 @@ await corsair.googledrive.api.folders.list({});
   modifiedByMe?: boolean,
   shared?: boolean,
   ownedByMe?: boolean,
+  owners?: {
+    kind?: string,
+    displayName?: string,
+    photoLink?: string,
+    me?: boolean,
+    permissionId?: string,
+    emailAddress?: string
+  }[],
   permissionIds?: string[],
   hasAugmentedPermissions?: boolean,
   folderColorRgb?: string,
@@ -1146,7 +1217,7 @@ await corsair.googledrive.api.folders.share({});
 
 `search.filesAndFolders`
 
-Search for files and folders in Google Drive
+Files and folders matching a Drive q, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has "trashed = false".
 
 **Risk:** `read`
 
@@ -1158,18 +1229,19 @@ await corsair.googledrive.api.search.filesAndFolders({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `q` | `string` | Yes | — |
-| `pageSize` | `number` | No | — |
+| `q` | `string` | Yes | Drive query, e.g. name contains 'budget' and mimeType = 'application/pdf' and trashed = false. Strings go in single quotes; escape ' and \\ with a backslash. Folders are mimeType 'application/vnd.google-apps.folder'. |
+| `pageSize` | `number` | No | Max 1000. |
 | `pageToken` | `string` | No | — |
 | `spaces` | `string` | No | — |
-| `corpora` | `string` | No | — |
+| `corpora` | `string` | No | Defaults to "user". For shared drives use "allDrives" with includeItemsFromAllDrives and supportsAllDrives true. |
 | `driveId` | `string` | No | — |
 | `includeItemsFromAllDrives` | `boolean` | No | — |
 | `includePermissionsForView` | `string` | No | — |
-| `orderBy` | `string` | No | — |
+| `orderBy` | `string` | No | Comma-separated keys, each optionally followed by desc: "modifiedTime desc,name". |
 | `supportsAllDrives` | `boolean` | No | — |
 | `supportsTeamDrives` | `boolean` | No | — |
 | `teamDriveId` | `string` | No | — |
+| `fields` | `string` | No | Response mask, e.g. "nextPageToken,files(id,name,mimeType,modifiedTime,owners(emailAddress),webViewLink,size)". |
 
 
 
@@ -1185,7 +1257,7 @@ await corsair.googledrive.api.search.filesAndFolders({});
 <AccordionGroup>
 <Accordion title="files full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -1195,10 +1267,8 @@ await corsair.googledrive.api.search.filesAndFolders({});
   trashed?: boolean,
   explicitlyTrashed?: boolean,
   parents?: string[],
-  properties?: {
-  },
-  appProperties?: {
-  },
+  properties?: Record<string, string>,
+  appProperties?: Record<string, string>,
   spaces?: string[],
   version?: string,
   webViewLink?: string,
@@ -1215,6 +1285,14 @@ await corsair.googledrive.api.search.filesAndFolders({});
   modifiedByMe?: boolean,
   shared?: boolean,
   ownedByMe?: boolean,
+  owners?: {
+    kind?: string,
+    displayName?: string,
+    photoLink?: string,
+    me?: boolean,
+    permissionId?: string,
+    emailAddress?: string
+  }[],
   permissionIds?: string[],
   hasAugmentedPermissions?: boolean,
   folderColorRgb?: string,
@@ -1265,7 +1343,7 @@ await corsair.googledrive.api.sharedDrives.create({});
 <AccordionGroup>
 <Accordion title="restrictions full type">
 
-```ts
+```text
 {
   adminManagedRestrictions?: boolean,
   copyRequiresWriterPermission?: boolean,
@@ -1375,7 +1453,7 @@ await corsair.googledrive.api.sharedDrives.list({});
 | `pageSize` | `number` | No | — |
 | `pageToken` | `string` | No | — |
 | `q` | `string` | No | — |
-| `useDomainAdminAccess` | `boolean` | No | — |
+| `useDomainAdminAccess` | `boolean` | No | Needs domain administrator rights; true returns every shared drive in the domain. |
 
 
 
@@ -1390,7 +1468,7 @@ await corsair.googledrive.api.sharedDrives.list({});
 <AccordionGroup>
 <Accordion title="drives full type">
 
-```ts
+```text
 {
   kind?: string,
   id?: string,
@@ -1434,7 +1512,7 @@ await corsair.googledrive.api.sharedDrives.update({});
 <AccordionGroup>
 <Accordion title="restrictions full type">
 
-```ts
+```text
 {
   adminManagedRestrictions?: boolean,
   copyRequiresWriterPermission?: boolean,

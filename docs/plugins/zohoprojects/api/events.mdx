@@ -1,0 +1,645 @@
+---
+title: "Zoho Projects API: Events"
+sidebarTitle: "Events"
+description: "Zoho Projects API reference for Events: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Add a new event to a specific project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.events.create({
+	portal_id: '123456789',
+	project_id: '123456789',
+	title: 'Quarterly review',
+	starts_at: '2026-04-09T10:00:00Z',
+	ends_at: '2026-04-09T10:00:00Z',
+	attendees: ['Zylker Orders'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `title` | `string` | Yes | Enter the title of the event. |
+| `starts_at` | `string` | Yes | Enter the start date and time in the ISO8601 format. |
+| `ends_at` | `string` | Yes | Enter the end date and time in the ISO8601 format. |
+| `remind_before` | `string` | No | Specify the reminder duration before the event. |
+| `recurrence_frequency` | `string` | No | Specify the recurrence frequency of the event.&lt;/br&gt;Available recurrence types : only once, every day, every week, every month, every year. |
+| `recurrence_count` | `number` | No | Specify the recurrence count for the event. |
+| `location` | `string` | No | Specify the Location of the event. |
+| `attendees` | `string[]` | Yes | Specify the attendees for the event. |
+| `attachment_ids` | `string[]` | No | Enter Attachment IDs for the event. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_on` | `string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `add_to_office365` | `boolean \| null` | No | — |
+| `is_open` | `boolean \| null` | No | — |
+| `attendees` | `object[] \| null` | No | — |
+| `addedvia` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `remind_before` | `string \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `addEventToO365` | `boolean \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `comment_mail_id` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  zpuid?: string | null,
+  full_name?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  duration?: string | null,
+  hours?: string | null,
+  minutes?: string | null,
+  days?: string | null,
+  duration_milli?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string | null,
+  count?: string | null,
+  type?: string | null,
+  frequency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Remove a specific event from a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.events.delete({ portal_id: '123456789', project_id: '123456789', event_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`events.get`
+
+Retrieve the details of a specific event in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.events.get({ portal_id: '123456789', project_id: '123456789', event_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_on` | `string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `add_to_office365` | `boolean \| null` | No | — |
+| `is_open` | `boolean \| null` | No | — |
+| `attendees` | `object[] \| null` | No | — |
+| `addedvia` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `remind_before` | `string \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `addEventToO365` | `boolean \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `comment_mail_id` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  zpuid?: string | null,
+  full_name?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  duration?: string | null,
+  hours?: string | null,
+  minutes?: string | null,
+  days?: string | null,
+  duration_milli?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string | null,
+  count?: string | null,
+  type?: string | null,
+  frequency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParticipants
+
+`events.getParticipants`
+
+Retrieve all participants of a specific event in a portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.events.getParticipants({ portal_id: '123456789', event_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  user_type?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  first_name?: string | null,
+  email?: string | null,
+  zuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Retrieve all events associated with a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.events.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+| `filter` | `object` | No | Specify the additional filter criteria for the events. |
+| `status` | `open \| completed` | No | Specify the status of the event. Accepted values: open, completed. |
+| `ids` | `string` | No | Enter the IDs of events to retrieve. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  updated_on?: string | null,
+  starts_at?: string | null,
+  updatedby?: {
+    user_type?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: string | null
+  } | null,
+  add_to_office365?: boolean | null,
+  is_open?: boolean | null,
+  title?: string | null,
+  remind_before?: string | null,
+  duration?: {
+    duration?: string | null,
+    hours?: string | null,
+    minutes?: string | null,
+    days?: string | null,
+    duration_milli?: string | null
+  } | null,
+  recurrence?: {
+    name?: string | null,
+    count?: string | null,
+    type?: string | null,
+    frequency?: string | null
+  } | null,
+  addEventToO365?: boolean | null,
+  created_on?: string | null,
+  createdby?: {
+    user_type?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: string | null
+  } | null,
+  comment_mail_id?: string | null,
+  location?: string | null,
+  id?: string | null,
+  ends_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Update details of an event in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.events.update({ portal_id: '123456789', project_id: '123456789', event_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `title` | `string` | No | Specify the new title for the event. |
+| `starts_at` | `string` | No | Enter the start date and time in the ISO8601 format. |
+| `ends_at` | `string` | No | Enter the end date and time in the ISO8601 format. |
+| `remind_before` | `string` | No | Specify the reminder duration before the event. |
+| `recurrence_frequency` | `string` | No | Specify the recurrence frequency of the event.&lt;/br&gt;Available recurrence types : only once, every day, every week, every month, every year. |
+| `recurrence_count` | `number` | No | Specify the new recurrence count for the event. |
+| `location` | `string` | No | Specify the new Location for the event. |
+| `attendees` | `string[]` | No | Specify the updated list of attendees for the event. |
+| `attachment_ids` | `string[]` | No | Enter the IDs of the attachments to associate with the event. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_on` | `string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `add_to_office365` | `boolean \| null` | No | — |
+| `is_open` | `boolean \| null` | No | — |
+| `attendees` | `object[] \| null` | No | — |
+| `addedvia` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `remind_before` | `string \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `addEventToO365` | `boolean \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `comment_mail_id` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  zpuid?: string | null,
+  full_name?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  duration?: string | null,
+  hours?: string | null,
+  minutes?: string | null,
+  days?: string | null,
+  duration_milli?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string | null,
+  count?: string | null,
+  type?: string | null,
+  frequency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,188 @@
+---
+title: "InstaBox API reference"
+sidebarTitle: "API"
+description: "API reference for the InstaBox plugin in Corsair: every `instabox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+InstaBox has 93 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Exports
+
+Reference: [Exports](/plugins/instabox/api/exports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`exports.download`](/plugins/instabox/api/exports#download) | `read` | Download a ready export as a .tar.gz (returned as a file) |
+| [`exports.get`](/plugins/instabox/api/exports#get) | `read` | Get an export |
+
+## Feedback
+
+Reference: [Feedback](/plugins/instabox/api/feedback)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`feedback.send`](/plugins/instabox/api/feedback#send) | `destructive` · irreversible | File an `instabox feedback` report, which opens the account's support ticket |
+
+## Gpu Queue
+
+Reference: [Gpu Queue](/plugins/instabox/api/gpu-queue)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gpuQueue.cancel`](/plugins/instabox/api/gpu-queue#cancel) | `destructive` · irreversible | Cancel a live GPU queue entry |
+| [`gpuQueue.list`](/plugins/instabox/api/gpu-queue#list) | `read` | List an org's GPU queue entries |
+
+## Machines
+
+Reference: [Machines](/plugins/instabox/api/machines)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`machines.activityLeases.release`](/plugins/instabox/api/machines#activityleases-release) | `destructive` · irreversible | Release a task's activity lease |
+| [`machines.activityLeases.renew`](/plugins/instabox/api/machines#activityleases-renew) | `destructive` | Keep a task's machine awake for a bounded period |
+| [`machines.claimOomKill`](/plugins/instabox/api/machines#claimoomkill) | `write` | The OOM kill of a background job's processes (instabox jobs wait) |
+| [`machines.connectionInfo`](/plugins/instabox/api/machines#connectioninfo) | `read` | How to reach the sandbox over SSH. |
+| [`machines.create`](/plugins/instabox/api/machines#create) | `destructive` | Create a sandbox |
+| [`machines.createAccess`](/plugins/instabox/api/machines#createaccess) | `destructive` · irreversible | Get a Terminal or VNC connection URL and short-lived admission ticket |
+| [`machines.createSnapshot`](/plugins/instabox/api/machines#createsnapshot) | `write` | Save a sandbox's system files and storage as a snapshot |
+| [`machines.delete`](/plugins/instabox/api/machines#delete) | `destructive` · irreversible | Delete a sandbox, its system files and its storage |
+| [`machines.desktop.createLink`](/plugins/instabox/api/machines#desktop-createlink) | `destructive` · irreversible | A short-lived link to watch (or use) the machine's desktop in a browser |
+| [`machines.desktop.get`](/plugins/instabox/api/machines#desktop-get) | `write` | The state of a running machine's desktop; install or start it |
+| [`machines.desktop.revokeLinks`](/plugins/instabox/api/machines#desktop-revokelinks) | `destructive` · irreversible | Revoke every desktop link of the machine and end their open sessions |
+| [`machines.disk`](/plugins/instabox/api/machines#disk) | `read` | How full the running sandbox's disks are (/data and /), with a near-full warning |
+| [`machines.exec`](/plugins/instabox/api/machines#exec) | `destructive` | Run a command in a running machine (cmd through bash -lc, or argv with no shell) and get exitCode, stdout and stderr |
+| [`machines.files.createUploadUrl`](/plugins/instabox/api/machines#files-createuploadurl) | `write` | Get a short-lived signed URL that uploads one file |
+| [`machines.files.download`](/plugins/instabox/api/machines#files-download) | `read` | Download a file's raw bytes from a running machine (returned as a file) |
+| [`machines.files.read`](/plugins/instabox/api/machines#files-read) | `read` | Read a file or directory of a running sandbox |
+| [`machines.files.write`](/plugins/instabox/api/machines#files-write) | `write` | Write (upload) a file to a running sandbox |
+| [`machines.fork`](/plugins/instabox/api/machines#fork) | `destructive` | Create a copy of a sandbox on its host, without a snapshot |
+| [`machines.get`](/plugins/instabox/api/machines#get) | `read` | Get a sandbox |
+| [`machines.history.get`](/plugins/instabox/api/machines#history-get) | `read` | One past command with its stored output |
+| [`machines.history.list`](/plugins/instabox/api/machines#history-list) | `read` | The commands run in the sandbox through exec, newest first |
+| [`machines.list`](/plugins/instabox/api/machines#list) | `read` | List the sandboxes of your orgs |
+| [`machines.logs`](/plugins/instabox/api/machines#logs) | `read` | The sandbox's console log and recent operations, to see why it did not boot or is unreachable |
+| [`machines.metrics`](/plugins/instabox/api/machines#metrics) | `read` | The sandbox's recent CPU, memory, network and disk I/O, one sample per 30 seconds |
+| [`machines.ports.create`](/plugins/instabox/api/machines#ports-create) | `write` | Give one HTTP port of a sandbox an HTTPS URL, public or private |
+| [`machines.ports.delete`](/plugins/instabox/api/machines#ports-delete) | `destructive` · irreversible | Remove a port's public URL and close its active connections |
+| [`machines.ports.installAgent`](/plugins/instabox/api/machines#ports-installagent) | `write` | Install instabox-port in a running sandbox and rotate its credential |
+| [`machines.ports.list`](/plugins/instabox/api/machines#ports-list) | `read` | List a sandbox's public ports |
+| [`machines.processes`](/plugins/instabox/api/machines#processes) | `read` | The sandbox's processes, live or as last seen |
+| [`machines.restore`](/plugins/instabox/api/machines#restore) | `destructive` | Put a sandbox's disks back to a snapshot's, in place |
+| [`machines.resume`](/plugins/instabox/api/machines#resume) | `destructive` | Resume a paused sandbox where it left off |
+| [`machines.secrets.get`](/plugins/instabox/api/machines#secrets-get) | `read` | Read a sandbox's Secret selections and delivery status |
+| [`machines.secrets.refresh`](/plugins/instabox/api/machines#secrets-refresh) | `write` | Refresh managed Secret delivery in a running sandbox |
+| [`machines.secrets.update`](/plugins/instabox/api/machines#secrets-update) | `write` | Replace supplied Secret selections for a sandbox |
+| [`machines.ssh.createToken`](/plugins/instabox/api/machines#ssh-createtoken) | `destructive` · irreversible | Issue an SSH token, for a plain `ssh` command without a key |
+| [`machines.ssh.issueCertificate`](/plugins/instabox/api/machines#ssh-issuecertificate) | `destructive` · irreversible | Issue a short-lived SSH user certificate for the sandbox |
+| [`machines.ssh.listTokens`](/plugins/instabox/api/machines#ssh-listtokens) | `read` | List SSH token metadata, including revoked and recently expired tokens |
+| [`machines.ssh.revokeAllTokens`](/plugins/instabox/api/machines#ssh-revokealltokens) | `destructive` · irreversible | Revoke every SSH token of the sandbox and close their connections |
+| [`machines.ssh.revokeToken`](/plugins/instabox/api/machines#ssh-revoketoken) | `destructive` · irreversible | Revoke one SSH token and close its SSH and mosh connections |
+| [`machines.start`](/plugins/instabox/api/machines#start) | `destructive` | Start a stopped or paused sandbox |
+| [`machines.stop`](/plugins/instabox/api/machines#stop) | `destructive` · irreversible | Stop a running sandbox (shuts it down; running programs end, files are kept) |
+| [`machines.suspend`](/plugins/instabox/api/machines#suspend) | `destructive` · irreversible | Pause a running sandbox, keeping its running programs |
+| [`machines.update`](/plugins/instabox/api/machines#update) | `write` | Rename, resize (vCPUs, memory, disk) a stopped sandbox, or set its idle pause and metadata |
+| [`machines.usage`](/plugins/instabox/api/machines#usage) | `read` | What the sandbox used over a window, for billing |
+| [`machines.vault.get`](/plugins/instabox/api/machines#vault-get) | `read` | What the Vault writes into this machine (docs/vault.md) |
+| [`machines.vault.write`](/plugins/instabox/api/machines#vault-write) | `write` | Write the current Vault items into the running machine now |
+| [`machines.wake`](/plugins/instabox/api/machines#wake) | `destructive` | Resume an idle-suspended machine before using it |
+
+## Me
+
+Reference: [Me](/plugins/instabox/api/me)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`me.get`](/plugins/instabox/api/me#get) | `read` | The signed-in user and the sandbox size they get |
+
+## Operations
+
+Reference: [Operations](/plugins/instabox/api/operations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`operations.get`](/plugins/instabox/api/operations#get) | `read` | Get an operation (the progress of a sandbox change) |
+
+## Orgs
+
+Reference: [Orgs](/plugins/instabox/api/orgs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgs.exports.create`](/plugins/instabox/api/orgs#exports-create) | `write` | Export a sandbox's or a snapshot's /data |
+| [`orgs.exports.list`](/plugins/instabox/api/orgs#exports-list) | `read` | List what you can export from a workspace |
+| [`orgs.get`](/plugins/instabox/api/orgs#get) | `read` | An org you belong to, with its limits and this month's usage |
+| [`orgs.github.jobs.get`](/plugins/instabox/api/orgs#github-jobs-get) | `read` | One of the org's GitHub Actions jobs, with where its wait went and its branch, commit and failed step |
+| [`orgs.github.jobs.list`](/plugins/instabox/api/orgs#github-jobs-list) | `read` | The org's GitHub Actions jobs run in CI boxes, with why a job waits or did not start |
+| [`orgs.github.stats`](/plugins/instabox/api/orgs#github-stats) | `read` | The org's GitHub Actions jobs of the last 7 days, today included, or of a time range, for the CI page |
+| [`orgs.inviteCode.get`](/plugins/instabox/api/orgs#invitecode-get) | `read` | A paid org's invite code for people outside it. |
+| [`orgs.inviteCode.regenerate`](/plugins/instabox/api/orgs#invitecode-regenerate) | `destructive` · irreversible | Replace a paid workspace's invite code. |
+| [`orgs.invites.create`](/plugins/instabox/api/orgs#invites-create) | `destructive` · irreversible | Email an invite to join the org. |
+| [`orgs.invites.list`](/plugins/instabox/api/orgs#invites-list) | `read` | An org's invites, newest first. |
+| [`orgs.invites.resend`](/plugins/instabox/api/orgs#invites-resend) | `destructive` · irreversible | Email an open invite again. |
+| [`orgs.invites.revoke`](/plugins/instabox/api/orgs#invites-revoke) | `destructive` · irreversible | Revoke an unredeemed invite. |
+| [`orgs.list`](/plugins/instabox/api/orgs#list) | `read` | The orgs you belong to, your personal org first |
+| [`orgs.members.changeRole`](/plugins/instabox/api/orgs#members-changerole) | `write` | Change a member's role. |
+| [`orgs.members.list`](/plugins/instabox/api/orgs#members-list) | `read` | The members of an org you belong to, the owner first |
+| [`orgs.members.remove`](/plugins/instabox/api/orgs#members-remove) | `destructive` · irreversible | Remove a member, or leave (your own user ID) |
+| [`orgs.secrets.delete`](/plugins/instabox/api/orgs#secrets-delete) | `destructive` · irreversible | Delete an org Secret and its explicit sandbox grants |
+| [`orgs.secrets.import`](/plugins/instabox/api/orgs#secrets-import) | `write` | Atomically create or replace a batch of org Secrets |
+| [`orgs.secrets.list`](/plugins/instabox/api/orgs#secrets-list) | `read` | List an org's Secret metadata, never values |
+| [`orgs.secrets.set`](/plugins/instabox/api/orgs#secrets-set) | `write` | Create or replace an org Secret |
+| [`orgs.update`](/plugins/instabox/api/orgs#update) | `write` | Rename an org. |
+| [`orgs.webhooks.create`](/plugins/instabox/api/orgs#webhooks-create) | `write` | Register a webhook endpoint |
+| [`orgs.webhooks.delete`](/plugins/instabox/api/orgs#webhooks-delete) | `destructive` · irreversible | Delete a webhook endpoint with its pending deliveries and delivery log |
+| [`orgs.webhooks.deliveries.list`](/plugins/instabox/api/orgs#webhooks-deliveries-list) | `read` | List an endpoint's deliveries, newest first, with their attempts |
+| [`orgs.webhooks.deliveries.retry`](/plugins/instabox/api/orgs#webhooks-deliveries-retry) | `destructive` · irreversible | Send a finished (succeeded or failed) delivery once more |
+| [`orgs.webhooks.get`](/plugins/instabox/api/orgs#webhooks-get) | `read` | Get a webhook endpoint |
+| [`orgs.webhooks.list`](/plugins/instabox/api/orgs#webhooks-list) | `read` | List an org's webhook endpoints |
+| [`orgs.webhooks.rotate`](/plugins/instabox/api/orgs#webhooks-rotate) | `destructive` · irreversible | Give an endpoint a new signing secret |
+| [`orgs.webhooks.test`](/plugins/instabox/api/orgs#webhooks-test) | `destructive` · irreversible | Queue a `webhook.test` event to an enabled endpoint |
+| [`orgs.webhooks.update`](/plugins/instabox/api/orgs#webhooks-update) | `write` | Change a webhook endpoint |
+
+## Ports
+
+Reference: [Ports](/plugins/instabox/api/ports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ports.list`](/plugins/instabox/api/ports#list) | `read` | List the public ports of all your sandboxes |
+
+## Snapshots
+
+Reference: [Snapshots](/plugins/instabox/api/snapshots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`snapshots.delete`](/plugins/instabox/api/snapshots#delete) | `destructive` · irreversible | Delete a snapshot |
+| [`snapshots.files.list`](/plugins/instabox/api/snapshots#files-list) | `read` | Read a file or directory of a snapshot's system files |
+| [`snapshots.get`](/plugins/instabox/api/snapshots#get) | `read` | Get a snapshot of one of your orgs |
+| [`snapshots.list`](/plugins/instabox/api/snapshots#list) | `read` | List the snapshots of your orgs |
+
+## Stats
+
+Reference: [Stats](/plugins/instabox/api/stats)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`stats.get`](/plugins/instabox/api/stats#get) | `read` | Public figures, such as how many sandboxes are running right now |
+
+## Templates
+
+Reference: [Templates](/plugins/instabox/api/templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`templates.list`](/plugins/instabox/api/templates#list) | `read` | List the templates a sandbox can start from |
+
+## Usage
+
+Reference: [Usage](/plugins/instabox/api/usage)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`usage.get`](/plugins/instabox/api/usage#get) | `read` | Your storage use, limits, this month's cost and credit balance |
+| [`usage.machines`](/plugins/instabox/api/usage#machines) | `read` | Compute, disk and egress use and list price by sandbox over a window, deleted sandboxes included |

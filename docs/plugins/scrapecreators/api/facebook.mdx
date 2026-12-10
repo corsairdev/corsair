@@ -1,0 +1,1052 @@
+---
+title: "ScrapeCreators API: Facebook"
+sidebarTitle: "Facebook"
+description: "ScrapeCreators API reference for Facebook: 23 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adLibraryAd
+
+`facebook.adLibraryAd`
+
+Retrieves detailed information about a specific Facebook ad by its ID or URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.adLibraryAd({ id: '1550534860016399' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Facebook Ad Id |
+| `url` | `string` | No | Facebook Ad URL |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `get_transcript` | `boolean` | No | Transcription is opt-in via get_transcript=true. Default short AI (up to 120 seconds, inclusive) is included in the existing base endpoint price, with no extra AI fee. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. On detail routes, successful paid-mode AI costs are in addition to the existing base endpoint cost; media-download pricing is unchanged. Returned native captions leave the base endpoint price unchanged. Empty AI results and errors incur no AI fee; the base scrape fee still applies when the detail scrape succeeds. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit; default short AI is included; allow_long_transcription=true adds 10 credits per started minute to the existing base cost). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `adArchiveID` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `isAAAEligible` | `boolean \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `pageID` | `string \| number \| null` | No | — |
+| `pageName` | `string \| number \| null` | No | — |
+| `politicalCountries` | `any[] \| null` | No | — |
+| `reachEstimate` | `any` | No | — |
+| `snapshot` | `Record<string, any> \| null` | No | — |
+| `totalActiveTime` | `string \| number \| null` | No | — |
+| `spend` | `any` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `publisherPlatform` | `any[] \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `startDateString` | `string \| number \| null` | No | — |
+| `endDateString` | `string \| number \| null` | No | — |
+| `aaa_info` | `any` | No | — |
+
+
+
+---
+
+## adLibraryAdTranscript
+
+`facebook.adLibraryAdTranscript`
+
+Retrieves a transcript for a Facebook Ad Library video ad by ID or URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.adLibraryAdTranscript({ url: 'https://www.facebook.com/ads/library?id=1020359190509080' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Facebook Ad Id |
+| `url` | `string` | No | Facebook Ad URL |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (Returned native captions cost 1 credit, even for long videos with the paid flag. By default, successful AI up to 120 seconds costs a flat 1 credit per request; over 120 seconds requires allow_long_transcription=true, which bills ALL successful AI at 10 credits per started minute, including short videos; empty AI results and errors cost 0 credits; no transcript: 0 credits). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## adLibraryCompanyAds
+
+`facebook.adLibraryCompanyAds`
+
+Fetches all ads currently running for a specific company from the Meta Ad Library
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.adLibraryCompanyAds({ companyName: 'nike', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | No | The intended company's Facebook Page ID. Use pageId for accurate Page selection instead of relying on the companyName lookup. You can get it from Search for Companies; verify that the result is the company you want. Provide pageId or companyName. |
+| `companyName` | `string` | No | Company name for a convenience lookup. We look up the Page for you, but the match may not be the company you intended and can lead to inaccurate results. Use pageId to target the correct company. Provide companyName or pageId. |
+| `country` | `string` | No | This can only be one country. It has to be the 2 letter code for the country. It defaults to ALL. |
+| `status` | `ALL \| ACTIVE \| INACTIVE` | No | Status of the ad. Defaults to ACTIVE. |
+| `media_type` | `ALL \| IMAGE \| VIDEO \| MEME \| IMAGE_AND_MEME \| NONE` | No | Media type of the ad. Defaults to ALL. Meme refers to ads with image and text. Not sure why they call it meme. |
+| `language` | `string` | No | Language to filter ads on. Needs to be 2 letter language code, ie EN, ES, FR, etc |
+| `sort_by` | `total_impressions \| relevancy_monthly_grouped` | No | Sort by impressions (high to low), or Most Recent (relevancy_monthly_grouped). Defaults to impressions. |
+| `start_date` | `string` | No | Start date to search for. Format: YYYY-MM-DD |
+| `end_date` | `string` | No | End date to search for. Format: YYYY-MM-DD |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cursor` | `string \| number` | No | Cursor to paginate through results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## adLibrarySearchAds
+
+`facebook.adLibrarySearchAds`
+
+Searches the Meta Ad Library by keyword and returns matching ads
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.adLibrarySearchAds({ query: 'nike', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Keyword to search for |
+| `sort_by` | `total_impressions \| relevancy_monthly_grouped` | No | Sort by impressions (high to low), or Most Recent (relevancy_monthly_grouped). Defaults to impressions. |
+| `search_type` | `keyword_unordered \| keyword_exact_phrase` | No | If you want to search by exact phrase or not |
+| `ad_type` | `all \| political_and_issue_ads` | No | Search for all ads or only political and issue ads |
+| `country` | `string` | No | This can only be one country. It has to be the 2 letter code for the country. It defaults to ALL. |
+| `language` | `string` | No | Language to filter ads on. Needs to be a 2 letter language code, such as EN, ES, or FR. |
+| `status` | `ALL \| ACTIVE \| INACTIVE` | No | Status of the ad. Defaults to ACTIVE. |
+| `media_type` | `ALL \| IMAGE \| VIDEO \| MEME \| IMAGE_AND_MEME \| NONE` | No | Media type of the ad. Defaults to ALL. Meme just means the ad has text and an image. No clue why they call it meme. |
+| `start_date` | `string` | No | Impressions start date. Needs to be in YYYY-MM-DD format. |
+| `end_date` | `string` | No | Impressions end date. Needs to be in YYYY-MM-DD format. |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cursor` | `string \| number` | No | Cursor to paginate through results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `searchResults` | `any[] \| null` | No | — |
+| `searchResultsCount` | `string \| number \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## adLibrarySearchCompanies
+
+`facebook.adLibrarySearchCompanies`
+
+Searches for companies by name in the Meta Ad Library and returns their page IDs for use with other ad library endpoints
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.adLibrarySearchCompanies({ query: 'nike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Keyword to search for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `searchResults` | `any[] \| null` | No | — |
+
+
+
+---
+
+## eventDetails
+
+`facebook.eventDetails`
+
+Get a specific event by its URL or id
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.eventDetails({ url: 'https://www.facebook.com/events/2255360061870188/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The ID of the event |
+| `url` | `string` | No | The URL of the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `category` | `any` | No | — |
+| `categories` | `any[] \| null` | No | — |
+| `is_online` | `boolean \| null` | No | — |
+| `is_past` | `boolean \| null` | No | — |
+| `event_kind` | `string \| number \| null` | No | — |
+| `privacy` | `string \| number \| null` | No | — |
+| `start_time` | `any` | No | — |
+| `end_time` | `any` | No | — |
+| `time_text` | `any` | No | — |
+| `duration` | `string \| number \| null` | No | — |
+| `price` | `any` | No | — |
+| `ticket_url` | `any` | No | — |
+| `ticket_source` | `any` | No | — |
+| `ticket_provider` | `any` | No | — |
+| `location_name` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `city_id` | `string \| number \| null` | No | — |
+| `latitude` | `string \| number \| null` | No | — |
+| `longitude` | `string \| number \| null` | No | — |
+| `attendance_count` | `string \| number \| null` | No | — |
+| `attendance_facepile_count` | `string \| number \| null` | No | — |
+| `can_view_members` | `boolean \| null` | No | — |
+| `host_context_text` | `string \| number \| null` | No | — |
+| `hosts` | `any[] \| null` | No | — |
+| `host_names` | `any[] \| null` | No | — |
+| `creator` | `Record<string, any> \| null` | No | — |
+| `description_links` | `any[] \| null` | No | — |
+| `can_viewer_message` | `boolean \| null` | No | — |
+| `is_viewer_host` | `boolean \| null` | No | — |
+| `is_canceled` | `boolean \| null` | No | — |
+| `cover_photo_url` | `string \| number \| null` | No | — |
+| `day_time_sentence` | `string \| number \| null` | No | — |
+| `rsvp_style` | `string \| number \| null` | No | — |
+| `event_place` | `Record<string, any> \| null` | No | — |
+| `price_info` | `any` | No | — |
+| `current_start_timestamp` | `string \| number \| null` | No | — |
+| `start_timestamp` | `string \| number \| null` | No | — |
+| `start_time_formatted` | `string \| number \| null` | No | — |
+| `interested_count` | `string \| number \| null` | No | — |
+| `going_count` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## events
+
+`facebook.events`
+
+Get the events of a city
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.events({ url: 'https://www.facebook.com/events/explore/saint-petersburg-florida/111326725552547' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the city's Facebook Events page |
+| `time` | `today \| this_week \| next_week` | No | The time frame to search for. Defaults to all time |
+| `cursor` | `string \| number` | No | The cursor to paginate to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `events` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## eventsSearch
+
+`facebook.eventsSearch`
+
+Search for events by name
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.eventsSearch({ query: 'NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The query to search for |
+| `cursor` | `string \| number` | No | The cursor to paginate to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `events` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## group
+
+`facebook.group`
+
+Fetches the public information shown on a Facebook group's About page, including its description, privacy and visibility, member and activity counts...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.group({ url: 'https://www.facebook.com/groups/366190054572553/about' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The Facebook group URL. Group sub-page URLs such as /about work too. |
+| `group_id` | `string` | No | The numeric Facebook group ID. Provide this instead of url if you already have it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `privacy` | `Record<string, any> \| null` | No | — |
+| `visibility` | `Record<string, any> \| null` | No | — |
+| `categories` | `any[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `history_summary` | `string \| number \| null` | No | — |
+| `member_count` | `string \| number \| null` | No | — |
+| `member_count_text` | `string \| number \| null` | No | — |
+| `administrator_count` | `string \| number \| null` | No | — |
+| `moderator_count` | `string \| number \| null` | No | — |
+| `administrators` | `any[] \| null` | No | — |
+| `moderators` | `any[] \| null` | No | — |
+| `activity` | `Record<string, any> \| null` | No | — |
+| `rules` | `any[] \| null` | No | — |
+| `about_info` | `any[] \| null` | No | — |
+
+
+
+---
+
+## groupPosts
+
+`facebook.groupPosts`
+
+Fetches posts from a public Facebook group, limited to 3 posts per page due to API limitations
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.groupPosts({ url: 'https://www.facebook.com/groups/1270525996445602/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The URL of the group |
+| `group_id` | `string` | No | The ID of the group |
+| `sort_by` | `TOP_POSTS \| RECENT_ACTIVITY \| CHRONOLOGICAL \| CHRONOLOGICAL_LISTINGS` | No | How to sort the posts. Defaults to CHRONOLOGICAL. |
+| `cursor` | `string \| number` | No | The cursor to paginate to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `posts` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## marketplaceItem
+
+`facebook.marketplaceItem`
+
+Fetches details for a Facebook Marketplace item by item id or Marketplace item URL, including title, description, price, location, condition, photos...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.marketplaceItem({ url: 'https://www.facebook.com/marketplace/item/1656586118821988/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Facebook Marketplace item id |
+| `url` | `string` | No | Facebook Marketplace item URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `creation_time` | `string \| number \| null` | No | — |
+| `listing_date_text` | `any` | No | — |
+| `availability_text` | `any` | No | — |
+| `location_text` | `string \| number \| null` | No | — |
+| `location` | `Record<string, any> \| null` | No | — |
+| `price` | `Record<string, any> \| null` | No | — |
+| `strikethrough_price` | `any` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `attributes` | `any[] \| null` | No | — |
+| `photos` | `any[] \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_live` | `boolean \| null` | No | — |
+| `is_pending` | `boolean \| null` | No | — |
+| `is_sold` | `boolean \| null` | No | — |
+| `is_viewer_seller` | `boolean \| null` | No | — |
+| `is_shipping_offered` | `boolean \| null` | No | — |
+| `is_buy_now_enabled` | `boolean \| null` | No | — |
+| `messaging_enabled` | `boolean \| null` | No | — |
+| `delivery_types` | `any[] \| null` | No | — |
+| `share_uri` | `string \| number \| null` | No | — |
+| `seller` | `any` | No | — |
+
+
+
+---
+
+## marketplaceLocationSearch
+
+`facebook.marketplaceLocationSearch`
+
+Searches Facebook Marketplace locations/cities and returns coordinates you can use with the Marketplace Search endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.marketplaceLocationSearch({ query: 'Austin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Location search query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `locations` | `any[] \| null` | No | — |
+
+
+
+---
+
+## marketplaceSearch
+
+`facebook.marketplaceSearch`
+
+Search Facebook Marketplace by keyword or browse a supported category without query
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.marketplaceSearch({ lat: 30.2677, lng: -97.7475, query: 'bike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search keyword. Required unless category_id is provided. |
+| `lat` | `number` | Yes | Latitude for the search location |
+| `lng` | `number` | Yes | Longitude for the search location |
+| `category_id` | `string` | No | Category ID from listing results. Omit query to browse a category below. Allowed IDs for keyword-free browsing: - Antiques: 393860164117441 - Appliances: 678754142233400 - Bicycles: 1658310421102081 - Boats: 712638205822882 - Electronics: 1792291877663080 - Furniture: 1583634935226685 - Garden: 800089866739547 - Household: 1569171756675761 - Tools: 1670493229902393 - Trailers: 655837954899686 - Vehicles: 807311116002614 - Vehicles (alternate ID): 546583916084032 Other category IDs, including Housing, Food, and Services, require a keyword. |
+| `radius_km` | `number` | No | Search radius in kilometers |
+| `min_price` | `number` | No | Minimum listing price |
+| `max_price` | `number` | No | Maximum listing price |
+| `sort_by` | `suggested \| distance_ascend \| creation_time_descend \| price_ascend \| price_descend` | No | Facebook Marketplace sort option. creation_time_descend usually orders the first pages newest first, but Facebook can insert newer listings on later cursor pages. |
+| `delivery_method` | `all \| local_pickup \| shipping` | No | Delivery filter |
+| `condition` | `new \| used_like_new \| used_good \| used_fair` | No | Condition filter |
+| `date_listed` | `1 \| 7 \| 30 \| all \| last_24_hours \| last_7_days \| last_30_days` | No | Facebook Marketplace date filter. Uses the same calendar-day buckets as the UI, so last_24_hours can include listings from the prior calendar day. |
+| `availability` | `available \| sold \| all` | No | Availability filter |
+| `cursor` | `string \| number` | No | Opaque pagination cursor returned from the previous response. Pass it back as-is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `listings` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+
+
+---
+
+## post
+
+`facebook.post`
+
+Retrieves a single public Facebook post or reel by URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.post({ url: 'https://www.facebook.com/NASA/posts/pfbid0p1m9WeaS3AhspVA64kvq2YKiPijxMyVKfYZrxnwqCpUh4Q7rGtYCBPoYDPuDWX9Tl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the post to get |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `get_transcript` | `boolean` | No | Transcription is opt-in via get_transcript=true. Default short AI (up to 120 seconds, inclusive) is included in the existing base endpoint price, with no extra AI fee. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. On detail routes, successful paid-mode AI costs are in addition to the existing base endpoint cost; media-download pricing is unchanged. Returned native captions leave the base endpoint price unchanged. Empty AI results and errors incur no AI fee; the base scrape fee still applies when the detail scrape succeeds. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit; default short AI is included; allow_long_transcription=true adds 10 credits per started minute to the existing base cost). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `post_id` | `string \| number \| null` | No | — |
+| `shared_post_id` | `any` | No | — |
+| `shared_post_url` | `any` | No | — |
+| `is_paid_partnership` | `any` | No | — |
+| `like_count` | `string \| number \| null` | No | — |
+| `comment_count` | `string \| number \| null` | No | — |
+| `share_count` | `string \| number \| null` | No | — |
+| `view_count` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `creation_time` | `string \| number \| null` | No | — |
+| `feedback_id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `image_url` | `any` | No | — |
+| `video` | `Record<string, any> \| null` | No | — |
+| `author` | `Record<string, any> \| null` | No | — |
+| `music` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## postCommentReplies
+
+`facebook.postCommentReplies`
+
+Get the replies to a comment with cursor-based pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.postCommentReplies({ feedback_id: 'FEEDBACK_ID_FROM_facebook.postComments', expansion_token: 'EXPANSION_TOKEN_FROM_facebook.postComments' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string` | Yes | The *feedback_id* of the comment. Be careful, this is not the comment id. You can get the feedback_id from the /v1/facebook/post/comments endpoint. |
+| `expansion_token` | `string` | Yes | Pass the comment's complete, fresh expansion_token from /v1/facebook/post/comments with sort=all for unfiltered replies. Do not reuse a token from the Most relevant view. |
+| `cursor` | `string \| number` | No | The cursor to paginate to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `replies` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+
+
+---
+
+## postComments
+
+`facebook.postComments`
+
+Fetches comments from a Facebook post or reel with cursor-based pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.postComments({ url: 'https://www.facebook.com/NASA/posts/pfbid0p1m9WeaS3AhspVA64kvq2YKiPijxMyVKfYZrxnwqCpUh4Q7rGtYCBPoYDPuDWX9Tl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Facebook post URL (or reel URL) |
+| `feedback_id` | `string` | No | Using feedback_id (instead of url) will *really* speed up the request. You can get the feedback_id when you make a request to /v1/facebook/post. |
+| `sort` | `most_relevant \| all` | No | Defaults to most_relevant, which can filter comments. Set sort=all to request Facebook's unfiltered view; this does not guarantee every counted comment is available. |
+| `cursor` | `string \| number` | No | Cursor from the previous response to get more comments. Keep the same sort on every cursor page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `comments` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+
+
+---
+
+## postTranscript
+
+`facebook.postTranscript`
+
+Returns the transcript text for a Facebook video post or reel
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.postTranscript({ url: 'https://www.facebook.com/reel/28748687341476952/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Facebook post URL |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (Returned native captions cost 1 credit, even for long videos with the paid flag. By default, successful AI up to 120 seconds costs a flat 1 credit per request; over 120 seconds requires allow_long_transcription=true, which bills ALL successful AI at 10 credits per started minute, including short videos; empty AI results and errors cost 0 credits; no transcript: 0 credits). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `transcript` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profile
+
+`facebook.profile`
+
+Retrieves public Facebook page details including category, address, email, phone, website, services, priceRange, rating, likeCount, talkingAboutCount, and...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.profile({ url: 'https://www.facebook.com/NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Facebook profile URL |
+| `get_business_hours` | `string` | No | Get the business's hours |
+| `include_gated_profile` | `string` | No | When true, returns limited public fields for gated or age-restricted profiles. Ignored for normal public profiles — those still return the full response. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `adLibrary` | `Record<string, any> \| null` | No | — |
+| `creationDate` | `string \| number \| null` | No | — |
+| `businessHours` | `any[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `coverPhoto` | `Record<string, any> \| null` | No | — |
+| `isBusinessPageActive` | `boolean \| null` | No | — |
+| `profilePhoto` | `Record<string, any> \| null` | No | — |
+| `profilePicLarge` | `string \| number \| null` | No | — |
+| `profilePicMedium` | `string \| number \| null` | No | — |
+| `profilePicSmall` | `string \| number \| null` | No | — |
+| `pageIntro` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `links` | `any[] \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `services` | `string \| number \| null` | No | — |
+| `priceRange` | `string \| number \| null` | No | — |
+| `rating` | `string \| number \| null` | No | — |
+| `ratingCount` | `any` | No | — |
+| `likeCount` | `string \| number \| null` | No | — |
+| `talkingAboutCount` | `string \| number \| null` | No | — |
+| `followerCount` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profileEvents
+
+`facebook.profileEvents`
+
+Get the events of a public Facebook page
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.profileEvents({ url: 'https://www.facebook.com/NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL of the public Facebook page |
+| `cursor` | `string \| number` | No | The cursor to paginate to get more events |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `events` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profilePhotos
+
+`facebook.profilePhotos`
+
+Fetches photos from a public Facebook page with pagination support
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.profilePhotos({ url: 'https://www.facebook.com/NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Facebook page URL |
+| `next_page_id` | `string \| number` | No | To paginate through to the next page |
+| `cursor` | `string \| number` | No | To paginate through to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `photos` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `next_page_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profilePosts
+
+`facebook.profilePosts`
+
+Returns publicly visible Facebook profile posts, limited to 3 posts per page due to API limitations
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.profilePosts({ url: 'https://www.facebook.com/NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Facebook profile URL |
+| `pageId` | `string` | No | Facebook profile page id |
+| `cursor` | `string \| number` | No | To paginate through the posts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `posts` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profileReels
+
+`facebook.profileReels`
+
+Fetches up to 10 reels per request from a public Facebook page
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.profileReels({ url: 'https://www.facebook.com/pacemorby' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Facebook page URL |
+| `next_page_id` | `string \| number` | No | To paginate through to the next page |
+| `cursor` | `string \| number` | No | To paginate through to the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `reels` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `next_page_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## searchVideos
+
+`facebook.searchVideos`
+
+Searches Facebook's native public video search without a logged-in account and returns matching videos and Reels
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.facebook.searchVideos({ query: 'nasa artemis' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The keyword or phrase to search for |
+| `cursor` | `string \| number` | No | The opaque cursor returned by the previous response. Keep the query unchanged when paginating. Stop when cursor is null or has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `query` | `string \| number \| null` | No | — |
+| `videos` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+
+
+---
+

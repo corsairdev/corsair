@@ -1,0 +1,1244 @@
+---
+title: "Smartlead API: Analytics"
+sidebarTitle: "Analytics"
+description: "Smartlead API reference for Analytics: 22 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## campaignList
+
+`analytics.campaignList`
+
+Retrieve list of all campaigns for building selectors and filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.campaignList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_list?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## campaignPerformance
+
+`analytics.campaignPerformance`
+
+Get performance metrics for each campaign with engagement rates and lead counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.campaignPerformance({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | End date in YYYY-MM-DD format |
+| `timezone` | `string` | No | Timezone string (e.g. "America/New_York"), optional |
+| `client_ids` | `string` | No | Comma-separated client IDs (optional) Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs (optional) Comma-separated, at most 100 IDs. |
+| `limit` | `string` | No | Max number of results to return (optional) |
+| `offset` | `string` | No | Pagination offset (optional) |
+| `full_data` | `string` | No | Set to "true" to return full data set (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_wise_performance?: {
+    id?: number | null,
+    campaign_name?: string | null,
+    sent?: number | null,
+    opened?: number | null,
+    replied?: number | null,
+    bounced?: number | null,
+    open_rate?: string | null,
+    reply_rate?: string | null,
+    bounce_rate?: string | null,
+    positive_reply_rate?: string | null,
+    positive_replied?: number | null,
+    unique_lead_count?: number | null,
+    unique_open_count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## campaignResponseStats
+
+`analytics.campaignResponseStats`
+
+Get detailed response analysis per campaign with sentiment breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.campaignResponseStats({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_wise_response_stats?: {
+    total_response?: number | null,
+    unrecognised_response?: number | null,
+    total_positive_response?: number | null,
+    total_negative_response?: number | null,
+    total_neutral_response?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## campaignStatusStats
+
+`analytics.campaignStatusStats`
+
+Get count of campaigns in each status for operational overview.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.campaignStatusStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_status_stats?: {
+    status?: string | null,
+    total_count?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientList
+
+`analytics.clientList`
+
+Get list of all clients for agency account filtering and selection.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.clientList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_list?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientPerformance
+
+`analytics.clientPerformance`
+
+Get performance metrics by client for agency reporting and analysis.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.clientPerformance({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `filter` | `string` | No | Filter value for client results |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+| `limit` | `string` | No | Max number of results to return |
+| `offset` | `string` | No | Pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_wise_performance?: {
+    client_id?: number | null,
+    client_name?: string | null,
+    total_campaigns_count?: number | null,
+    campaign_stats?: {
+      sent?: number | null,
+      opened?: number | null,
+      replied?: number | null,
+      positive_replied?: number | null,
+      client_health?: string | null,
+      open_rate?: string | null,
+      reply_rate?: string | null,
+      positive_reply_rate?: string | null,
+      unique_open_count?: number | null,
+      unique_lead_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dayWisePositiveReply
+
+`analytics.dayWisePositiveReply`
+
+Get daily positive reply metrics filtered to interested/positive categories only.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.dayWisePositiveReply({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day_wise_stats?: {
+    date?: string | null,
+    day_name?: string | null,
+    email_engagement_metrics?: {
+      positive_replied?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dayWisePositiveSentTime
+
+`analytics.dayWisePositiveSentTime`
+
+Get positive replies by sent time to optimize sending schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.dayWisePositiveSentTime({ start_date: '2026-09-01', end_date: '2026-09-30', timezone: 'America/New_York' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | Yes | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day_wise_stats?: {
+    date?: string | null,
+    day_name?: string | null,
+    email_engagement_metrics?: {
+      positive_replied?: any | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dayWiseSentTime
+
+`analytics.dayWiseSentTime`
+
+Get daily breakdown organized by email sent time for schedule analysis.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.dayWiseSentTime({ start_date: '2026-09-01', end_date: '2026-09-30', timezone: 'America/New_York' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | Yes | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day_wise_stats?: {
+    date?: string | null,
+    day_name?: string | null,
+    email_engagement_metrics?: {
+      sent?: any | null,
+      opened?: any | null,
+      replied?: any | null,
+      bounced?: any | null,
+      unsubscribed?: any | null,
+      unique_lead_reached?: any | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dayWiseStats
+
+`analytics.dayWiseStats`
+
+Get day-by-day email engagement breakdown with daily metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.dayWiseStats({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  day_wise_stats?: {
+    date?: string | null,
+    day_name?: string | null,
+    email_engagement_metrics?: {
+      sent?: number | null,
+      opened?: number | null,
+      replied?: number | null,
+      bounced?: number | null,
+      unsubscribed?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainWiseHealth
+
+`analytics.domainWiseHealth`
+
+Get performance metrics aggregated by email domain for domain analysis.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.domainWiseHealth({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+| `limit` | `string` | No | Max number of results to return |
+| `offset` | `string` | No | Pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain_health_metrics?: {
+    domain?: string | null,
+    sent?: number | null,
+    opened?: number | null,
+    replied?: number | null,
+    bounced?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailWiseHealth
+
+`analytics.emailWiseHealth`
+
+Get detailed health metrics by individual email account address.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.emailWiseHealth({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+| `limit` | `string` | No | Max number of results to return |
+| `offset` | `string` | No | Pagination offset |
+| `is_bounced` | `boolean` | No | Set to "true" or "false" to filter by bounce status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_health_metrics?: {
+    from_email?: string | null,
+    sent?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    replied?: number | null,
+    unsubscribed?: number | null,
+    bounced?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## followupReplyRate
+
+`analytics.followupReplyRate`
+
+Analyze reply rates specifically for follow-up sequences (2, 3, 4+).
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.followupReplyRate({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  followup_reply_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadCategoryResponse
+
+`analytics.leadCategoryResponse`
+
+Get lead response breakdown by category type with sentiment distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.leadCategoryResponse({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_responses_by_category?: {
+    filter?: {
+      sentiment_type?: string | null
+    }[] | null,
+    leadResponseGrouping?: {
+      total_response?: number | null,
+      name?: string | null,
+      percentage?: string | null,
+      sentiment_type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadsForFirstReply
+
+`analytics.leadsForFirstReply`
+
+Calculate average leads contacted before receiving first reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.leadsForFirstReply({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leads_take_for_first_reply?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadStats
+
+`analytics.leadStats`
+
+Get comprehensive lead engagement statistics by status and category.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.leadStats({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | End date in YYYY-MM-DD format |
+| `timezone` | `string` | No | Timezone string (e.g. "America/New_York"), optional |
+| `client_ids` | `string` | No | Comma-separated client IDs (optional) Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs (optional) Comma-separated, at most 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_stats?: {
+    count?: {
+      total?: number | null,
+      new?: number | null,
+      follow_up?: number | null
+    } | null,
+    percentage?: {
+      new?: string | null,
+      follow_up?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadToReplyTime
+
+`analytics.leadToReplyTime`
+
+Measure average time from first email sent to first reply received.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.leadToReplyTime({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_to_reply_time?: {
+    average_time_diff?: string | null,
+    median_time_diff?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailboxHealth
+
+`analytics.mailboxHealth`
+
+Get overall health and performance statistics for all mailboxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.mailboxHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overall_mailbox_stats?: {
+    total_connected?: number | null,
+    in_use?: number | null,
+    disconnected?: number | null,
+    enabled_without_warmup?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## monthWiseClientCount
+
+`analytics.monthWiseClientCount`
+
+Get monthly breakdown of active clients showing growth trends.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.monthWiseClientCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  monthly_stats?: {
+    month?: string | null,
+    count?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`analytics.overview`
+
+Get account-wide overall statistics for date range with sent, opened, replied metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.overview({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | End date in YYYY-MM-DD format |
+| `timezone` | `string` | No | Timezone string (e.g. "America/New_York"), optional |
+| `client_ids` | `string` | No | Comma-separated client IDs (optional) Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs (optional) Comma-separated, at most 100 IDs. |
+| `is_agency` | `string` | No | Set to "true" to filter for agency accounts (optional) |
+| `full_data` | `string` | No | Set to "true" to return full data set (optional) |
+| `campaignTagId` | `string` | No | Up to 10 comma-separated campaign tag IDs (each 1 to 2147483647); limits the stats to campaigns with these tags |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    overall_stats?: {
+      sent?: number | null,
+      opened?: number | null,
+      replied?: number | null,
+      bounced?: number | null
+    } | null,
+    data_as_of?: string | null
+  } | null
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    overall_stats?: {
+      sent?: string | null,
+      opened?: string | null,
+      replied?: string | null,
+      bounced?: string | null,
+      unique_lead_count?: string | null,
+      unique_open_count?: string | null,
+      positive_replied?: number | null,
+      open_rate?: string | null,
+      reply_rate?: string | null,
+      positive_reply_rate?: string | null,
+      bounce_rate?: string | null
+    } | null
+  } | null
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    overall_stats?: {
+      sent?: number | null,
+      opened?: number | null,
+      replied?: number | null,
+      bounced?: number | null,
+      unique_lead_count?: number | null,
+      unique_open_count?: number | null,
+      positive_replied?: number | null,
+      open_rate?: string | null,
+      reply_rate?: string | null,
+      positive_reply_rate?: string | null,
+      bounce_rate?: string | null
+    } | null,
+    data_as_of?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## providerPerformance
+
+`analytics.providerPerformance`
+
+Compare performance across email service providers (Gmail, Outlook, SMTP).
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.providerPerformance({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_providers_performance_overview?: {
+    overall?: {
+      email_provider?: string | null,
+      sent?: number | null,
+      opened?: number | null,
+      clicked?: number | null,
+      replied?: number | null,
+      unsubscribed?: number | null,
+      bounced?: number | null
+    }[] | null,
+    tag_wise?: {
+      email_provider?: string | null,
+      tag_name?: string | null,
+      sent?: number | null,
+      opened?: number | null,
+      clicked?: number | null,
+      replied?: number | null,
+      unsubscribed?: number | null,
+      bounced?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teamBoardStats
+
+`analytics.teamBoardStats`
+
+Get performance metrics by team member for collaboration features.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.analytics.teamBoardStats({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start date (YYYY-MM-DD format) |
+| `end_date` | `string` | Yes | End date (YYYY-MM-DD format) |
+| `timezone` | `string` | No | IANA timezone string (e.g., "America/New_York") |
+| `client_ids` | `string` | No | Comma-separated client IDs Comma-separated, at most 50 IDs. |
+| `campaign_ids` | `string` | No | Comma-separated campaign IDs Comma-separated, at most 100 IDs. |
+| `full_data` | `string` | No | Set to "true" to return full data set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_board_stats?: {
+    id?: number | null,
+    name?: string | null,
+    profile_pic_url?: string | null,
+    lead_count?: number | null,
+    campaign_count?: number | null,
+    reply_count?: number | null,
+    positive_reply_count?: number | null,
+    reply_rate?: string | null,
+    positive_reply_rate?: string | null,
+    average_reply_time?: string | null,
+    unique_open_count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

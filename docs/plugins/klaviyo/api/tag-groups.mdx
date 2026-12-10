@@ -1,0 +1,199 @@
+---
+title: "Klaviyo API: Tag Groups"
+sidebarTitle: "Tag Groups"
+description: "Klaviyo API reference for Tag Groups: 3 `klaviyo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Klaviyo API reference](/plugins/klaviyo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tagGroups.create`
+
+Create a tag group, optionally exclusive so only one of its tags applies
+
+**Risk:** `write`
+
+```ts
+await corsair.klaviyo.api.tagGroups.create({ name: 'Campaign type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag group name. |
+| `exclusive` | `boolean` | No | Only one tag from this group may apply to an object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: tag-group,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    exclusive?: boolean | null,
+    default?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tagGroups.list`
+
+List the tag groups, which namespace tags and can allow only one tag each
+
+**Risk:** `read`
+
+```ts
+await corsair.klaviyo.api.tagGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `page[cursor]` value, taken from the previous response `links.next`. Omit for the first page. |
+| `pageSize` | `number` | No | Rows per page, 1 to 25. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[] \| null` | No | Related resources requested through `include`. |
+| `nextCursor` | `string \| null` | No | Pass as `cursor` to read the next page; absent on the last one. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: tag-group,
+  id: string,
+  attributes?: {
+    name?: string | null,
+    exclusive?: boolean | null,
+    default?: boolean | null
+  } | null,
+  links?: {
+    self?: string | null,
+    next?: string | null,
+    prev?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null,
+  links?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tagGroups.remove`
+
+Delete a tag group; the tags inside it go with it and cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.klaviyo.api.tagGroups.remove({ id: 'TgG123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

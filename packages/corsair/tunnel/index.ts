@@ -126,10 +126,13 @@ export type OAuthTokensTunnelPayload = {
 	refreshToken?: string;
 	expiresIn?: number;
 	scope?: string;
+	userAccessToken?: string;
 	authType?: 'managed' | 'oauth_2';
 	// Provider token-body identity (team, workspace_id, …) forwarded so the SDK
 	// resolver can read it — secrets stripped Hub-side.
 	providerData?: Record<string, unknown>;
+	account?: { id: string; label?: string };
+	accounts?: { id: string; label?: string }[];
 };
 
 export type PermissionDecisionTunnelPayload = {
@@ -221,7 +224,7 @@ async function resolveWebhookTenantId(
 	corsair: unknown,
 	internal: CorsairInternalConfig,
 	payload: WebhookTunnelPayload,
-): Promise<string | undefined> {
+): Promise<{ tenantId?: string; accountId?: string }> {
 	const explicitTenantId =
 		typeof payload.tenantId === 'string'
 			? payload.tenantId
@@ -229,26 +232,37 @@ async function resolveWebhookTenantId(
 				? payload.query.tenantId
 				: undefined;
 
-	if (explicitTenantId) return explicitTenantId;
-
 	if (
 		!internal.database ||
 		!payload.plugin ||
 		!payload.linkType ||
 		!payload.externalId
 	) {
-		return undefined;
+		return explicitTenantId ? { tenantId: explicitTenantId } : {};
 	}
 
-	const resolved = await resolveTenantIdFromWebhookLink({
-		database: internal.database,
-		kek: internal.kek,
-		pluginId: payload.plugin,
-		linkType: payload.linkType,
-		externalId: payload.externalId,
-	});
+	let account: Awaited<ReturnType<typeof resolveAccountFromWebhookLink>>;
+	try {
+		account = await resolveAccountFromWebhookLink({
+			database: internal.database,
+			kek: internal.kek,
+			pluginId: payload.plugin,
+			linkType: payload.linkType,
+			externalId: payload.externalId,
+			tenantId: explicitTenantId,
+		});
+	} catch (error) {
+		// An explicit tenant never needed this lookup; its delivery must not fail on it.
+		if (explicitTenantId) return { tenantId: explicitTenantId };
+		throw error;
+	}
 
-	return resolved ?? undefined;
+	if (explicitTenantId) {
+		return account?.tenant_id === explicitTenantId
+			? { tenantId: explicitTenantId, accountId: account.id }
+			: { tenantId: explicitTenantId };
+	}
+	return account ? { tenantId: account.tenant_id, accountId: account.id } : {};
 }
 
 async function handleWebhookTunnel(
@@ -257,7 +271,11 @@ async function handleWebhookTunnel(
 	payload: WebhookTunnelPayload,
 	envelopeVerified: boolean,
 ): Promise<TunnelAck> {
-	const tenantId = await resolveWebhookTenantId(corsair, internal, payload);
+	const { tenantId, accountId } = await resolveWebhookTenantId(
+		corsair,
+		internal,
+		payload,
+	);
 	const query = {
 		...(payload.query ?? {}),
 		...(tenantId ? { tenantId } : {}),
@@ -275,6 +293,7 @@ async function handleWebhookTunnel(
 		// provider signature verification.
 		{
 			plugin: payload.plugin,
+			accountId,
 			hubVerified: envelopeVerified && payload.hubVerified === true,
 		},
 	);
@@ -288,9 +307,13 @@ async function handleWebhookTunnel(
 	}
 
 	if (result.response && result.response.success === false) {
+		// A refusal (bad signature, wrong secret) is final, but a failure on our
+		// side (a 5xx, such as a tenant lookup the database couldn't answer)
+		// should reach the sender as retryable so the delivery isn't lost.
+		const statusCode = result.response.statusCode;
 		return {
 			status: 'failed',
-			retryable: false,
+			retryable: typeof statusCode === 'number' && statusCode >= 500,
 			error:
 				typeof result.response.error === 'string'
 					? result.response.error
@@ -298,16 +321,17 @@ async function handleWebhookTunnel(
 		};
 	}
 
-	const returnToSender = result.response?.returnToSender;
+	// processWebhook spreads the handler's returnToSender into `response`, so
+	// read it from its own field: a bare { validationToken } goes back as the
+	// plain-text token (Microsoft Graph, Instagram, PassSlot), not as JSON.
+	// Anything else keeps `response`, whose `success: true` Hub reads as the ack.
+	const returnToSender = result.returnToSender;
 	const responseBody =
 		returnToSender &&
-		typeof returnToSender === 'object' &&
 		typeof returnToSender.validationToken === 'string' &&
 		Object.keys(returnToSender).length === 1
 			? returnToSender.validationToken
-			: returnToSender
-				? returnToSender
-				: (result.response?.data ?? result.response);
+			: (result.response?.data ?? result.response);
 
 	return {
 		status: 'ok',
@@ -349,8 +373,11 @@ async function handleOAuthTokensTunnel(
 		refreshToken: payload.refreshToken,
 		expiresIn: payload.expiresIn,
 		scope: payload.scope,
+		userAccessToken: payload.userAccessToken,
 		authType: payload.authType,
 		providerData: payload.providerData,
+		account: payload.account,
+		accounts: payload.accounts,
 	});
 	return { status: 'ok' };
 }

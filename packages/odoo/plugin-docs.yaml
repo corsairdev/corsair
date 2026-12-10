@@ -1,0 +1,183 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Odoo's API documentation;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Odoo
+domain: odoo.com
+description: "Search, read, create, update and delete Odoo records over the JSON-2 API: contacts, CRM, sales, purchase, invoices, products, projects, employees, calendar and any other model (79 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Odoo 19 or later (Odoo Online, Odoo.sh or on-premise), over the [External JSON-2 API](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html). Odoo's note there: "Access to data via the external API is only available on _Custom_ Odoo pricing plans. Access to the external API is not available on _One App Free_ or _Standard_ plans."
+
+  Set `url` to your Odoo address (for example `https://mycompany.odoo.com`) and, when that server hosts several databases, `database` (sent as `X-Odoo-Database`); other tenants store both on the account. The key is an API key from **Preferences > Account Security > New API Key** (at most three months), sent as `Authorization: bearer`. Calls run as that user, with their access rights.
+
+  Every operation is one ORM method on one model. Filters use Odoo search domains, such as `[["is_company", "=", true], ["country_id.code", "=", "BE"]]`. The typed list and getMany operations ask for `fields`, since Odoo otherwise returns every field (over 300 per employee). `models.list` and `models.getFields` show which models and fields this database has; `records.*` reach any of them.
+
+  Each call is its own transaction. Odoo documents no rate limit; Odoo Online answers 429 when a client sends too many requests, and core retries a 429 three times (Retry-After, else 1, 2 and 4 seconds).
+examples:
+  read:
+    path: contacts.list
+    title: Find companies by name
+    args: {"domain": [["name", "ilike", "%deco%"], ["is_company", "=", true]], "fields": ["name"], "context": {"lang": "en_US"}}
+  write:
+    path: leads.createMany
+    title: Add a lead
+    args: {"vals_list": [{"name": "Office chairs for 40 desks", "partner_id": 10, "expected_revenue": 12000}]}
+apiExamples:
+  activities.count:
+    args: {"domain": [["date_deadline", "<=", "2026-12-31"]]}
+  activities.createMany:
+    args: {"vals_list": [{"res_model_id": 85, "res_id": 10, "activity_type_id": 4, "summary": "Send the price list", "date_deadline": "2026-12-15"}]}
+  activities.deleteMany:
+    args: {"ids": [10]}
+  activities.getMany:
+    args: {"ids": [10], "fields": ["summary", "res_model", "res_id", "user_id", "date_deadline"]}
+  activities.list:
+    args: {"domain": [["date_deadline", "<=", "2026-12-31"]], "fields": ["summary", "res_model", "res_id", "user_id", "date_deadline"], "limit": 20}
+  activities.updateMany:
+    args: {"ids": [10], "vals": {"date_deadline": "2026-12-18"}}
+  calendarEvents.count:
+    args: {"domain": [["start", ">=", "2027-01-01 00:00:00"], ["start", "<", "2027-02-01 00:00:00"]]}
+  calendarEvents.createMany:
+    args: {"vals_list": [{"name": "Quarterly review", "start": "2027-01-15 10:00:00", "stop": "2027-01-15 11:00:00"}]}
+  calendarEvents.deleteMany:
+    args: {"ids": [10]}
+  calendarEvents.getMany:
+    args: {"ids": [10], "fields": ["name", "start", "stop", "partner_ids"]}
+  calendarEvents.list:
+    args: {"domain": [["start", ">=", "2027-01-01 00:00:00"], ["start", "<", "2027-02-01 00:00:00"]], "fields": ["name", "start", "stop", "partner_ids"], "limit": 20}
+  calendarEvents.updateMany:
+    args: {"ids": [10], "vals": {"location": "Room 2"}}
+  contacts.count:
+    args: {"domain": [["name", "ilike", "%deco%"], ["is_company", "=", true]]}
+  contacts.createMany:
+    args: {"vals_list": [{"name": "Deco Addict", "is_company": true, "email": "deco.addict82@example.com"}]}
+  contacts.deleteMany:
+    args: {"ids": [10]}
+  contacts.getMany:
+    args: {"ids": [1, 2, 3], "fields": ["name"], "context": {"lang": "en_US"}}
+  contacts.list:
+    args: {"domain": [["name", "ilike", "%deco%"], ["is_company", "=", true]], "fields": ["name"], "context": {"lang": "en_US"}}
+  contacts.updateMany:
+    args: {"ids": [10], "vals": {"phone": "(603)-996-3829"}}
+  employees.count:
+    args: {"domain": [["department_id.name", "=", "Sales"]]}
+  employees.createMany:
+    args: {"vals_list": [{"name": "Jordan Reyes", "job_title": "Account Executive", "department_id": 3}]}
+  employees.deleteMany:
+    args: {"ids": [10]}
+  employees.getMany:
+    args: {"ids": [10], "fields": ["name", "job_title", "work_email", "department_id"]}
+  employees.list:
+    args: {"domain": [["department_id.name", "=", "Sales"]], "fields": ["name", "job_title", "work_email", "department_id"], "limit": 20}
+  employees.updateMany:
+    args: {"ids": [10], "vals": {"job_title": "Senior Account Executive"}}
+  invoices.count:
+    args: {"domain": [["move_type", "=", "out_invoice"], ["payment_state", "=", "not_paid"]]}
+  invoices.createMany:
+    args: {"vals_list": [{"move_type": "out_invoice", "partner_id": 10, "invoice_line_ids": [[0, 0, {"product_id": 27, "quantity": 2}]]}]}
+  invoices.deleteMany:
+    args: {"ids": [10]}
+  invoices.getMany:
+    args: {"ids": [10], "fields": ["name", "partner_id", "amount_total", "invoice_date_due"]}
+  invoices.list:
+    args: {"domain": [["move_type", "=", "out_invoice"], ["payment_state", "=", "not_paid"]], "fields": ["name", "partner_id", "amount_total", "invoice_date_due"], "limit": 20}
+  invoices.updateMany:
+    args: {"ids": [10], "vals": {"invoice_date_due": "2027-01-31"}}
+  leads.count:
+    args: {"domain": [["type", "=", "opportunity"], ["probability", ">=", 50]]}
+  leads.createMany:
+    args: {"vals_list": [{"name": "Office chairs for 40 desks", "partner_id": 10, "expected_revenue": 12000}]}
+  leads.deleteMany:
+    args: {"ids": [10]}
+  leads.getMany:
+    args: {"ids": [10], "fields": ["name", "partner_id", "expected_revenue", "stage_id"]}
+  leads.list:
+    args: {"domain": [["type", "=", "opportunity"], ["probability", ">=", 50]], "fields": ["name", "partner_id", "expected_revenue", "stage_id"], "limit": 20}
+  leads.updateMany:
+    args: {"ids": [10], "vals": {"priority": "2"}}
+  models.getFields:
+    args: {"model": "res.partner", "attributes": ["string", "type", "required", "relation"]}
+  models.list:
+    args: {"domain": [["model", "like", "sale."]], "fields": ["model", "name"]}
+  products.count:
+    args: {"domain": [["sale_ok", "=", true], ["list_price", ">", 100]]}
+  products.createMany:
+    args: {"vals_list": [{"name": "Standing desk", "list_price": 450, "default_code": "DESK-STD"}]}
+  products.deleteMany:
+    args: {"ids": [10]}
+  products.getMany:
+    args: {"ids": [10], "fields": ["name", "list_price", "default_code"]}
+  products.list:
+    args: {"domain": [["sale_ok", "=", true], ["list_price", ">", 100]], "fields": ["name", "list_price", "default_code"], "limit": 20}
+  products.updateMany:
+    args: {"ids": [10], "vals": {"list_price": 480}}
+  projects.count:
+    args: {"domain": [["active", "=", true]]}
+  projects.createMany:
+    args: {"vals_list": [{"name": "Office move", "user_id": 2}]}
+  projects.deleteMany:
+    args: {"ids": [10]}
+  projects.getMany:
+    args: {"ids": [10], "fields": ["name", "user_id", "task_count"]}
+  projects.list:
+    args: {"domain": [["active", "=", true]], "fields": ["name", "user_id", "task_count"], "limit": 20}
+  projects.updateMany:
+    args: {"ids": [10], "vals": {"date_start": "2027-01-04", "date": "2027-03-31"}}
+  purchaseOrders.cancelMany:
+    args: {"ids": [10]}
+  purchaseOrders.count:
+    args: {"domain": [["state", "in", ["draft", "sent"]]]}
+  purchaseOrders.createMany:
+    args: {"vals_list": [{"partner_id": 10, "order_line": [[0, 0, {"product_id": 27, "product_qty": 10}]]}]}
+  purchaseOrders.deleteMany:
+    args: {"ids": [10]}
+  purchaseOrders.getMany:
+    args: {"ids": [10], "fields": ["name", "partner_id", "amount_total", "state"]}
+  purchaseOrders.list:
+    args: {"domain": [["state", "in", ["draft", "sent"]]], "fields": ["name", "partner_id", "amount_total", "state"], "limit": 20}
+  purchaseOrders.updateMany:
+    args: {"ids": [10], "vals": {"partner_ref": "Q-2231"}}
+  records.count:
+    args: {"model": "crm.stage", "domain": []}
+  records.createMany:
+    args: {"model": "crm.tag", "vals_list": [{"name": "Trade show"}]}
+  records.deleteMany:
+    args: {"model": "crm.tag", "ids": [7]}
+  records.getMany:
+    args: {"model": "res.partner", "ids": [1, 2, 3], "fields": ["name"], "context": {"lang": "en_US"}}
+  records.list:
+    args: {"model": "res.country", "domain": [["code", "in", ["BE", "FR"]]], "fields": ["name", "code"]}
+  records.search:
+    args: {"model": "res.partner", "domain": [["name", "ilike", "%deco%"], ["is_company", "=", true]], "context": {"lang": "en_US"}}
+  records.updateMany:
+    args: {"model": "crm.tag", "ids": [7], "vals": {"name": "Trade show 2027"}}
+  saleOrders.count:
+    args: {"domain": [["state", "=", "sale"], ["date_order", ">=", "2026-11-01 00:00:00"]]}
+  saleOrders.createMany:
+    args: {"vals_list": [{"partner_id": 10, "order_line": [[0, 0, {"product_id": 27, "product_uom_qty": 3}]]}]}
+  saleOrders.deleteMany:
+    args: {"ids": [10]}
+  saleOrders.getMany:
+    args: {"ids": [10], "fields": ["name", "partner_id", "amount_total", "state"]}
+  saleOrders.list:
+    args: {"domain": [["state", "=", "sale"], ["date_order", ">=", "2026-11-01 00:00:00"]], "fields": ["name", "partner_id", "amount_total", "state"], "limit": 20}
+  saleOrders.updateMany:
+    args: {"ids": [10], "vals": {"client_order_ref": "PO-4471"}}
+  tasks.count:
+    args: {"domain": [["project_id", "=", 1], ["stage_id.fold", "=", false]]}
+  tasks.createMany:
+    args: {"vals_list": [{"name": "Book the movers", "project_id": 1, "date_deadline": "2027-02-15 17:00:00"}]}
+  tasks.deleteMany:
+    args: {"ids": [10]}
+  tasks.getMany:
+    args: {"ids": [10], "fields": ["name", "user_ids", "date_deadline", "stage_id"]}
+  tasks.list:
+    args: {"domain": [["project_id", "=", 1], ["stage_id.fold", "=", false]], "fields": ["name", "user_ids", "date_deadline", "stage_id"], "limit": 20}
+  tasks.updateMany:
+    args: {"ids": [10], "vals": {"priority": "1"}}
+  users.count:
+    args: {"domain": [["share", "=", false]]}
+  users.getMany:
+    args: {"ids": [10], "fields": ["name", "login"]}
+  users.list:
+    args: {"domain": [["share", "=", false]], "fields": ["name", "login"], "limit": 20}

@@ -1,0 +1,362 @@
+---
+title: "Looker API: Integrations"
+sidebarTitle: "Integrations"
+description: "Looker API reference for Integrations: 5 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## form.create
+
+`integrations.form.create`
+
+Fetch Remote Integration Form.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.integrations.form.create({ integration_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Id of integration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object \| null` | No | — |
+| `fields` | `object[] \| null` | No | Array of form fields. |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  data?: string | null | null,
+  refresh_time?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null | null,
+  label?: string | null | null,
+  description?: string | null | null,
+  type?: string | null | null,
+  default?: string | null | null,
+  oauth_url?: string | null | null,
+  interactive?: boolean | null,
+  required?: boolean | null,
+  options?: {
+    name?: string | null | null,
+    label?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Get Integration (GET /integrations/&#123;integration_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.integrations.get({ integration_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Id of integration |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | ID of the integration. |
+| `integration_hub_id` | `string \| null` | No | ID of the integration hub. |
+| `label` | `string \| null` | No | Label for the integration. |
+| `description` | `string \| null \| null` | No | Description of the integration. |
+| `enabled` | `boolean \| null` | No | Whether the integration is available to users. |
+| `params` | `object[] \| null` | No | Array of params for the integration. |
+| `supported_formats` | `string \| null` | No | A list of data formats the integration supports. If unspecified, the default is all data formats. Valid values are: "txt", "csv", "inline_json", "json", "json_label", "json_detail", "json_detail_lite_stream", "json_bi", "xlsx", "html", "wysiwyg_pdf", "assembled_pdf", "wysiwyg_png", "csv_zip". |
+| `supported_action_types` | `string \| null` | No | A list of action types the integration supports. Valid values are: "cell", "query", "dashboard", "none". |
+| `supported_formattings` | `string \| null` | No | A list of formatting options the integration supports. If unspecified, defaults to all formats. Valid values are: "formatted", "unformatted". |
+| `supported_visualization_formattings` | `string \| null` | No | A list of visualization formatting options the integration supports. If unspecified, defaults to all formats. Valid values are: "apply", "noapply". |
+| `supported_download_settings` | `string \| null` | No | A list of all the download mechanisms the integration supports. The order of values is not significant: Looker will select the most appropriate supported download mechanism for a given query. The integration must ensure it can handle any of the mechanisms it claims to support. If unspecified, this defaults to all download setting values. Valid values are: "push", "url". |
+| `icon_url` | `string \| null \| null` | No | URL to an icon for the integration. |
+| `uses_oauth` | `boolean \| null \| null` | No | Whether the integration uses oauth. |
+| `required_fields` | `object[] \| null` | No | A list of descriptions of required fields that this integration is compatible with. If there are multiple entries in this list, the integration requires more than one field. If unspecified, no fields will be required. |
+| `privacy_link` | `string \| null \| null` | No | Link to privacy policy for destination |
+| `delegate_oauth` | `boolean \| null \| null` | No | Whether the integration uses delegate oauth, which allows federation between an integration installation scope specific entity (like org, group, and team, etc.) and Looker. |
+| `installed_delegate_oauth_targets` | `string[] \| null` | No | Whether the integration is available to users. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null | null,
+  label?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  has_value?: boolean | null,
+  value?: string | null | null,
+  user_attribute_name?: string | null | null,
+  sensitive?: boolean | null | null,
+  per_user?: boolean | null,
+  delegate_oauth_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required_fields full type">
+
+```text
+{
+  tag?: string | null | null,
+  any_tag?: string[] | null | null,
+  all_tags?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Get All Integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Requested fields. |
+| `integration_hub_id` | `string` | No | Filter to a specific provider |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  integration_hub_id?: string | null,
+  label?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  params?: {
+    name?: string | null | null,
+    label?: string | null | null,
+    description?: string | null | null,
+    required?: boolean | null,
+    has_value?: boolean | null,
+    value?: string | null | null,
+    user_attribute_name?: string | null | null,
+    sensitive?: boolean | null | null,
+    per_user?: boolean | null,
+    delegate_oauth_url?: string | null | null
+  }[] | null,
+  supported_formats?: string | null,
+  supported_action_types?: string | null,
+  supported_formattings?: string | null,
+  supported_visualization_formattings?: string | null,
+  supported_download_settings?: string | null,
+  icon_url?: string | null | null,
+  uses_oauth?: boolean | null | null,
+  required_fields?: {
+    tag?: string | null | null,
+    any_tag?: string[] | null | null,
+    all_tags?: string[] | null | null
+  }[] | null,
+  privacy_link?: string | null | null,
+  delegate_oauth?: boolean | null | null,
+  installed_delegate_oauth_targets?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test.create
+
+`integrations.test.create`
+
+Test integration (POST /integrations/&#123;integration_id&#125;/test).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.integrations.test.create({ integration_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Id of integration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether or not the test was successful |
+| `message` | `string \| null \| null` | No | A message representing the results of the test. |
+| `delegate_oauth_result` | `object[] \| null` | No | An array of connection test result for delegate oauth actions. |
+
+<AccordionGroup>
+<Accordion title="delegate_oauth_result full type">
+
+```text
+{
+  name?: string | null,
+  installation_target_id?: string | null,
+  installation_id?: string | null,
+  success?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Update Integration (PATCH /integrations/&#123;integration_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.integrations.update({ integration_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Id of integration |
+| `fields` | `string` | No | Requested fields. |
+| `enabled` | `boolean` | No | Whether the integration is available to users. |
+| `params` | `object[]` | No | Array of params for the integration. |
+| `installed_delegate_oauth_targets` | `string[]` | No | Whether the integration is available to users. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  user_attribute_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | ID of the integration. |
+| `integration_hub_id` | `string \| null` | No | ID of the integration hub. |
+| `label` | `string \| null` | No | Label for the integration. |
+| `description` | `string \| null \| null` | No | Description of the integration. |
+| `enabled` | `boolean \| null` | No | Whether the integration is available to users. |
+| `params` | `object[] \| null` | No | Array of params for the integration. |
+| `supported_formats` | `string \| null` | No | A list of data formats the integration supports. If unspecified, the default is all data formats. Valid values are: "txt", "csv", "inline_json", "json", "json_label", "json_detail", "json_detail_lite_stream", "json_bi", "xlsx", "html", "wysiwyg_pdf", "assembled_pdf", "wysiwyg_png", "csv_zip". |
+| `supported_action_types` | `string \| null` | No | A list of action types the integration supports. Valid values are: "cell", "query", "dashboard", "none". |
+| `supported_formattings` | `string \| null` | No | A list of formatting options the integration supports. If unspecified, defaults to all formats. Valid values are: "formatted", "unformatted". |
+| `supported_visualization_formattings` | `string \| null` | No | A list of visualization formatting options the integration supports. If unspecified, defaults to all formats. Valid values are: "apply", "noapply". |
+| `supported_download_settings` | `string \| null` | No | A list of all the download mechanisms the integration supports. The order of values is not significant: Looker will select the most appropriate supported download mechanism for a given query. The integration must ensure it can handle any of the mechanisms it claims to support. If unspecified, this defaults to all download setting values. Valid values are: "push", "url". |
+| `icon_url` | `string \| null \| null` | No | URL to an icon for the integration. |
+| `uses_oauth` | `boolean \| null \| null` | No | Whether the integration uses oauth. |
+| `required_fields` | `object[] \| null` | No | A list of descriptions of required fields that this integration is compatible with. If there are multiple entries in this list, the integration requires more than one field. If unspecified, no fields will be required. |
+| `privacy_link` | `string \| null \| null` | No | Link to privacy policy for destination |
+| `delegate_oauth` | `boolean \| null \| null` | No | Whether the integration uses delegate oauth, which allows federation between an integration installation scope specific entity (like org, group, and team, etc.) and Looker. |
+| `installed_delegate_oauth_targets` | `string[] \| null` | No | Whether the integration is available to users. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null | null,
+  label?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  has_value?: boolean | null,
+  value?: string | null | null,
+  user_attribute_name?: string | null | null,
+  sensitive?: boolean | null | null,
+  per_user?: boolean | null,
+  delegate_oauth_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required_fields full type">
+
+```text
+{
+  tag?: string | null | null,
+  any_tag?: string[] | null | null,
+  all_tags?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

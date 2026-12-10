@@ -1,0 +1,336 @@
+---
+title: "Eden AI API: Videos"
+sidebarTitle: "Videos"
+description: "Eden AI API reference for Videos: 6 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`videos.create`
+
+Start a video generation job. Send `model` as `provider/model` (see GET /v3/videos/models), a `prompt`, and optionally `seconds`, `size` and an `input_reference` image. The job runs asynchronously: poll GET /v3/videos/&#123;video_id&#125; until `status` is `completed`, then download the mp4 from GET /v3/videos/&#123;video_id&#125;/content. Accepts `application/json`, or `multipart/form-data` with the reference image as the `input_reference` file part.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.videos.create({ model: 'minimax/MiniMax-Hailuo-2.3', prompt: 'A paper boat drifting down a rainy cobblestone street, slow camera pan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Video model as `provider/model`, e.g. `pruna/p-video` or `minimax/MiniMax-Hailuo-2.3`. List the available ids with GET /v3/videos/models. |
+| `prompt` | `string` | Yes | Text describing the video to generate. |
+| `seconds` | `number \| null` | No | Clip length in seconds. Accepts OpenAI's string form ("4", "8", "12") or an integer. Omit to use the model's default duration. |
+| `size` | `string \| null` | No | Output resolution as `WIDTHxHEIGHT`, e.g. `1280x720` or `1920x1080`. Omitted uses the provider's default; each provider maps it to its nearest tier. |
+| `seed` | `number \| null` | No | Eden extension: random seed for reproducible output. |
+| `provider_params` | `object \| null` | No | Eden extension: provider-native parameters merged into the provider request, subject to the per-provider allow-list. |
+| `webhook_receiver` | `string \| null` | No | Eden extension: URL notified when the job finishes. |
+| `user_webhook_parameters` | `object \| null` | No | Eden extension: custom fields echoed in the webhook payload. |
+| `input_reference` | `object \| null` | No | Optional reference image that seeds an image-to-video generation. |
+
+<AccordionGroup>
+<Accordion title="provider_params full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user_webhook_parameters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="input_reference full type">
+
+```text
+{
+  file_id?: string | null,
+  image_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id. Use it to poll, download and delete. |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | queued, in_progress, completed or failed. |
+| `progress` | `number \| null \| null` | No | 0 while running or failed, 100 when completed. |
+| `created_at` | `number \| null` | No | Unix timestamp (seconds) of job creation. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp (seconds) when the job finished. |
+| `expires_at` | `number \| null \| null` | No | Always null: Eden AI keeps the result. |
+| `model` | `string \| null` | No | The `provider/model` that ran the job. |
+| `seconds` | `string \| null \| null` | No | Clip length in seconds, as a string. |
+| `size` | `string \| null \| null` | No | Requested resolution as `WIDTHxHEIGHT`. |
+| `remixed_from_video_id` | `string \| null \| null` | No | Always null: remix is not supported. |
+| `error` | `object \| null` | No | Set when status is failed. |
+| `provider` | `string \| null` | No | Eden extension: provider that ran the job. |
+| `cost` | `number \| null` | No | Eden extension: cost in USD. 0 while the job is queued or in progress (the reserved estimate is not surfaced); the settled amount once the job completes or fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`videos.delete`
+
+Delete a finished video job. Jobs still in progress cannot be deleted. Answers 409 while the video is still being generated: wait until `videos.get` reports it finished.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.videos.delete({ video_id: 'b2e9e659-1ce2-4421-a9a5-07d946e25446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## download
+
+`videos.download`
+
+Download the finished mp4. Responds with a redirect to the video file while its link is valid, and with the file bytes afterwards. Available once `status` is `completed`. Answers 400 "The video is still being generated" until the job finishes: poll `videos.get` until `status` is `completed`.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.videos.download({ video_id: 'b2e9e659-1ce2-4421-a9a5-07d946e25446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+| `variant` | `string` | No | Only `video` is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`videos.get`
+
+Get a video job. Poll until `status` is `completed` or `failed`.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.videos.get({ video_id: 'b2e9e659-1ce2-4421-a9a5-07d946e25446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id. Use it to poll, download and delete. |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | queued, in_progress, completed or failed. |
+| `progress` | `number \| null \| null` | No | 0 while running or failed, 100 when completed. |
+| `created_at` | `number \| null` | No | Unix timestamp (seconds) of job creation. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp (seconds) when the job finished. |
+| `expires_at` | `number \| null \| null` | No | Always null: Eden AI keeps the result. |
+| `model` | `string \| null` | No | The `provider/model` that ran the job. |
+| `seconds` | `string \| null \| null` | No | Clip length in seconds, as a string. |
+| `size` | `string \| null \| null` | No | Requested resolution as `WIDTHxHEIGHT`. |
+| `remixed_from_video_id` | `string \| null \| null` | No | Always null: remix is not supported. |
+| `error` | `object \| null` | No | Set when status is failed. |
+| `provider` | `string \| null` | No | Eden extension: provider that ran the job. |
+| `cost` | `number \| null` | No | Eden extension: cost in USD. 0 while the job is queued or in progress (the reserved estimate is not surfaced); the settled amount once the job completes or fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`videos.list`
+
+List your video generation jobs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of jobs to return (1-100). |
+| `after` | `string \| null` | No | Cursor: return jobs created before this video id (use the previous page's `last_id`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `first_id` | `string \| null \| null` | No | — |
+| `last_id` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  status?: string | null,
+  progress?: number | null | null,
+  created_at?: number | null,
+  completed_at?: number | null | null,
+  expires_at?: number | null | null,
+  model?: string | null,
+  seconds?: string | null | null,
+  size?: string | null | null,
+  remixed_from_video_id?: string | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  provider?: string | null,
+  cost?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModels
+
+`videos.listModels`
+
+List the video models available in the caller's region. Each `id` is the `provider/model` value to pass as `model` to POST /v3/videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.videos.listModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  provider?: string | null,
+  pricing?: {
+  } | null,
+  regions?: {
+  }[] | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

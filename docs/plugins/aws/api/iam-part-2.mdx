@@ -1,0 +1,2448 @@
+---
+title: "AWS API: Iam, part 2 of 2"
+sidebarTitle: "Iam (2/2)"
+description: "AWS API reference for Iam, part 2 of 2: 64 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `iam.listWorkloadIdentityProviderOutboundSigners` to `iam.uploadSSHPublicKey`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listWorkloadIdentityProviderOutboundSigners
+
+`iam.listWorkloadIdentityProviderOutboundSigners`
+
+Lists every outbound signer of a workload identity provider: X.509 and JWT, in every status, including retired (INACTIVE) entries. For an organization-scoped provider, any account in the organization can call this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listWorkloadIdentityProviderOutboundSigners({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OutboundSigners` | `object[] \| null` | No | The outbound signers on this page. The list is empty when the provider has no signers. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigners full type">
+
+```text
+(
+  {
+    SignerType?: string | null,
+    Configuration?: {
+      X509?: {
+        CertificateAuthorityId?: string | null,
+        AccountId?: string | null
+      } | null,
+      Jwt?: {
+        KeyAlgorithm?: string | null
+      } | null
+    } | null,
+    Status?: string | null,
+    SigningAlgorithm?: string | null,
+    StartSigningTime?: string | null,
+    EndSigningTime?: string | null,
+    DiscoveryExpirationTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkloadIdentityProviders
+
+`iam.listWorkloadIdentityProviders`
+
+Lists the workload identity providers in one collection. If there are none, the operation returns an empty list. ResourceScope selects the collection and defaults to ACCOUNT, matching the create default, so you list an organization's providers by passing ORGANIZATION.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listWorkloadIdentityProviders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceScope` | `string` | No | The collection to list. ACCOUNT lists the providers in your account and ORGANIZATION lists the providers in your organization. One of: ACCOUNT, ORGANIZATION. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviders` | `object[] \| null` | No | A list of providers. The list is empty when the collection holds no provider. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="WorkloadIdentityProviders full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    ProviderName?: string | null,
+    ProviderId?: string | null,
+    ResourceScope?: string | null,
+    Scheme?: string | null,
+    Description?: string | null,
+    WorkloadIdentityDomain?: string | null,
+    CreateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkloadIdentityProviderTags
+
+`iam.listWorkloadIdentityProviderTags`
+
+Lists the tags that are attached to the specified workload identity provider. If no tags are attached to the specified resource, the response contains an empty list. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listWorkloadIdentityProviderTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider for which you want to see the list of tags. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of tags you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The tags that are currently attached to the workload identity provider. Each tag consists of a key name and an associated value. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkloadIdentityTemplates
+
+`iam.listWorkloadIdentityTemplates`
+
+Lists the workload identity templates under a workload identity provider. If there are none, the operation returns an empty list. You can paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listWorkloadIdentityTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider whose templates are listed. |
+| `ResourceScope` | `string` | No | The scope to list templates at. One of: ACCOUNT, ORGANIZATION. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Filter` | `string` | No | A filter expression that narrows the page to templates whose attestation policy admits a given service principal. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplates` | `object[] \| null` | No | A list of templates. The list is empty when nothing matches. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="WorkloadIdentityTemplates full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Arn?: string | null,
+    WorkloadIdentityProviderArn?: string | null,
+    ResourceScope?: string | null,
+    Description?: string | null,
+    PathPrefix?: string | null,
+    PathPattern?: string | null,
+    CreateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkloadIdentityTemplateTags
+
+`iam.listWorkloadIdentityTemplateTags`
+
+Lists the tags that are attached to the specified workload identity template. If no tags are attached to the specified resource, the response contains an empty list. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listWorkloadIdentityTemplateTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity template for which you want to see the list of tags. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of tags you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The tags that are currently attached to the workload identity template. Each tag consists of a key name and an associated value. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putAccountProperties
+
+`iam.putAccountProperties`
+
+Sets account-level properties for the caller's Amazon Web Services account. Account properties are configuration settings that control account-wide IAM features such as Role Manager. Specify properties as key-value pairs in Namespace/PropertyName format.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.putAccountProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Properties` | `Record<string, string>` | Yes | A map of property key-value pairs to set. All keys must belong to the same namespace. Each key uses the format Namespace/PropertyName. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putGroupPolicy
+
+`iam.putGroupPolicy`
+
+Adds or updates an inline policy document that is embedded in the specified IAM group. A user can also have managed policies attached to it. To attach a managed policy to a group, use AttachGroupPolicy . To create a new managed policy, use CreatePolicy .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group to associate the policy with. This parameter allows (through its regex pattern) a string of characters consisting of upper and l… |
+| `PolicyName` | `string` | Yes | The name of the policy document. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumer… |
+| `PolicyDocument` | `string` | Yes | The policy document. You must provide policies in JSON format in IAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putRolePermissionsBoundary
+
+`iam.putRolePermissionsBoundary`
+
+Adds or updates the policy that is specified as the IAM role's permissions boundary. You can use an Amazon Web Services managed policy or a customer managed policy to set the boundary for a role. Use the boundary to control the maximum permissions that the role can have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putRolePermissionsBoundary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) of the IAM role for which you want to set the permissions boundary. |
+| `PermissionsBoundary` | `string` | Yes | The ARN of the managed policy that is used to set the permissions boundary for the role. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putRolePolicy
+
+`iam.putRolePolicy`
+
+Adds or updates an inline policy document that is embedded in the specified IAM role. When you embed an inline policy in a role, the inline policy is used as part of the role's access (permissions) policy. The role's trust policy is created at the same time as the role, using CreateRole .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role to associate the policy with. This parameter allows (through its regex pattern) a string of characters consisting of upper and lo… |
+| `PolicyName` | `string` | Yes | The name of the policy document. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumer… |
+| `PolicyDocument` | `string` | Yes | The policy document. You must provide policies in JSON format in IAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putUserPermissionsBoundary
+
+`iam.putUserPermissionsBoundary`
+
+Adds or updates the policy that is specified as the IAM user's permissions boundary. You can use an Amazon Web Services managed policy or a customer managed policy to set the boundary for a user. Use the boundary to control the maximum permissions that the user can have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putUserPermissionsBoundary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) of the IAM user for which you want to set the permissions boundary. |
+| `PermissionsBoundary` | `string` | Yes | The ARN of the managed policy that is used to set the permissions boundary for the user. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putUserPolicy
+
+`iam.putUserPolicy`
+
+Adds or updates an inline policy document that is embedded in the specified IAM user. An IAM user can also have a managed policy attached to it. To attach a managed policy to a user, use AttachUserPolicy . To create a new managed policy, use CreatePolicy .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user to associate the policy with. This parameter allows (through its regex pattern) a string of characters consisting of upper and lo… |
+| `PolicyName` | `string` | Yes | The name of the policy document. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumer… |
+| `PolicyDocument` | `string` | Yes | The policy document. You must provide policies in JSON format in IAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putWorkloadIdentityProviderResourcePolicy
+
+`iam.putWorkloadIdentityProviderResourcePolicy`
+
+Attaches a resource policy to a workload identity provider, or replaces the one attached. A provider carries at most one resource policy, and the policy is a property of the provider rather than a resource of its own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putWorkloadIdentityProviderResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the provider to attach the policy to. |
+| `PolicyDocument` | `string` | Yes | The resource policy to attach, written whole. Application-level quotas can bind sooner than the length constraint shown here, in which case the reques… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putWorkloadIdentityTemplateAttestationPolicy
+
+`iam.putWorkloadIdentityTemplateAttestationPolicy`
+
+Sets a workload identity template's attestation policy. The operation is an upsert, so any previous policy is superseded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.putWorkloadIdentityTemplateAttestationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the template whose policy is set. |
+| `AttestationPolicy` | `string` | Yes | The attestation policy to set on the template. The policy's conditions must fit the template's stored PathPattern. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rejectDelegationRequest
+
+`iam.rejectDelegationRequest`
+
+Rejects a delegation request, denying the requested temporary access. Once a request is rejected, it cannot be accepted or updated later. Rejected requests expire after 7 days. When rejecting a request, an optional explanation can be added using the Notes request parameter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.rejectDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request to reject. |
+| `Notes` | `string` | No | Optional notes explaining the reason for rejecting the delegation request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removeClientIDFromOpenIDConnectProvider
+
+`iam.removeClientIDFromOpenIDConnectProvider`
+
+Removes the specified client ID (also known as audience) from the list of client IDs registered for the specified IAM OpenID Connect (OIDC) provider resource object. This operation is idempotent; it does not fail or return an error if you try to remove a client ID that does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.removeClientIDFromOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM OIDC provider resource to remove the client ID from. |
+| `ClientID` | `string` | Yes | The client ID (also known as audience) to remove from the IAM OIDC provider resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removeRoleFromInstanceProfile
+
+`iam.removeRoleFromInstanceProfile`
+
+Removes the specified IAM role from the specified Amazon EC2 instance profile. Make sure that you do not have any Amazon EC2 instances running with the role you are about to remove from the instance profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.removeRoleFromInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the instance profile to update. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase… |
+| `RoleName` | `string` | Yes | The name of the role to remove. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeri… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removeUserFromGroup
+
+`iam.removeUserFromGroup`
+
+Removes the specified user from the specified group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.removeUserFromGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group to update. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumer… |
+| `UserName` | `string` | Yes | The name of the user to remove. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeri… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resetServiceSpecificCredential
+
+`iam.resetServiceSpecificCredential`
+
+Resets the password for a service-specific credential. The new password is Amazon Web Services generated and cryptographically strong. It cannot be configured by the user. Resetting the password immediately invalidates the previous password associated with this user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.resetServiceSpecificCredential({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user associated with the service-specific credential. |
+| `ServiceSpecificCredentialId` | `string` | Yes | The unique identifier of the service-specific credential. This parameter allows (through its regex pattern) a string of characters that can consist of… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServiceSpecificCredential` | `object \| null` | No | A structure with details about the updated service-specific credential, including the new password. |
+
+<AccordionGroup>
+<Accordion title="ServiceSpecificCredential full type">
+
+```text
+{
+  CreateDate?: string | null,
+  ExpirationDate?: string | null,
+  ServiceName?: string | null,
+  ServiceUserName?: string | null,
+  ServicePassword?: string | null,
+  ServiceCredentialAlias?: string | null,
+  ServiceCredentialSecret?: string | null,
+  ServiceSpecificCredentialId?: string | null,
+  UserName?: string | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resyncMFADevice
+
+`iam.resyncMFADevice`
+
+Synchronizes the specified MFA device with its IAM resource object on the Amazon Web Services servers. For more information about creating and working with virtual MFA devices, see Using a virtual MFA device in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.resyncMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user whose MFA device you want to resynchronize. |
+| `SerialNumber` | `string` | Yes | Serial number that uniquely identifies the MFA device. This parameter allows (through its regex pattern) a string of characters consisting of upper an… |
+| `AuthenticationCode1` | `string` | Yes | An authentication code emitted by the device. The format for this parameter is a sequence of six digits. |
+| `AuthenticationCode2` | `string` | Yes | A subsequent authentication code emitted by the device. The format for this parameter is a sequence of six digits. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendDelegationToken
+
+`iam.sendDelegationToken`
+
+Sends the exchange token for an accepted delegation request. The exchange token is sent to the partner via an asynchronous notification channel, established by the partner. The delegation request must be in the ACCEPTED state when calling this API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.sendDelegationToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request for which to send the token. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setDefaultPolicyVersion
+
+`iam.setDefaultPolicyVersion`
+
+Sets the specified version of the specified policy as the policy's default (operative) version. This operation affects all users, groups, and roles that the policy is attached to. To list the users, groups, and roles that the policy is attached to, use ListEntitiesForPolicy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.setDefaultPolicyVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy whose default version you want to set. |
+| `VersionId` | `string` | Yes | The version of the policy to set as the default (operative) version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setSecurityTokenServicePreferences
+
+`iam.setSecurityTokenServicePreferences`
+
+Sets the specified version of the global endpoint token as the token version used for the Amazon Web Services account. By default, Security Token Service (STS) is available as a global service, and all STS requests go to a single endpoint at https://sts.amazonaws.com.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.setSecurityTokenServicePreferences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalEndpointTokenVersion` | `string` | Yes | The version of the global endpoint token. Version 1 tokens are valid only in Amazon Web Services Regions that are available by default. One of: v1Token, v2Token. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## simulateCustomPolicy
+
+`iam.simulateCustomPolicy`
+
+Simulate how a set of IAM policies and optionally a resource-based policy works with a list of API operations and Amazon Web Services resources to determine the policies' effective permissions. The policies are provided as strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.simulateCustomPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyInputList` | `string[]` | Yes | A list of policy documents to include in the simulation. Each document is specified as a string containing the complete, valid JSON text of an IAM pol… |
+| `PermissionsBoundaryPolicyInputList` | `string[]` | No | The IAM permissions boundary policy to simulate. The permissions boundary sets the maximum permissions that an IAM entity can have. |
+| `OrderedOrganizationPolicyInputList` | `object[]` | No | An ordered list of service control policies (SCPs) to include in the simulation. |
+| `ActionNames` | `string[]` | Yes | A list of names of API operations to evaluate in the simulation. Each operation is evaluated against each resource. |
+| `ResourceArns` | `string[]` | No | A list of ARNs of Amazon Web Services resources to include in the simulation. |
+| `ResourcePolicy` | `string` | No | A resource-based policy to include in the simulation provided as a string. |
+| `ResourceOwner` | `string` | No | An ARN representing the Amazon Web Services account ID that specifies the owner of any simulated resource that does not identify its owner in the reso… |
+| `CallerArn` | `string` | No | The ARN of the IAM user, group, or role that you want to use as the simulated caller of the API operations. |
+| `ContextEntries` | `object[]` | No | A list of context keys and corresponding values for the simulation to use. |
+| `ResourceHandlingOption` | `string` | No | Specifies the type of simulation to run. Different API operations that support resource-based policies require different combinations of resources. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OrderedOrganizationPolicyInputList full type">
+
+```text
+{
+  ServiceControlPolicyInputList?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ContextEntries full type">
+
+```text
+{
+  ContextKeyName?: string,
+  ContextKeyValues?: string[],
+  ContextKeyType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EvaluationResults` | `object[] \| null` | No | The results of the simulation. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="EvaluationResults full type">
+
+```text
+(
+  {
+    EvalActionName?: string | null,
+    EvalResourceName?: string | null,
+    EvalDecision?: string | null,
+    MatchedStatements?: (
+      {
+        SourcePolicyId?: string | null,
+        SourcePolicyType?: string | null,
+        StartPosition?: {
+          Line?: number | null,
+          Column?: number | null
+        } | null,
+        EndPosition?: {
+          Line?: number | null,
+          Column?: number | null
+        } | null
+      } | null
+    )[] | null,
+    MissingContextValues?: (string | null)[] | null,
+    OrganizationsDecisionDetail?: {
+      AllowedByOrganizations?: boolean | null
+    } | null,
+    PermissionsBoundaryDecisionDetail?: {
+      AllowedByPermissionsBoundary?: boolean | null
+    } | null,
+    EvalDecisionDetails?: Record<string, string | null> | null,
+    ResourceSpecificResults?: (
+      {
+        EvalResourceName?: string | null,
+        EvalResourceDecision?: string | null,
+        MatchedStatements?: (
+          {
+            SourcePolicyId?: string | null,
+            SourcePolicyType?: string | null,
+            StartPosition?: {
+              Line?: number | null,
+              Column?: number | null
+            } | null,
+            EndPosition?: {
+              Line?: number | null,
+              Column?: number | null
+            } | null
+          } | null
+        )[] | null,
+        MissingContextValues?: (string | null)[] | null,
+        EvalDecisionDetails?: Record<string, string | null> | null,
+        PermissionsBoundaryDecisionDetail?: {
+          AllowedByPermissionsBoundary?: boolean | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulatePrincipalPolicy
+
+`iam.simulatePrincipalPolicy`
+
+Simulate how a set of IAM policies attached to an IAM entity works with a list of API operations and Amazon Web Services resources to determine the policies' effective permissions. The entity can be an IAM user, group, or role.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.simulatePrincipalPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicySourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of a user, group, or role whose policies you want to include in the simulation. |
+| `PolicyInputList` | `string[]` | No | An optional list of additional policy documents to include in the simulation. |
+| `PermissionsBoundaryPolicyInputList` | `string[]` | No | The IAM permissions boundary policy to simulate. The permissions boundary sets the maximum permissions that the entity can have. |
+| `PolicyExclusionList` | `object[]` | No | A list of policies to exclude from the simulation. Use this parameter to test what the simulation result would be if a policy were removed, without ch… |
+| `ActionNames` | `string[]` | Yes | A list of names of API operations to evaluate in the simulation. Each operation is evaluated for each resource. |
+| `ResourceArns` | `string[]` | No | A list of ARNs of Amazon Web Services resources to include in the simulation. |
+| `ResourcePolicy` | `string` | No | A resource-based policy to include in the simulation provided as a string. |
+| `ResourceOwner` | `string` | No | An Amazon Web Services account ID that specifies the owner of any simulated resource that does not identify its owner in the resource ARN. |
+| `CallerArn` | `string` | No | The ARN of the IAM user, group, or role that you want to specify as the simulated caller of the API operations. |
+| `ContextEntries` | `object[]` | No | A list of context keys and corresponding values for the simulation to use. |
+| `ResourceHandlingOption` | `string` | No | Specifies the type of simulation to run. Different API operations that support resource-based policies require different combinations of resources. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyExclusionList full type">
+
+```text
+{
+  PolicyType?: string,
+  PolicyArn?: string,
+  InlinePolicyIdentifier?: {
+    PolicyName: string,
+    AttachmentType: string,
+    AttachmentName: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="ContextEntries full type">
+
+```text
+{
+  ContextKeyName?: string,
+  ContextKeyValues?: string[],
+  ContextKeyType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EvaluationResults` | `object[] \| null` | No | The results of the simulation. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="EvaluationResults full type">
+
+```text
+(
+  {
+    EvalActionName?: string | null,
+    EvalResourceName?: string | null,
+    EvalDecision?: string | null,
+    MatchedStatements?: (
+      {
+        SourcePolicyId?: string | null,
+        SourcePolicyType?: string | null,
+        StartPosition?: {
+          Line?: number | null,
+          Column?: number | null
+        } | null,
+        EndPosition?: {
+          Line?: number | null,
+          Column?: number | null
+        } | null
+      } | null
+    )[] | null,
+    MissingContextValues?: (string | null)[] | null,
+    OrganizationsDecisionDetail?: {
+      AllowedByOrganizations?: boolean | null
+    } | null,
+    PermissionsBoundaryDecisionDetail?: {
+      AllowedByPermissionsBoundary?: boolean | null
+    } | null,
+    EvalDecisionDetails?: Record<string, string | null> | null,
+    ResourceSpecificResults?: (
+      {
+        EvalResourceName?: string | null,
+        EvalResourceDecision?: string | null,
+        MatchedStatements?: (
+          {
+            SourcePolicyId?: string | null,
+            SourcePolicyType?: string | null,
+            StartPosition?: {
+              Line?: number | null,
+              Column?: number | null
+            } | null,
+            EndPosition?: {
+              Line?: number | null,
+              Column?: number | null
+            } | null
+          } | null
+        )[] | null,
+        MissingContextValues?: (string | null)[] | null,
+        EvalDecisionDetails?: Record<string, string | null> | null,
+        PermissionsBoundaryDecisionDetail?: {
+          AllowedByPermissionsBoundary?: boolean | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagInstanceProfile
+
+`iam.tagInstanceProfile`
+
+Adds one or more tags to an IAM instance profile. If a tag with the same key name already exists, then that tag is overwritten with the new value. Each tag consists of a key name and an associated value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the IAM instance profile to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM instance profile. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagMFADevice
+
+`iam.tagMFADevice`
+
+Adds one or more tags to an IAM virtual multi-factor authentication (MFA) device. If a tag with the same key name already exists, then that tag is overwritten with the new value. A tag consists of a key name and an associated value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SerialNumber` | `string` | Yes | The unique identifier for the IAM virtual MFA device to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM virtual MFA device. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagOpenIDConnectProvider
+
+`iam.tagOpenIDConnectProvider`
+
+Adds one or more tags to an OpenID Connect (OIDC)-compatible identity provider. For more information about these providers, see About web identity federation. If a tag with the same key name already exists, then that tag is overwritten with the new value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The ARN of the OIDC identity provider in IAM to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the OIDC identity provider in IAM. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagPolicy
+
+`iam.tagPolicy`
+
+Adds one or more tags to an IAM customer managed policy. If a tag with the same key name already exists, then that tag is overwritten with the new value. A tag consists of a key name and an associated value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The ARN of the IAM customer managed policy to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM customer managed policy. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagRole
+
+`iam.tagRole`
+
+Adds one or more tags to an IAM role. The role can be a regular role or a service-linked role. If a tag with the same key name already exists, then that tag is overwritten with the new value. A tag consists of a key name and an associated value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the IAM role to which you want to add tags. This parameter accepts (through its regex pattern) a string of characters that consist of uppe… |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM role. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagSAMLProvider
+
+`iam.tagSAMLProvider`
+
+Adds one or more tags to a Security Assertion Markup Language (SAML) identity provider. For more information about these providers, see About SAML 2.0-based federation . If a tag with the same key name already exists, then that tag is overwritten with the new value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string` | Yes | The ARN of the SAML identity provider in IAM to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the SAML identity provider in IAM. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagServerCertificate
+
+`iam.tagServerCertificate`
+
+Adds one or more tags to an IAM server certificate. If a tag with the same key name already exists, then that tag is overwritten with the new value. For certificates in a Region supported by Certificate Manager (ACM), we recommend that you don't use IAM server certificates.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateName` | `string` | Yes | The name of the IAM server certificate to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM server certificate. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagUser
+
+`iam.tagUser`
+
+Adds one or more tags to an IAM user. If a tag with the same key name already exists, then that tag is overwritten with the new value. A tag consists of a key name and an associated value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user to which you want to add tags. This parameter allows (through its regex pattern) a string of characters consisting of upper a… |
+| `Tags` | `object[]` | Yes | The list of tags that you want to attach to the IAM user. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagWorkloadIdentityProvider
+
+`iam.tagWorkloadIdentityProvider`
+
+Adds tags to the specified workload identity provider. A supplied key replaces the value of an existing tag with that key, and tags with other keys are unchanged. Tag keys are case sensitive.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagWorkloadIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The tags to add to the workload identity provider. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagWorkloadIdentityTemplate
+
+`iam.tagWorkloadIdentityTemplate`
+
+Adds tags to the specified workload identity template. A supplied key replaces the value of an existing tag with that key, and tags with other keys are unchanged. Tag keys are case sensitive.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.tagWorkloadIdentityTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity template to which you want to add tags. |
+| `Tags` | `object[]` | Yes | The tags to add to the workload identity template. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagInstanceProfile
+
+`iam.untagInstanceProfile`
+
+Removes the specified tags from the IAM instance profile. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the IAM instance profile from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified instance profile. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagMFADevice
+
+`iam.untagMFADevice`
+
+Removes the specified tags from the IAM virtual multi-factor authentication (MFA) device. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SerialNumber` | `string` | Yes | The unique identifier for the IAM virtual MFA device from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified instance profile. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagOpenIDConnectProvider
+
+`iam.untagOpenIDConnectProvider`
+
+Removes the specified tags from the specified OpenID Connect (OIDC)-compatible identity provider in IAM. For more information about OIDC providers, see About web identity federation. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The ARN of the OIDC provider in IAM from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified OIDC provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagPolicy
+
+`iam.untagPolicy`
+
+Removes the specified tags from the customer managed policy. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The ARN of the IAM customer managed policy from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagRole
+
+`iam.untagRole`
+
+Removes the specified tags from the role. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the IAM role from which you want to remove tags. This parameter accepts (through its regex pattern) a string of characters that consist of… |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified role. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagSAMLProvider
+
+`iam.untagSAMLProvider`
+
+Removes the specified tags from the specified Security Assertion Markup Language (SAML) identity provider in IAM. For more information about these providers, see About web identity federation. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string` | Yes | The ARN of the SAML identity provider in IAM from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified SAML identity provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagServerCertificate
+
+`iam.untagServerCertificate`
+
+Removes the specified tags from the IAM server certificate. For more information about tagging, see Tagging IAM resources in the IAM User Guide . For certificates in a Region supported by Certificate Manager (ACM), we recommend that you don't use IAM server certificates.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateName` | `string` | Yes | The name of the IAM server certificate from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified IAM server certificate. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagUser
+
+`iam.untagUser`
+
+Removes the specified tags from the user. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user from which you want to remove tags. This parameter allows (through its regex pattern) a string of characters consisting of up… |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified user. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagWorkloadIdentityProvider
+
+`iam.untagWorkloadIdentityProvider`
+
+Removes the specified tag keys from the workload identity provider. In a valid request, IAM ignores keys that are not attached to the resource. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagWorkloadIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified workload identity provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagWorkloadIdentityTemplate
+
+`iam.untagWorkloadIdentityTemplate`
+
+Removes the specified tag keys from the workload identity template. In a valid request, IAM ignores keys that are not attached to the resource. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.untagWorkloadIdentityTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity template from which you want to remove tags. |
+| `TagKeys` | `string[]` | Yes | A list of key names as a simple array of strings. The tags with matching keys are removed from the specified workload identity template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAccessKey
+
+`iam.updateAccessKey`
+
+Changes the status of the specified access key from Active to Inactive, or vice versa. This operation can be used to disable a user's key as part of a key rotation workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateAccessKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose key you want to update. This parameter allows (through its regex pattern) a string of characters consisting of upper and lo… |
+| `AccessKeyId` | `string` | Yes | The access key ID of the secret access key you want to update. |
+| `Status` | `string` | Yes | The status you want to assign to the secret access key. Active means that the key can be used for programmatic calls to Amazon Web Services, while Ina… One of: Active, Inactive, Expired. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAccountPasswordPolicy
+
+`iam.updateAccountPasswordPolicy`
+
+Updates the password policy settings for the Amazon Web Services account. This operation does not support partial updates. No parameters are required, but if you do not specify a parameter, that parameter's value reverts to its default value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateAccountPasswordPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MinimumPasswordLength` | `number` | No | The minimum number of characters allowed in an IAM user password. |
+| `RequireSymbols` | `boolean` | No | Specifies whether IAM user passwords must contain at least one of the following non-alphanumeric characters: ! @ # $ % ^ & * ( ) _ + - = [ ] &#123; &#125; \| ' I… |
+| `RequireNumbers` | `boolean` | No | Specifies whether IAM user passwords must contain at least one numeric character (0 to 9). |
+| `RequireUppercaseCharacters` | `boolean` | No | Specifies whether IAM user passwords must contain at least one uppercase character from the ISO basic Latin alphabet (A to Z). |
+| `RequireLowercaseCharacters` | `boolean` | No | Specifies whether IAM user passwords must contain at least one lowercase character from the ISO basic Latin alphabet (a to z). |
+| `AllowUsersToChangePassword` | `boolean` | No | Allows all IAM users in your account to use the Amazon Web Services Management Console to change their own passwords. |
+| `MaxPasswordAge` | `number` | No | The number of days that an IAM user password is valid. If you do not specify a value for this parameter, then the operation uses the default value of… |
+| `PasswordReusePrevention` | `number` | No | Specifies the number of previous passwords that IAM users are prevented from reusing. |
+| `HardExpiry` | `boolean` | No | Prevents IAM users who are accessing the account via the Amazon Web Services Management Console from setting a new console password after their passwo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAssumeRolePolicy
+
+`iam.updateAssumeRolePolicy`
+
+Updates the policy that grants an IAM entity permission to assume a role. This is typically referred to as the "role trust policy". For more information about roles, see Using roles to delegate permissions and federate identities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateAssumeRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role to update with the new policy. This parameter allows (through its regex pattern) a string of characters consisting of upper and l… |
+| `PolicyDocument` | `string` | Yes | The policy that grants an entity permission to assume the role. You must provide policies in JSON format in IAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateDelegationRequest
+
+`iam.updateDelegationRequest`
+
+Updates an existing delegation request with additional information. When the delegation request is updated, it reaches the PENDING_APPROVAL state. Once a delegation request has an owner, that owner gets a default permission to update the delegation request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request to update. |
+| `Notes` | `string` | No | Additional notes or comments to add to the delegation request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateGroup
+
+`iam.updateGroup`
+
+Updates the name and/or the path of the specified IAM group. You should understand the implications of changing a group's path or name. For more information, see Renaming users and groups in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | Name of the IAM group to update. If you're changing the name of the group, this is the original name. |
+| `NewPath` | `string` | No | New path for the IAM group. Only include this if changing the group's path. |
+| `NewGroupName` | `string` | No | New name for the IAM group. Only include this if changing the group's name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateLoginProfile
+
+`iam.updateLoginProfile`
+
+Changes the password or the maximum sign-in session duration for the specified IAM user. You can use the CLI, the Amazon Web Services API, or the Users page in the IAM console to change the password for any IAM user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateLoginProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user whose password you want to update. This parameter allows (through its regex pattern) a string of characters consisting of upper a… |
+| `Password` | `string` | No | The new password for the specified IAM user. The regex pattern used to validate this parameter is a string of characters consisting of the following:… |
+| `PasswordResetRequired` | `boolean` | No | Allows this new password to be used only once by requiring the specified IAM user to set a new password on next sign-in. |
+| `MaxSigninSessionDuration` | `number` | No | The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses the specified IAM user's login profile (user name and password).… |
+| `ResetMaxSigninSessionDuration` | `boolean` | No | Specifies whether to clear the maximum sign-in session duration on the specified IAM user's login profile. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateOpenIDConnectProvider
+
+`iam.updateOpenIDConnectProvider`
+
+Updates the configuration of an existing IAM OpenID Connect (OIDC) identity provider resource object. Use this operation to set, change, or remove the trusted identity propagation context provider, and to associate or disassociate an IAM Identity Center instance with the provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM OIDC provider resource object to update. |
+| `ContextProvider` | `object` | No | The trusted identity propagation context provider configuration to set on the OIDC provider. |
+| `IdentityCenterInstanceArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the OIDC provider. |
+| `RemoveContextProvider` | `boolean` | No | Specifies whether to remove the existing context provider configuration from the OIDC provider. |
+| `RemoveIdentityCenterInstance` | `boolean` | No | Specifies whether to disassociate the IAM Identity Center instance from the OIDC provider. Set this value to true to remove the association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: {
+    SourceKey: string,
+    TargetKey?: string
+  }[],
+  SubjectSourceKey: string,
+  SubjectTypeValue?: string,
+  SubjectTypeSourceKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateOpenIDConnectProviderThumbprint
+
+`iam.updateOpenIDConnectProviderThumbprint`
+
+Replaces the existing list of server certificate thumbprints associated with an OpenID Connect (OIDC) provider resource object with a new list of thumbprints. The list that you pass with this operation completely replaces the existing list of thumbprints. (The lists are not merged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateOpenIDConnectProviderThumbprint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM OIDC provider resource object for which you want to update the thumbprint. |
+| `ThumbprintList` | `string[]` | Yes | A list of certificate thumbprints that are associated with the specified IAM OpenID Connect provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateRole
+
+`iam.updateRole`
+
+Updates the description, maximum session duration, or maximum sign-in session duration of a role. You cannot change the maximum sign-in session duration of a service-linked role.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role that you want to modify. |
+| `Description` | `string` | No | The new description that you want to apply to the specified role. |
+| `MaxSessionDuration` | `number` | No | The maximum session duration (in seconds) that you want to set for the specified role. |
+| `MaxSigninSessionDuration` | `number` | No | The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the specified role through OAuth-based flows (signin:Cre… |
+| `ResetMaxSigninSessionDuration` | `boolean` | No | Specifies whether to clear the role's maximum sign-in session duration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateRoleDescription
+
+`iam.updateRoleDescription`
+
+Use UpdateRole instead. Modifies only the description of a role. This operation performs the same function as the Description parameter in the UpdateRole operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateRoleDescription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role that you want to modify. |
+| `Description` | `string` | Yes | The new description that you want to apply to the specified role. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Role` | `object \| null` | No | A structure that contains details about the modified role. |
+
+<AccordionGroup>
+<Accordion title="Role full type">
+
+```text
+{
+  Path?: string | null,
+  RoleName?: string | null,
+  RoleId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  AssumeRolePolicyDocument?: string | null,
+  Description?: string | null,
+  MaxSessionDuration?: number | null,
+  MaxSigninSessionDuration?: number | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  RoleLastUsed?: {
+    LastUsedDate?: string | null,
+    Region?: string | null
+  } | null,
+  SourceRoleTemplate?: {
+    TemplateArn?: string | null,
+    TemplateMinorVersion?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSAMLProvider
+
+`iam.updateSAMLProvider`
+
+Updates the metadata document, SAML encryption settings, and private keys for an existing SAML provider. To rotate private keys, add your new private key and then remove the old key in a separate request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLMetadataDocument` | `string` | No | An XML document generated by an identity provider (IdP) that supports SAML 2.0. |
+| `SAMLProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the SAML provider to update. |
+| `AssertionEncryptionMode` | `string` | No | Specifies the encryption setting for the SAML provider. One of: Required, Allowed. |
+| `AddPrivateKey` | `string` | No | Specifies the new private key from your external identity provider. |
+| `RemovePrivateKey` | `string` | No | The Key ID of the private key to remove. |
+| `ContextProvider` | `object` | No | The trusted identity propagation context provider configuration to associate with the SAML provider. |
+| `IdentityCenterInstanceArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider. |
+| `RemoveContextProvider` | `boolean` | No | Specifies whether to remove the existing trusted identity propagation context provider configuration from the SAML provider. |
+| `RemoveIdentityCenterInstance` | `boolean` | No | Specifies whether to disassociate the IAM Identity Center instance from the SAML provider. When set to true, the instance is disassociated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: {
+    SourceKey: string,
+    TargetKey?: string
+  }[],
+  SubjectSourceKey: string,
+  SubjectTypeValue?: string,
+  SubjectTypeSourceKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the SAML provider that was updated. |
+
+
+
+---
+
+## updateServerCertificate
+
+`iam.updateServerCertificate`
+
+Updates the name and/or the path of the specified server certificate stored in IAM. For more information about working with server certificates, see Working with server certificates in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateName` | `string` | Yes | The name of the server certificate that you want to update. This parameter allows (through its regex pattern) a string of characters consisting of upp… |
+| `NewPath` | `string` | No | The new path for the server certificate. Include this only if you are updating the server certificate's path. |
+| `NewServerCertificateName` | `string` | No | The new name for the server certificate. Include this only if you are updating the server certificate's name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateServiceSpecificCredential
+
+`iam.updateServiceSpecificCredential`
+
+Sets the status of a service-specific credential to Active or Inactive. Service-specific credentials that are inactive cannot be used for authentication to the service. This operation can be used to disable a user's service-specific credential as part of a credential rotation work flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateServiceSpecificCredential({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user associated with the service-specific credential. |
+| `ServiceSpecificCredentialId` | `string` | Yes | The unique identifier of the service-specific credential. This parameter allows (through its regex pattern) a string of characters that can consist of… |
+| `Status` | `string` | Yes | The status to be assigned to the service-specific credential. One of: Active, Inactive, Expired. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateSigningCertificate
+
+`iam.updateSigningCertificate`
+
+Changes the status of the specified user signing certificate from active to disabled, or vice versa. This operation can be used to disable an IAM user's signing certificate as part of a certificate rotation work flow.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateSigningCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user the signing certificate belongs to. This parameter allows (through its regex pattern) a string of characters consisting of up… |
+| `CertificateId` | `string` | Yes | The ID of the signing certificate you want to update. This parameter allows (through its regex pattern) a string of characters that can consist of any… |
+| `Status` | `string` | Yes | The status you want to assign to the certificate. Active means that the certificate can be used for programmatic calls to Amazon Web Services Inactive… One of: Active, Inactive, Expired. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateSSHPublicKey
+
+`iam.updateSSHPublicKey`
+
+Sets the status of an IAM user's SSH public key to active or inactive. SSH public keys that are inactive cannot be used for authentication. This operation can be used to disable a user's SSH public key as part of a key rotation work flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.updateSSHPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user associated with the SSH public key. This parameter allows (through its regex pattern) a string of characters consisting of up… |
+| `SSHPublicKeyId` | `string` | Yes | The unique identifier for the SSH public key. This parameter allows (through its regex pattern) a string of characters that can consist of any upper o… |
+| `Status` | `string` | Yes | The status to assign to the SSH public key. Active means that the key can be used for authentication with an CodeCommit repository. One of: Active, Inactive, Expired. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateUser
+
+`iam.updateUser`
+
+Updates the name and/or the path of the specified IAM user. You should understand the implications of changing an IAM user's path or name. For more information, see Renaming an IAM user and Renaming an IAM group in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | Name of the user to update. If you're changing the name of the user, this is the original user name. |
+| `NewPath` | `string` | No | New path for the IAM user. Include this parameter only if you're changing the user's path. |
+| `NewUserName` | `string` | No | New name for the user. Include this parameter only if you're changing the user's name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateWorkloadIdentityProviderOutboundSigner
+
+`iam.updateWorkloadIdentityProviderOutboundSigner`
+
+Rotates the X.509 outbound signer in a slot to a different Amazon Web Services Private CA certificate authority with the same key algorithm. You can also use it to cancel or re-time a rotation that is already in progress.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.updateWorkloadIdentityProviderOutboundSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `OutboundSigner` | `object` | Yes | The certificate authority to rotate to. Specify the X509 member. Exactly one of: X509. |
+| `SigningDelayInHours` | `number` | No | The number of hours before the incoming authority starts signing. Default: 24. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigner full type">
+
+```text
+{
+  X509?: {
+    CertificateAuthorityId: string,
+    AccountId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## uploadServerCertificate
+
+`iam.uploadServerCertificate`
+
+Uploads a server certificate entity for the Amazon Web Services account. The server certificate entity includes a public key certificate, a private key, and an optional certificate chain, which should all be PEM-encoded.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.uploadServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | No | The path for the server certificate. For more information about paths, see IAM identifiers in the IAM User Guide . This parameter is optional. |
+| `ServerCertificateName` | `string` | Yes | The name for the server certificate. Do not include the path in this value. The name of the certificate cannot contain any spaces. |
+| `CertificateBody` | `string` | Yes | The contents of the public key certificate in PEM-encoded format. |
+| `PrivateKey` | `string` | Yes | The contents of the private key in PEM-encoded format. The regex pattern used to validate this parameter is a string of characters consisting of the f… |
+| `CertificateChain` | `string` | No | The contents of the certificate chain. This is typically a concatenation of the PEM-encoded public key certificates of the chain. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new IAM server certificate resource. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateMetadata` | `object \| null` | No | The meta information of the uploaded server certificate without its certificate body, certificate chain, and private key. |
+| `Tags` | `object[] \| null` | No | A list of tags that are attached to the new IAM server certificate. The returned list of tags is sorted by tag key. |
+
+<AccordionGroup>
+<Accordion title="ServerCertificateMetadata full type">
+
+```text
+{
+  Path?: string | null,
+  ServerCertificateName?: string | null,
+  ServerCertificateId?: string | null,
+  Arn?: string | null,
+  UploadDate?: string | null,
+  Expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadSigningCertificate
+
+`iam.uploadSigningCertificate`
+
+Uploads an X.509 signing certificate and associates it with the specified IAM user. Some Amazon Web Services services require you to use certificates to validate requests that are signed with a corresponding private key. When you upload the certificate, its default status is Active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.uploadSigningCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user the signing certificate is for. This parameter allows (through its regex pattern) a string of characters consisting of upper and… |
+| `CertificateBody` | `string` | Yes | The contents of the signing certificate. The regex pattern used to validate this parameter is a string of characters consisting of the following: Any… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Certificate` | `object \| null` | No | Information about the certificate. |
+
+<AccordionGroup>
+<Accordion title="Certificate full type">
+
+```text
+{
+  UserName?: string | null,
+  CertificateId?: string | null,
+  CertificateBody?: string | null,
+  Status?: string | null,
+  UploadDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadSSHPublicKey
+
+`iam.uploadSSHPublicKey`
+
+Uploads an SSH public key and associates it with the specified IAM user. The SSH public key uploaded by this operation can be used only for authenticating the associated IAM user to an CodeCommit repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.uploadSSHPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user to associate the SSH public key with. |
+| `SSHPublicKeyBody` | `string` | Yes | The SSH public key. The public key must be encoded in ssh-rsa format or PEM format. The minimum bit-length of the public key is 2048 bits. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SSHPublicKey` | `object \| null` | No | Contains information about the SSH public key. |
+
+<AccordionGroup>
+<Accordion title="SSHPublicKey full type">
+
+```text
+{
+  UserName?: string | null,
+  SSHPublicKeyId?: string | null,
+  Fingerprint?: string | null,
+  SSHPublicKeyBody?: string | null,
+  Status?: string | null,
+  UploadDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

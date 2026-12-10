@@ -1,0 +1,311 @@
+---
+title: "Float API: Allocations"
+sidebarTitle: "Allocations"
+description: "Float API reference for Allocations: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`allocations.create`
+
+Add a new allocation as a task, read-only fields are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.allocations.create({
+	project_id: 57891,
+	start_date: '2017-04-01',
+	end_date: '2017-06-01',
+	hours: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hours_precision` | `number` | No | Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places |
+| `root_task_id` | `number` | No | The ID of the earliest linked allocation in a chain |
+| `parent_task_id` | `number` | No | The ID of the direct parent of a linked allocation |
+| `project_id` | `number` | Yes | The ID of the project for this allocation |
+| `phase_id` | `number` | No | The ID of the project phase for this allocation |
+| `start_date` | `string` | Yes | Start date of this allocation |
+| `end_date` | `string` | Yes | End date of this allocation |
+| `start_time` | `string` | No | Start time in 24 hr format |
+| `hours` | `number` | Yes | Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six |
+| `people_id` | `number` | No | The ID of the person assigned to the allocation (omit when using `people_ids` field) |
+| `people_ids` | `number[]` | No | List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) |
+| `status` | `number` | No | Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled |
+| `name` | `string` | No | Name of the associated project task |
+| `task_meta_id` | `number` | No | The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` |
+| `notes` | `string` | No | Additional details about the work required. Maximum 1,500 characters |
+| `repeat_state` | `number` | No | Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string` | No | Date that the repeating allocation will cease |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| null` | No | The ID of this allocation as a task |
+| `root_task_id` | `number \| null` | No | The ID of the earliest linked allocation in a chain |
+| `parent_task_id` | `number \| null` | No | The ID of the direct parent of a linked allocation |
+| `project_id` | `number \| null` | No | The ID of the project for this allocation |
+| `phase_id` | `number \| null` | No | The ID of the project phase for this allocation |
+| `start_date` | `string \| null` | No | Start date of this allocation |
+| `end_date` | `string \| null` | No | End date of this allocation |
+| `start_time` | `string \| null` | No | Start time in 24 hr format |
+| `hours` | `number \| null` | No | Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six |
+| `people_id` | `number \| null` | No | The ID of the person assigned to the allocation (omit when using `people_ids` field) |
+| `people_ids` | `number[] \| null` | No | List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) |
+| `status` | `number \| null` | No | Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable status is set by the associated project task (`task_meta_id`), updates using this field are deprecated |
+| `name` | `string \| null` | No | Name of the associated project task |
+| `task_meta_id` | `number \| null` | No | The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` |
+| `notes` | `string \| null` | No | Additional details about the work required. Maximum 1,500 characters |
+| `repeat_state` | `number \| null` | No | Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string \| null` | No | Date that the repeating allocation will cease |
+| `created_by` | `number \| null` | No | Account ID of the creator |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified_by` | `number \| null` | No | Account ID who last modified |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+
+## delete
+
+`allocations.delete`
+
+Delete an allocation as a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.allocations.delete({ task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The allocation as a task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`allocations.get`
+
+Retrieve a single allocation as a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.allocations.get({ task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The allocation as a task ID |
+| `hours_precision` | `number` | No | Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| null` | No | The ID of this allocation as a task |
+| `root_task_id` | `number \| null` | No | The ID of the earliest linked allocation in a chain |
+| `parent_task_id` | `number \| null` | No | The ID of the direct parent of a linked allocation |
+| `project_id` | `number \| null` | No | The ID of the project for this allocation |
+| `phase_id` | `number \| null` | No | The ID of the project phase for this allocation |
+| `start_date` | `string \| null` | No | Start date of this allocation |
+| `end_date` | `string \| null` | No | End date of this allocation |
+| `start_time` | `string \| null` | No | Start time in 24 hr format |
+| `hours` | `number \| null` | No | Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six |
+| `people_id` | `number \| null` | No | The ID of the person assigned to the allocation (omit when using `people_ids` field) |
+| `people_ids` | `number[] \| null` | No | List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) |
+| `status` | `number \| null` | No | Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable status is set by the associated project task (`task_meta_id`), updates using this field are deprecated |
+| `name` | `string \| null` | No | Name of the associated project task |
+| `task_meta_id` | `number \| null` | No | The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` |
+| `notes` | `string \| null` | No | Additional details about the work required. Maximum 1,500 characters |
+| `repeat_state` | `number \| null` | No | Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string \| null` | No | Date that the repeating allocation will cease |
+| `created_by` | `number \| null` | No | Account ID of the creator |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified_by` | `number \| null` | No | Account ID who last modified |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+
+## list
+
+`allocations.list`
+
+List allocations as tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.allocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | No | A client ID associated with projects to filter the response on |
+| `project_id` | `number` | No | A project ID to filter the response on |
+| `phase_id` | `number` | No | A phase ID associated with a project to filter the response on |
+| `task_meta_id` | `number` | No | A project task ID to filter the response on |
+| `people_id` | `number` | No | A people ID to filter the response on |
+| `start_date` | `string` | No | Start of date range in format YYYY-MM-DD. Must be used together with `end_date` |
+| `hours_precision` | `number` | No | Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places |
+| `end_date` | `string` | No | End of date range in format YYYY-MM-DD. Must be used together with `start_date`. Will be inclusive of `repeat_end_date` date. |
+| `billable` | `number` | No | Filter response on `0` = non-billable or `1` = billable |
+| `status` | `number` | No | Filter response on the Status. `1` = Tentative, `2` = Confirmed, `3` = Complete" |
+| `repeat_state` | `number` | No | Filter response on the repeat state. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `modified_since` | `string` | No | Datetime in either `YYYY-MM-DD hh:mm:ss` or as a Unix timestamp in seconds to filter on all records with an equal or later `modified` timestamp |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+| `expand` | `string` | No | Use `task_days` to return an additional array of dates `[YYYY-MM-DD]` calculated by taking into account the date range & `repeat_end_date` of each `task_id` plus holidays & availability of all associated people. (e.g. weekends and holidays dates will not be returned). By default, a date is returned if any person is available, the `people_id` filter may be used to limit this. The `start_date` and `end_date` filters must always be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  task_id?: number | null,
+  root_task_id?: number | null,
+  parent_task_id?: number | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  start_time?: string | null,
+  hours?: number | null,
+  people_id?: number | null,
+  people_ids?: number[] | null,
+  status?: number | null,
+  billable?: number | null,
+  name?: string | null,
+  task_meta_id?: number | null,
+  notes?: string | null,
+  repeat_state?: number | null,
+  repeat_end_date?: string | null,
+  created_by?: number | null,
+  created?: string | null,
+  modified_by?: number | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`allocations.update`
+
+Update an allocations details as a task, read-only fields are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.allocations.update({ task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The allocation as a task ID |
+| `hours_precision` | `number` | No | Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places |
+| `root_task_id` | `number` | No | The ID of the earliest linked allocation in a chain |
+| `parent_task_id` | `number` | No | The ID of the direct parent of a linked allocation |
+| `project_id` | `number` | No | The ID of the project for this allocation |
+| `phase_id` | `number` | No | The ID of the project phase for this allocation |
+| `start_date` | `string` | No | Start date of this allocation |
+| `end_date` | `string` | No | End date of this allocation |
+| `start_time` | `string` | No | Start time in 24 hr format |
+| `hours` | `number` | No | Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six |
+| `people_id` | `number` | No | The ID of the person assigned to the allocation (omit when using `people_ids` field) |
+| `people_ids` | `number[]` | No | List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) |
+| `status` | `number` | No | Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled |
+| `name` | `string` | No | Name of the associated project task |
+| `task_meta_id` | `number` | No | The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` |
+| `notes` | `string` | No | Additional details about the work required. Maximum 1,500 characters |
+| `repeat_state` | `number` | No | Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string` | No | Date that the repeating allocation will cease |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| null` | No | The ID of this allocation as a task |
+| `root_task_id` | `number \| null` | No | The ID of the earliest linked allocation in a chain |
+| `parent_task_id` | `number \| null` | No | The ID of the direct parent of a linked allocation |
+| `project_id` | `number \| null` | No | The ID of the project for this allocation |
+| `phase_id` | `number \| null` | No | The ID of the project phase for this allocation |
+| `start_date` | `string \| null` | No | Start date of this allocation |
+| `end_date` | `string \| null` | No | End date of this allocation |
+| `start_time` | `string \| null` | No | Start time in 24 hr format |
+| `hours` | `number \| null` | No | Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six |
+| `people_id` | `number \| null` | No | The ID of the person assigned to the allocation (omit when using `people_ids` field) |
+| `people_ids` | `number[] \| null` | No | List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) |
+| `status` | `number \| null` | No | Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable status is set by the associated project task (`task_meta_id`), updates using this field are deprecated |
+| `name` | `string \| null` | No | Name of the associated project task |
+| `task_meta_id` | `number \| null` | No | The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` |
+| `notes` | `string \| null` | No | Additional details about the work required. Maximum 1,500 characters |
+| `repeat_state` | `number \| null` | No | Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string \| null` | No | Date that the repeating allocation will cease |
+| `created_by` | `number \| null` | No | Account ID of the creator |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified_by` | `number \| null` | No | Account ID who last modified |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+

@@ -1,0 +1,336 @@
+---
+title: "Personio API: Reports"
+sidebarTitle: "Reports"
+description: "Personio API reference for Reports: 3 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reports.get`
+
+Retrieves a report for the provided ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.reports.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `locale` | `string` | No | The locale/language setting used for the current user. |
+| `cursor` | `string` | No | An encoded opaque value containing row, timerange, columns, filters, grouping and sorting parameters. Either a cursor or body containing these parameters should be specified at one time. |
+| `limit` | `number` | No | Max number of table rows returned in the response. If absent, all rows are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_config` | `object \| null` | No | Configuration details for a specific report, including its name, title, description, and report-specific settings such as chart type, metrics, and filters. |
+| `_data` | `object[] \| null` | No | array of report data rows |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="report_config full type">
+
+```text
+{
+  name?: string | null,
+  title?: string | null,
+  description?: string | null,
+  config?: {
+    title?: string | null,
+    visualization_type?: string | null,
+    timerange?: {
+      date_range_option?: string | null,
+      group_by?: string | null,
+      date_range?: {
+        from?: string | null,
+        to?: string | null
+      } | null,
+      date_field?: string | null
+    } | null,
+    columns?: {
+      attribute?: string | null,
+      summarize_by?: string | null,
+      column_name?: string | null
+    }[] | null,
+    sort_bys?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null,
+    group_bys?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null,
+    filter_group?: {
+      operator?: string | null,
+      filters?: (
+        {
+          id?: string | null,
+          value?: {
+            condition?: string | null,
+            value?: {
+            } | null | null
+          } | null
+        } | {
+          operator?: string | null,
+          filters?: (
+            {
+              id?: string | null,
+              value?: {
+                condition?: string | null,
+                value?: {
+                } | null | null
+              } | null
+            } | (recursive)
+          )[] | null
+        }
+      )[] | null
+    } | null,
+    row_calculation?: string | null,
+    column_calculation?: string | null
+  } | null,
+  historical_report?: {
+    sort_bys?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null,
+    filter_group?: {
+      operator?: string | null,
+      filters?: (
+        {
+          id?: string | null,
+          value?: {
+            condition?: string | null,
+            value?: {
+            } | null | null
+          } | null
+        } | {
+          operator?: string | null,
+          filters?: (
+            {
+              id?: string | null,
+              value?: {
+                condition?: string | null,
+                value?: {
+                } | null | null
+              } | null
+            } | (recursive)
+          )[] | null
+        }
+      )[] | null
+    } | null,
+    time_frame_config?: {
+      date_range_option?: string | null,
+      group_by?: string | null,
+      date_range?: {
+        from?: string | null,
+        to?: string | null
+      } | null,
+      date_field?: string | null
+    } | null,
+    people_identifiers?: {
+      attribute?: string | null
+    }[] | null,
+    show_effective_date_column?: boolean | null,
+    attributes?: {
+      attribute?: string | null,
+      column_name?: string | null,
+      display?: string | null,
+      description?: string | null,
+      data_type?: string | null,
+      summarize_by?: string | null
+    }[] | null,
+    group_bys?: {
+      id?: string | null,
+      desc?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_data full type">
+
+```text
+{
+  attribute_id?: string | null,
+  numeric_value?: {
+    number?: number | null
+  } | null,
+  percentage_value?: {
+    percentage?: number | null
+  } | null,
+  string_value?: {
+    value?: string | null
+  } | null,
+  options_value?: {
+    options?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  monetary_value?: {
+    currency?: string | null,
+    monetary_value?: number | null
+  } | null,
+  time_range_value?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+}[][] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  columns?: {
+    name?: string | null,
+    display?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Returns a list of reports available for the company. The reports are returned in a sorted order, with the most recent appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Search clause to filter by report name. |
+| `cursor` | `string` | No | An encoded opaque value containing sorting, filtering and pagination parameters. If query parameters are provided in addition to the cursor and limit the request will fail. |
+| `limit` | `number` | No | Max number of reports returned in the response. Limit &lt;= 0 returns all reports. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | An array of individual report information objects, each representing a single report available to the company. |
+| `_meta` | `object \| null` | No | Contains metadata related to the reports response, such as total number of reports and pagination links. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  edited_at?: {
+    date_time?: string | null,
+    timezone?: string | null
+  } | null,
+  created_at?: {
+    date_time?: string | null,
+    timezone?: string | null
+  } | null,
+  last_viewed_at?: {
+    date_time?: string | null,
+    timezone?: string | null
+  } | null,
+  chart_type?: string | null,
+  person?: {
+    id?: string | null
+  } | null,
+  is_shared_with_anyone?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttributes
+
+`reports.listAttributes`
+
+Returns a list of the reports company attributes. The attributes response also contains the attribute details, such as type, display, filtering, etc.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.reports.listAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | The locale/language setting used for the current user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  name?: string | null,
+  display?: string | null,
+  description?: string | null,
+  data_type?: string | null,
+  filtering?: boolean | null,
+  segmenting?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

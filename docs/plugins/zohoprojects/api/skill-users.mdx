@@ -1,0 +1,205 @@
+---
+title: "Zoho Projects API: Skill Users"
+sidebarTitle: "Skill Users"
+description: "Zoho Projects API reference for Skill Users: 4 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateOrDissociateSkillUsers
+
+`skillUsers.associateOrDissociateSkillUsers`
+
+Add or remove portal users from a specific skill in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.skillUsers.associateOrDissociateSkillUsers({ portal_id: '123456789', skill_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `skill_id` | `string` | Yes | Identifier of a skill. You can obtain it from the [Get Skills API](skills#skills-get_skills) (the "id" field in the response). |
+| `add` | `object[]` | No | Specify the list of users to associate with the skill. |
+| `remove` | `object[]` | No | Specify the list of users to dissociate from the skill. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  user?: {
+    zpuid: string
+  },
+  level?: beginner | intermediate | advanced
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+  user?: {
+    zpuid: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## bulkUpdateUserSkillLevels
+
+`skillUsers.bulkUpdateUserSkillLevels`
+
+Update the proficiency level of multiple portal users for a skill in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.skillUsers.bulkUpdateUserSkillLevels({
+	portal_id: '123456789',
+	skill_id: '123456789',
+	users: [{ zpuid: 1 }],
+	level: 'beginner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `skill_id` | `string` | Yes | Identifier of a skill. You can obtain it from the [Get Skills API](skills#skills-get_skills) (the "id" field in the response). |
+| `users` | `object[]` | Yes | Specify the list of users whose skill level should be updated. Maximum 100 users per request. |
+| `level` | `beginner \| intermediate \| advanced` | Yes | Enter the proficiency level for the user. Accepted values: &lt;code&gt;beginner&lt;/code&gt;, &lt;code&gt;intermediate&lt;/code&gt;, &lt;code&gt;advanced&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  zpuid: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`skillUsers.list`
+
+Retrieve all portal users associated with a specific skill along with their proficiency levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.skillUsers.list({ portal_id: '123456789', skill_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `skill_id` | `string` | Yes | Identifier of a skill. You can obtain it from the [Get Skills API](skills#skills-get_skills) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of users to retrieve per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    is_resource?: boolean | null
+  } | null,
+  level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUserSkillLevel
+
+`skillUsers.updateUserSkillLevel`
+
+Update the proficiency level of a specific portal user for a skill.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.skillUsers.updateUserSkillLevel({
+	portal_id: '123456789',
+	skill_id: '123456789',
+	user_id: '123456789',
+	level: 'beginner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `skill_id` | `string` | Yes | Identifier of a skill. You can obtain it from the [Get Skills API](skills#skills-get_skills) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of a portal user. You can obtain it from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "zpuid" field in the response). |
+| `level` | `beginner \| intermediate \| advanced` | Yes | Enter the new proficiency level for the user. Accepted values: &lt;code&gt;beginner&lt;/code&gt;, &lt;code&gt;intermediate&lt;/code&gt;, &lt;code&gt;advanced&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

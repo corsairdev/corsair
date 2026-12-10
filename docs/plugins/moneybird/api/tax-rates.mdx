@@ -1,0 +1,64 @@
+---
+title: "Moneybird API: Tax Rates"
+sidebarTitle: "Tax Rates"
+description: "Moneybird API reference for Tax Rates: 1 `moneybird.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`taxRates.list`
+
+List all available tax rates for the administration, one page at a time (scopes: any of settings, sales_invoices, documents or estimates)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.taxRates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Filters are `key:value` terms separated by commas (e.g. `percentage:21,tax_rate_type:sales_invoice`). Any filter you pass replaces the defaults below entirely, so include every key you need. Available filters: \| **Filter** \| **Type** \| **Default** \| **Description** \| \| --- \| --- \| --- \| --- \| \| name \| `String` \| \| Select tax rates by their full name \| \| partial_name \| `String` \| \| Select tax rates with this substring in their name \| \| percentage \| `Integer` \| \| Select tax rates with the specified percentage, e.g. specify `21` for 21% \| \| tax_rate_type \| `String` \| \| `general_journal_document`, `purchase_invoice` or `sales_invoice`. Without this filter, tax rates of all types are returned \| \| country \| `String` \| \| Select tax rates with the specified country. Must be a 2 letter abbreviation following ISO 3166. Please note that only foreign tax rates will have this field set. Domestic tax rates will not have this set at the moment. \| \| show_tax \| `Boolean` \| \| Use `true` to tax rates for which tax is shown on the invoice, `false` for when it's not shown. No value will select both \| \| active \| `Boolean` \| \| Use `true` to select active tax rates. Use `false` for inactive tax rates. No value will select both \| \| created_after \| `String` \| \| Tax rates created after the given time (exclusive). ISO 8601 formatted string. The time to compare with is in UTC timezone \| \| updated_after \| `String` \| \| Tax rates updated after the given time (exclusive). ISO 8601 formatted string. The time to compare with is in UTC timezone \| You can filter by multiple tax rate types at the same time by separating the values with a pipe (`tax_rate_type:purchase_invoice\|sales_invoice`). |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  name?: string | null,
+  percentage?: string | number | null | null | null,
+  tax_rate_type?: string | null,
+  show_tax?: boolean | null | null,
+  active?: boolean | null | null,
+  country?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

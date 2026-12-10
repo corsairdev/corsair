@@ -1,0 +1,157 @@
+---
+title: "Quaderno API reference"
+sidebarTitle: "API"
+description: "API reference for the Quaderno plugin in Corsair: every `quaderno.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Quaderno has 48 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Authorization
+
+Reference: [Authorization](/plugins/quaderno/api/authorization)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`authorization`](/plugins/quaderno/api/authorization#authorization) | `read` | Which account this key belongs to: `identity.href` is that account’s base URL, so this is how a caller finds the subdomain to pass as… |
+
+## Contacts
+
+Reference: [Contacts](/plugins/quaderno/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.create`](/plugins/quaderno/api/contacts#create) | `write` | Adds a customer. |
+| [`contacts.delete`](/plugins/quaderno/api/contacts#delete) | `destructive` · irreversible | Removes a customer. |
+| [`contacts.get`](/plugins/quaderno/api/contacts#get) | `read` | One customer by id. |
+| [`contacts.list`](/plugins/quaderno/api/contacts#list) | `read` | Customers, newest first, answered as a bare array. |
+| [`contacts.update`](/plugins/quaderno/api/contacts#update) | `write` | Changes a customer. |
+
+## Credits
+
+Reference: [Credits](/plugins/quaderno/api/credits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`credits.create`](/plugins/quaderno/api/credits#create) | `write` | Issues a credit note against an existing invoice, by `invoice_id`, and records the refund. |
+| [`credits.deliver`](/plugins/quaderno/api/credits#deliver) | `write` | Emails the credit note to the address on file for its contact. |
+| [`credits.get`](/plugins/quaderno/api/credits#get) | `read` | One credit note by id, with its lines, payments and the document it credits. |
+| [`credits.list`](/plugins/quaderno/api/credits#list) | `read` | Credit notes, newest first, as a bare array. |
+| [`credits.update`](/plugins/quaderno/api/credits#update) | `write` | Changes the administrative fields of a credit note: `notes`, `payment_details` and `tag_list`. |
+| [`credits.void`](/plugins/quaderno/api/credits#void) | `destructive` · irreversible | Voids a credit note. |
+
+## Invoices
+
+Reference: [Invoices](/plugins/quaderno/api/invoices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invoices.create`](/plugins/quaderno/api/invoices#create) | `write` | Issues an invoice and **allocates a document number**, which is not recoverable: invoices cannot be deleted, only voided. |
+| [`invoices.deliver`](/plugins/quaderno/api/invoices#deliver) | `write` | Sends the invoice by email to the address on file for its contact, using the account template. |
+| [`invoices.get`](/plugins/quaderno/api/invoices#get) | `read` | One invoice with its lines, taxes and payments. |
+| [`invoices.list`](/plugins/quaderno/api/invoices#list) | `read` | Invoices, newest first, as a bare array. |
+| [`invoices.markUncollectible`](/plugins/quaderno/api/invoices#markuncollectible) | `write` | Marks an unpaid invoice as bad debt. |
+| [`invoices.recordPayment`](/plugins/quaderno/api/invoices#recordpayment) | `write` | Records a payment against an invoice; reaching the total marks it paid. |
+| [`invoices.update`](/plugins/quaderno/api/invoices#update) | `write` | Changes an invoice. |
+| [`invoices.void`](/plugins/quaderno/api/invoices#void) | `destructive` · irreversible | Reverses an invoice the way tax law requires. |
+
+## Jurisdictions
+
+Reference: [Jurisdictions](/plugins/quaderno/api/jurisdictions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jurisdictions.get`](/plugins/quaderno/api/jurisdictions#get) | `read` | One tax jurisdiction by id, naming the country and any region whose tax rules apply. |
+| [`jurisdictions.list`](/plugins/quaderno/api/jurisdictions#list) | `read` | Every tax jurisdiction Quaderno knows, about 290 rows, as a bare array. |
+
+## Ping
+
+Reference: [Ping](/plugins/quaderno/api/ping)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ping`](/plugins/quaderno/api/ping#ping) | `read` | Checks that the key and account name are valid. |
+
+## Products
+
+Reference: [Products](/plugins/quaderno/api/products)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`products.create`](/plugins/quaderno/api/products#create) | `write` | Adds a product. |
+| [`products.delete`](/plugins/quaderno/api/products#delete) | `destructive` · irreversible | Removes a product. |
+| [`products.get`](/plugins/quaderno/api/products#get) | `read` | One product by id, with its price, tax class and the currency it is sold in. |
+| [`products.list`](/plugins/quaderno/api/products#list) | `read` | Your product catalogue, newest first, from the `/items` route. |
+| [`products.update`](/plugins/quaderno/api/products#update) | `write` | Changes a product. |
+
+## Proformas
+
+Reference: [Proformas](/plugins/quaderno/api/proformas)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`proformas.accept`](/plugins/quaderno/api/proformas#accept) | `write` | Marks a proforma accepted. |
+| [`proformas.convert`](/plugins/quaderno/api/proformas#convert) | `write` | Converts an accepted proforma into a real invoice, which **consumes an invoice number and cannot be undone**. |
+| [`proformas.create`](/plugins/quaderno/api/proformas#create) | `write` | Creates a proforma. |
+| [`proformas.decline`](/plugins/quaderno/api/proformas#decline) | `write` | Marks a proforma declined. |
+| [`proformas.deliver`](/plugins/quaderno/api/proformas#deliver) | `write` | Emails the proforma to the address on file for its contact. |
+| [`proformas.get`](/plugins/quaderno/api/proformas#get) | `read` | One proforma by id, with its lines and the state it was accepted or declined in. |
+| [`proformas.list`](/plugins/quaderno/api/proformas#list) | `read` | Proforma invoices, newest first, as a bare array. |
+| [`proformas.revert`](/plugins/quaderno/api/proformas#revert) | `write` | Puts an accepted or declined proforma back to its open state. |
+| [`proformas.update`](/plugins/quaderno/api/proformas#update) | `write` | Changes a proforma. |
+
+## Receipts
+
+Reference: [Receipts](/plugins/quaderno/api/receipts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`receipts.create`](/plugins/quaderno/api/receipts#create) | `write` | Issues a receipt for a sale that is already paid, so `payment_method` is required. |
+| [`receipts.deliver`](/plugins/quaderno/api/receipts#deliver) | `write` | Emails the receipt to the address on file for its contact. |
+| [`receipts.get`](/plugins/quaderno/api/receipts#get) | `read` | One receipt by id, with its lines, payments and the invoice it settles. |
+| [`receipts.list`](/plugins/quaderno/api/receipts#list) | `read` | Receipts, newest first, as a bare array. |
+| [`receipts.void`](/plugins/quaderno/api/receipts#void) | `destructive` · irreversible | Voids a receipt. |
+
+## Tax Codes
+
+Reference: [Tax Codes](/plugins/quaderno/api/tax-codes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`taxCodes.get`](/plugins/quaderno/api/tax-codes#get) | `read` | One tax code by its identifier, such as `standard`. |
+| [`taxCodes.list`](/plugins/quaderno/api/tax-codes#list) | `read` | The tax codes available on the account, as a bare array. |
+
+## Tax Ids
+
+Reference: [Tax Ids](/plugins/quaderno/api/tax-ids)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`taxIds.validate`](/plugins/quaderno/api/tax-ids#validate) | `read` | Checks a VAT or tax number against the country’s registry. |
+
+## Tax Rates
+
+Reference: [Tax Rates](/plugins/quaderno/api/tax-rates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`taxRates.calculate`](/plugins/quaderno/api/tax-rates#calculate) | `read` | The tax rate Quaderno would charge for a customer country and tax code, with the resulting total. |
+
+## Transactions
+
+Reference: [Transactions](/plugins/quaderno/api/transactions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`transactions.create`](/plugins/quaderno/api/transactions#create) | `write` | Records a sale or a refund in one call: it creates the document and its payment together, which is what distinguishes it from… |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/quaderno/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.list`](/plugins/quaderno/api/webhooks#list) | `read` | The webhook subscriptions on the account, with the events each one receives. |

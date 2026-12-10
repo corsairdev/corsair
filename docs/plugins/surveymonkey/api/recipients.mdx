@@ -1,0 +1,202 @@
+---
+title: "SurveyMonkey API: Recipients"
+sidebarTitle: "Recipients"
+description: "SurveyMonkey API reference for Recipients: 3 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`recipients.bulkCreate`
+
+Add up to a few hundred recipients to a message in one call
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.recipients.bulkCreate({ collector_id: '1234', message_id: '2345', contacts: [{ email: 'bob@example.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `contacts` | `object[]` | Yes | — |
+
+Wraps the list in `contacts` and answers `{ succeeded, invalids, existing }`. A recipient already on the message comes back under `existing`, as its email address, rather than failing the call.
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `object[] \| null` | No | — |
+| `invalids` | `any[] \| null` | No | — |
+| `existing` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="succeeded full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  href?: string | null,
+  survey_response_status?: string | null,
+  mail_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="existing full type">
+
+```text
+(string | {
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  href?: string | null,
+  survey_response_status?: string | null,
+  mail_status?: string | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recipients.create`
+
+Add one recipient to a message by email address
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.recipients.create({ collector_id: '1234', message_id: '2345', email: 'bob@example.com', first_name: 'Bob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+Answers the created recipient. The email has to look valid, and the message must not have been sent yet.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `survey_response_status` | `string \| null` | No | — |
+| `mail_status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recipients.list`
+
+List the recipients on one message with their delivery status
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.recipients.list({ collector_id: '1234', message_id: '2345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` with each recipient's `mail_status` and `survey_response_status`, which is how you tell who has answered.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  href?: string | null,
+  survey_response_status?: string | null,
+  mail_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

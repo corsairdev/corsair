@@ -1,0 +1,78 @@
+---
+title: "Honeycomb API: Users"
+sidebarTitle: "Users"
+description: "Honeycomb API reference for Users: 1 `honeycomb.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`users.list`
+
+List all Users (GET /2/teams/&#123;teamSlug&#125;/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.users.list({ teamSlug: 'platform-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+| `filter[email]` | `string` | No | Returns only the user with this email address. Matching ignores case. |
+| `filter[group]` | `string` | No | Returns only members of the Group with this ID. Requires the `groups:read` scope as well. Returns 404 when the Team has no Group with this ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    email?: string | null,
+    role?: string | null
+  } | null,
+  relationships?: {
+    groups?: {
+      data?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

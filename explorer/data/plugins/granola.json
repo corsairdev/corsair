@@ -1,0 +1,1678 @@
+{
+  "id": "granola",
+  "displayName": "Granola",
+  "description": "Granola meeting notes - list, read and search notes with their AI summaries, attendees and calendar events, read and search transcripts, folders and spaces, webhook endpoints and signed note events, legal holds, audit events and workspace analytics.",
+  "npmPackageName": "@corsair-dev/granola",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 3,
+    "db": 3
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "granola.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "Lists the folders the API key can read, ordered by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of folders to return per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, parent_folder_id?: string | null | null, space_id?: string | null | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more folders to fetch"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.addCustodians",
+      "shortPath": "legalHolds.addCustodians",
+      "description": "Names users on a hold, by email or by Granola user id. Idempotent: the response carries the request's full resolved set, whether each entry was newly added or already present.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          },
+          {
+            "key": "custodians",
+            "optional": false,
+            "type": "{ email?: string, id?: string }[]",
+            "description": "Users to name on this hold"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custodians",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, user?: { object?: string | null, id?: string | null, email?: string | null | null } | null, added_at?: string | null, removed_at?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.create",
+      "shortPath": "legalHolds.create",
+      "description": "Places a named legal hold on custodians in your workspace. Granola preserves a custodian's notes, transcripts and attachments while any hold covering them is active. Custodians see no change in the product.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A name for the matter this hold preserves"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free text describing the matter"
+          },
+          {
+            "key": "covers_entire_workspace",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the hold covers every member of your workspace, current and future. Required: scope is never something a caller falls into."
+          },
+          {
+            "key": "custodians",
+            "optional": true,
+            "type": "{ email?: string, id?: string }[]",
+            "description": "Users to name individually when the hold is created"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the legal hold"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of object"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the hold, as your admins see it"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Free text describing the matter, or null"
+          },
+          {
+            "key": "covers_entire_workspace",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the hold covers every member of your workspace, current and future. Additive with `custodian_count`: a hold may do both."
+          },
+          {
+            "key": "custodian_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many users this hold names individually. Workspace-wide coverage is `covers_entire_workspace`, not a custodian."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the hold was placed"
+          },
+          {
+            "key": "released_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the hold was released, or null while it is active. A released hold is never deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.get",
+      "shortPath": "legalHolds.get",
+      "description": "Returns one legal hold. A released hold is still returned, carrying `released_at`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the legal hold"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of object"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the hold, as your admins see it"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Free text describing the matter, or null"
+          },
+          {
+            "key": "covers_entire_workspace",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the hold covers every member of your workspace, current and future. Additive with `custodian_count`: a hold may do both."
+          },
+          {
+            "key": "custodian_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many users this hold names individually. Workspace-wide coverage is `covers_entire_workspace`, not a custodian."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the hold was placed"
+          },
+          {
+            "key": "released_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the hold was released, or null while it is active. A released hold is never deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.list",
+      "shortPath": "legalHolds.list",
+      "description": "Lists every legal hold in your workspace, newest first. Released holds are returned alongside active ones, each carrying `released_at`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of legal holds to return per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "legal_holds",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, description?: string | null | null, covers_entire_workspace?: boolean | null, custodian_count?: number | null, created_at?: string | null, released_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more legal holds to fetch. A page can hold fewer than `page_size` holds and still not be the last one, so page on this and `cursor`."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.listCustodians",
+      "shortPath": "legalHolds.listCustodians",
+      "description": "Lists the users a hold names, oldest first. Removed custodians are returned alongside active ones, each carrying `removed_at`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of custodians to return per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custodians",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, user?: { object?: string | null, id?: string | null, email?: string | null | null } | null, added_at?: string | null, removed_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more custodians to fetch. A page can hold fewer than `page_size` custodians and still not be the last one, so page on this and `cursor`."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.release",
+      "shortPath": "legalHolds.release",
+      "description": "Release a legal hold, ending its preservation of the custodians' notes. Release is final: there is no un-release, and a reopened matter needs a new hold.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "released",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "released_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.removeCustodian",
+      "shortPath": "legalHolds.removeCustodian",
+      "description": "Remove a custodian from a hold, so this hold no longer preserves that person's notes. The entry stays listed with removed_at.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          },
+          {
+            "key": "custodian_id",
+            "optional": false,
+            "type": "string",
+            "description": "The custodian entry id. Case-insensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "removed_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.legalHolds.update",
+      "shortPath": "legalHolds.update",
+      "description": "Rename or re-describe a hold, or widen or narrow its workspace-wide coverage. Narrowing ends this hold's preservation for members it covered only through that coverage, so the operation is destructive: in cautious permission mode it waits for approval, and strict mode refuses it. The custodians the hold names are never touched. A released hold cannot be updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hold_id",
+            "optional": false,
+            "type": "string",
+            "description": "The legal hold id. Case-insensitive."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A new name for the matter"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "New free text for the matter, or null to clear it"
+          },
+          {
+            "key": "covers_entire_workspace",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the hold covers every member of your workspace. Toggling this never touches the custodians the hold names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the legal hold"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of object"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the hold, as your admins see it"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Free text describing the matter, or null"
+          },
+          {
+            "key": "covers_entire_workspace",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the hold covers every member of your workspace, current and future. Additive with `custodian_count`: a hold may do both."
+          },
+          {
+            "key": "custodian_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many users this hold names individually. Workspace-wide coverage is `covers_entire_workspace`, not a custodian."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the hold was placed"
+          },
+          {
+            "key": "released_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the hold was released, or null while it is active. A released hold is never deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Move a note to the trash, as deleting it in Granola does. permanent=true deletes it now with its transcript and attachments, which cannot be undone. Needs a key with the delete permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the note (case-insensitive)"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Delete the note permanently instead of moving it to the trash: its transcript and attachments are destroyed and can't be restored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the deleted note"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the note was deleted permanently rather than moved to the trash"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Get one note: its AI summary (text and Markdown), private notes, attendees, calendar event, folders and attachments. Pass include=\"transcript\" to add the transcript; a very long one returns TRANSCRIPT_TOO_LARGE, so read it with transcripts.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the note (case-insensitive)"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "transcript",
+            "description": "Include the note transcript in the response. If a workspace admin has turned off transcript access over the API, `transcript` is null. If it is too large to return inline, Get Note returns `TRANSCRIPT_TOO_LARGE`; retrieve it in pages from `/v1/notes/{note_id}/transcript`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the note"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The object type of the note"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The title of the note"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The creation time of the note"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The last update time of the note"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the note was deleted, or null if it has not been. Only keys with access to all workspace notes can see deleted notes."
+          },
+          {
+            "key": "web_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to view the note in the Granola web app"
+          },
+          {
+            "key": "calendar_event",
+            "optional": true,
+            "type": "{ event_title?: string | null | null, invitees?: { email?: string | null }[] | null, organiser?: string | null | null, calendar_event_id?: string | null | null, scheduled_start_time?: string | null | null, scheduled_end_time?: string | null | null } | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, type?: string | null, url?: string | null, width?: number | null, height?: number | null, captured_at?: string | null, description?: string | null }[] | null",
+            "description": "Manually attached photos and snapshots of shared screens, in stored order. On Enterprise plans, snapshots are returned only while a workspace admin has Take snapshots of shared screens turned on. Empty when no attachments are available."
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null }[] | null",
+            "description": "The attendees of the meeting"
+          },
+          {
+            "key": "folder_membership",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, parent_folder_id?: string | null | null, space_id?: string | null | null }[] | null",
+            "description": "The folder membership of the note"
+          },
+          {
+            "key": "space_membership",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null }[] | null",
+            "description": "The spaces the note is in that the API key can access, through the folders it belongs to."
+          },
+          {
+            "key": "summary_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "The summary text of the note"
+          },
+          {
+            "key": "summary_markdown",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The summary of the note in markdown format. Can be null if the note has no summary."
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ url?: string | null, label?: string | null }[] | null",
+            "description": "Links approved for the note, including links added automatically from the meeting chat or calendar invite, in the order they were added. Omitted when the note has none."
+          },
+          {
+            "key": "private_notes_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The private notes the note's owner wrote themselves, as plain text. Only returned when the API key belongs to the user who created the note; `null` otherwise (including for shared notes and workspace-scoped keys)."
+          },
+          {
+            "key": "private_notes_markdown",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The private notes the note's owner wrote themselves, in markdown format. Only returned when the API key belongs to the user who created the note; `null` otherwise (including for shared notes and workspace-scoped keys)."
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: { source?: string | null, attribution?: string | null, diarization_label?: string | null, name?: string | null } | null, text?: string | null, start_time?: string | null, end_time?: string | null }[] | null | null",
+            "description": "The inline transcript of the note. It is null unless you pass `include=transcript`, or when a workspace admin has turned off transcript access over the API. If it is too large to return inline, Get Note returns `TRANSCRIPT_TOO_LARGE`; retrieve it in pages from `/v1/notes/{note_id}/transcript`. Th..."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List the notes the key can read, newest first, with filters for creation and update dates, folder and space. Only notes with a generated summary are listed. Page with cursor while hasMore is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Return notes created before this date"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "Return notes created after this date"
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "Return notes updated after this date"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Return notes in this folder and any of its child folders. Folder IDs are case-insensitive. Use the list folders endpoint to discover folder IDs."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of notes to return per page"
+          },
+          {
+            "key": "space_id",
+            "optional": true,
+            "type": "string",
+            "description": "Return notes in this space. Space IDs are case-insensitive. Use the list spaces endpoint to discover space IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, title?: string | null | null, owner?: { name?: string | null | null, email?: string | null } | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more notes to fetch"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.notes.search",
+      "shortPath": "notes.search",
+      "description": "Search notes by keywords in titles and summaries, or filter by participant (name, email, company or domain on the invite), folder, space or date. Private notes and transcripts are not searched.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[]",
+            "description": "Words to search for in titles and summaries. An entry matches when all its words appear in the title or in the summary, in any order; a note needs only one entry to match."
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings with this person or company on the calendar invite: a name, email, company or domain. It does not match names mentioned in the notes."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes in this folder and its child folders. Use List folders to find folder IDs."
+          },
+          {
+            "key": "space_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes in this space and its folders. Use List spaces to find space IDs. Combines with folder_id."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings that started at or after this date or UTC timestamp. A date means midnight UTC. Notes without a calendar event use their creation time."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings that started at or before this date or UTC timestamp. A date means midnight UTC at the start of that day, so it leaves out meetings later that day."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only notes whose content or summary changed after this date or UTC timestamp. A date means midnight UTC."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of notes to return per page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor from the previous response, to fetch the next page. Send it alone or with page_size. Cursors expire after 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "({ id?: string | null, object?: string | null, title?: string | null | null, owner?: { name?: string | null | null, email?: string | null } | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null | null } & { meeting_at?: string | null })[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there is another page. A page can hold fewer notes than page_size, or none, and still have more, so keep requesting with cursor until this is false."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The next-page cursor, or null when hasMore is false."
+          },
+          {
+            "key": "completion_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "more_available: fetch the next page with cursor. exhausted: there are no more matches. incomplete: the search stopped after examining 10,000 notes without finishing; narrow it and search again."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "Lists the spaces the API key can access, ordered by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of spaces to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaces",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more spaces to fetch"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.transcripts.delete",
+      "shortPath": "transcripts.delete",
+      "description": "Permanently delete a note's transcript; the note and its summary stay. Cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the note (case-insensitive)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the note whose transcript was deleted"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transcript_deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Read a meeting transcript in pages, each line with its speaker and start and end time. Pass from_time (for example an excerpt start_time from transcripts.search) to start partway through.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the note (case-insensitive)"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The opaque cursor returned by the previous page"
+          },
+          {
+            "key": "from_time",
+            "optional": true,
+            "type": "string",
+            "description": "Start at the first transcript item that ends after this UTC timestamp, skipping everything earlier. Pass a passage's `start_time` from Search transcripts to read the conversation from that point. It only sets where the first page starts: it is ignored when `cursor` is set, so it is safe to send o..."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of transcript items to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: { source?: string | null, attribution?: string | null, diarization_label?: string | null, name?: string | null } | null, text?: string | null, start_time?: string | null, end_time?: string | null }[] | null",
+            "description": "Transcript items for this page"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether another page of transcript items is available"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The opaque cursor for the next page, or null when this is the final page"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.transcripts.search",
+      "shortPath": "transcripts.search",
+      "description": "Search meeting transcripts for where something was said. Each result is a note with up to two short excerpts; pass an excerpt start_time to transcripts.get as from_time to read on from there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[]",
+            "description": "Words to search for. Required unless cursor is set. An entry matches when all its words are said close together, in any order; a note needs only one entry to match. Synonyms and other spellings are not matched, so add them as separate entries."
+          },
+          {
+            "key": "note_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only search these notes. An ID is ignored when no note has it or the API key cannot read that note."
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings with this person or company on the calendar invite, or where they are named as a speaker: a name, email, company or domain. A meeting matched only by speaker name returns just the parts where they spoke."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings that started at or after this date or UTC timestamp. A date means midnight UTC. Notes without a calendar event use their creation time."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings that started at or before this date or UTC timestamp. A date means midnight UTC at the start of that day, so it leaves out meetings later that day."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of notes to return per page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor from the previous response, to fetch the next page. Send it alone or with page_size. Cursors expire after 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "({ id?: string | null, object?: string | null, title?: string | null | null, owner?: { name?: string | null | null, email?: string | null } | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null | null } & { meeting_at?: string | null, passages?: { text?: string | null, start_time?: string | null | null, matched_keywords?: string[] | null }[] | null })[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there is another page. A page can hold fewer notes than page_size, or none, and still have more, so keep requesting with cursor until this is false."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The next-page cursor, or null when hasMore is false."
+          },
+          {
+            "key": "completion_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "more_available: fetch the next page with cursor. exhausted: there are no more matches. incomplete: the search stopped after examining 10,000 notes without finishing; narrow it and search again."
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.webhookEndpoints.create",
+      "shortPath": "webhookEndpoints.create",
+      "description": "Register an HTTPS URL to receive note events (note.generated, note.edited, note.access_granted). The signing secret is returned only in this response.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The publicly reachable HTTPS URL to deliver events to"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "(personal | public | workspace)[]",
+            "description": "Which notes to receive events for. `personal` covers notes you own, notes shared directly with you, and notes in private folders shared with you. `public` covers notes visible to everyone in the workspace. Pass both for both sets of notes. Workspace admins can disable scopes for non-admin members..."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(note.access_granted | note.edited | note.generated)[]",
+            "description": "Event names to subscribe to. Omit to subscribe to all events."
+          },
+          {
+            "key": "folder_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict delivery to notes in these folders or any of their subfolders. Accepts folder IDs returned by `GET /v1/folders`, in any casing. Omit to receive events for every note matching `scopes`. With a Workspace API key, folders must also be within that key's space limits. The same filter applies ..."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, object?: string | null, url?: string | null, url_redacted?: boolean | null, events?: string[] | null, folder_ids?: string[] | null, scopes?: string[] | null, created_by?: { name?: string | null | null, email?: string | null } | null, enabled?: boolean | null, created_at?: string | null } & { signing_secret?: string | null }"
+      }
+    },
+    {
+      "path": "granola.api.webhookEndpoints.delete",
+      "shortPath": "webhookEndpoints.delete",
+      "description": "Delete a webhook endpoint; Granola stops sending it events at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_endpoint_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the webhook endpoint. Case-insensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the deleted webhook endpoint"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.webhookEndpoints.list",
+      "shortPath": "webhookEndpoints.list",
+      "description": "Lists the webhook endpoints the API key can manage, oldest first. A Workspace API key limited to selected spaces only lists endpoints created with that exact key. An unrestricted Workspace API key can also list endpoints created by other keys in the same workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_endpoints",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, url?: string | null, url_redacted?: boolean | null, events?: string[] | null, folder_ids?: string[] | null, scopes?: string[] | null, created_by?: { name?: string | null | null, email?: string | null } | null, enabled?: boolean | null, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.webhookEndpoints.update",
+      "shortPath": "webhookEndpoints.update",
+      "description": "Changes an endpoint's URL, scopes, events, folder filter or enabled state. Fields you leave out stay as they are. A space-limited Workspace API key can only update endpoints created with that exact key. A workspace-managed endpoint keeps its creating key's space limits, regardless of which authorized key edits it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_endpoint_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the webhook endpoint. Case-insensitive."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The publicly reachable HTTPS URL to deliver events to. Omit to leave unchanged."
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "(personal | public | workspace)[]",
+            "description": "Which notes to receive events for; replaces the current scopes. `personal` covers notes you own, notes shared directly with you, and notes in private folders shared with you. `public` covers notes visible to everyone in the workspace. Pass both for both sets of notes. Workspace admins can disable..."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(note.access_granted | note.edited | note.generated)[]",
+            "description": "Event names to subscribe to; replaces the current subscriptions. Omit to leave unchanged."
+          },
+          {
+            "key": "folder_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict delivery to notes in these folders or any of their subfolders; replaces the current folder filter. Accepts folder IDs returned by `GET /v1/folders`, in any casing. For a workspace-managed endpoint, folders must be within the creating key's space limits, even when another key edits the en..."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Pause (`false`) or resume (`true`) event deliveries. A paused endpoint keeps its configuration and signing secret; events that occur while paused are not delivered later. Omit to leave unchanged."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the webhook endpoint"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The HTTPS URL deliveries are sent to. When `url_redacted` is true, reduced to the URL's origin."
+          },
+          {
+            "key": "url_redacted",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when this response reduces `url` to its origin because the caller is not the endpoint's creator (the path can carry credentials). Orphaned endpoints whose creator account was deleted are returned unredacted so they can be cleaned up."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The event names this endpoint is subscribed to"
+          },
+          {
+            "key": "folder_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Folder IDs this endpoint's delivery is restricted to, or an empty array when unrestricted. Events fire only for notes in these folders or their subfolders."
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Which notes this endpoint receives events for. `personal` covers notes the creating user owns, notes shared directly with them, and notes in private folders shared with them. `public` covers notes visible to everyone in the workspace. `workspace` follows the creating Workspace API key's space lim..."
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null } | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether deliveries are active"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The creation time of the webhook endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.workspace.analytics",
+      "shortPath": "workspace.analytics",
+      "description": "Usage snapshot of the workspace's current members over the last 30, 90 or 120 days. Needs an analytics API key. include_users=true adds a page of members with their activity counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "30 | 90 | 120",
+            "description": "Rolling period in days, ending at the snapshot timestamp."
+          },
+          {
+            "key": "include_users",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include a page of members with their role and activity counts, including members with no recorded activity."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum member rows per page when include_users=true."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Continue the member breakdown with the same days and include_users=true. If the snapshot refreshes, restart without a cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period_days",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "period_start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive UTC start of the rolling period."
+          },
+          {
+            "key": "period_end",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive UTC reporting cutoff for the snapshot."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_workspace_users?: number | null, meetings?: { count?: number | null, distinct_users?: number | null } | null, chat_messages?: { count?: number | null, distinct_users?: number | null } | null, mcp_tool_calls?: { count?: number | null, distinct_users?: number | null } | null, note_views?: { count?: number | null, distinct_users?: number | null } | null, voice_typing?: { count?: number | null, distinct_users?: number | null } | null } | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, email?: string | null, role?: string | null, member_since?: string | null, meetings?: number | null, chat_messages?: number | null, mcp_tool_calls?: number | null, note_views?: number | null, voice_typing?: number | null }[] | null",
+            "description": "Omitted unless include_users=true. Summary totals always cover all members, not just this page."
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "granola.api.workspace.auditEvents",
+      "shortPath": "workspace.auditEvents",
+      "description": "List the workspace's audit events, newest first, filtered by action or date. Needs an Audit API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string",
+            "description": "Return only events with this exact action, or events whose action starts with it followed by a dot (`workspace` returns `workspace.member_added` but not `workspace_automation.created`). Lowercase, as actions are."
+          },
+          {
+            "key": "occurred_before",
+            "optional": true,
+            "type": "string",
+            "description": "Return events that occurred before this date. Must fall within the one-year retention window; an earlier date is rejected."
+          },
+          {
+            "key": "occurred_after",
+            "optional": true,
+            "type": "string",
+            "description": "Return events that occurred after this date. Must fall within the one-year retention window; an earlier date is rejected."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor to continue from"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of audit events to return per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, action?: string | null, occurred_at?: string | null, collected_at?: string | null, actor?: { object?: string | null, id_suffix?: string | null } | { object?: string | null, id?: string | null | null, email?: string | null | null } | { object?: string | null } | null, data?: Record<string, any> | null, context?: { ip_address?: string | null | null, user_agent?: string | null | null, client_version?: string | null | null } | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether there are more audit events to fetch. A page can hold fewer than `page_size` events and still not be the last one, so page on this and `cursor` rather than on the number of events returned."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The cursor to continue from"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "granola.webhooks.notes.accessGranted",
+      "shortPath": "notes.accessGranted",
+      "description": "A note was shared with the endpoint, directly or through a folder (note.access_granted).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "The event id; the same on every retry, so a dedupe key."
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "note.access_granted"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The note the event is about. Fetch it with notes.get."
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the event occurred (ISO 8601)."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ changed_fields?: string[] | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: note.access_granted, note_id: string, occurred_at?: string | null, data?: { changed_fields?: string[] | null } | null }",
+      "usageExample": "granola({\n    webhookHooks: {\n        notes: {\n            accessGranted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "granola.webhooks.notes.edited",
+      "shortPath": "notes.edited",
+      "description": "A note's summary was edited or regenerated (note.edited); data.changed_fields says what changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "The event id; the same on every retry, so a dedupe key."
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "note.edited"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The note the event is about. Fetch it with notes.get."
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the event occurred (ISO 8601)."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ changed_fields?: string[] | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: note.edited, note_id: string, occurred_at?: string | null, data?: { changed_fields?: string[] | null } | null }",
+      "usageExample": "granola({\n    webhookHooks: {\n        notes: {\n            edited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "granola.webhooks.notes.generated",
+      "shortPath": "notes.generated",
+      "description": "A note's first AI summary was generated (note.generated). Carries the note id; fetch the note with notes.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "The event id; the same on every retry, so a dedupe key."
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "note.generated"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string",
+            "description": "The note the event is about. Fetch it with notes.get."
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the event occurred (ISO 8601)."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ changed_fields?: string[] | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: note.generated, note_id: string, occurred_at?: string | null, data?: { changed_fields?: string[] | null } | null }",
+      "usageExample": "granola({\n    webhookHooks: {\n        notes: {\n            generated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [
+    {
+      "path": "granola.db.folders.search",
+      "entityName": "folders",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "parent_folder_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "space_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "granola.db.notes.search",
+      "entityName": "notes",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "created_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "deleted_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "web_url",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "granola.db.spaces.search",
+      "entityName": "spaces",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ],
+  "category": "calendar"
+}

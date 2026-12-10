@@ -1,0 +1,203 @@
+---
+title: "Better Stack API: Status Pages"
+sidebarTitle: "Status Pages"
+description: "Better Stack API reference for Status Pages: 3 `betterstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Better Stack API reference](/plugins/betterstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`statusPages.get`
+
+Get a single status page by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.statusPages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string \| number` | Yes | status_page_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statusPages.list`
+
+List all your status pages
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.statusPages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`statusPages.update`
+
+Update an existing status page configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.statusPages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string \| number` | Yes | status_page_id (path parameter) |
+| `history` | `number` | No | Number of days to display on the status page. Between 7 and 365 days. |
+| `company_name` | `string` | No | Name of your company |
+| `company_url` | `string` | No | URL of your company's website |
+| `contact_url` | `string` | No | URL that should be used for contacting you in case of an emergency |
+| `logo_url` | `string` | No | A direct link to your company's logo. The image should be under 20MB in size |
+| `dark_logo_url` | `string` | No | A direct link to a dark version of your company's logo. The image should be under 20MB in size |
+| `whitelabeled` | `boolean` | No | — |
+| `timezone` | `string` | No | What timezone should we display your status page in? The accepted values can be found in the Rails TimeZone documentation. https://api.rubyonrails.org/classes/ActiveSupport/TimeZon |
+| `subdomain` | `string` | No | What subdomain should we use for your status page? This needs to be unique across our entire application, so choose carefully |
+| `custom_domain` | `string` | No | Do you want a custom domain on your status page? Add a CNAME record that points your domain to status.betteruptime.com Example: CNAME status.walmine.com statuspage.betteruptime.com |
+| `min_incident_length` | `number` | No | If you don't want to display short incidents on your status page, this attribute is for you. In seconds. |
+| `subscribable` | `boolean` | No | Do you want to allow users to subscribe to your status page changes? |
+| `hide_from_search_engines` | `boolean` | No | Hide your status page from search engines |
+| `custom_css` | `string` | No | Unleash your inner designer and tweak our status page design to fit your branding |
+| `custom_javascript` | `string` | No | Level up your status page by adding analytics, interactive features, or any other functionality you need |
+| `design` | `string` | No | Choose between classic and modern status page design. Possible values: v1, v2. |
+| `navigation_links` | `object[]` | No | — |
+| `theme` | `string` | No | Select a color theme of your status page. Possible values: light, dark, system. This only applies when the design is set to v2. |
+| `layout` | `string` | No | Pick your status page header layout. Possible values: vertical, horizontal. This only applies when the design is set to v2. |
+| `google_analytics_id` | `string` | No | Specify your own Google Analytics ID if you want to receive hits on your status page |
+| `announcement` | `string` | No | Add an announcement to your status page |
+| `announcement_embed_visible` | `boolean` | No | Toggle this field if you want to show an announcement in your embed You can embed the announcement using this snippet: !SNIPPET MISSING (quotes in the snippet break markdown/toml s |
+| `announcement_embed_link` | `string` | No | Point your embedded announcement to a specified URL |
+| `announcement_embed_custom_css` | `string` | No | Modify the design of the announcement embed |
+| `automatic_reports` | `boolean` | No | Automatically create status page updates for new incidents? |
+| `published` | `boolean` | No | Publish or unpublish your status page |
+| `password_enabled` | `boolean` | No | Do you want to enable password protection on your status page? |
+| `password` | `string` | No | Set a password of your status page (we won't store it as plaintext, promise) Required when password_enabled: true. We will set password_enabled: false automatically when you send u |
+| `require_sso` | `boolean` | No | Require SSO sign-in to access your status page. Requires SSO to be configured for your organization and is mutually exclusive with password protection. |
+| `ip_allowlist` | `string[]` | No | — |
+| `status_page_group_id` | `number` | No | The ID of the status page group to which this status page will belong. Can be null. |
+
+<AccordionGroup>
+<Accordion title="navigation_links full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

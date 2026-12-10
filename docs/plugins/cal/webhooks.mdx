@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "Cal.com incoming webhooks: event paths, payloads, and response data."
+title: "Cal.com webhooks"
+sidebarTitle: "Webhooks"
+description: "Cal.com incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The Cal.com plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/cal/overview) for setup context and the exact URL shape).
@@ -12,12 +13,49 @@ The Cal.com plugin handles incoming webhooks. Point your provider’s subscripti
 ## Webhook map
 
 - `bookings`
-  - `bookingCancelled` (`bookings.bookingCancelled`)
-  - `bookingCreated` (`bookings.bookingCreated`)
-  - `bookingRescheduled` (`bookings.bookingRescheduled`)
-  - `meetingEnded` (`bookings.meetingEnded`)
+  - [`bookingCancelled`](/plugins/cal/webhooks/bookings#booking-cancelled) (`bookings.bookingCancelled`)
+  - [`bookingCreated`](/plugins/cal/webhooks/bookings#booking-created) (`bookings.bookingCreated`)
+  - [`bookingLocationUpdated`](/plugins/cal/webhooks/bookings#booking-location-updated) (`bookings.bookingLocationUpdated`)
+  - [`bookingNoShowUpdated`](/plugins/cal/webhooks/bookings#booking-no-show-updated) (`bookings.bookingNoShowUpdated`)
+  - [`bookingPaid`](/plugins/cal/webhooks/bookings#booking-paid) (`bookings.bookingPaid`)
+  - [`bookingPaymentInitiated`](/plugins/cal/webhooks/bookings#booking-payment-initiated) (`bookings.bookingPaymentInitiated`)
+  - [`bookingReassigned`](/plugins/cal/webhooks/bookings#booking-reassigned) (`bookings.bookingReassigned`)
+  - [`bookingRejected`](/plugins/cal/webhooks/bookings#booking-rejected) (`bookings.bookingRejected`)
+  - [`bookingRequested`](/plugins/cal/webhooks/bookings#booking-requested) (`bookings.bookingRequested`)
+  - [`bookingRescheduled`](/plugins/cal/webhooks/bookings#booking-rescheduled) (`bookings.bookingRescheduled`)
+  - [`bookingSeatAccepted`](/plugins/cal/webhooks/bookings#booking-seat-accepted) (`bookings.bookingSeatAccepted`)
+  - [`bookingSeatRejected`](/plugins/cal/webhooks/bookings#booking-seat-rejected) (`bookings.bookingSeatRejected`)
+  - [`bookingTitleUpdated`](/plugins/cal/webhooks/bookings#booking-title-updated) (`bookings.bookingTitleUpdated`)
+  - [`instantMeeting`](/plugins/cal/webhooks/bookings#instant-meeting) (`bookings.instantMeeting`)
+  - [`instantMeetingAccepted`](/plugins/cal/webhooks/bookings#instant-meeting-accepted) (`bookings.instantMeetingAccepted`)
+  - [`meetingEnded`](/plugins/cal/webhooks/bookings#meeting-ended) (`bookings.meetingEnded`)
+  - [`meetingStarted`](/plugins/cal/webhooks/bookings#meeting-started) (`bookings.meetingStarted`)
+  - [`sequenceBookingCreated`](/plugins/cal/webhooks/bookings#sequence-booking-created) (`bookings.sequenceBookingCreated`)
+- `calendars`
+  - [`calendarEntryRejected`](/plugins/cal/webhooks/calendars#calendar-entry-rejected) (`calendars.calendarEntryRejected`)
+  - [`delegationCredentialError`](/plugins/cal/webhooks/calendars#delegation-credential-error) (`calendars.delegationCredentialError`)
+  - [`delegationCredentialRotationRequired`](/plugins/cal/webhooks/calendars#delegation-credential-rotation-required) (`calendars.delegationCredentialRotationRequired`)
+  - [`delegationCredentialSecretRotated`](/plugins/cal/webhooks/calendars#delegation-credential-secret-rotated) (`calendars.delegationCredentialSecretRotated`)
+  - [`delegationCredentialSecretRotationFailed`](/plugins/cal/webhooks/calendars#delegation-credential-secret-rotation-failed) (`calendars.delegationCredentialSecretRotationFailed`)
+- `events`
+  - [`calEventRegistrationCancelled`](/plugins/cal/webhooks/events#cal-event-registration-cancelled) (`events.calEventRegistrationCancelled`)
+  - [`calEventRegistrationConfirmed`](/plugins/cal/webhooks/events#cal-event-registration-confirmed) (`events.calEventRegistrationConfirmed`)
+  - [`calEventRegistrationDeclined`](/plugins/cal/webhooks/events#cal-event-registration-declined) (`events.calEventRegistrationDeclined`)
+  - [`calEventRegistrationRequested`](/plugins/cal/webhooks/events#cal-event-registration-requested) (`events.calEventRegistrationRequested`)
+  - [`calEventRegistrationWaitlisted`](/plugins/cal/webhooks/events#cal-event-registration-waitlisted) (`events.calEventRegistrationWaitlisted`)
+- `routing`
+  - [`formSubmitted`](/plugins/cal/webhooks/routing#form-submitted) (`routing.formSubmitted`)
+  - [`formSubmittedNoEvent`](/plugins/cal/webhooks/routing#form-submitted-no-event) (`routing.formSubmittedNoEvent`)
+  - [`routingFormFallbackHit`](/plugins/cal/webhooks/routing#routing-form-fallback-hit) (`routing.routingFormFallbackHit`)
+  - [`wrongAssignmentReport`](/plugins/cal/webhooks/routing#wrong-assignment-report) (`routing.wrongAssignmentReport`)
 - `system`
-  - `ping` (`system.ping`)
+  - [`oooCreated`](/plugins/cal/webhooks/system#ooo-created) (`system.oooCreated`)
+  - [`ping`](/plugins/cal/webhooks/system#ping) (`system.ping`)
+- `video`
+  - [`afterGuestsCalVideoNoShow`](/plugins/cal/webhooks/video#after-guests-cal-video-no-show) (`video.afterGuestsCalVideoNoShow`)
+  - [`afterHostsCalVideoNoShow`](/plugins/cal/webhooks/video#after-hosts-cal-video-no-show) (`video.afterHostsCalVideoNoShow`)
+  - [`recordingReady`](/plugins/cal/webhooks/video#recording-ready) (`video.recordingReady`)
+  - [`recordingTranscriptionGenerated`](/plugins/cal/webhooks/video#recording-transcription-generated) (`video.recordingTranscriptionGenerated`)
 
 ## HTTP handler setup
 
@@ -27,563 +65,35 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
 ## Events
 
-## Bookings
-
-### Booking Cancelled
-
-`bookings.bookingCancelled`
-
-A booking was cancelled
-
-**Payload**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggerEvent` | `BOOKING_CANCELLED` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `payload` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-  bookingId?: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status?: string,
-  startTime?: string,
-  endTime?: string,
-  length?: number,
-  eventTypeId?: number,
-  meetingUrl?: string | null,
-  location?: string | null,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone?: string,
-    language?: {
-    },
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  metadata?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-<AccordionGroup>
-<Accordion title="Response data full type">
-
-```ts
-{
-  triggerEvent: BOOKING_CANCELLED,
-  createdAt: string,
-  payload: {
-    bookingId?: number,
-    uid: string,
-    title?: string,
-    description?: string | null,
-    status?: string,
-    startTime?: string,
-    endTime?: string,
-    length?: number,
-    eventTypeId?: number,
-    meetingUrl?: string | null,
-    location?: string | null,
-    cancellationReason?: string | null,
-    reschedulingReason?: string | null,
-    rescheduledFromUid?: string | null,
-    attendees?: {
-      name: string,
-      email: string,
-      timeZone?: string,
-      language?: {
-      },
-      absent?: boolean
-    }[],
-    hosts?: {
-      id: number,
-      name: string,
-      email?: string,
-      username?: string,
-      timeZone?: string
-    }[],
-    metadata?: {
-    } | null
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-**`webhookHooks` example**
-
-```ts
-cal({
-    webhookHooks: {
-        bookings: {
-            bookingCancelled: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
-                after(ctx, response) {
-                },
-            },
-        },
-    },
-})
-```
-
----
-
-### Booking Created
-
-`bookings.bookingCreated`
-
-A new booking was created
-
-**Payload**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggerEvent` | `BOOKING_CREATED` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `payload` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-  bookingId?: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status?: string,
-  startTime?: string,
-  endTime?: string,
-  length?: number,
-  eventTypeId?: number,
-  meetingUrl?: string | null,
-  location?: string | null,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone?: string,
-    language?: {
-    },
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  metadata?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-<AccordionGroup>
-<Accordion title="Response data full type">
-
-```ts
-{
-  triggerEvent: BOOKING_CREATED,
-  createdAt: string,
-  payload: {
-    bookingId?: number,
-    uid: string,
-    title?: string,
-    description?: string | null,
-    status?: string,
-    startTime?: string,
-    endTime?: string,
-    length?: number,
-    eventTypeId?: number,
-    meetingUrl?: string | null,
-    location?: string | null,
-    cancellationReason?: string | null,
-    reschedulingReason?: string | null,
-    rescheduledFromUid?: string | null,
-    attendees?: {
-      name: string,
-      email: string,
-      timeZone?: string,
-      language?: {
-      },
-      absent?: boolean
-    }[],
-    hosts?: {
-      id: number,
-      name: string,
-      email?: string,
-      username?: string,
-      timeZone?: string
-    }[],
-    metadata?: {
-    } | null
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-**`webhookHooks` example**
-
-```ts
-cal({
-    webhookHooks: {
-        bookings: {
-            bookingCreated: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
-                after(ctx, response) {
-                },
-            },
-        },
-    },
-})
-```
-
----
-
-### Booking Rescheduled
-
-`bookings.bookingRescheduled`
-
-A booking was rescheduled
-
-**Payload**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggerEvent` | `BOOKING_RESCHEDULED` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `payload` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-  bookingId?: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status?: string,
-  startTime?: string,
-  endTime?: string,
-  length?: number,
-  eventTypeId?: number,
-  meetingUrl?: string | null,
-  location?: string | null,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone?: string,
-    language?: {
-    },
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  metadata?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-<AccordionGroup>
-<Accordion title="Response data full type">
-
-```ts
-{
-  triggerEvent: BOOKING_RESCHEDULED,
-  createdAt: string,
-  payload: {
-    bookingId?: number,
-    uid: string,
-    title?: string,
-    description?: string | null,
-    status?: string,
-    startTime?: string,
-    endTime?: string,
-    length?: number,
-    eventTypeId?: number,
-    meetingUrl?: string | null,
-    location?: string | null,
-    cancellationReason?: string | null,
-    reschedulingReason?: string | null,
-    rescheduledFromUid?: string | null,
-    attendees?: {
-      name: string,
-      email: string,
-      timeZone?: string,
-      language?: {
-      },
-      absent?: boolean
-    }[],
-    hosts?: {
-      id: number,
-      name: string,
-      email?: string,
-      username?: string,
-      timeZone?: string
-    }[],
-    metadata?: {
-    } | null
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-**`webhookHooks` example**
-
-```ts
-cal({
-    webhookHooks: {
-        bookings: {
-            bookingRescheduled: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
-                after(ctx, response) {
-                },
-            },
-        },
-    },
-})
-```
-
----
-
-### Meeting Ended
-
-`bookings.meetingEnded`
-
-A meeting ended
-
-**Payload**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggerEvent` | `MEETING_ENDED` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `payload` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-  bookingId?: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status?: string,
-  startTime?: string,
-  endTime?: string,
-  length?: number,
-  eventTypeId?: number,
-  meetingUrl?: string | null,
-  location?: string | null,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone?: string,
-    language?: {
-    },
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  metadata?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-<AccordionGroup>
-<Accordion title="Response data full type">
-
-```ts
-{
-  triggerEvent: MEETING_ENDED,
-  createdAt: string,
-  payload: {
-    bookingId?: number,
-    uid: string,
-    title?: string,
-    description?: string | null,
-    status?: string,
-    startTime?: string,
-    endTime?: string,
-    length?: number,
-    eventTypeId?: number,
-    meetingUrl?: string | null,
-    location?: string | null,
-    cancellationReason?: string | null,
-    reschedulingReason?: string | null,
-    rescheduledFromUid?: string | null,
-    attendees?: {
-      name: string,
-      email: string,
-      timeZone?: string,
-      language?: {
-      },
-      absent?: boolean
-    }[],
-    hosts?: {
-      id: number,
-      name: string,
-      email?: string,
-      username?: string,
-      timeZone?: string
-    }[],
-    metadata?: {
-    } | null
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-**`webhookHooks` example**
-
-```ts
-cal({
-    webhookHooks: {
-        bookings: {
-            meetingEnded: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
-                after(ctx, response) {
-                },
-            },
-        },
-    },
-})
-```
-
----
-
-## System
-
-### Ping
-
-`system.ping`
-
-Ping test to verify webhook endpoint
-
-**Payload**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggerEvent` | `PING` | Yes | — |
-| `createdAt` | `string` | No | — |
-| `payload` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-<AccordionGroup>
-<Accordion title="Response data full type">
-
-```ts
-{
-  triggerEvent: PING,
-  createdAt?: string,
-  payload?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-**`webhookHooks` example**
-
-```ts
-cal({
-    webhookHooks: {
-        system: {
-            ping: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
-                after(ctx, response) {
-                },
-            },
-        },
-    },
-})
-```
-
----
-
+Cal.com has 38 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Bookings | 18 | [Bookings](/plugins/cal/webhooks/bookings) |
+| Calendars | 5 | [Calendars](/plugins/cal/webhooks/calendars) |
+| Events | 5 | [Events](/plugins/cal/webhooks/events) |
+| Routing | 4 | [Routing](/plugins/cal/webhooks/routing) |
+| System | 2 | [System](/plugins/cal/webhooks/system) |
+| Video | 4 | [Video](/plugins/cal/webhooks/video) |

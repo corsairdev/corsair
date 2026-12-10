@@ -1,0 +1,1393 @@
+{
+  "id": "pumble",
+  "displayName": "Pumble",
+  "description": "Send, search and manage Pumble messages, scheduled messages, reactions, channels and users (26 operations).",
+  "npmPackageName": "@corsair-dev/pumble",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 26,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "pumble.api.channels.addUsers",
+      "shortPath": "channels.addUsers",
+      "description": "Adds users to a channel. Pumble refuses to add its own Pumblebot (403). They are notified and see the channel and its history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of unique identifiers for the users to add."
+          },
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier for the channel where users will be added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "pumble.api.channels.create",
+      "shortPath": "channels.create",
+      "description": "Creates a public or private channel. Workspace members can see a public channel, and the API has no route to delete or archive it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Channel name: letters, digits, spaces, _ and - (at most 80)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "PUBLIC or PRIVATE."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "An optional description for the new channel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Returns one channel, by id or name, with its member ids and pinned messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "{ id?: string | null, workspaceId?: string | null, channelType?: string | null, name?: string | null, description?: string | null, creatorId?: string | null, addedById?: string | null | null, isMember?: boolean | null, isMuted?: boolean | null, isHidden?: boolean | null, isArchived?: boolean | null, isMain?: boolean | null, isInitial?: boolean | null, isPumbleBot?: boolean | null, isAddonBot?: boolean | null, timestamp?: string | null, timestampMilli?: number | null, lastMessageTimestamp?: string | null, lastMessageTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, sectionId?: string | null | null, managerIds?: string[] | null, postingPermissions?: {} | null | null, postingPermissionsV2?: {} | null | null, desktopNotificationPreferences?: string | null | null, mobileNotificationPreferences?: string | null | null, notifyAboutRepliesInThreads?: boolean | null } | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Ids of the channel members."
+          },
+          {
+            "key": "pinnedMessages",
+            "optional": true,
+            "type": "{ workspaceUserId?: string | null, messageId?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "Lists the channels the key's user can see (public, private, direct and self), each with its member ids and pinned messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: { id?: string | null, workspaceId?: string | null, channelType?: string | null, name?: string | null, description?: string | null, creatorId?: string | null, addedById?: string | null | null, isMember?: boolean | null, isMuted?: boolean | null, isHidden?: boolean | null, isArchived?: boolean | null, isMain?: boolean | null, isInitial?: boolean | null, isPumbleBot?: boolean | null, isAddonBot?: boolean | null, timestamp?: string | null, timestampMilli?: number | null, lastMessageTimestamp?: string | null, lastMessageTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, sectionId?: string | null | null, managerIds?: string[] | null, postingPermissions?: {} | null | null, postingPermissionsV2?: {} | null | null, desktopNotificationPreferences?: string | null | null, mobileNotificationPreferences?: string | null | null, notifyAboutRepliesInThreads?: boolean | null } | null, users?: string[] | null, pinnedMessages?: { workspaceUserId?: string | null, messageId?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "pumble.api.channels.removeUser",
+      "shortPath": "channels.removeUser",
+      "description": "Removes a user from a channel. The user stops seeing the channel; channels.addUsers brings them back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier for the user to remove."
+          },
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier for the channel from which the user will be removed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "pumble.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Deletes a message. The message and its text are gone for everyone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the message to be deleted."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pumble accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.get",
+      "shortPath": "messages.get",
+      "description": "Returns one message with its reactions, files, link previews and thread info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the message to retrieve."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the user who posted it."
+          },
+          {
+            "key": "authorAppId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Id of the app that posted it, when an app did."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestampMilli",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subtype",
+            "optional": true,
+            "type": "string | null",
+            "description": "Empty for a plain message; joined_channel, welcome_message and the like for system messages."
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ user?: string | null, code?: string | null }[] | null"
+          },
+          {
+            "key": "linkPreviews",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "isFollowing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "threadRootInfo",
+            "optional": true,
+            "type": "{ repliesCount?: number | null, repliers?: string[] | null, lastReplyTimestamp?: string | null, lastReplyTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, isFollowing?: boolean | null } | null | null"
+          },
+          {
+            "key": "threadReplyInfo",
+            "optional": true,
+            "type": "{ rootId?: string | null, replySentToChannel?: boolean | null, rootText?: string | null } | null | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "edited",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "localId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "sharedMessage",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "savedTimestampMilli",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "highlightedBlocks",
+            "optional": true,
+            "type": "{}[] | null | null",
+            "description": "Search results only: the blocks with the matches marked."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Lists messages in a channel, with hasMoreBefore and hasMoreAfter for paging. Paging: pass a message id as cursor with strategy BEFORE (older) or AFTER (newer).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "A message id to page from, read with strategy."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional number of messages to fetch (limit)."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "BEFORE | AFTER | AROUND",
+            "description": "Which side of cursor to read: BEFORE (default), AFTER or AROUND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string | null, workspaceId?: string | null, channelId?: string | null, author?: string | null, authorAppId?: string | null | null, text?: string | null, timestamp?: string | null, timestampMilli?: number | null, subtype?: string | null, reactions?: { user?: string | null, code?: string | null }[] | null, linkPreviews?: {}[] | null, isFollowing?: boolean | null, threadRootInfo?: { repliesCount?: number | null, repliers?: string[] | null, lastReplyTimestamp?: string | null, lastReplyTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, isFollowing?: boolean | null } | null | null, threadReplyInfo?: { rootId?: string | null, replySentToChannel?: boolean | null, rootText?: string | null } | null | null, files?: {}[] | null, deleted?: boolean | null, edited?: boolean | null, localId?: string | null, attachments?: {}[] | null, sharedMessage?: {} | null | null, savedTimestampMilli?: number | null, blocks?: {}[] | null | null, highlightedBlocks?: {}[] | null | null, meta?: {} | null | null, quote?: {} | null | null }[] | null"
+          },
+          {
+            "key": "hasMoreBefore",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "hasMoreAfter",
+            "optional": true,
+            "type": "boolean | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.listReplies",
+      "shortPath": "messages.listReplies",
+      "description": "Lists the replies in a message's thread.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rootMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the root message for which to fetch replies."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "A message id to page from, read with strategy."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional number of replies to fetch (limit)."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "BEFORE | AFTER | AROUND",
+            "description": "Which side of cursor to read: BEFORE (default), AFTER or AROUND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, channelId?: string | null, author?: string | null, authorAppId?: string | null | null, text?: string | null, timestamp?: string | null, timestampMilli?: number | null, subtype?: string | null, reactions?: { user?: string | null, code?: string | null }[] | null, linkPreviews?: {}[] | null, isFollowing?: boolean | null, threadRootInfo?: { repliesCount?: number | null, repliers?: string[] | null, lastReplyTimestamp?: string | null, lastReplyTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, isFollowing?: boolean | null } | null | null, threadReplyInfo?: { rootId?: string | null, replySentToChannel?: boolean | null, rootText?: string | null } | null | null, files?: {}[] | null, deleted?: boolean | null, edited?: boolean | null, localId?: string | null, attachments?: {}[] | null, sharedMessage?: {} | null | null, savedTimestampMilli?: number | null, blocks?: {}[] | null | null, highlightedBlocks?: {}[] | null | null, meta?: {} | null | null, quote?: {} | null | null }[]"
+      }
+    },
+    {
+      "path": "pumble.api.messages.reply",
+      "shortPath": "messages.reply",
+      "description": "Replies in the thread of a message. Everyone following the thread sees it and may be notified.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the message to reply to."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The content of the reply message."
+          },
+          {
+            "key": "asBot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the reply should be posted as a bot. Default is `false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the new message."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the channel it was posted to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.search",
+      "shortPath": "messages.search",
+      "description": "Searches messages by text, author ids and channel ids; send at least one of text, from or in. Pumble does not answer a search with none of them, so the plugin refuses it before sending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The text to search for within messages. At least one of `text`, `from`, or `in` is required."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of user IDs whose messages should be searched (optional)."
+          },
+          {
+            "key": "in",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of the channels to search in (optional)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ id?: string | null, workspaceId?: string | null, channelId?: string | null, author?: string | null, authorAppId?: string | null | null, text?: string | null, timestamp?: string | null, timestampMilli?: number | null, subtype?: string | null, reactions?: { user?: string | null, code?: string | null }[] | null, linkPreviews?: {}[] | null, isFollowing?: boolean | null, threadRootInfo?: { repliesCount?: number | null, repliers?: string[] | null, lastReplyTimestamp?: string | null, lastReplyTimestampMilli?: number | null, lastMarkTimestamp?: string | null, lastMarkTimestampMilli?: number | null, isFollowing?: boolean | null } | null | null, threadReplyInfo?: { rootId?: string | null, replySentToChannel?: boolean | null, rootText?: string | null } | null | null, files?: {}[] | null, deleted?: boolean | null, edited?: boolean | null, localId?: string | null, attachments?: {}[] | null, sharedMessage?: {} | null | null, savedTimestampMilli?: number | null, blocks?: {}[] | null | null, highlightedBlocks?: {}[] | null | null, meta?: {} | null | null, quote?: {} | null | null }[] | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Posts a message in a channel, by channel id or name, as the key's user or as the addon bot (asBot). Everyone in the channel sees it and may be notified; deleting it later does not take back a notification.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The content of the message to be sent."
+          },
+          {
+            "key": "asBot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the message should be posted as a bot. Default is `false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the new message."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the channel it was posted to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.sendDirect",
+      "shortPath": "messages.sendDirect",
+      "description": "Sends a direct message to one user, by user id or email. The user sees it and is notified.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the user to send a message to. Provide this only if you already know the ID."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The e‑mail address of the user to send a message to. Provide this only if you do not have the ID."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The message content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the new message."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the channel it was posted to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.sendGroupDirect",
+      "shortPath": "messages.sendGroupDirect",
+      "description": "Sends a group direct message to several users, by user ids or emails. Every participant sees it and is notified.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "The list of user IDs that should receive the DM. Provide this only if you already know the IDs."
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "The list of e‑mail addresses for the participants. Provide this only if you do not have the IDs."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The message content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the new message."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the channel it was posted to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.messages.update",
+      "shortPath": "messages.update",
+      "description": "Replaces the text of a message the key's user posted. Everyone in the channel sees the new text; the old text is not kept.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the message to be edited."
+          },
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the channel where the message is located."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The new text for the message."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pumble accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.reactions.add",
+      "shortPath": "reactions.add",
+      "description": "Adds an emoji reaction to a message as the key's user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the message to which the reaction will be added."
+          },
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string",
+            "description": "Emoji code between colons, like :thumbsup:."
+          },
+          {
+            "key": "skinTone",
+            "optional": true,
+            "type": "number",
+            "description": "Optional number that represents the skin tone of an emoji. Must be between 1 and 6."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "\"ok\" when Pumble applied the change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.reactions.remove",
+      "shortPath": "reactions.remove",
+      "description": "Removes the key user's emoji reaction from a message. reactions.add puts it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the message from which to remove the reaction."
+          },
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string",
+            "description": "The reaction code (emoji) to be removed."
+          },
+          {
+            "key": "skinTone",
+            "optional": true,
+            "type": "number",
+            "description": "Optional number that represents the skin tone of an emoji. Must be between 1 and 6."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "\"ok\" when Pumble applied the change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.scheduledMessages.create",
+      "shortPath": "scheduledMessages.create",
+      "description": "Schedules a message in a channel for a time in epoch milliseconds. Pumble posts it in the channel at sendAt, where everyone sees it, unless it is deleted first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "string",
+            "description": "The channel id (from channels.list)."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The message text."
+          },
+          {
+            "key": "sendAt",
+            "optional": false,
+            "type": "number",
+            "description": "When Pumble posts it. Epoch milliseconds (an ISO date is refused)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the new message."
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the channel it was posted to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.scheduledMessages.delete",
+      "shortPath": "scheduledMessages.delete",
+      "description": "Deletes a scheduled message before Pumble posts it. Pumble will not post it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduledMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the scheduled message to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pumble accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.scheduledMessages.get",
+      "shortPath": "scheduledMessages.get",
+      "description": "Returns one scheduled message: its channel, text and sendAt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduledMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the scheduled message to fetch."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendAt",
+            "optional": true,
+            "type": "number | null",
+            "description": "When Pumble posts it, in epoch milliseconds."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "recurrence",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "alsoSendToChannel",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "threadRootId",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "rootText",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "quotedMessage",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "linksToSkipUnfurl",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.scheduledMessages.list",
+      "shortPath": "scheduledMessages.list",
+      "description": "Lists the caller's pending scheduled messages, in one channel or all of them. Leave out limit to get every pending scheduled message in one answer. Pumble also takes limit with cursor (the id of a scheduled message), but those pages were unreliable when tested: hasMore came back false while messages remained.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The ID of the channel to fetch scheduled messages from."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The id of a scheduled message to page from. Paging was unreliable when tested; leave out limit to get the whole list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional number of scheduled messages to fetch (limit)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduledMessages",
+            "optional": true,
+            "type": "{ id?: string | null, workspaceId?: string | null, author?: string | null, channelId?: string | null, text?: string | null, sendAt?: number | null, files?: {}[] | null, blocks?: {}[] | null | null, attachments?: {}[] | null, recurrence?: {} | null | null, alsoSendToChannel?: boolean | null, threadRootId?: string | null | null, rootText?: string | null | null, quotedMessage?: {} | null | null, linksToSkipUnfurl?: string[] | null }[] | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.scheduledMessages.update",
+      "shortPath": "scheduledMessages.update",
+      "description": "Changes a scheduled message's text, channel or time; send all three again. Changes what Pumble posts at sendAt; the old text is not kept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduledMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The scheduled message id."
+          },
+          {
+            "key": "channelId",
+            "optional": false,
+            "type": "string",
+            "description": "The channel id; send the current one to keep it."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The new text (it replaces the old text)."
+          },
+          {
+            "key": "sendAt",
+            "optional": false,
+            "type": "number",
+            "description": "When Pumble posts it. Epoch milliseconds (an ISO date is refused)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendAt",
+            "optional": true,
+            "type": "number | null",
+            "description": "When Pumble posts it, in epoch milliseconds."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "recurrence",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "alsoSendToChannel",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "threadRootId",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "rootText",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "quotedMessage",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "linksToSkipUnfurl",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.userGroups.list",
+      "shortPath": "userGroups.list",
+      "description": "Lists the user groups of the workspace (their handle, members and description), in one answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, workspaceId?: string | null, createdBy?: string | null, disabled?: boolean | null, name?: string | null, handle?: string | null, description?: string | null, workspaceUserIds?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "pumble.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists every user of the workspace (bots included), in one answer with no paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, email?: string | null, name?: string | null, workspaceId?: string | null, role?: string | null, status?: string | null, avatar?: { fullPath?: string | null, scaledPath?: string | null } | null | null, timeZoneId?: string | null, automaticallyTimeZone?: boolean | null, title?: string | null, phone?: string | null, customStatus?: { code?: string | null, status?: string | null, expiration?: string | null, expiresAt?: number | null, showUntil?: boolean | null } | null | null, invitedBy?: string | null | null, activeUntil?: number | null, isInvitationAccepted?: boolean | null, isPumbleBot?: boolean | null, isAddonBot?: boolean | null, broadcastWarningShownTs?: string | null | null, timeFormat?: number | null }[]"
+      }
+    },
+    {
+      "path": "pumble.api.users.me",
+      "shortPath": "users.me",
+      "description": "Returns the user the API key acts as: id, name, email, role, time zone and custom status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null",
+            "description": "Workspace role, such as OWNER, ADMIN or USER."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Account status, such as ACTIVATED."
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "{ fullPath?: string | null, scaledPath?: string | null } | null | null"
+          },
+          {
+            "key": "timeZoneId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automaticallyTimeZone",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customStatus",
+            "optional": true,
+            "type": "{ code?: string | null, status?: string | null, expiration?: string | null, expiresAt?: number | null, showUntil?: boolean | null } | null | null"
+          },
+          {
+            "key": "invitedBy",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "activeUntil",
+            "optional": true,
+            "type": "number | null",
+            "description": "Epoch milliseconds; 0 when not set."
+          },
+          {
+            "key": "isInvitationAccepted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPumbleBot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isAddonBot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "broadcastWarningShownTs",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timeFormat",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pumble.api.users.setCustomStatus",
+      "shortPath": "users.setCustomStatus",
+      "description": "Sets the custom status (emoji and text) of the user the key acts as, with when it clears. Pumble requires expiresAt whatever expiration says. There is no route to clear a status apart from setting one that expires; users.me reads it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Emoji code between colons, like :palm_tree:."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Status text shown next to the emoji."
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "never | min30 | hour1 | hour4 | today | thisWeek | custom",
+            "description": "When the status clears; custom uses expiresAt."
+          },
+          {
+            "key": "expiresAt",
+            "optional": false,
+            "type": "number",
+            "description": "When the status clears, in epoch milliseconds. Pumble requires it whatever expiration says."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pumble accepted the call; it answered with no body."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "chat"
+}

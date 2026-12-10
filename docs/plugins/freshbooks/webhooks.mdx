@@ -1,0 +1,129 @@
+---
+title: "FreshBooks webhooks"
+sidebarTitle: "Webhooks"
+description: "FreshBooks incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The FreshBooks plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/freshbooks/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bill`
+  - [`create`](/plugins/freshbooks/webhooks/bill#create) (`bill.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/bill#delete) (`bill.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/bill#update) (`bill.update`)
+- `billVendor`
+  - [`create`](/plugins/freshbooks/webhooks/bill-vendor#create) (`billVendor.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/bill-vendor#delete) (`billVendor.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/bill-vendor#update) (`billVendor.update`)
+- `callback`
+  - [`verify`](/plugins/freshbooks/webhooks/callback#verify) (`callback.verify`)
+- `category`
+  - [`create`](/plugins/freshbooks/webhooks/category#create) (`category.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/category#delete) (`category.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/category#update) (`category.update`)
+- `client`
+  - [`create`](/plugins/freshbooks/webhooks/client#create) (`client.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/client#delete) (`client.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/client#update) (`client.update`)
+- `creditNote`
+  - [`create`](/plugins/freshbooks/webhooks/credit-note#create) (`creditNote.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/credit-note#delete) (`creditNote.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/credit-note#update) (`creditNote.update`)
+- `estimate`
+  - [`create`](/plugins/freshbooks/webhooks/estimate#create) (`estimate.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/estimate#delete) (`estimate.delete`)
+  - [`sendByEmail`](/plugins/freshbooks/webhooks/estimate#send-by-email) (`estimate.sendByEmail`)
+  - [`update`](/plugins/freshbooks/webhooks/estimate#update) (`estimate.update`)
+- `expense`
+  - [`create`](/plugins/freshbooks/webhooks/expense#create) (`expense.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/expense#delete) (`expense.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/expense#update) (`expense.update`)
+- `invoice`
+  - [`create`](/plugins/freshbooks/webhooks/invoice#create) (`invoice.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/invoice#delete) (`invoice.delete`)
+  - [`sendByEmail`](/plugins/freshbooks/webhooks/invoice#send-by-email) (`invoice.sendByEmail`)
+  - [`update`](/plugins/freshbooks/webhooks/invoice#update) (`invoice.update`)
+- `item`
+  - [`create`](/plugins/freshbooks/webhooks/item#create) (`item.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/item#delete) (`item.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/item#update) (`item.update`)
+- `payment`
+  - [`create`](/plugins/freshbooks/webhooks/payment#create) (`payment.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/payment#delete) (`payment.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/payment#update) (`payment.update`)
+- `project`
+  - [`create`](/plugins/freshbooks/webhooks/project#create) (`project.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/project#delete) (`project.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/project#update) (`project.update`)
+- `recurring`
+  - [`create`](/plugins/freshbooks/webhooks/recurring#create) (`recurring.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/recurring#delete) (`recurring.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/recurring#update) (`recurring.update`)
+- `service`
+  - [`create`](/plugins/freshbooks/webhooks/service#create) (`service.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/service#delete) (`service.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/service#update) (`service.update`)
+- `tax`
+  - [`create`](/plugins/freshbooks/webhooks/tax#create) (`tax.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/tax#delete) (`tax.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/tax#update) (`tax.update`)
+- `timeEntry`
+  - [`create`](/plugins/freshbooks/webhooks/time-entry#create) (`timeEntry.create`)
+  - [`delete`](/plugins/freshbooks/webhooks/time-entry#delete) (`timeEntry.delete`)
+  - [`update`](/plugins/freshbooks/webhooks/time-entry#update) (`timeEntry.update`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+FreshBooks has 48 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Bill | 3 | [Bill](/plugins/freshbooks/webhooks/bill) |
+| Bill Vendor | 3 | [Bill Vendor](/plugins/freshbooks/webhooks/bill-vendor) |
+| Callback | 1 | [Callback](/plugins/freshbooks/webhooks/callback) |
+| Category | 3 | [Category](/plugins/freshbooks/webhooks/category) |
+| Client | 3 | [Client](/plugins/freshbooks/webhooks/client) |
+| Credit Note | 3 | [Credit Note](/plugins/freshbooks/webhooks/credit-note) |
+| Estimate | 4 | [Estimate](/plugins/freshbooks/webhooks/estimate) |
+| Expense | 3 | [Expense](/plugins/freshbooks/webhooks/expense) |
+| Invoice | 4 | [Invoice](/plugins/freshbooks/webhooks/invoice) |
+| Item | 3 | [Item](/plugins/freshbooks/webhooks/item) |
+| Payment | 3 | [Payment](/plugins/freshbooks/webhooks/payment) |
+| Project | 3 | [Project](/plugins/freshbooks/webhooks/project) |
+| Recurring | 3 | [Recurring](/plugins/freshbooks/webhooks/recurring) |
+| Service | 3 | [Service](/plugins/freshbooks/webhooks/service) |
+| Tax | 3 | [Tax](/plugins/freshbooks/webhooks/tax) |
+| Time Entry | 3 | [Time Entry](/plugins/freshbooks/webhooks/time-entry) |

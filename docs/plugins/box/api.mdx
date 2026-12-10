@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Box: every `box.api.*` operation with input and output types."
+title: "Box API reference"
+sidebarTitle: "API"
+description: "API reference for the Box plugin in Corsair: every `box.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `box.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -35,7 +34,7 @@ await corsair.box.api.files.copy({});
 <AccordionGroup>
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   id: string
 }
@@ -60,15 +59,15 @@ await corsair.box.api.files.copy({});
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `extension` | `string` | No | — |
 | `is_package` | `boolean` | No | — |
@@ -76,7 +75,7 @@ await corsair.box.api.files.copy({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -92,7 +91,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -104,7 +103,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -116,7 +115,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -128,7 +127,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -145,20 +144,20 @@ await corsair.box.api.files.copy({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -202,7 +201,7 @@ await corsair.box.api.files.delete({});
 
 `files.download`
 
-Download the content of a Box file
+Download a file. A text file comes back as text, any other file as base64, up to about 700 KB; size and type are always returned.
 
 **Risk:** `read`
 
@@ -219,7 +218,18 @@ await corsair.box.api.files.download({});
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
 
 
 ---
@@ -260,15 +270,15 @@ await corsair.box.api.files.get({});
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `extension` | `string` | No | — |
 | `is_package` | `boolean` | No | — |
@@ -276,7 +286,7 @@ await corsair.box.api.files.get({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -292,7 +302,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -304,7 +314,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -316,7 +326,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -328,7 +338,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -345,20 +355,20 @@ await corsair.box.api.files.get({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -409,7 +419,7 @@ await corsair.box.api.files.search({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: string,
   id: string,
@@ -445,7 +455,7 @@ await corsair.box.api.files.share({});
 <AccordionGroup>
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   access?: open | company | collaborators,
   password?: string,
@@ -477,15 +487,15 @@ await corsair.box.api.files.share({});
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `extension` | `string` | No | — |
 | `is_package` | `boolean` | No | — |
@@ -493,7 +503,7 @@ await corsair.box.api.files.share({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -509,7 +519,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -521,7 +531,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -533,7 +543,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -545,7 +555,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -562,20 +572,20 @@ await corsair.box.api.files.share({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -619,7 +629,7 @@ await corsair.box.api.files.upload({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: file,
   id: string,
@@ -730,22 +740,22 @@ await corsair.box.api.folders.create({});
 |------|------|----------|-------------|
 | `type` | `folder` | No | — |
 | `id` | `string` | Yes | — |
-| `sequence_id` | `string` | No | — |
+| `sequence_id` | `string \| null` | No | — |
 | `etag` | `string` | No | — |
 | `name` | `string` | No | — |
 | `description` | `string` | No | — |
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `is_externally_owned` | `boolean` | No | — |
 | `has_collaborations` | `boolean` | No | — |
@@ -754,7 +764,7 @@ await corsair.box.api.folders.create({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -770,7 +780,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -782,7 +792,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -794,7 +804,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -806,7 +816,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -823,30 +833,29 @@ await corsair.box.api.folders.create({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
-  entries?: {
-  }[]
+  entries?: Record<string, any>[]
 }
 ```
 </Accordion>
@@ -914,22 +923,22 @@ await corsair.box.api.folders.get({});
 |------|------|----------|-------------|
 | `type` | `folder` | No | — |
 | `id` | `string` | Yes | — |
-| `sequence_id` | `string` | No | — |
+| `sequence_id` | `string \| null` | No | — |
 | `etag` | `string` | No | — |
 | `name` | `string` | No | — |
 | `description` | `string` | No | — |
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `is_externally_owned` | `boolean` | No | — |
 | `has_collaborations` | `boolean` | No | — |
@@ -938,7 +947,7 @@ await corsair.box.api.folders.get({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -954,7 +963,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -966,7 +975,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -978,7 +987,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -990,7 +999,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1007,30 +1016,29 @@ await corsair.box.api.folders.get({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
-  entries?: {
-  }[]
+  entries?: Record<string, any>[]
 }
 ```
 </Accordion>
@@ -1078,7 +1086,7 @@ await corsair.box.api.folders.search({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: string,
   id: string,
@@ -1114,7 +1122,7 @@ await corsair.box.api.folders.share({});
 <AccordionGroup>
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   access?: open | company | collaborators,
   password?: string,
@@ -1136,22 +1144,22 @@ await corsair.box.api.folders.share({});
 |------|------|----------|-------------|
 | `type` | `folder` | No | — |
 | `id` | `string` | Yes | — |
-| `sequence_id` | `string` | No | — |
+| `sequence_id` | `string \| null` | No | — |
 | `etag` | `string` | No | — |
 | `name` | `string` | No | — |
 | `description` | `string` | No | — |
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `is_externally_owned` | `boolean` | No | — |
 | `has_collaborations` | `boolean` | No | — |
@@ -1160,7 +1168,7 @@ await corsair.box.api.folders.share({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -1176,7 +1184,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1188,7 +1196,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1200,7 +1208,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1212,7 +1220,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1229,30 +1237,29 @@ await corsair.box.api.folders.share({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
-  entries?: {
-  }[]
+  entries?: Record<string, any>[]
 }
 ```
 </Accordion>
@@ -1296,22 +1303,22 @@ await corsair.box.api.folders.update({});
 |------|------|----------|-------------|
 | `type` | `folder` | No | — |
 | `id` | `string` | Yes | — |
-| `sequence_id` | `string` | No | — |
+| `sequence_id` | `string \| null` | No | — |
 | `etag` | `string` | No | — |
 | `name` | `string` | No | — |
 | `description` | `string` | No | — |
 | `path_collection` | `object` | No | — |
 | `created_at` | `string` | No | — |
 | `modified_at` | `string` | No | — |
-| `trashed_at` | `string` | No | — |
-| `purged_at` | `string` | No | — |
+| `trashed_at` | `string \| null` | No | — |
+| `purged_at` | `string \| null` | No | — |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `created_by` | `object` | No | — |
 | `modified_by` | `object` | No | — |
 | `owned_by` | `object` | No | — |
-| `shared_link` | `object` | No | — |
-| `parent` | `object` | No | — |
+| `shared_link` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | — |
 | `item_status` | `string` | No | — |
 | `is_externally_owned` | `boolean` | No | — |
 | `has_collaborations` | `boolean` | No | — |
@@ -1320,7 +1327,7 @@ await corsair.box.api.folders.update({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -1336,7 +1343,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1348,7 +1355,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1360,7 +1367,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1372,7 +1379,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1389,30 +1396,29 @@ await corsair.box.api.folders.update({});
   },
   download_count?: number,
   preview_count?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
   sequence_id?: string | null,
   etag?: string | null,
   name?: string | null
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
-  entries?: {
-  }[]
+  entries?: Record<string, any>[]
 }
 ```
 </Accordion>

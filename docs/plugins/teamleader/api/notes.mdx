@@ -1,0 +1,212 @@
+---
+title: "Teamleader Focus API: Notes"
+sidebarTitle: "Notes"
+description: "Teamleader Focus API reference for Notes: 4 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create a new note. Needs `subject`, `content`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.notes.create({
+	subject: { type: 'contact', id: '36386b05-936e-4cc0-9523-bd20d797ebf5' },
+	content: 'new note content',
+	notify: [{ type: 'user', id: 'f29abf48-337d-44b4-aad4-585f5277a456' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `object` | Yes | — |
+| `content` | `string` | Yes | — |
+| `notify` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (company | contact | creditNote | deal | incomingCreditNote | incomingInvoice | invoice | meeting | nextgenProject | product | quotation | receipt | subscription)
+}
+```
+</Accordion>
+
+<Accordion title="notify full type">
+
+```text
+{
+  id: string,
+  type: string & user
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.notes.delete({ id: '36386b05-936e-4cc0-9523-bd20d797ebf5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Get a list of all notes. Needs `filter`. The filter needs `subject`. Filters: `subject`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.notes.list({
+	filter: {
+		subject: { type: 'contact', id: '36386b05-936e-4cc0-9523-bd20d797ebf5' },
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  subject: {
+    id: string,
+    type: string & (company | contact | creditNote | deal | incomingCreditNote | incomingInvoice | invoice | meeting | nextgenProject | product | project | quotation | receipt | subscription)
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    content?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    added_at?: string | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Update an existing note. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.notes.update({ id: '36386b05-936e-4cc0-9523-bd20d797ebf5', content: 'new note content' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `content` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

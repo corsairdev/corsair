@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "Abyssale incoming webhooks: event paths, payloads, and response data."
+title: "Abyssale webhooks"
+sidebarTitle: "Webhooks"
+description: "Abyssale incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The Abyssale plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/abyssale/overview) for setup context and the exact URL shape).
@@ -27,9 +28,23 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -55,7 +70,7 @@ An asynchronous batch generation request completed (NEW_BANNER_BATCH event)
 <AccordionGroup>
 <Accordion title="banners full type">
 
-```ts
+```text
 {
   id: string,
   version?: number,
@@ -89,7 +104,7 @@ An asynchronous batch generation request completed (NEW_BANNER_BATCH event)
 
 <Accordion title="errors full type">
 
-```ts
+```text
 {
   template_format_name: string,
   reason: string
@@ -103,7 +118,7 @@ An asynchronous batch generation request completed (NEW_BANNER_BATCH event)
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event_type: NEW_BANNER_BATCH,
   generation_request_id: string,
@@ -185,7 +200,7 @@ A visual was generated or saved in Abyssale (NEW_BANNER event)
 <AccordionGroup>
 <Accordion title="file full type">
 
-```ts
+```text
 {
   type?: string,
   url?: string,
@@ -198,7 +213,7 @@ A visual was generated or saved in Abyssale (NEW_BANNER event)
 
 <Accordion title="format full type">
 
-```ts
+```text
 {
   id?: string,
   width?: number,
@@ -210,7 +225,7 @@ A visual was generated or saved in Abyssale (NEW_BANNER event)
 
 <Accordion title="template full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -226,7 +241,7 @@ A visual was generated or saved in Abyssale (NEW_BANNER event)
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event_type: NEW_BANNER,
   id: string,
@@ -301,7 +316,7 @@ A design's workflow status was updated (TEMPLATE_STATUS event)
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event_type: TEMPLATE_STATUS,
   id: string,
@@ -358,7 +373,7 @@ A workspace export archive finished processing (NEW_EXPORT event)
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event_type: NEW_EXPORT,
   export_id: string,

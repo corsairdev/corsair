@@ -1,0 +1,255 @@
+---
+title: "Jina API reference"
+sidebarTitle: "API"
+description: "API reference for the Jina plugin in Corsair: every `jina.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Embeddings
+
+### create
+
+`embeddings.create`
+
+Embed one string and return the vector
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.embeddings.create({ model: 'jina-embeddings-v3', input: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Embedding model id |
+| `input` | `string` | Yes | Text to embed |
+| `task` | `string` | No | Task, such as retrieval.query |
+| `dimensions` | `number` | No | Output size; up to 1024 for v3, 2048 for v4 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `tokens` | `number` | No | Tokens this call used |
+| `embeddings` | `number[][]` | Yes | — |
+
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Read one Jina model by id
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.models.get({ model_id: 'jina-embeddings-v3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | Model id, short or jina-ai/name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`models.list`
+
+List Jina model ids
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.models.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reader
+
+### read
+
+`reader.read`
+
+Read a URL and return its title and page text
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.reader.read({ url: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Page to read |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `url` | `string` | No | — |
+| `content` | `string` | Yes | — |
+| `tokens` | `number` | No | Tokens Jina billed for this read |
+
+
+
+---
+
+## Rerank
+
+### create
+
+`rerank.create`
+
+Score documents against a query and return the order
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.rerank.create({
+	model: 'jina-reranker-v2-base-multilingual',
+	query: 'hello',
+	documents: ['a page', 'another page'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Reranker model id |
+| `query` | `string` | Yes | — |
+| `documents` | `string[]` | Yes | — |
+| `top_n` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokens` | `number` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number,
+  score: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### search
+
+`search.search`
+
+Search the web and return titles, links, and page text
+
+**Risk:** `read`
+
+```ts
+await corsair.jina.api.search.search({ q: 'jina embeddings', content: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Search query |
+| `gl` | `string` | No | Country code |
+| `hl` | `string` | No | Language code |
+| `num` | `number` | No | — |
+| `page` | `number` | No | — |
+| `content` | `boolean` | No | false returns titles, links and descriptions only: no page text, and far fewer tokens billed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `tokens` | `number` | No | Tokens Jina billed for this search |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  title?: string,
+  url?: string,
+  description?: string,
+  date?: string,
+  content?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

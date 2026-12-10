@@ -27,25 +27,28 @@ export async function resolveInstanceUrl(
 ): Promise<string> {
 	if (ctx.options.instanceUrl) return ctx.options.instanceUrl;
 
-	const stored = await (
-		ctx.keys as { get_instance_url?: () => Promise<string | null | undefined> }
-	)?.get_instance_url?.();
-	if (stored) {
-		ctx.options.instanceUrl = stored;
-		return stored;
-	}
+	// The URL belongs to one account, while ctx.options is shared by every
+	// account using this plugin instance: keep it with the account's keys,
+	// never on options.
+	const keys = ctx.keys as {
+		get_instance_url?: () => Promise<string | null | undefined>;
+		set_instance_url?: (value: string) => Promise<void>;
+	};
+	const stored = await keys?.get_instance_url?.();
+	if (stored) return stored;
 
 	const fromEnv = process.env.SALESFORCE_INSTANCE_URL;
-	if (fromEnv) {
-		ctx.options.instanceUrl = fromEnv;
-		return fromEnv;
-	}
+	if (fromEnv) return fromEnv;
 
 	const discovered = await discoverSalesforceInstanceUrl(
 		ctx.key,
 		ctx.options.loginUrl,
 	);
-	ctx.options.instanceUrl = discovered;
+	try {
+		await keys?.set_instance_url?.(discovered);
+	} catch {
+		// Best effort: without a stored URL the next call discovers it again.
+	}
 	return discovered;
 }
 

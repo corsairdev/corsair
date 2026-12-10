@@ -53,32 +53,32 @@
           {
             "key": "ErrorMessage",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "AvailablePages",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "MaxPages",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "LastProcessingTime",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "SubcriptionPlan",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "ExpirationDate",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -122,7 +122,7 @@
     {
       "path": "ocrwebservice.api.ocr.recognize",
       "shortPath": "ocr.recognize",
-      "description": "OCR an image or document via REST processDocument",
+      "description": "OCR an image or document via REST processDocument. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -130,12 +130,14 @@
           {
             "key": "file",
             "optional": false,
-            "type": "custom"
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The image or document to OCR: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…)."
           },
           {
             "key": "language",
-            "optional": false,
-            "type": "string"
+            "optional": true,
+            "type": "string",
+            "description": "Defaults to \"english\"."
           },
           {
             "key": "pagerange",
@@ -185,37 +187,37 @@
           {
             "key": "ErrorMessage",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "AvailablePages",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "ProcessedPages",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "OCRText",
             "optional": true,
-            "type": "string[][]"
+            "type": "string[][] | null"
           },
           {
             "key": "OutputFileUrl",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "TaskDescription",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "Reserved",
             "optional": true,
-            "type": "any[]"
+            "type": "any[] | null"
           }
         ]
       }
@@ -300,5 +302,6 @@
         }
       ]
     }
-  ]
+  ],
+  "category": "files"
 }

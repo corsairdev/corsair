@@ -1,0 +1,1877 @@
+{
+  "id": "formcarry",
+  "displayName": "Formcarry",
+  "description": "Manage forms, submissions, email settings, and signed webhooks with Formcarry.",
+  "npmPackageName": "@corsair-dev/formcarry",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 32,
+    "webhooks": 1,
+    "db": 1
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "formcarry.api.auth.verify",
+      "shortPath": "auth.verify",
+      "description": "Retrieve the current key or connection",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, prefix?: string | null, last4?: string | null, kind?: string | null } | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, scopes?: string[] | null, form_access?: { mode?: string | null, forms?: string[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.emailServers.list",
+      "shortPath": "emailServers.list",
+      "description": "List email servers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, team_id?: string | null, kind?: string | null, name?: string | null, host_or_domain?: string | null, active?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Create a form",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active?: boolean, folder_id?: string | null, storage?: { store_submissions?: boolean, keep_for?: 30_days | 60_days | 90_days | 180_days | 365_days | forever }, spam?: { protection?: boolean, captcha?: { provider?: none | recaptcha | hcaptcha | turnstile, secret_key?: string | null, secret_key_set?: boolean } }, self_email_notification?: { enabled?: boolean, recipients?: string[], include_spam?: boolean, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: formcarry | custom, theme?: formal | fancy, html?: string | null }, sender?: { type?: formcarry | email_server | premium_server, server_id?: string | null, name?: string | null, email?: string | null } }, auto_response?: { enabled?: boolean, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: formcarry | custom, theme?: formal | fancy, message?: string | null, html?: string | null } }, after_submit?: { type?: formcarry_page | redirect, page?: { theme?: sweet | fancy | formal, mode?: light | dark | system, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: normal | big, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null }, download_button?: { text?: string | null, url?: string | null } }, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean } }, validation?: { enabled?: boolean, rules?: { field: string, checks: { type: required | email | url | phone_number | integer | min_length | max_length | contains | not_contains, value?: string | null, message?: string | null }[] }[] }, team_id?: string, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_submission_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "submissions",
+            "optional": true,
+            "type": "{ this_month?: number | null, all_time?: number | null } | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ store_submissions?: boolean | null, keep_for?: string | null } | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "{ protection?: boolean | null, captcha?: { provider?: string | null, secret_key?: string | null, secret_key_set?: boolean | null } | null } | null"
+          },
+          {
+            "key": "self_email_notification",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, recipients?: string[] | null, include_spam?: boolean | null, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, html?: string | null } | null, sender?: { type?: string | null, server_id?: string | null, name?: string | null, email?: string | null } | null } | null"
+          },
+          {
+            "key": "auto_response",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, message?: string | null, html?: string | null } | null } | null"
+          },
+          {
+            "key": "after_submit",
+            "optional": true,
+            "type": "{ type?: string | null, page?: { theme?: string | null, mode?: string | null, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: string | null, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null } | null, download_button?: { text?: string | null, url?: string | null } | null } | null, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean | null } | null } | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ id?: string | null, url?: string | null, enabled?: boolean | null, description?: string | null, events?: string[] | null, signing?: { algorithm?: string | null, header?: string | null } | null, last_delivery?: { at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, rules?: { field?: string | null, checks?: { type?: string | null, value?: string | null, message?: string | null }[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Delete a form",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Retrieve a form",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_submission_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "submissions",
+            "optional": true,
+            "type": "{ this_month?: number | null, all_time?: number | null } | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ store_submissions?: boolean | null, keep_for?: string | null } | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "{ protection?: boolean | null, captcha?: { provider?: string | null, secret_key?: string | null, secret_key_set?: boolean | null } | null } | null"
+          },
+          {
+            "key": "self_email_notification",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, recipients?: string[] | null, include_spam?: boolean | null, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, html?: string | null } | null, sender?: { type?: string | null, server_id?: string | null, name?: string | null, email?: string | null } | null } | null"
+          },
+          {
+            "key": "auto_response",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, message?: string | null, html?: string | null } | null } | null"
+          },
+          {
+            "key": "after_submit",
+            "optional": true,
+            "type": "{ type?: string | null, page?: { theme?: string | null, mode?: string | null, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: string | null, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null } | null, download_button?: { text?: string | null, url?: string | null } | null } | null, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean | null } | null } | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ id?: string | null, url?: string | null, enabled?: boolean | null, description?: string | null, events?: string[] | null, signing?: { algorithm?: string | null, header?: string | null } | null, last_delivery?: { at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, rules?: { field?: string | null, checks?: { type?: string | null, value?: string | null, message?: string | null }[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List forms",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, team_id?: string | null, name?: string | null, endpoint?: string | null, active?: boolean | null, avatar?: string | null, folder_id?: string | null, created_at?: string | null, last_submission_at?: string | null, submissions?: { this_month?: number | null, all_time?: number | null } | null, storage?: { store_submissions?: boolean | null, keep_for?: string | null } | null, spam?: { protection?: boolean | null, captcha?: { provider?: string | null, secret_key?: string | null, secret_key_set?: boolean | null } | null } | null, self_email_notification?: { enabled?: boolean | null, recipients?: string[] | null, include_spam?: boolean | null, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, html?: string | null } | null, sender?: { type?: string | null, server_id?: string | null, name?: string | null, email?: string | null } | null } | null, auto_response?: { enabled?: boolean | null, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, message?: string | null, html?: string | null } | null } | null, after_submit?: { type?: string | null, page?: { theme?: string | null, mode?: string | null, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: string | null, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null } | null, download_button?: { text?: string | null, url?: string | null } | null } | null, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean | null } | null } | null, webhooks?: { id?: string | null, url?: string | null, enabled?: boolean | null, description?: string | null, events?: string[] | null, signing?: { algorithm?: string | null, header?: string | null } | null, last_delivery?: { at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null, created_at?: string | null }[] | null, validation?: { enabled?: boolean | null, rules?: { field?: string | null, checks?: { type?: string | null, value?: string | null, message?: string | null }[] | null }[] | null } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.listFields",
+      "shortPath": "forms.listFields",
+      "description": "List a form's fields",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, count?: number | null, last_seen?: string | null }[]"
+          },
+          {
+            "key": "submissions_read",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Update a form",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, active?: boolean, folder_id?: string | null, storage?: { store_submissions?: boolean, keep_for?: 30_days | 60_days | 90_days | 180_days | 365_days | forever }, spam?: { protection?: boolean, captcha?: { provider?: none | recaptcha | hcaptcha | turnstile, secret_key?: string | null, secret_key_set?: boolean } }, self_email_notification?: { enabled?: boolean, recipients?: string[], include_spam?: boolean, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: formcarry | custom, theme?: formal | fancy, html?: string | null }, sender?: { type?: formcarry | email_server | premium_server, server_id?: string | null, name?: string | null, email?: string | null } }, auto_response?: { enabled?: boolean, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: formcarry | custom, theme?: formal | fancy, message?: string | null, html?: string | null } }, after_submit?: { type?: formcarry_page | redirect, page?: { theme?: sweet | fancy | formal, mode?: light | dark | system, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: normal | big, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null }, download_button?: { text?: string | null, url?: string | null } }, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean } }, validation?: { enabled?: boolean, rules?: { field: string, checks: { type: required | email | url | phone_number | integer | min_length | max_length | contains | not_contains, value?: string | null, message?: string | null }[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_submission_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "submissions",
+            "optional": true,
+            "type": "{ this_month?: number | null, all_time?: number | null } | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ store_submissions?: boolean | null, keep_for?: string | null } | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "{ protection?: boolean | null, captcha?: { provider?: string | null, secret_key?: string | null, secret_key_set?: boolean | null } | null } | null"
+          },
+          {
+            "key": "self_email_notification",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, recipients?: string[] | null, include_spam?: boolean | null, subject?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, html?: string | null } | null, sender?: { type?: string | null, server_id?: string | null, name?: string | null, email?: string | null } | null } | null"
+          },
+          {
+            "key": "auto_response",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, subject?: string | null, from_name?: string | null, logo_url?: string | null, logo_height?: number | null, template?: { type?: string | null, theme?: string | null, message?: string | null, html?: string | null } | null } | null"
+          },
+          {
+            "key": "after_submit",
+            "optional": true,
+            "type": "{ type?: string | null, page?: { theme?: string | null, mode?: string | null, headline?: string | null, message?: string | null, logo_url?: string | null, logo_dark_url?: string | null, logo_size?: string | null, primary_color?: string | null, secondary_color?: string | null, return_button?: { text?: string | null, url?: string | null } | null, download_button?: { text?: string | null, url?: string | null } | null } | null, redirect?: { success_url?: string | null, fail_url?: string | null, append_submission_to_url?: boolean | null } | null } | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ id?: string | null, url?: string | null, enabled?: boolean | null, description?: string | null, events?: string[] | null, signing?: { algorithm?: string | null, header?: string | null } | null, last_delivery?: { at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "validation",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, rules?: { field?: string | null, checks?: { type?: string | null, value?: string | null, message?: string | null }[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.forms.uploadImage",
+      "shortPath": "forms.uploadImage",
+      "description": "Upload an image",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string, use: self_email_notification_logo | auto_response_logo | after_submit_logo | after_submit_logo_dark, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.health.check",
+      "shortPath": "health.check",
+      "description": "Check that the API is up",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.legacy.createForm",
+      "shortPath": "legacy.createForm",
+      "description": "Create a form with the legacy API",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, email?: string, returnUrl?: string, failUrl?: string, returnParams?: boolean, googleRecaptcha?: string, webhook?: string, retention?: boolean, thankYouPage_theme?: Fancy | Formal | Sweet, thankYouPage_headline?: string, thankYouPage_message?: string, thankYouPage_mode?: Dark | System | Light, thankYouPage_returnText?: string, thankYouPage_returnUrl?: string, selfEmail_theme?: Fancy | Formal | Custom, selfEmail_code?: string, selfEmail_from?: string, selfEmail_subject?: string, selfEmail_sendOnSpam?: boolean, autoResponse?: boolean, autoResponse_from?: string, autoResponse_theme?: Fancy | Formal | Custom, autoResponse_subject?: string, autoResponse_message?: string, autoResponse_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.legacy.deleteForm",
+      "shortPath": "legacy.deleteForm",
+      "description": "Delete a form with the legacy API",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.legacy.listSubmissions",
+      "shortPath": "legacy.listSubmissions",
+      "description": "List form submissions with legacy page numbers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, total_page?: number | null, total_submissions?: number | null } | null"
+          },
+          {
+            "key": "submissions",
+            "optional": false,
+            "type": "{ _id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.legacy.verify",
+      "shortPath": "legacy.verify",
+      "description": "Call the legacy auth route. It answers success for any key, so use auth.verify to check a key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.recipients.add",
+      "shortPath": "recipients.add",
+      "description": "Add a recipient",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "pending_approval",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.recipients.remove",
+      "shortPath": "recipients.remove",
+      "description": "Remove a recipient",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "pending_approval",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.delete",
+      "shortPath": "submissions.delete",
+      "description": "Delete a submission",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.get",
+      "shortPath": "submissions.get",
+      "description": "Retrieve a submission",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ key?: string | null, value?: string | null }[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ key?: string | null, url?: string | null, mime_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "List submissions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "inbox | spam | all"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "has_attachments",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "newest | oldest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, form_id?: string | null, created_at?: string | null, spam?: boolean | null, read?: boolean | null, ip?: string | null, country?: string | null, user_agent?: string | null, referer?: string | null, fields?: { key?: string | null, value?: string | null }[] | null, attachments?: { key?: string | null, url?: string | null, mime_type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.listDeliveries",
+      "shortPath": "submissions.listDeliveries",
+      "description": "Read what happened to submissions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_ids",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ submission_id?: string | null, status?: string | null, deliveries?: { channel?: string | null, target?: string | null, webhook_id?: string | null, name?: string | null, status?: string | null, code?: string | null, attempt?: number | null, http_status?: number | null, smtp_code?: number | null, node_error_code?: string | null, message?: string | null, occurred_at?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.restore",
+      "shortPath": "submissions.restore",
+      "description": "Restore a submission from spam",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ key?: string | null, value?: string | null }[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ key?: string | null, url?: string | null, mime_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.search",
+      "shortPath": "submissions.search",
+      "description": "Search submissions across forms",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "inbox | spam | all"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "has_attachments",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "newest | oldest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "form_ids",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, form_id?: string | null, created_at?: string | null, spam?: boolean | null, read?: boolean | null, ip?: string | null, country?: string | null, user_agent?: string | null, referer?: string | null, fields?: { key?: string | null, value?: string | null }[] | null, attachments?: { key?: string | null, url?: string | null, mime_type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "forms_searched",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "forms_matched",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "complete",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.spam",
+      "shortPath": "submissions.spam",
+      "description": "Mark a submission as spam",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ key?: string | null, value?: string | null }[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ key?: string | null, url?: string | null, mime_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.submissions.summary",
+      "shortPath": "submissions.summary",
+      "description": "Count submissions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "inbox | spam | all"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "has_attachments",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "exact",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "{ key?: string | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "other",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhookDeliveries.get",
+      "shortPath": "webhookDeliveries.get",
+      "description": "Retrieve a delivery",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attempt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "http_status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "node_error_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "occurred_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhookDeliveries.list",
+      "shortPath": "webhookDeliveries.list",
+      "description": "List deliveries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "succeeded | failed | retrying | pending | skipped"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ submission_id?: string | null, webhook_id?: string | null, status?: string | null, code?: string | null, attempt?: number | null, http_status?: number | null, node_error_code?: string | null, message?: string | null, occurred_at?: string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhookDeliveries.redeliver",
+      "shortPath": "webhookDeliveries.redeliver",
+      "description": "Send a submission again",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "queued",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Add a webhook",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string, enabled?: boolean, description?: string | null, events?: submission.created[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "signing",
+            "optional": true,
+            "type": "{ algorithm?: string | null, header?: string | null } | null"
+          },
+          {
+            "key": "last_delivery",
+            "optional": true,
+            "type": "{ at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Retrieve a webhook",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "signing",
+            "optional": true,
+            "type": "{ algorithm?: string | null, header?: string | null } | null"
+          },
+          {
+            "key": "last_delivery",
+            "optional": true,
+            "type": "{ at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, url?: string | null, enabled?: boolean | null, description?: string | null, events?: string[] | null, signing?: { algorithm?: string | null, header?: string | null } | null, last_delivery?: { at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcarry.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update a webhook",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url?: string, enabled?: boolean, description?: string | null, events?: submission.created[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "signing",
+            "optional": true,
+            "type": "{ algorithm?: string | null, header?: string | null } | null"
+          },
+          {
+            "key": "last_delivery",
+            "optional": true,
+            "type": "{ at?: string | null, status?: string | null, response_status?: number | null, attempt?: number | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "formcarry.webhooks.submission.created",
+      "shortPath": "submission.created",
+      "description": "A form received a submission",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ received: true }",
+      "usageExample": "formcarry({\n    webhookHooks: {\n        submission: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [
+    {
+      "path": "formcarry.db.records.search",
+      "entityName": "records",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ],
+  "category": "forms"
+}

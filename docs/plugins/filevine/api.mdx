@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Filevine: every `filevine.api.*` operation with input and output types."
+title: "Filevine API reference"
+sidebarTitle: "API"
+description: "API reference for the Filevine plugin in Corsair: every `filevine.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `filevine.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -158,7 +157,7 @@ await corsair.filevine.api.contacts.list({ limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   contactId: number,
   firstName?: string,
@@ -207,7 +206,7 @@ await corsair.filevine.api.deadlines.create({ projectId: 123, name: 'Filing', du
 <AccordionGroup>
 <Accordion title="reminders full type">
 
-```ts
+```text
 {
   triggerOffsetMinutes: number,
   notifyUserIds?: number[]
@@ -233,7 +232,7 @@ await corsair.filevine.api.deadlines.create({ projectId: 123, name: 'Filing', du
 <AccordionGroup>
 <Accordion title="reminders full type">
 
-```ts
+```text
 {
   triggerOffsetMinutes?: number,
   notifyUserIds?: number[]
@@ -283,7 +282,7 @@ await corsair.filevine.api.deadlines.list({ projectId: 123, limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   deadlineId: number,
   projectId?: number,
@@ -385,7 +384,7 @@ await corsair.filevine.api.documents.list({ projectId: 123, limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   documentId: number,
   projectId?: number,
@@ -412,7 +411,7 @@ await corsair.filevine.api.documents.list({ projectId: 123, limit: 50 });
 
 `documents.upload`
 
-Upload a document to a project
+Upload a document to a project. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.
 
 **Risk:** `write`
 
@@ -429,10 +428,27 @@ await corsair.filevine.api.documents.upload({ projectId: 123, filename: 'contrac
 | `folderId` | `number` | No | — |
 | `tags` | `string[]` | No | — |
 | `sharedToPortal` | `boolean` | No | — |
-| `file` | `string \| custom \| custom \| custom` | No | File content: string \| Uint8Array (incl. Buffer) \| ArrayBuffer \| Blob (see fileEncoding) |
+| `file` | `string \| object \| custom` | No | The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; Uint8Array (incl. Buffer), ArrayBuffer, Blob or File from TypeScript. On Corsair, pass a Files id (fil_…). A string starting with http:// or https:// is fetched as a link when fileEncoding is not set; with fileEncoding, a string is text or base64 content as before. |
 | `fileEncoding` | `base64 \| text` | No | How to interpret string file content — 'base64' decodes to bytes, 'text' (default) uploads literally |
 | `orgId` | `number` | No | Explicit Filevine org ID — must belong to the authenticated user |
 | `userId` | `number` | No | Explicit Filevine user ID |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -525,7 +541,7 @@ await corsair.filevine.api.identity.getUserOrgsWithToken({});
 <AccordionGroup>
 <Accordion title="UserId full type">
 
-```ts
+```text
 {
   Native?: number,
   Partner?: string
@@ -535,7 +551,7 @@ await corsair.filevine.api.identity.getUserOrgsWithToken({});
 
 <Accordion title="Orgs full type">
 
-```ts
+```text
 {
   OrgId?: number,
   Name?: string
@@ -545,7 +561,7 @@ await corsair.filevine.api.identity.getUserOrgsWithToken({});
 
 <Accordion title="orgs full type">
 
-```ts
+```text
 {
   orgId?: number,
   name?: string
@@ -578,7 +594,7 @@ await corsair.filevine.api.notes.create({ projectId: 123, body: 'Hello' });
 |------|------|----------|-------------|
 | `projectId` | `number` | Yes | — |
 | `body` | `string` | Yes | Note body, supports @mentions and markdown |
-| `kind` | `note \| task \| portalMessage \| phoneCall \| text` | Yes | — |
+| `kind` | `note \| task \| portalMessage \| phoneCall \| text` | No | Defaults to "note". |
 | `pinned` | `boolean` | No | — |
 | `attachedDocuments` | `number[]` | No | — |
 | `orgId` | `number` | No | Explicit Filevine org ID — must belong to the authenticated user |
@@ -640,7 +656,7 @@ await corsair.filevine.api.notes.list({ projectId: 123, limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   noteId: number,
   projectId?: number,
@@ -826,7 +842,7 @@ await corsair.filevine.api.projects.list({ limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   projectId: number,
   projectName?: string,
@@ -972,7 +988,7 @@ await corsair.filevine.api.tasks.list({ projectId: 123, limit: 50 });
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   taskId: number,
   projectId?: number,
@@ -1140,7 +1156,7 @@ await corsair.filevine.api.webhooks.list({});
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   subscriptionId: string,
   name?: string,

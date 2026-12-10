@@ -1,0 +1,260 @@
+---
+title: "Cal.com API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Cal.com API reference for Calendar Events: 2 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calendarEvents.get`
+
+Get meeting details from calendar. Returns detailed information about a meeting including attendance metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.calendarEvents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `google` | Yes | — |
+| `eventUid` | `string` | Yes | The Google Calendar event ID. You can retrieve this by getting booking references from the following endpoints: - For team events: https://cal.com/docs/api-reference/v2/orgs-teams-bookings/get-booking-references-for-a-booking - For user events: https://cal.com/docs/api-reference/v2/bookings/get-booking-references-for-a-booking |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start?: {
+    time?: string | null,
+    timeZone?: string | null
+  } | null,
+  end?: {
+    time?: string | null,
+    timeZone?: string | null
+  } | null,
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  locations?: (
+    {
+      type?: video | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      password?: string | null | null,
+      meetingCode?: string | null | null,
+      accessCode?: string | null | null
+    } | {
+      type?: phone | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      pin?: string | null | null,
+      password?: string | null | null,
+      accessCode?: string | null | null,
+      regionCode?: string | null | null
+    } | {
+      type?: sip | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      pin?: string | null | null,
+      password?: string | null | null
+    } | {
+      type?: more | string | null,
+      url?: string | null,
+      label?: string | null | null
+    } | null
+  )[] | null | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      responseStatus?: accepted | pending | declined | needsAction | string | null | null,
+      self?: boolean | null | null,
+      optional?: boolean | null | null,
+      host?: boolean | null | null
+    } | null
+  )[] | null | null,
+  status?: accepted | pending | declined | cancelled | string | null | null,
+  hosts?: (
+    {
+      email?: string | null,
+      name?: string | null | null,
+      responseStatus?: accepted | pending | declined | needsAction | string | null | null
+    } | null
+  )[] | null | null,
+  calendarEventOwner?: {
+    email?: string | null,
+    name?: string | null | null
+  } | null | null,
+  source?: google | office365 | apple | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendarEvents.update`
+
+Update meeting details in calendar. Updates event information in the specified calendar provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.calendarEvents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `google` | Yes | — |
+| `eventUid` | `string` | Yes | The Google Calendar event ID. You can retrieve this by getting booking references from the following endpoints: - For team events: https://cal.com/docs/api-reference/v2/orgs-teams-bookings/get-booking-references-for-a-booking - For user events: https://cal.com/docs/api-reference/v2/bookings/get-booking-references-for-a-booking |
+| `start` | `object` | No | Start date and time of the calendar event with timezone information |
+| `end` | `object` | No | End date and time of the calendar event with timezone information |
+| `title` | `string` | No | Title of the calendar event |
+| `description` | `string \| null` | No | Detailed description of the calendar event |
+| `attendees` | `object[] \| null` | No | List of attendees. CAUTION: You must pass the entire array with all updated values. Any attendees not included in this array will be removed from the event. |
+| `status` | `accepted \| pending \| declined \| cancelled \| null` | No | Status of the event (accepted, pending, declined, cancelled) |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  time?: string,
+  timeZone?: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  time?: string,
+  timeZone?: string
+}
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  responseStatus?: accepted | pending | declined | needsAction | null,
+  self?: boolean | null,
+  optional?: boolean | null,
+  host?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start?: {
+    time?: string | null,
+    timeZone?: string | null
+  } | null,
+  end?: {
+    time?: string | null,
+    timeZone?: string | null
+  } | null,
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  locations?: (
+    {
+      type?: video | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      password?: string | null | null,
+      meetingCode?: string | null | null,
+      accessCode?: string | null | null
+    } | {
+      type?: phone | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      pin?: string | null | null,
+      password?: string | null | null,
+      accessCode?: string | null | null,
+      regionCode?: string | null | null
+    } | {
+      type?: sip | string | null,
+      url?: string | null,
+      label?: string | null | null,
+      pin?: string | null | null,
+      password?: string | null | null
+    } | {
+      type?: more | string | null,
+      url?: string | null,
+      label?: string | null | null
+    } | null
+  )[] | null | null,
+  attendees?: (
+    {
+      email?: string | null,
+      name?: string | null,
+      responseStatus?: accepted | pending | declined | needsAction | string | null | null,
+      self?: boolean | null | null,
+      optional?: boolean | null | null,
+      host?: boolean | null | null
+    } | null
+  )[] | null | null,
+  status?: accepted | pending | declined | cancelled | string | null | null,
+  hosts?: (
+    {
+      email?: string | null,
+      name?: string | null | null,
+      responseStatus?: accepted | pending | declined | needsAction | string | null | null
+    } | null
+  )[] | null | null,
+  calendarEventOwner?: {
+    email?: string | null,
+    name?: string | null | null
+  } | null | null,
+  source?: google | office365 | apple | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

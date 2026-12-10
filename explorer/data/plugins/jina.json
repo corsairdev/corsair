@@ -1,0 +1,279 @@
+{
+  "id": "jina",
+  "displayName": "Jina",
+  "description": "Read a page, search the web, embed text, and rerank documents with Jina, billed per call.",
+  "npmPackageName": "@corsair-dev/jina",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "jina.api.embeddings.create",
+      "shortPath": "embeddings.create",
+      "description": "Embed one string and return the vector",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Embedding model id"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Text to embed"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "string",
+            "description": "Task, such as retrieval.query"
+          },
+          {
+            "key": "dimensions",
+            "optional": true,
+            "type": "number",
+            "description": "Output size; up to 1024 for v3, 2048 for v4"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Tokens this call used"
+          },
+          {
+            "key": "embeddings",
+            "optional": false,
+            "type": "number[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jina.api.models.get",
+      "shortPath": "models.get",
+      "description": "Read one Jina model by id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string",
+            "description": "Model id, short or jina-ai/name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jina.api.models.list",
+      "shortPath": "models.list",
+      "description": "List Jina model ids",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jina.api.reader.read",
+      "shortPath": "reader.read",
+      "description": "Read a URL and return its title and page text",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Page to read"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Tokens Jina billed for this read"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jina.api.rerank.create",
+      "shortPath": "rerank.create",
+      "description": "Score documents against a query and return the order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Reranker model id"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index: number, score: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jina.api.search.search",
+      "shortPath": "search.search",
+      "description": "Search the web and return titles, links, and page text",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Search query"
+          },
+          {
+            "key": "gl",
+            "optional": true,
+            "type": "string",
+            "description": "Country code"
+          },
+          {
+            "key": "hl",
+            "optional": true,
+            "type": "string",
+            "description": "Language code"
+          },
+          {
+            "key": "num",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "boolean",
+            "description": "false returns titles, links and descriptions only: no page text, and far fewer tokens billed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ title?: string, url?: string, description?: string, date?: string, content?: string }[]"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Tokens Jina billed for this search"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "web"
+}

@@ -1,0 +1,506 @@
+---
+title: "PingOne API: Application Resources"
+sidebarTitle: "Application Resources"
+description: "PingOne API reference for Application Resources: 7 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`applicationResources.get`
+
+Returns data for the application resource identified by its ID in the request URL. Needs the PingOne permission `applicationRoles:read:applicationResource`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applicationResources.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `description` | `string \| null` | No | The application resource's description. |
+| `id` | `string \| null` | No | The resource's unique identifier. |
+| `name` | `string \| null` | No | The application resource name. The name value must be unique. |
+| `parent` | `object \| null` | No | The application resource's parent. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applicationResources.list`
+
+Returns all application resources associated with the environment. Needs the PingOne permission `applicationRoles:read:applicationResource`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applicationResources.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  resources?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    parent?: {
+      type?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions.create
+
+`applicationResources.permissions.create`
+
+Creates a new application resource permission. The request body specifies the ``action`and an optional `description``. Needs the PingOne permission `applicationRoles:create:applicationPermission`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applicationResources.permissions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6',
+	action: 'write',
+	description: 'Update documents',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+| `action` | `string` | Yes | The action associated with this permission. |
+| `description` | `string` | No | The resource's description. |
+| `environment` | `object` | No | — |
+| `resource` | `object` | No | An object that identifies the associated application resource. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `action` | `string \| null` | No | The action associated with this permission. |
+| `description` | `string \| null` | No | The resource's description. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The resource's unique identifier. |
+| `resource` | `object \| null` | No | An object that identifies the associated application resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions.delete
+
+`applicationResources.permissions.delete`
+
+Deletes the attributes of the specified application resource permission. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `applicationRoles:delete:applicationPermission`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applicationResources.permissions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6', applicationResourcePermissionID: '1413c509-8ee0-5ea6-b4ed-630be1da4957' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+| `applicationResourcePermissionID` | `string` | Yes | The ID of the application resource permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## permissions.get
+
+`applicationResources.permissions.get`
+
+Returns the attributes of the specified application resource permission identified by its ID in the request URL. Needs the PingOne permission `applicationRoles:read:applicationPermission`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applicationResources.permissions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6', applicationResourcePermissionID: '1413c509-8ee0-5ea6-b4ed-630be1da4957' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+| `applicationResourcePermissionID` | `string` | Yes | The ID of the application resource permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `action` | `string \| null` | No | The action associated with this permission. |
+| `description` | `string \| null` | No | The resource's description. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The resource's unique identifier. |
+| `resource` | `object \| null` | No | An object that identifies the associated application resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions.list
+
+`applicationResources.permissions.list`
+
+Lists the application resource permissions associated with the application resource ID specified in the request URL. Needs the PingOne permission `applicationRoles:read:applicationPermission`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applicationResources.permissions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  permissions?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      action?: string | null,
+      description?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      resource?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      key?: string | null,
+      description?: string | null,
+      action?: string | null,
+      resource?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions.update
+
+`applicationResources.permissions.update`
+
+Modifies the attributes of the specified application resource permission. Needs the PingOne permission `applicationRoles:update:applicationPermission`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applicationResources.permissions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationResourceID: '3f3a529d-55da-587b-aaef-243571d006b6',
+	applicationResourcePermissionID: '1413c509-8ee0-5ea6-b4ed-630be1da4957',
+	description: 'A customer account.',
+	action: 'update',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationResourceID` | `string` | Yes | The ID of the application resource. |
+| `applicationResourcePermissionID` | `string` | Yes | The ID of the application resource permission. |
+| `action` | `string` | Yes | The action associated with this permission. |
+| `description` | `string` | No | The resource's description. |
+| `environment` | `object` | No | — |
+| `resource` | `object` | No | An object that identifies the associated application resource. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `action` | `string \| null` | No | The action associated with this permission. |
+| `description` | `string \| null` | No | The resource's description. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The resource's unique identifier. |
+| `resource` | `object \| null` | No | An object that identifies the associated application resource. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Google Docs: every `googledocs.api.*` operation with input and output types."
+title: "Google Docs API reference"
+sidebarTitle: "API"
+description: "API reference for the Google Docs plugin in Corsair: every `googledocs.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `googledocs.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -187,7 +186,7 @@ await corsair.googledocs.api.documents.createDocumentMarkdown({});
 
 `documents.exportDocumentAsPdf`
 
-Export a Google Doc as PDF (Drive enforces a 10MB limit)
+Export a Google Doc as PDF (Drive enforces a 10MB limit). On Corsair up to about 700 KB comes back inline as data and a larger PDF comes back as fileId, a Files id; without a host that keeps files the PDF comes back inline up to 100 MB, or contentOmitted beyond it.
 
 **Risk:** `read`
 
@@ -207,9 +206,13 @@ await corsair.googledocs.api.documents.exportDocumentAsPdf({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileId` | `string` | Yes | — |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
 | `mimeType` | `string` | Yes | — |
-| `data` | `string` | Yes | — |
+| `data` | `string` | No | The PDF, base64-encoded. Missing when contentOmitted is set, or when a host kept a file too large to return inline (fileId). |
 
 
 
@@ -329,7 +332,7 @@ await corsair.googledocs.api.documents.listDocumentTabs({});
 <AccordionGroup>
 <Accordion title="tabs full type">
 
-```ts
+```text
 {
   tabId: string,
   title?: string,
@@ -411,7 +414,7 @@ await corsair.googledocs.api.documents.searchDocuments({});
 <AccordionGroup>
 <Accordion title="files full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -449,26 +452,8 @@ await corsair.googledocs.api.documents.updateDocumentBatch({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | Yes | — |
-| `requests` | `object[]` | Yes | — |
-| `writeControl` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="requests full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="writeControl full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `requests` | `Record<string, any>[]` | Yes | — |
+| `writeControl` | `Record<string, any>` | No | — |
 
 
 
@@ -477,21 +462,13 @@ await corsair.googledocs.api.documents.updateDocumentBatch({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -530,21 +507,13 @@ await corsair.googledocs.api.documents.updateDocumentMarkdown({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -585,21 +554,13 @@ await corsair.googledocs.api.documents.updateDocumentSectionMarkdown({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -629,18 +590,8 @@ await corsair.googledocs.api.documents.updateDocumentStyle({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | Yes | — |
-| `documentStyle` | `object` | Yes | — |
+| `documentStyle` | `Record<string, any>` | Yes | — |
 | `fields` | `string` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="documentStyle full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -649,21 +600,13 @@ await corsair.googledocs.api.documents.updateDocumentStyle({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -693,26 +636,8 @@ await corsair.googledocs.api.documents.updateExistingDocument({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | Yes | — |
-| `requests` | `object[]` | Yes | — |
-| `writeControl` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="requests full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="writeControl full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `requests` | `Record<string, any>[]` | Yes | — |
+| `writeControl` | `Record<string, any>` | No | — |
 
 
 
@@ -721,21 +646,13 @@ await corsair.googledocs.api.documents.updateExistingDocument({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -812,7 +729,7 @@ await corsair.googledocs.api.structure.createFooter({});
 <AccordionGroup>
 <Accordion title="sectionBreakLocation full type">
 
-```ts
+```text
 {
   index: number,
   segmentId?: string,
@@ -829,21 +746,13 @@ await corsair.googledocs.api.structure.createFooter({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -879,7 +788,7 @@ await corsair.googledocs.api.structure.createFootnote({});
 <AccordionGroup>
 <Accordion title="location full type">
 
-```ts
+```text
 {
   index: number,
   segmentId?: string,
@@ -890,7 +799,7 @@ await corsair.googledocs.api.structure.createFootnote({});
 
 <Accordion title="endOfSegmentLocation full type">
 
-```ts
+```text
 {
   segmentId?: string,
   tabId?: string
@@ -906,21 +815,13 @@ await corsair.googledocs.api.structure.createFootnote({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -956,7 +857,7 @@ await corsair.googledocs.api.structure.createHeader({});
 <AccordionGroup>
 <Accordion title="sectionBreakLocation full type">
 
-```ts
+```text
 {
   index: number,
   segmentId?: string,
@@ -973,21 +874,13 @@ await corsair.googledocs.api.structure.createHeader({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1028,21 +921,13 @@ await corsair.googledocs.api.structure.createNamedRange({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1083,21 +968,13 @@ await corsair.googledocs.api.structure.createParagraphBullets({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1137,21 +1014,13 @@ await corsair.googledocs.api.structure.deleteFooter({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1191,21 +1060,13 @@ await corsair.googledocs.api.structure.deleteHeader({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1245,21 +1106,13 @@ await corsair.googledocs.api.structure.deleteNamedRange({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1299,21 +1152,13 @@ await corsair.googledocs.api.structure.deleteParagraphBullets({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1350,7 +1195,7 @@ await corsair.googledocs.api.tables.deleteTableColumn({});
 <AccordionGroup>
 <Accordion title="tableCellLocation full type">
 
-```ts
+```text
 {
   tableStartLocation: {
     index: number,
@@ -1371,21 +1216,13 @@ await corsair.googledocs.api.tables.deleteTableColumn({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1420,7 +1257,7 @@ await corsair.googledocs.api.tables.deleteTableRow({});
 <AccordionGroup>
 <Accordion title="tableCellLocation full type">
 
-```ts
+```text
 {
   tableStartLocation: {
     index: number,
@@ -1441,21 +1278,13 @@ await corsair.googledocs.api.tables.deleteTableRow({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1497,21 +1326,13 @@ await corsair.googledocs.api.tables.insertTable({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1547,7 +1368,7 @@ await corsair.googledocs.api.tables.insertTableColumn({});
 <AccordionGroup>
 <Accordion title="tableCellLocation full type">
 
-```ts
+```text
 {
   tableStartLocation: {
     index: number,
@@ -1568,21 +1389,13 @@ await corsair.googledocs.api.tables.insertTableColumn({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1617,7 +1430,7 @@ await corsair.googledocs.api.tables.unmergeTableCells({});
 <AccordionGroup>
 <Accordion title="tableRange full type">
 
-```ts
+```text
 {
   tableCellLocation: {
     tableStartLocation: {
@@ -1642,21 +1455,13 @@ await corsair.googledocs.api.tables.unmergeTableCells({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1694,7 +1499,7 @@ await corsair.googledocs.api.tables.updateTableRowStyle({});
 <AccordionGroup>
 <Accordion title="tableStartLocation full type">
 
-```ts
+```text
 {
   index: number,
   segmentId?: string,
@@ -1705,7 +1510,7 @@ await corsair.googledocs.api.tables.updateTableRowStyle({});
 
 <Accordion title="tableRowStyle full type">
 
-```ts
+```text
 {
   minRowHeight?: {
     magnitude?: number,
@@ -1725,21 +1530,13 @@ await corsair.googledocs.api.tables.updateTableRowStyle({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1781,21 +1578,13 @@ await corsair.googledocs.api.text.deleteContentRange({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1833,7 +1622,7 @@ await corsair.googledocs.api.text.insertInlineImage({});
 <AccordionGroup>
 <Accordion title="size full type">
 
-```ts
+```text
 {
   height?: {
     magnitude?: number,
@@ -1855,21 +1644,13 @@ await corsair.googledocs.api.text.insertInlineImage({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1909,21 +1690,13 @@ await corsair.googledocs.api.text.insertPageBreak({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -1964,21 +1737,13 @@ await corsair.googledocs.api.text.insertText({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -2019,21 +1784,13 @@ await corsair.googledocs.api.text.replaceAllText({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string
@@ -2074,21 +1831,13 @@ await corsair.googledocs.api.text.replaceImage({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | — |
-| `replies` | `object[]` | No | — |
+| `replies` | `Record<string, any>[]` | No | — |
 | `writeControl` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="replies full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="writeControl full type">
 
-```ts
+```text
 {
   requiredRevisionId?: string,
   targetRevisionId?: string

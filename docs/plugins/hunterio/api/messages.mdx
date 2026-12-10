@@ -1,0 +1,210 @@
+---
+title: "Hunter.io API: Messages"
+sidebarTitle: "Messages"
+description: "Hunter.io API reference for Messages: 2 `hunterio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hunter.io API reference](/plugins/hunterio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+List messages sent or received
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| string[]` | No | — |
+| `direction` | `outgoing \| incoming` | No | — |
+| `read` | `boolean` | No | — |
+| `replied` | `boolean` | No | — |
+| `bounced` | `boolean` | No | — |
+| `unsubscribed` | `boolean` | No | — |
+| `out_of_office` | `boolean` | No | — |
+| `lead_id` | `number \| string` | No | — |
+| `sequence_id` | `number \| string` | No | — |
+| `campaign_id` | `number \| string` | No | — |
+| `email_account_id` | `number \| string` | No | — |
+| `sent_after` | `string` | No | — |
+| `sent_before` | `string` | No | — |
+| `received_after` | `string` | No | — |
+| `received_before` | `string` | No | — |
+| `q` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `data` | `object` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  messages: {
+    id?: number,
+    status?: string,
+    message_id?: string | null,
+    thread_id?: string | null,
+    to?: string | null,
+    subject?: string | null,
+    body?: string | null,
+    manually_edited?: boolean,
+    opens?: number,
+    clicks?: number,
+    bounced?: boolean,
+    replied?: boolean,
+    last_activity_at?: string | null,
+    sent_at?: string | null,
+    lead?: {
+      id?: number,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    campaign?: {
+      id?: number,
+      name?: string,
+      recipients_count?: number,
+      started?: boolean,
+      archived?: boolean,
+      paused?: boolean,
+      last_email_sent_at?: string | null
+    } | null,
+    owner?: {
+      id?: number,
+      email?: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number,
+  limit?: number,
+  offset?: number,
+  results?: number,
+  params?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message from a connected email account. Sends a real email [DESTRUCTIVE · SENDS EMAIL]
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hunterio.api.messages.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_id` | `number \| string` | Yes | — |
+| `lead_id` | `number \| string` | No | — |
+| `to` | `string` | No | — |
+| `subject` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `message_format` | `text \| html` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `data` | `object` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  status?: string,
+  message_id?: string | null,
+  thread_id?: string | null,
+  to?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  manually_edited?: boolean,
+  opens?: number,
+  clicks?: number,
+  bounced?: boolean,
+  replied?: boolean,
+  last_activity_at?: string | null,
+  sent_at?: string | null,
+  lead?: {
+    id?: number,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  campaign?: {
+    id?: number,
+    name?: string,
+    recipients_count?: number,
+    started?: boolean,
+    archived?: boolean,
+    paused?: boolean,
+    last_email_sent_at?: string | null
+  } | null,
+  owner?: {
+    id?: number,
+    email?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number,
+  limit?: number,
+  offset?: number,
+  results?: number,
+  params?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

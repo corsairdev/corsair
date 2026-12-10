@@ -16,6 +16,7 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	rmdirSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
@@ -30,6 +31,34 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type {
+	ApiDocSection,
+	ApiPageLimits,
+	DocsJson,
+	DocsNavEntry,
+	ReferenceSubpages,
+} from './api-docs-split.ts';
+import {
+	API_PAGE_LIMITS,
+	capTypeBlock,
+	fitsOnePage,
+	navEntryPages,
+	pageAnchors,
+	planApiPages,
+	SPLIT_PAGE_LIMITS,
+	shortSummary,
+	syncPluginReferenceTab,
+} from './api-docs-split.ts';
+import {
+	fieldSchemaCheck,
+	topLevelUnionMembers,
+	valueMatchesDocType,
+	zodObjectFields,
+} from './doc-type-match.ts';
+import { navInsertIndex } from './docs-nav-order.ts';
+import { formatExampleArgs, formatExampleKey, quoted } from './example-args.ts';
+import { escapeMdxText } from './mdx-escape.ts';
+import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -58,8 +87,21 @@ type PluginDocsFile = {
 	 * Accepts bare hostnames or full URLs; `www.` is stripped.
 	 */
 	domain?: string;
+	/**
+	 * The vendor's developer docs, an https URL. Shown as a "Docs" link on the
+	 * plugin's corsair.dev page (see scripts/plugin-docs-urls.ts).
+	 */
+	docsUrl?: string;
 	/** Markdown inserted after the intro paragraph on the overview page. */
 	overviewNote?: string;
+	/**
+	 * The plugin is kept for existing connections only. The overview page opens
+	 * with a warning that links `replacedBy`; put the migration table in
+	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
+	 */
+	deprecated?: boolean;
+	/** The plugin id to use instead of a deprecated one. */
+	replacedBy?: string;
 	/**
 	 * Auth type to label Recommended and use in the setup `createCorsair` snippet.
 	 * Falls back to `managed` when offered, else the plugin's `defaultAuthType`.
@@ -109,6 +151,13 @@ type PluginDocsFile = {
 		data?: Record<string, unknown>;
 		limit?: number;
 	};
+	/**
+	 * Per-endpoint notes on the API reference page, keyed by shortPath
+	 * (`brands.get`). Markdown, shown under the operation's input table: use it
+	 * for rules the schema can't express as a field description, like "at
+	 * least one of `id` or `name` is required" from a `.refine()`.
+	 */
+	apiNotes?: Record<string, string>;
 	/**
 	 * Per-endpoint call snippets on the API reference page.
 	 * Keys are shortPaths (e.g. `contacts.list`). Values are arg objects (shorthand)
@@ -307,6 +356,25 @@ const KNOWN_AUTH_TYPES = [
 	'bot_token',
 ] as const;
 
+/** Title and npm name of the plugin a deprecated one points to. */
+function replacementInfo(
+	packageDir: string,
+	replacedBy: unknown,
+): { id: string; title: string; npmPackageName: string } | undefined {
+	if (typeof replacedBy !== 'string' || !replacedBy.trim()) return undefined;
+	const id = replacedBy.trim();
+	const dir = join(dirname(packageDir), id);
+	if (!existsSync(join(dir, 'package.json'))) return undefined;
+	return {
+		id,
+		title:
+			readPluginDocsConfig(dir).displayName?.trim() ??
+			titleFromPackageDir(dir) ??
+			humanizePluginId(id),
+		npmPackageName: readPackageMeta(dir).npmName,
+	};
+}
+
 function readPackageMeta(packageDir: string): {
 	npmName: string;
 	description?: string;
@@ -390,16 +458,20 @@ function authTypeCredentialInstructions(
 	authType: string,
 	title: string,
 	base: string,
+	pluginId: string,
 ): string {
 	switch (authType) {
 		case 'managed':
 			return `No setup required. Corsair hosts the OAuth app for **${title}** — your tenants connect through Hub when they sign in.`;
 		case 'oauth_2':
 			return `Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your ${title} OAuth app.`;
+		// Corsair does not prompt for a key: a call without one throws
+		// AuthMissingError (with a connect link only when Hub or manual connect
+		// is set up). Say how the key gets stored instead.
 		case 'api_key':
-			return `No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.`;
+			return `Store the ${title} API key before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme api_key=<your-key>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).`;
 		case 'bot_token':
-			return `No setup required yet. When you make your first request as a tenant, Corsair prompts for the bot token.`;
+			return `Store the ${title} bot token before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme bot_token=<your-token>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own token on the connect page. See [API key auth](/concepts/api-key).`;
 		default:
 			return `See [Get Credentials](${base}/get-credentials) for provider-specific setup steps.`;
 	}
@@ -413,6 +485,27 @@ function yamlDoubleQuotedScalar(s: string): string {
 		oneLine.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\t/g, ' ') +
 		'"'
 	);
+}
+
+/** Search results cut a description near 160 characters. */
+const META_DESCRIPTION_MAX = 160;
+
+/**
+ * The fuller description when it fits a search result, otherwise the shorter
+ * one. A long plugin name or id can push the fuller text past the limit.
+ */
+function fitDescription(full: string, short: string): string {
+	return full.length <= META_DESCRIPTION_MAX ? full : short;
+}
+
+/**
+ * Frontmatter title lines for a plugin page. Every plugin has the same set of
+ * pages, so a bare "API" or "Overview" gives hundreds of pages the same
+ * browser and search title. The title names the plugin; `sidebarTitle` keeps
+ * the short label in the navigation.
+ */
+function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
+	return `title: ${yamlDoubleQuotedScalar(title)}\nsidebarTitle: ${yamlDoubleQuotedScalar(sidebarTitle)}`;
 }
 
 function sortAuthTypesForTabs(
@@ -538,36 +631,6 @@ function findWebhookByShortPath(
 	);
 }
 
-/** Loose check that a yaml example value matches a docs type string (e.g. `string`, `boolean`). */
-function valueMatchesDocType(value: unknown, typeStr: string): boolean {
-	const t = typeStr.trim();
-	if (value === null) {
-		return /\bnull\b/.test(t) || t.includes('| null') || t.endsWith('null');
-	}
-	if (typeof value === 'boolean') return /\bboolean\b/.test(t);
-	if (typeof value === 'number') return /\bnumber\b/.test(t);
-	if (typeof value === 'string') {
-		return (
-			/\bstring\b/.test(t) ||
-			t.includes("'") ||
-			t.includes('"') ||
-			t.startsWith('`')
-		);
-	}
-	if (Array.isArray(value)) {
-		return t.includes('[]') || /\bArray</.test(t);
-	}
-	if (typeof value === 'object') {
-		return (
-			t.includes('{') ||
-			t === 'object' ||
-			/\bRecord</.test(t) ||
-			t === 'unknown'
-		);
-	}
-	return false;
-}
-
 function valueMatchesDbFilterType(
 	value: unknown,
 	type: 'string' | 'number' | 'boolean' | 'date',
@@ -594,6 +657,8 @@ function validateExampleArgsAgainstInput(
 	args: Record<string, unknown>,
 	input: DocSchemaShape,
 	label: string,
+	// unknown: the plugin's zod input schema, read structurally; undefined when it has none.
+	zodInput?: unknown,
 ): string[] {
 	const errors: string[] = [];
 	if (input.kind === 'inline') {
@@ -612,6 +677,7 @@ function validateExampleArgsAgainstInput(
 	}
 
 	const fieldMap = new Map(input.fields.map((f) => [f.key, f]));
+	const zodFields = zodObjectFields(zodInput);
 	for (const [key, value] of Object.entries(args)) {
 		const field = fieldMap.get(key);
 		if (!field) {
@@ -621,6 +687,18 @@ function validateExampleArgsAgainstInput(
 					.sort()
 					.join(', ') || '(none)';
 			errors.push(`${label}: unknown arg "${key}" — valid keys: ${known}`);
+			continue;
+		}
+		// The plugin's own schema decides when there is one: the rendered type
+		// loses whether an enum member was the string '1' or the number 1.
+		const fieldSchema = zodFields?.[key];
+		if (fieldSchema) {
+			const issue = fieldSchemaCheck(fieldSchema, value);
+			if (issue) {
+				errors.push(
+					`${label}: arg "${key}" has value ${JSON.stringify(value)}, which its schema rejects (${issue}); expected type \`${field.type}\``,
+				);
+			}
 			continue;
 		}
 		if (!valueMatchesDocType(value, field.type)) {
@@ -641,9 +719,13 @@ function validatePluginDocsConfig(
 	data: PluginDocsIntrospection,
 	pluginId: string,
 	authTypes: string[],
+	// unknown: the plugin's endpointSchemas, keyed by short path, read structurally.
+	endpointSchemas?: Record<string, { input?: unknown } | undefined>,
 ): string[] {
 	const errors: string[] = [];
 	const prefix = `plugin-docs.yaml`;
+	const zodInputFor = (shortPath: string) =>
+		endpointSchemas?.[shortPath]?.input;
 
 	const recommended = docsConfig.recommendedAuth?.trim();
 	if (recommended && authTypes.length > 0 && !authTypes.includes(recommended)) {
@@ -671,6 +753,7 @@ function validatePluginDocsConfig(
 					call.args,
 					ep.input,
 					`${prefix}: ${kind} (${call.path})`,
+					zodInputFor(ep.shortPath),
 				),
 			);
 		}
@@ -678,6 +761,19 @@ function validatePluginDocsConfig(
 
 	validateApiExample(docsConfig.examples?.read, 'examples.read');
 	validateApiExample(docsConfig.examples?.write, 'examples.write');
+
+	if (docsConfig.apiNotes) {
+		for (const [shortPath, note] of Object.entries(docsConfig.apiNotes)) {
+			if (!findEndpointByShortPath(data.api, shortPath)) {
+				errors.push(
+					`${prefix}: apiNotes."${shortPath}" not found on ${pluginId}.api`,
+				);
+			}
+			if (typeof note !== 'string' || note.trim() === '') {
+				errors.push(`${prefix}: apiNotes."${shortPath}" must be markdown text`);
+			}
+		}
+	}
 
 	if (docsConfig.apiExamples) {
 		for (const [shortPath, raw] of Object.entries(docsConfig.apiExamples)) {
@@ -696,6 +792,7 @@ function validatePluginDocsConfig(
 						args,
 						ep.input,
 						`${prefix}: apiExamples.${shortPath}`,
+						zodInputFor(ep.shortPath),
 					),
 				);
 			}
@@ -785,6 +882,21 @@ function validatePluginDocsConfig(
 		}
 	}
 
+	const docsUrl = docsConfig.docsUrl;
+	if (docsUrl !== undefined) {
+		let ok = false;
+		try {
+			ok =
+				typeof docsUrl === 'string' &&
+				new URL(docsUrl.trim()).protocol === 'https:';
+		} catch {
+			ok = false;
+		}
+		if (!ok) {
+			errors.push(`${prefix}: docsUrl "${docsUrl}" is not an https URL`);
+		}
+	}
+
 	return errors;
 }
 
@@ -844,56 +956,6 @@ function resolveRecommendedAuth(
 	return authTypes[0];
 }
 
-/** Render a YAML-sourced args object as a compact TypeScript object literal. */
-function formatExampleArgs(args: Record<string, unknown> | undefined): string {
-	if (!args || Object.keys(args).length === 0) return '{}';
-
-	const formatValue = (v: unknown, depth: number): string => {
-		if (typeof v === 'string') {
-			return `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-		}
-		if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-		if (v === null) return 'null';
-		if (Array.isArray(v)) {
-			if (v.length === 0) return '[]';
-			return `[${v.map((item) => formatValue(item, depth)).join(', ')}]`;
-		}
-		if (typeof v === 'object') {
-			return formatObject(v as Record<string, unknown>, depth);
-		}
-		return JSON.stringify(v);
-	};
-
-	const formatObject = (
-		obj: Record<string, unknown>,
-		depth: number,
-	): string => {
-		const entries = Object.entries(obj);
-		if (entries.length === 0) return '{}';
-		const inline = entries.every(
-			([, v]) =>
-				v === null ||
-				typeof v === 'string' ||
-				typeof v === 'number' ||
-				typeof v === 'boolean',
-		);
-		if (inline && entries.length <= 3 && depth === 0) {
-			return `{ ${entries.map(([k, v]) => `${k}: ${formatValue(v, depth + 1)}`).join(', ')} }`;
-		}
-		if (inline && entries.length <= 3) {
-			return `{ ${entries.map(([k, v]) => `${k}: ${formatValue(v, depth + 1)}`).join(', ')} }`;
-		}
-		const pad = '\t'.repeat(depth + 1);
-		const close = '\t'.repeat(depth);
-		const lines = entries.map(
-			([k, v]) => `${pad}${k}: ${formatValue(v, depth + 1)},`,
-		);
-		return `{\n${lines.join('\n')}\n${close}}`;
-	};
-
-	return formatObject(args, 0);
-}
-
 function formatTenantApiCall(
 	pluginId: string,
 	shortPath: string,
@@ -920,7 +982,7 @@ function pluginFactorySnippet(
 	const pad = `${indent}\t`;
 	const lines = entries.map(([k, v]) => {
 		if (typeof v === 'string') {
-			return `${pad}${k}: '${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',`;
+			return `${pad}${formatExampleKey(k)}: ${quoted(v)},`;
 		}
 		if (typeof v === 'number' || typeof v === 'boolean') {
 			return `${pad}${k}: ${String(v)},`;
@@ -983,6 +1045,8 @@ function buildMainMdx(opts: {
 	defaultAuthType: string | undefined;
 	docsConfig: PluginDocsFile;
 	hasGetCredentials: boolean;
+	/** `<Warning>` block for a deprecated plugin, or ''. */
+	deprecationWarning: string;
 }): string {
 	const {
 		pluginId,
@@ -995,6 +1059,7 @@ function buildMainMdx(opts: {
 		defaultAuthType,
 		docsConfig,
 		hasGetCredentials,
+		deprecationWarning,
 	} = opts;
 
 	const base = `/plugins/${pluginId}`;
@@ -1064,7 +1129,7 @@ function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(t, title, base);
+		const note = authTypeCredentialInstructions(t, title, base, pluginId);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1072,7 +1137,7 @@ ${authOrdered
 			'',
 			factoryOptions,
 		);
-		const extraNote = factoryNote ? `\n\n${factoryNote}` : '';
+		const extraNote = factoryNote ? `\n\n${escapeMdxText(factoryNote)}` : '';
 		return `<Tab title="${escapeAttr(label)}">
 
 ${note}${credentialsLink}${extraNote}
@@ -1223,12 +1288,12 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
 	}
 
 	return `---
-title: Overview
+${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
 description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
 ---
 
-${intro}
-${overviewNote ? `\n${overviewNote}\n` : ''}
+${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
+${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
 **What you get:**
 
 ${bullets.map((b) => `- ${b}`).join('\n')}
@@ -1240,16 +1305,20 @@ ${bullets.map((b) => `- ${b}`).join('\n')}
 <Step title="Install">
 <CodeGroup>
 \`\`\`bash npm
-npm install corsair ${npmPackageName}
+npm install corsair ${npmPackageName} better-sqlite3
+npm install --save-dev @types/better-sqlite3
 \`\`\`
 \`\`\`bash yarn
-yarn add corsair ${npmPackageName}
+yarn add corsair ${npmPackageName} better-sqlite3
+yarn add --dev @types/better-sqlite3
 \`\`\`
 \`\`\`bash pnpm
-pnpm install corsair ${npmPackageName}
+pnpm install corsair ${npmPackageName} better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 \`\`\`
 \`\`\`bash bun
-bun add corsair ${npmPackageName}
+bun add corsair ${npmPackageName} better-sqlite3
+bun add --dev @types/better-sqlite3
 \`\`\`
 </CodeGroup>
 
@@ -1267,6 +1336,7 @@ ${setupPluginCall},
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -1274,7 +1344,7 @@ ${setupPluginCall},
 });
 \`\`\`
 
-Multi-tenancy is the default — scope calls with \`corsair.withTenant(id)\`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With \`multiTenancy: true\`, scope calls with \`corsair.withTenant(id)\`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -1331,10 +1401,17 @@ function isObjectLikeType(type: string): boolean {
 	return type.includes('{');
 }
 
-/** Table "Type" column: primitives stay literal; object shapes become `object` / `object[]`. */
+/**
+ * Table "Type" column: primitives stay literal; object shapes become `object` /
+ * `object[]`, member by member, so `{ … } | null` reads `object | null`.
+ */
 function tableTypeDisplay(type: string): string {
 	const t = type.trim();
 	if (!isObjectLikeType(t)) return type;
+	const members = topLevelUnionMembers(t);
+	if (members.length > 1) {
+		return [...new Set(members.map(tableTypeDisplay))].join(' | ');
+	}
 	if (/\[\]\s*$/.test(t)) return 'object[]';
 	return 'object';
 }
@@ -1349,9 +1426,21 @@ function prettifyTypeBlock(type: string): string {
 	let depth = 0;
 	let i = 0;
 	const n = type.length;
+	// Open brackets, innermost last. `broke` = the opener started a new line, so
+	// its closer goes on its own line too. `<…>` (Record<K, V>) and `(…)` around a
+	// scalar union (`(a | b)[]`) stay on one line; `(` before an object breaks.
+	const open: { ch: string; broke: boolean }[] = [];
 
 	const appendIndent = () => {
 		out += unit.repeat(depth);
+	};
+	const skipSpace = () => {
+		while (i < n && /\s/.test(type[i]!)) i += 1;
+	};
+	const nextNonSpace = (from: number): string | undefined => {
+		let j = from;
+		while (j < n && /\s/.test(type[j]!)) j += 1;
+		return type[j];
 	};
 
 	while (i < n) {
@@ -1361,37 +1450,58 @@ function prettifyTypeBlock(type: string): string {
 		if (ch === '[' && type[i + 1] === ']') {
 			out += '[]';
 			i += 2;
-			while (i < n && /\s/.test(type[i]!)) i += 1;
+			skipSpace();
+			continue;
+		}
+
+		if (ch === '<' || (ch === '(' && nextNonSpace(i + 1) !== '{')) {
+			out += ch;
+			open.push({ ch, broke: false });
+			i += 1;
+			skipSpace();
 			continue;
 		}
 
 		if (ch === '{' || ch === '[' || ch === '(') {
 			out += ch;
+			open.push({ ch, broke: true });
 			depth += 1;
 			out += '\n';
 			appendIndent();
 			i += 1;
-			while (i < n && /\s/.test(type[i]!)) i += 1;
+			skipSpace();
 			continue;
 		}
 
-		if (ch === '}' || ch === ']' || ch === ')') {
+		if (ch === '>' || ch === '}' || ch === ']' || ch === ')') {
+			const opener = open.pop();
+			if (opener && !opener.broke) {
+				out = out.replace(/[ \t]+$/g, '');
+				out += ch;
+				i += 1;
+				skipSpace();
+				continue;
+			}
 			depth = Math.max(0, depth - 1);
 			out = out.replace(/[ \t]+$/g, '');
 			if (!out.endsWith('\n')) out += '\n';
 			appendIndent();
 			out += ch;
 			i += 1;
-			while (i < n && /\s/.test(type[i]!)) i += 1;
+			skipSpace();
 			continue;
 		}
 
 		if (ch === ',') {
 			out += ',';
-			out += '\n';
-			appendIndent();
+			if (open.at(-1)?.broke === false) {
+				out += ' ';
+			} else {
+				out += '\n';
+				appendIndent();
+			}
 			i += 1;
-			while (i < n && /\s/.test(type[i]!)) i += 1;
+			skipSpace();
 			continue;
 		}
 
@@ -1399,7 +1509,7 @@ function prettifyTypeBlock(type: string): string {
 			out = out.replace(/[ \t]+$/g, '');
 			out += ' | ';
 			i += 1;
-			while (i < n && /\s/.test(type[i]!)) i += 1;
+			skipSpace();
 			continue;
 		}
 
@@ -1416,11 +1526,17 @@ function prettifyTypeBlock(type: string): string {
 	return out.trim();
 }
 
+/**
+ * The full type, collapsed. Fenced as `text`, not `ts`: Mintlify highlights a
+ * `ts` block with one colored span per token, which made these blocks ~78% of
+ * a big API page's HTML (github/api/issues: 9.6 MB of content, 3.0 MB as
+ * text). Googlebot reads only the first 2 MB of a page's HTML.
+ */
 function renderTypeAccordionItem(label: string, fullType: string): string {
 	return `<Accordion title="${escapeAttr(`${label} full type`)}">
 
-\`\`\`ts
-${prettifyTypeBlock(fullType)}
+\`\`\`text
+${capTypeBlock(prettifyTypeBlock(fullType))}
 \`\`\`
 </Accordion>`;
 }
@@ -1442,22 +1558,24 @@ function resourceTitle(resource: string): string {
 function formatSchemaShape(
 	shape: DocSchemaShape,
 	kind: 'Input' | 'Output' | 'Payload',
+	note?: string,
 ): string {
+	const noteBlock = note ? `${escapeMdxText(note.trim())}\n\n` : '';
 	if (shape.kind === 'inline') {
 		if (!isObjectLikeType(shape.type)) {
-			return `**${kind}:** \`${escapeCell(shape.type)}\`\n\n`;
+			return `**${kind}:** \`${escapeCell(shape.type)}\`\n\n${noteBlock}`;
 		}
 		const display = tableTypeDisplay(shape.type);
 		return `**${kind}:** \`${escapeCell(display)}\`
 
-<AccordionGroup>
+${noteBlock}<AccordionGroup>
 ${renderTypeAccordionItem(kind, shape.type)}
 </AccordionGroup>
 
 `;
 	}
 	if (shape.fields.length === 0) {
-		return `**${kind}:** _empty object_\n\n`;
+		return `**${kind}:** _empty object_\n\n${noteBlock}`;
 	}
 	const detailBlocks: string[] = [];
 	const rows = shape.fields
@@ -1466,7 +1584,7 @@ ${renderTypeAccordionItem(kind, shape.type)}
 				detailBlocks.push(renderTypeAccordionItem(f.key, f.type));
 			}
 			const cellType = tableTypeDisplay(f.type);
-			return `| \`${escapeCell(f.key)}\` | \`${escapeCell(cellType)}\` | ${f.optional ? 'No' : 'Yes'} | ${escapeCell(f.description) || '—'} |`;
+			return `| \`${escapeCell(f.key)}\` | \`${escapeCell(cellType)}\` | ${f.optional ? 'No' : 'Yes'} | ${escapeCell(escapeMdxText(f.description)) || '—'} |`;
 		})
 		.join('\n');
 	const detailsSection =
@@ -1483,7 +1601,7 @@ ${detailBlocks.join('\n\n')}
 |------|------|----------|-------------|
 ${rows}
 
-${detailsSection}
+${noteBlock}${detailsSection}
 `;
 }
 
@@ -1497,12 +1615,61 @@ function methodKey(shortPath: string): string {
 	return i === -1 ? shortPath : shortPath.slice(i + 1);
 }
 
+/** One operation's reference: heading, call, input and output. */
+function renderApiEndpoint(
+	pluginId: string,
+	ep: DocsApiEndpoint,
+	apiExamples: PluginDocsFile['apiExamples'],
+	apiNotes: PluginDocsFile['apiNotes'],
+	headingLevel: '##' | '###',
+): string {
+	const method = methodKey(ep.shortPath);
+	const risk =
+		ep.riskLevel !== undefined
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
+			: '';
+	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
+	const [, ...pathParts] = ep.path.split('.');
+	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
+	const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
+	return [
+		`${headingLevel} ${method}`,
+		'',
+		`\`${ep.shortPath}\`${desc}${risk}`,
+		'',
+		'```ts',
+		`await ${callExpr}(${callArgs});`,
+		'```',
+		'',
+		formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
+		formatSchemaShape(ep.output, 'Output'),
+		'---',
+		'',
+	].join('\n');
+}
+
+const API_INTRO_INFO = `<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>`;
+
+/**
+ * `api.mdx` or `webhooks.mdx`, plus `api/<slug>.mdx` or `webhooks/<slug>.mdx`
+ * pages when one page would be too big.
+ */
+type SplitDocsOutput = {
+	index: string;
+	pages: { slug: string; mdx: string }[];
+};
+
 function buildApiMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
 	apiExamples: PluginDocsFile['apiExamples'],
-): string {
+	apiNotes?: PluginDocsFile['apiNotes'],
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
 		const g = groupKey(ep.shortPath);
@@ -1510,52 +1677,188 @@ function buildApiMdx(
 		byGroup.get(g)!.push(ep);
 	}
 	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
+	for (const g of groupNames) {
+		byGroup.get(g)!.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
+	}
+
+	const apiDescriptionShort = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
+	const apiDescription = fitDescription(
+		`API reference for the ${title} plugin in Corsair: every \`${pluginId}.api.*\` operation with its input and output types, taken from the plugin's Zod schemas.`,
+		apiDescriptionShort,
+	);
 
 	const sections: string[] = [];
 	for (const g of groupNames) {
-		const endpoints = byGroup.get(g)!;
-		endpoints.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
 		sections.push(`## ${resourceTitle(g)}`);
 		sections.push('');
-		for (const ep of endpoints) {
-			const method = methodKey(ep.shortPath);
-			const risk =
-				ep.riskLevel !== undefined
-					? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
-					: '';
-			const desc = ep.description ? `\n\n${ep.description}` : '';
-			sections.push(`### ${method}`);
-			sections.push('');
-			sections.push(`\`${ep.shortPath}\`${desc}${risk}`);
-			sections.push('');
-			const [, ...pathParts] = ep.path.split('.');
-			const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-			const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
-			sections.push('```ts');
-			sections.push(`await ${callExpr}(${callArgs});`);
-			sections.push('```');
-			sections.push('');
-			sections.push(formatSchemaShape(ep.input, 'Input'));
-			sections.push(formatSchemaShape(ep.output, 'Output'));
-			sections.push('---');
-			sections.push('');
+		for (const ep of byGroup.get(g)!) {
+			sections.push(
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###'),
+			);
 		}
 	}
-
-	const apiDescription = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
-	return `---
-title: API
+	const onePage = `---
+${pageTitleFrontmatter(`${title} API reference`, 'API')}
 description: ${yamlDoubleQuotedScalar(apiDescription)}
 ---
 
-Every \`${pluginId}.api.*\` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
-
-<Info>
-**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
-</Info>
+${API_INTRO_INFO}
 
 ${sections.join('\n')}
 `;
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page: an index that lists every operation, and a page per
+	// resource. Operations sit under `##` there, since the page is the resource.
+	const endpointByKey = new Map<string, DocsApiEndpoint>();
+	// The limits count operations only; leave room for each page's
+	// frontmatter and intro so the whole page stays under them.
+	const pageLimits: ApiPageLimits = {
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
+	};
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((ep) => {
+				endpointByKey.set(`${g}\u0000${methodKey(ep.shortPath)}`, ep);
+				return {
+					group: g,
+					method: methodKey(ep.shortPath),
+					text: renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '##'),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/api`;
+
+	const pages = plan.map((page) => {
+		const resource = resourceTitle(page.group);
+		const partNote =
+			page.parts > 1 ? `, part ${page.part} of ${page.parts}` : '';
+		const sidebar =
+			page.parts > 1 ? `${resource} (${page.part}/${page.parts})` : resource;
+		const count = page.sections.length;
+		const shortPathOf = (s: ApiDocSection) =>
+			endpointByKey.get(`${s.group}\u0000${s.method}`)!.shortPath;
+		const range =
+			page.parts > 1
+				? `This part has \`${shortPathOf(page.sections[0]!)}\` to \`${shortPathOf(page.sections.at(-1)!)}\`. `
+				: '';
+		const description = fitDescription(
+			`${title} API reference for ${resource}${partNote}: ${count} \`${pluginId}.api.*\` operation${count === 1 ? '' : 's'} with input and output types.`,
+			`${title} API: ${resource}${partNote}.`,
+		);
+		return {
+			slug: page.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} API reference](${base}), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+${page.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	// Every operation with a link to its section, and where it lives.
+	type IndexRow = { ep: DocsApiEndpoint; href: string };
+	const rowsByGroup = new Map<string, IndexRow[]>();
+	for (const page of plan) {
+		const anchors = pageAnchors(page.sections.map((s) => s.method));
+		const rows = rowsByGroup.get(page.group) ?? [];
+		page.sections.forEach((s, i) => {
+			rows.push({
+				ep: endpointByKey.get(`${s.group}\u0000${s.method}`)!,
+				href: `${base}/${page.slug}#${anchors[i]}`,
+			});
+		});
+		rowsByGroup.set(page.group, rows);
+	}
+	const resourceLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+
+	// The index has to fit the same limits. The fullest layout that fits wins:
+	// a table of every operation with its risk and summary, then every
+	// operation as a bare link, then one row per resource.
+	const layouts: { intro: string; body: () => string[] }[] = [
+		{
+			intro: 'The tables below list every operation and link to its reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					'| Operation | Risk | Summary |',
+					'|-----------|------|---------|',
+					...rowsByGroup.get(g)!.map(({ ep, href }) => {
+						const risk =
+							ep.riskLevel !== undefined
+								? `\`${ep.riskLevel}\`${ep.irreversible ? ' · irreversible' : ''}`
+								: '—';
+						const summary =
+							escapeCell(escapeMdxText(shortSummary(ep.description))) || '—';
+						return `| [\`${escapeCell(ep.shortPath)}\`](${href}) | ${risk} | ${summary} |`;
+					}),
+					'',
+				]),
+		},
+		{
+			intro:
+				'Each resource below lists its operations, linked to their reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					rowsByGroup
+						.get(g)!
+						.map(({ ep, href }) => `[\`${methodKey(ep.shortPath)}\`](${href})`)
+						.join(' · '),
+					'',
+				]),
+		},
+		{
+			intro: 'The table below links each resource’s reference page.',
+			body: () => [
+				'| Resource | Operations | Reference |',
+				'|----------|-----------:|-----------|',
+				...groupNames.map(
+					(g) =>
+						`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${rowsByGroup.get(g)!.length} | ${resourceLinks(g)} |`,
+				),
+				'',
+			],
+		},
+	];
+	const opCount = data.api.length;
+	const indexPage = (layout: (typeof layouts)[number]) => `---
+${pageTitleFrontmatter(`${title} API reference`, 'API')}
+description: ${yamlDoubleQuotedScalar(apiDescription)}
+---
+
+${API_INTRO_INFO}
+
+${title} has ${opCount.toLocaleString('en-US')} operations, too many for one page, so each resource has its own page. ${layout.intro}
+
+${layout.body().join('\n')}`;
+	const index =
+		layouts.map(indexPage).find((page) => fitsOnePage(page, limits)) ??
+		indexPage(layouts.at(-1)!);
+
+	return { index, pages };
 }
 
 function buildDbMdx(
@@ -1563,6 +1866,27 @@ function buildDbMdx(
 	title: string,
 	data: PluginDocsIntrospection,
 ): string {
+	// A plugin without schema entities only makes live API calls: say so
+	// instead of pointing readers at `.db.<entity>.search()` paths that do not
+	// exist.
+	if (data.db.length === 0) {
+		const description = fitDescription(
+			`The ${title} plugin in Corsair returns live API data and stores no local entities, so there is nothing to search locally.`,
+			`${title} returns live API data and stores no local entities.`,
+		);
+		return `---
+${pageTitleFrontmatter(`${title} database`, 'Database')}
+description: ${yamlDoubleQuotedScalar(description)}
+---
+
+No local \`.search()\` operations are available for ${title}. To read its data, call the [API operations](/plugins/${pluginId}/api), which return what ${title} has at that moment.
+
+<Info>
+**New to Corsair?** See [database operations](/concepts/database), [data synchronization](/concepts/integrations), and [multi-tenancy](/concepts/multi-tenancy).
+</Info>
+`;
+	}
+
 	const blocks: string[] = [];
 	for (const ent of data.db) {
 		const filterRows = ent.filters
@@ -1601,9 +1925,12 @@ function buildDbMdx(
 		);
 	}
 
-	const dbDescription = `${title} local sync: searchable entities, \`.search()\` filters, and operators.`;
+	const dbDescription = fitDescription(
+		`${title} local sync in Corsair: the entities stored in your database, the \`.search()\` filters each one accepts, and the filter operators.`,
+		`${title} local sync: searchable entities, \`.search()\` filters, and operators.`,
+	);
 	return `---
-title: Database
+${pageTitleFrontmatter(`${title} database`, 'Database')}
 description: ${yamlDoubleQuotedScalar(dbDescription)}
 ---
 
@@ -1621,7 +1948,9 @@ function buildWebhooksMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
-): string {
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+): SplitDocsOutput {
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -1629,6 +1958,7 @@ function buildWebhooksMdx(
 			return { wh, shortPath, segments };
 		})
 		.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
+	type WebhookEntry = (typeof entries)[number];
 
 	const byGroup = new Map<string, typeof entries>();
 	for (const entry of entries) {
@@ -1636,6 +1966,47 @@ function buildWebhooksMdx(
 		if (!byGroup.has(group)) byGroup.set(group, []);
 		byGroup.get(group)!.push(entry);
 	}
+	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
+
+	const eventLabel = (entry: WebhookEntry): string =>
+		entry.segments.length > 1
+			? entry.segments.slice(1).map(resourceTitle).join(' · ')
+			: resourceTitle(entry.shortPath);
+
+	/** One event's reference: heading, path, payload, response and hook example. */
+	const renderEvent = (entry: WebhookEntry, headingLevel: '##' | '###') => {
+		const lines: string[] = [];
+		lines.push(`${headingLevel} ${eventLabel(entry)}`);
+		lines.push('');
+		lines.push(`\`${entry.shortPath}\``);
+		lines.push('');
+		// Escaped like API descriptions: `{channel_id}` or `<hook>` in raw text
+		// is an MDX expression or tag (woocommerce's page failed to build).
+		if (entry.wh.description) {
+			lines.push(escapeMdxText(entry.wh.description), '');
+		}
+		lines.push(formatSchemaShape(entry.wh.payload, 'Payload'));
+		if (entry.wh.responseType) {
+			const rt = entry.wh.responseType;
+			if (isObjectLikeType(rt)) {
+				lines.push('<AccordionGroup>');
+				lines.push(renderTypeAccordionItem('Response data', rt));
+				lines.push('</AccordionGroup>');
+				lines.push('');
+			} else {
+				lines.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+			}
+		}
+		lines.push('**`webhookHooks` example**');
+		lines.push('');
+		lines.push('```ts');
+		lines.push(entry.wh.usageExample);
+		lines.push('```');
+		lines.push('');
+		lines.push('---');
+		lines.push('');
+		return lines.join('\n');
+	};
 
 	type WebhookTreeNode = {
 		children: Map<string, WebhookTreeNode>;
@@ -1654,63 +2025,35 @@ function buildWebhooksMdx(
 		node.shortPath = entry.shortPath;
 	}
 
-	const overviewLines: string[] = [];
-	const renderTree = (node: WebhookTreeNode, depth: number): void => {
-		const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
-		for (const key of keys) {
-			const child = node.children.get(key)!;
-			const indent = '  '.repeat(depth);
-			if (child.shortPath) {
-				overviewLines.push(`${indent}- \`${key}\` (\`${child.shortPath}\`)`);
-			} else {
-				overviewLines.push(`${indent}- \`${key}\``);
-			}
-			renderTree(child, depth + 1);
-		}
-	};
-	renderTree(treeRoot, 0);
-
-	const blocks: string[] = [];
-	for (const group of [...byGroup.keys()].sort((a, b) => a.localeCompare(b))) {
-		const groupEntries = byGroup.get(group)!;
-		blocks.push(`## ${resourceTitle(group)}`);
-		blocks.push('');
-		for (const entry of groupEntries) {
-			const endpointLabel =
-				entry.segments.length > 1
-					? entry.segments.slice(1).map(resourceTitle).join(' · ')
-					: resourceTitle(entry.shortPath);
-			blocks.push(`### ${endpointLabel}`);
-			blocks.push('');
-			blocks.push(`\`${entry.shortPath}\``);
-			blocks.push('');
-			if (entry.wh.description) blocks.push(entry.wh.description, '');
-			blocks.push(formatSchemaShape(entry.wh.payload, 'Payload'));
-			if (entry.wh.responseType) {
-				const rt = entry.wh.responseType;
-				if (isObjectLikeType(rt)) {
-					blocks.push('<AccordionGroup>');
-					blocks.push(renderTypeAccordionItem('Response data', rt));
-					blocks.push('</AccordionGroup>');
-					blocks.push('');
+	/** The event tree; with `hrefOf`, each event links to its reference. */
+	const webhookMap = (hrefOf?: (shortPath: string) => string): string => {
+		const lines: string[] = [];
+		const renderTree = (node: WebhookTreeNode, depth: number): void => {
+			const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
+			for (const key of keys) {
+				const child = node.children.get(key)!;
+				const indent = '  '.repeat(depth);
+				if (child.shortPath) {
+					const name = hrefOf
+						? `[\`${key}\`](${hrefOf(child.shortPath)})`
+						: `\`${key}\``;
+					lines.push(`${indent}- ${name} (\`${child.shortPath}\`)`);
 				} else {
-					blocks.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+					lines.push(`${indent}- \`${key}\``);
 				}
+				renderTree(child, depth + 1);
 			}
-			blocks.push('**`webhookHooks` example**');
-			blocks.push('');
-			blocks.push('```ts');
-			blocks.push(entry.wh.usageExample);
-			blocks.push('```');
-			blocks.push('');
-			blocks.push('---');
-			blocks.push('');
-		}
-	}
+		};
+		renderTree(treeRoot, 0);
+		return lines.join('\n');
+	};
 
-	const whDescription = `${title} incoming webhooks: event paths, payloads, and response data.`;
-	return `---
-title: Webhooks
+	const whDescription = fitDescription(
+		`${title} incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data.`,
+		`${title} incoming webhooks: event paths, payloads, and response data.`,
+	);
+	const page = (map: string, events: string) => `---
+${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
 description: ${yamlDoubleQuotedScalar(whDescription)}
 ---
 
@@ -1722,7 +2065,7 @@ The ${title} plugin handles incoming webhooks. Point your provider’s subscript
 
 ## Webhook map
 
-${overviewLines.join('\n')}
+${map}
 
 ## HTTP handler setup
 
@@ -1732,16 +2075,150 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 \`\`\`
 
 ## Events
 
-${blocks.join('\n')}
+${events}
 `;
+
+	const blocks: string[] = [];
+	for (const group of groupNames) {
+		blocks.push(`## ${resourceTitle(group)}`);
+		blocks.push('');
+		for (const entry of byGroup.get(group)!) {
+			blocks.push(renderEvent(entry, '###'));
+		}
+	}
+	const onePage = page(webhookMap(), blocks.join('\n'));
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page (the same payload types repeat for every event): the
+	// map and handler setup stay here, and each group of events gets a page,
+	// with its events under `##`.
+	const pageLimits: ApiPageLimits = {
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
+	};
+	const entryByKey = new Map<string, WebhookEntry>();
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((entry) => {
+				entryByKey.set(`${g}\u0000${entry.shortPath}`, entry);
+				return {
+					group: g,
+					method: entry.shortPath,
+					text: renderEvent(entry, '##'),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/webhooks`;
+
+	const hrefByPath = new Map<string, string>();
+	const pages = plan.map((p) => {
+		const group = resourceTitle(p.group);
+		const pageEntries = p.sections.map(
+			(s) => entryByKey.get(`${s.group}\u0000${s.method}`)!,
+		);
+		const anchors = pageAnchors(pageEntries.map(eventLabel));
+		pageEntries.forEach((entry, i) => {
+			hrefByPath.set(entry.shortPath, `${base}/${p.slug}#${anchors[i]}`);
+		});
+		const partNote = p.parts > 1 ? `, part ${p.part} of ${p.parts}` : '';
+		const sidebar = p.parts > 1 ? `${group} (${p.part}/${p.parts})` : group;
+		const range =
+			p.parts > 1
+				? `This part has \`${pageEntries[0]!.shortPath}\` to \`${pageEntries.at(-1)!.shortPath}\`. `
+				: '';
+		const count = pageEntries.length;
+		const description = fitDescription(
+			`${title} webhooks for ${group}${partNote}: ${count} event${count === 1 ? '' : 's'} with payload and response types.`,
+			`${title} webhooks: ${group}${partNote}.`,
+		);
+		return {
+			slug: p.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} webhooks reference](${base}), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+${p.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	const groupLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+	const eventCount = entries.length;
+	const index = page(
+		webhookMap((shortPath) => hrefByPath.get(shortPath)!),
+		[
+			`${title} has ${eventCount.toLocaleString('en-US')} webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.`,
+			'',
+			'| Group | Events | Reference |',
+			'|-------|-------:|-----------|',
+			...groupNames.map(
+				(g) =>
+					`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${byGroup.get(g)!.length} | ${groupLinks(g)} |`,
+			),
+		].join('\n'),
+	);
+	return { index, pages };
+}
+
+/**
+ * Writes `<dir>/<slug>.mdx` for a split API or webhooks reference and removes
+ * pages a previous run left there (a resource renamed or merged back, or the
+ * whole reference fitting on one page again).
+ */
+function writeSubpages(
+	dir: string,
+	pages: { slug: string; mdx: string }[],
+): void {
+	const keep = new Set(pages.map((p) => `${p.slug}.mdx`));
+	if (existsSync(dir)) {
+		for (const f of readdirSync(dir)) {
+			if (f.endsWith('.mdx') && !keep.has(f)) unlinkSync(join(dir, f));
+		}
+		if (pages.length === 0 && readdirSync(dir).length === 0) {
+			rmdirSync(dir);
+		}
+	}
+	if (pages.length === 0) return;
+	mkdirSync(dir, { recursive: true });
+	for (const p of pages) {
+		writeFileSync(join(dir, `${p.slug}.mdx`), p.mdx, 'utf8');
+	}
 }
 
 function pluginMdxExists(pluginDir: string, basename: string): boolean {
@@ -1787,8 +2264,6 @@ function orderedPluginPageBasenames(pluginDir: string): string[] {
 	return out;
 }
 
-type DocsNavEntry = string | { group: string; pages: string[] };
-
 /** Sort key for plugin subgroups under navigation → Plugins → Plugins (display name). */
 function pluginNavGroupSortKey(entry: DocsNavEntry): string {
 	if (typeof entry === 'string') {
@@ -1804,25 +2279,24 @@ function pluginNavGroupSortKey(entry: DocsNavEntry): string {
 
 function pluginNavEntryMatches(entry: unknown, pluginId: string): boolean {
 	const prefix = `plugins/${pluginId}/`;
-	if (typeof entry === 'string') {
-		return entry.startsWith(prefix);
-	}
-	if (entry && typeof entry === 'object' && 'pages' in entry) {
-		const pages = (entry as { pages: string[] }).pages;
-		return Array.isArray(pages) && pages.some((p) => p.startsWith(prefix));
-	}
-	return false;
+	return navEntryPages(entry as DocsNavEntry).some((p) => p.startsWith(prefix));
 }
 
 /**
  * Lists `plugins/<pluginId>/*.mdx` and updates `docs/docs.json` so the Mintlify sidebar
  * includes every page in Overview → Get credentials (if present) → API → Database → Webhooks → …
- * order, nested under the plugin display name. Re-sorts plugin groups alphabetically by display name.
+ * order, nested under the plugin display name. A new plugin goes in at its alphabetical place by
+ * display name; other plugins' entries are left where they are.
+ *
+ * The pages of a split API or webhooks reference (`subpages`, the `api/<slug>` and
+ * `webhooks/<slug>` pages in order) go in a hidden tab of their own
+ * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
 function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
+	subpages: ReferenceSubpages = { api: [], webhooks: [] },
 ): void {
 	const pluginDir = join(repoRoot, 'docs/plugins', pluginId);
 	if (!existsSync(pluginDir)) {
@@ -1845,17 +2319,10 @@ function syncPluginDocsJson(
 	}
 
 	const raw = readFileSync(docsJsonPath, 'utf8');
-	const doc = JSON.parse(raw) as {
-		navigation: {
-			tabs: {
-				tab: string;
-				groups: { group: string; pages: DocsNavEntry[] }[];
-			}[];
-		};
-	};
+	const doc = JSON.parse(raw) as DocsJson;
 
 	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
-	const pluginsGroup = pluginsTab?.groups.find((g) => g.group === 'Plugins');
+	const pluginsGroup = pluginsTab?.groups?.find((g) => g.group === 'Plugins');
 	if (!pluginsGroup?.pages) {
 		console.warn(
 			'Could not find navigation.tabs → Plugins → group "Plugins"; skipping docs.json.',
@@ -1864,31 +2331,38 @@ function syncPluginDocsJson(
 	}
 
 	const { pages } = pluginsGroup;
-	const originalPluginPagesJson = JSON.stringify(pages);
+	const originalNavJson = JSON.stringify(doc.navigation);
 	const newEntry: DocsNavEntry =
 		pagePaths.length === 1
 			? pagePaths[0]!
 			: { group: displayGroupTitle, pages: pagePaths };
 
+	// Touch only this plugin's entry. Re-sorting the whole list moved other
+	// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
+	// plugin showed hundreds of unrelated docs.json lines.
 	const idx = pages.findIndex((e) => pluginNavEntryMatches(e, pluginId));
 	if (idx !== -1) {
 		pages[idx] = newEntry;
 	} else {
-		pages.push(newEntry);
+		pages.splice(
+			navInsertIndex(
+				pages.map(pluginNavGroupSortKey),
+				pluginNavGroupSortKey(newEntry),
+			),
+			0,
+			newEntry,
+		);
 	}
 
-	pages.sort((a, b) =>
-		pluginNavGroupSortKey(a).localeCompare(
-			pluginNavGroupSortKey(b),
-			undefined,
-			{
-				sensitivity: 'base',
-				numeric: true,
-			},
-		),
+	syncPluginReferenceTab(
+		doc,
+		pluginId,
+		displayGroupTitle,
+		subpages,
+		navInsertIndex,
 	);
 
-	if (JSON.stringify(pages) === originalPluginPagesJson) {
+	if (JSON.stringify(doc.navigation) === originalNavJson) {
 		return;
 	}
 
@@ -1987,6 +2461,9 @@ async function generatePluginDocsForEntry(
 		docData,
 		pluginId,
 		authTypes,
+		plugin.endpointSchemas as
+			| Record<string, { input?: unknown } | undefined>
+			| undefined,
 	);
 	if (configErrors.length > 0) {
 		return {
@@ -2021,16 +2498,24 @@ async function generatePluginDocsForEntry(
 				defaultAuthType,
 				docsConfig,
 				hasGetCredentials: pluginMdxExists(outDir, 'get-credentials'),
+				deprecationWarning: deprecationWarningMdx(
+					docsConfig,
+					replacementInfo(packageDir, docsConfig.replacedBy),
+				),
 			}),
 			'utf8',
 		);
 	}
 
-	writeFileSync(
-		join(outDir, 'api.mdx'),
-		buildApiMdx(pluginId, title, docData, docsConfig.apiExamples),
-		'utf8',
+	const apiDocs = buildApiMdx(
+		pluginId,
+		title,
+		docData,
+		docsConfig.apiExamples,
+		docsConfig.apiNotes,
 	);
+	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
+	writeSubpages(join(outDir, 'api'), apiDocs.pages);
 	writeFileSync(
 		join(outDir, 'database.mdx'),
 		buildDbMdx(pluginId, title, docData),
@@ -2038,22 +2523,32 @@ async function generatePluginDocsForEntry(
 	);
 
 	const webhooksMdxPath = join(outDir, 'webhooks.mdx');
-	if (docData.webhooks.length > 0) {
-		writeFileSync(
-			webhooksMdxPath,
-			buildWebhooksMdx(pluginId, title, docData),
-			'utf8',
-		);
+	const webhookDocs =
+		docData.webhooks.length > 0
+			? buildWebhooksMdx(pluginId, title, docData)
+			: undefined;
+	if (webhookDocs) {
+		writeFileSync(webhooksMdxPath, webhookDocs.index, 'utf8');
 	} else if (existsSync(webhooksMdxPath)) {
 		unlinkSync(webhooksMdxPath);
 	}
+	writeSubpages(join(outDir, 'webhooks'), webhookDocs?.pages ?? []);
 
-	syncPluginDocsJson(root, pluginId, title);
+	syncPluginDocsJson(root, pluginId, title, {
+		api: apiDocs.pages.map((p) => p.slug),
+		webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
+	});
 
 	const logBits = [
 		`${outDir}`,
 		`${docData.api.length} API · ${docData.db.length} DB · ${docData.webhooks.length} webhooks`,
 	];
+	if (apiDocs.pages.length > 0) {
+		logBits.push(`API split into ${apiDocs.pages.length} pages`);
+	}
+	if (webhookDocs && webhookDocs.pages.length > 0) {
+		logBits.push(`webhooks split into ${webhookDocs.pages.length} pages`);
+	}
 	if (skipMain) logBits.push('overview.mdx not written (--skip-main)');
 	console.log(logBits.join(' — '));
 

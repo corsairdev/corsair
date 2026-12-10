@@ -1,0 +1,62 @@
+displayName: FraudLabs Pro
+description: Fraud detection and SMS verification with FraudLabs Pro - screen orders and users for fraud, retrieve screening results, submit order, payment, and user feedback, and run SMS OTP verification.
+domain: fraudlabspro.com
+recommendedAuth: api_key
+overviewNote: |
+  Create an API license key in the FraudLabs Pro Merchant Area under Account, Licenses. The free Micro plan includes 500 monthly order checks with no credit card required.
+
+  - **Plan tiers.** The Micro plan includes order screening and supports sandbox SMS verification. FraudLabs Pro documents `orders.getResult` as paid (a free Micro key could read results in our December 2026 test) and `users.*` as Medium or higher. The plugin handles error code `10061` as an unsupported plan.
+  - **Order items.** Pass `items` on `orders.screen` as an array of item objects (`sku`, `quantity`, `price`, plus optional `type`, `name`, `purchase_type`). The plugin serializes the array to the JSON string format that FraudLabs Pro v2 requires. Free Micro plans support up to 3 items per order.
+  - **SMS verification.** `verification.send` sends a real SMS message, deducts SMS credits, and cannot be undone. Include the `<otp>` placeholder in `mesg` (up to 140 characters, no URLs). Use phone number `+11` with OTP `123456` to test in sandbox mode without spending credits.
+  - **Retries and replay safety.** HTTP 429 responses retry up to three times, honoring `Retry-After` when present and falling back to exponential backoff. HTTP 5xx, timeout, and network errors replay only on read endpoints (`orders.getResult`, `users.getResult`, `verification.getResult`) and never replay POST writes or SMS sends.
+  - **Inbound webhooks.** FraudLabs Pro posts order status changes without a signature. For a self-hosted receiver, configure a random secret with `webhookSecret` or `keys.set_webhook_signature` and add it to the merchant callback URL as `fraudlabspro_token`. Keep the URL private and redact the query string from access logs. Parse the provider's form-encoded POST body before passing it and the URL query to `processWebhook`. For multiple tenants, store distinct callback secrets and include `tenantId` in each callback URL.
+examples:
+  read:
+    path: orders.getResult
+    title: Retrieve an order screening result
+    args:
+      id: 20261203-BCBQD4
+  write:
+    path: orders.screen
+    title: Screen an order for payment fraud
+    args:
+      ip: 192.0.2.10
+      user_order_id: ORD-1001
+      amount: 79.89
+      quantity: 1
+      currency: USD
+      email: buyer@example.com
+exampleWebhook:
+  path: orders.statusChanged
+  note: Fires when FraudLabs Pro changes an order decision to approve or reject.
+  after: |
+    console.log('Order decision:', result.data?.fraudlabspro_status);
+apiExamples:
+  orders.screen:
+    call: "{ ip: '192.0.2.10', first_name: 'Hector', last_name: 'Henderson', email: 'buyer@example.com', user_order_id: 'ORD-1001', amount: 79.89, quantity: 1, currency: 'USD', payment_mode: 'creditcard', ship_method: 'standard_delivery', items: [{ sku: 'SKU-1001', quantity: 1, price: 79.89, type: 'physical', name: 'Wireless Headphones' }] }"
+  orders.getResult:
+    call: "{ id: '20261203-BCBQD4' }"
+  orders.feedback:
+    call: "{ id: '20261203-BCBQD4', action: 'APPROVE', note: 'Verified returning customer' }"
+  payments.feedback:
+    call: "{ email: 'buyer@example.com', status: 'declined', message: 'Call Issuer. Pick Up Card.', fraudlabspro_id: '20261203-BCBQD4' }"
+  users.screen:
+    call: "{ email: 'buyer@example.com', ip: '192.0.2.10', first_name: 'Hector', last_name: 'Henderson', phone: '+12025550123' }"
+  users.getResult:
+    call: "{ id: '20261203-DEF3CR' }"
+  users.feedback:
+    call: "{ id: '20261203-DEF3CR', action: 'APPROVE', reason: 'Verified account owner' }"
+  verification.send:
+    call: "{ tel: '+11', mesg: 'Your verification code is <otp>.', country_code: 'US', otp_timeout: 3600 }"
+  verification.getResult:
+    call: "{ tran_id: 'AAAAAAAAAA0000000000', otp: '123456' }"
+apiNotes:
+  orders.screen: 'Pass items as a structured array; the plugin serializes it to the JSON string FraudLabs Pro v2 expects. Valid payment_mode values are creditcard, paypal, cod, bankdeposit, giftcard, crypto, wired, and others. Valid ship_method values are standard_delivery and local_pickup.'
+  orders.getResult: 'FraudLabs Pro lists this as paid, but a free Micro key read results in our December 2026 test. Accepts either a FraudLabs Pro transaction ID or the merchant user_order_id submitted during screening.'
+  orders.feedback: 'Valid actions are APPROVE, REJECT and REJECT_BLACKLIST; the API refuses IGNORE with error code 10014. Approving an already approved transaction returns error code 10012.'
+  payments.feedback: 'Reports payment status and the payment gateway message. If the provider returns error code 10061, check plan access.'
+  users.screen: 'Available on the Medium plan and above. Unsupported plans return HTTP 401 with error code 10061.'
+  users.getResult: 'Available on the Medium plan and above.'
+  users.feedback: 'Available on the Medium plan and above. Valid actions are APPROVE, REJECT, and REJECT_BLACKLIST.'
+  verification.send: 'Sends a real SMS and consumes SMS credits. Use +11 for sandbox testing without spending credits. mesg must include <otp>, stay within 140 characters, and omit URLs.'
+  verification.getResult: 'Returns result Y when the OTP matches an active transaction and N otherwise. In sandbox mode, OTP 123456 validates against the sandbox transaction ID.'

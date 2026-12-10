@@ -1,0 +1,3735 @@
+{
+  "id": "ragie",
+  "displayName": "Ragie",
+  "description": "Ragie is retrieval-augmented generation as a service. This plugin ingests documents from files, raw text or URLs, searches them with metadata filters and reranking, generates grounded deep-search answers, reads chunks, elements and source files, runs entity extraction, manages partitions, data connections, OAuth authenticators and webhook endpoints, and receives signed webhook events.",
+  "npmPackageName": "@corsair-dev/ragie",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 54,
+    "webhooks": 8,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "ragie.api.authenticators.create",
+      "shortPath": "authenticators.create",
+      "description": "Register your own OAuth app (client id and secret) for a provider's connections",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string",
+            "description": "OAuth provider: google, atlassian, dropbox, hubspot, microsoft, notion, salesforce or slack"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "client_secret",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.authenticators.createConnection",
+      "shortPath": "authenticators.createConnection",
+      "description": "Create a connection through your own OAuth app; it starts syncing and processing pages, which is billed",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authenticator_id",
+            "optional": false,
+            "type": "string",
+            "description": "The authenticator id"
+          },
+          {
+            "key": "connection",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "The provider connection: provider, data and the user's OAuth credentials"
+          },
+          {
+            "key": "partition_strategy",
+            "optional": false,
+            "type": "hi_res | fast | agentic_ocr | { static?: hi_res | fast | agentic_ocr | null, audio?: boolean | null, video?: audio_only | video_only | audio_video | null }",
+            "description": "hi_res, fast or agentic_ocr (sent as { static: ... }), or a per-media-type mode object"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "ragie.api.authenticators.delete",
+      "shortPath": "authenticators.delete",
+      "description": "Delete an OAuth app registration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authenticator_id",
+            "optional": false,
+            "type": "string",
+            "description": "The authenticator id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.authenticators.list",
+      "shortPath": "authenticators.list",
+      "description": "List your own OAuth apps registered for connections, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authenticators",
+            "optional": false,
+            "type": "{ id: string, name: string, provider: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.create",
+      "shortPath": "connections.create",
+      "description": "Create a non-OAuth connector such as S3, GCS, Freshdesk, Zendesk, Intercom or a web crawler, with its settings and credentials",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection",
+            "optional": false,
+            "type": "{ provider: string, data: Record<string, any>, credentials?: Record<string, any> }"
+          },
+          {
+            "key": "partition_strategy",
+            "optional": false,
+            "type": "{ static?: hi_res | fast | agentic_ocr | null, audio?: boolean | null, video?: audio_only | video_only | audio_video | null }",
+            "description": "How files are processed, per media type (PublicCreateConnection requires it), e.g. { static: \"hi_res\" }."
+          },
+          {
+            "key": "page_limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Monthly page cap for this connection."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | string[] | Record<string, any> | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "disabled_by_system_reason",
+            "optional": false,
+            "type": "connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null"
+          },
+          {
+            "key": "last_synced_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "disabled_by_system",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.createOAuthRedirectUrl",
+      "shortPath": "connections.createOAuthRedirectUrl",
+      "description": "Start an OAuth connector flow (Google Drive, Notion and the like) and get the short-lived redirect URL to send the user to",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_uri",
+            "optional": false,
+            "type": "string",
+            "description": "Where Ragie sends the user back."
+          },
+          {
+            "key": "source_type",
+            "optional": false,
+            "type": "string",
+            "description": "An OAuth connector, such as google_drive or notion."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_limit",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The short-lived URL to open the OAuth flow at."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.delete",
+      "shortPath": "connections.delete",
+      "description": "Delete a connection. With keep_files false its documents are deleted too and cannot be recovered; with true the documents survive unlinked",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keep_files",
+            "optional": false,
+            "type": "boolean",
+            "description": "Keep the ingested documents when the connection is removed. With false every document from this connection is deleted and cannot be recovered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "ragie.api.connections.get",
+      "shortPath": "connections.get",
+      "description": "Read one connection, including its sync state and limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string",
+            "description": "The connection's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | string[] | Record<string, any> | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "disabled_by_system_reason",
+            "optional": false,
+            "type": "connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null"
+          },
+          {
+            "key": "last_synced_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "disabled_by_system",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.getStats",
+      "shortPath": "connections.getStats",
+      "description": "Read a connection's document and page counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string",
+            "description": "The connection id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.list",
+      "shortPath": "connections.list",
+      "description": "List managed data connectors, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The next page cursor from a previous response."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size; Ragie documents 100 as the maximum."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connections",
+            "optional": false,
+            "type": "{ id: string, created_at: string, updated_at: string, metadata: Record<string, string | number | boolean | string[]>, type: string, name: string, source?: string | string[] | Record<string, any> | null, enabled: boolean, disabled_by_system_reason: connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null, last_synced_at?: string | null, syncing?: boolean | null, partition?: string | null, page_limit: number | null, sync_filter: Record<string, any>, disabled_by_system: boolean }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.listSourceTypes",
+      "shortPath": "connections.listSourceTypes",
+      "description": "List the connector types Ragie supports, with the metadata each needs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectors",
+            "optional": false,
+            "type": "{ source_type: string, display_name?: string | null, icon_url?: string | null, docs_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.setEnabled",
+      "shortPath": "connections.setEnabled",
+      "description": "Enable or disable a connection syncing",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the connection syncs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | string[] | Record<string, any> | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "disabled_by_system_reason",
+            "optional": false,
+            "type": "connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null"
+          },
+          {
+            "key": "last_synced_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "disabled_by_system",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.setLimits",
+      "shortPath": "connections.setLimits",
+      "description": "Set the monthly page limit on a connection; null removes the limit",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null",
+            "description": "Monthly pages the connection may sync. Sending null removes the limit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | string[] | Record<string, any> | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "disabled_by_system_reason",
+            "optional": false,
+            "type": "connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null"
+          },
+          {
+            "key": "last_synced_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "disabled_by_system",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.connections.sync",
+      "shortPath": "connections.sync",
+      "description": "Schedule a connector to sync as soon as possible; the sync itself runs in the background",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string",
+            "description": "The connection's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "ragie.api.connections.update",
+      "shortPath": "connections.update",
+      "description": "Update a connection metadata, mode, partition strategy or page limit",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string",
+            "description": "Sync mode; the reachable sources document no value list, so it is sent unchanged."
+          },
+          {
+            "key": "partition_strategy",
+            "optional": false,
+            "type": "hi_res | fast | agentic_ocr | { static?: hi_res | fast | agentic_ocr | null, audio?: boolean | null, video?: audio_only | video_only | audio_video | null }",
+            "description": "hi_res, fast, agentic_ocr, or a per-media-type object (ConnectionBase requires it)."
+          },
+          {
+            "key": "page_limit",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | string[] | Record<string, any> | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "disabled_by_system_reason",
+            "optional": false,
+            "type": "connection_over_total_page_limit | authentication_failed | tenant_account_disabled | null"
+          },
+          {
+            "key": "last_synced_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "sync_filter",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "disabled_by_system",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Upload a file for ingestion. Processing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}; or a Blob or File from TypeScript."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | hi_res",
+            "description": "How PDFs are processed. Defaults to fast."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "partition",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunk_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.createFromUrl",
+      "shortPath": "documents.createFromUrl",
+      "description": "Fetch a URL and ingest its content. Processing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL to fetch and ingest."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | hi_res",
+            "description": "How PDFs are processed. Defaults to fast."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "partition",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunk_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.createRaw",
+      "shortPath": "documents.createRaw",
+      "description": "Ingest raw text. Processing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string",
+            "description": "The raw text to ingest."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | hi_res",
+            "description": "How PDFs are processed. Defaults to fast."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "partition",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunk_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Delete a document and its chunks. There is no restore call",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document's `id`."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "ragie.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Read one document, including its processing status: pending, partitioning, partitioned, refined, chunked, indexed, summary_indexed, keyword_indexed, ready or failed",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document's `id`."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | partitioning | partitioned | refined | chunked | indexed | summary_indexed | keyword_indexed | ready | failed"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "partition",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunk_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.getChunk",
+      "shortPath": "documents.getChunk",
+      "description": "Read one chunk of a document: its text, metadata and links",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document id"
+          },
+          {
+            "key": "chunk_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chunk id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "modality_data",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.getChunkContent",
+      "shortPath": "documents.getChunkContent",
+      "description": "Download one chunk as text, audio, video or image (media_type), returned as a file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document id"
+          },
+          {
+            "key": "chunk_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chunk id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "text/plain | audio/mpeg | video/mp4 | image/webp | image/heic | image/bmp | image/png | image/jpeg | image/tiff",
+            "description": "The format to return; defaults to the chunk text"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "string",
+            "description": "HTTP Range for audio and video, e.g. bytes=0-1023"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "ragie.api.documents.getChunks",
+      "shortPath": "documents.getChunks",
+      "description": "List the chunks a document was split into, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          },
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The next page cursor from a previous response."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size; Ragie documents 100 as the maximum."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chunks",
+            "optional": false,
+            "type": "{ id: string, index?: number | null, text: string, metadata?: Record<string, any> | null, links?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.getContent",
+      "shortPath": "documents.getContent",
+      "description": "Read a document processed content as JSON. Audio and video media-type streaming is not wrapped",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document's `id`."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[]>"
+          },
+          {
+            "key": "partition",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chunk_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.getSource",
+      "shortPath": "documents.getSource",
+      "description": "Download the original file a document was made from",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "ragie.api.documents.getSummary",
+      "shortPath": "documents.getSummary",
+      "description": "Read the LLM summary of a document; unavailable for spreadsheets, JSON and documents over a million tokens",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document's `id`."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List documents with their processing status, paged by cursor; filter by a JSON metadata filter or partition",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "A metadata filter as a JSON string, such as '{\"department\":\"sales\"}'."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The next page cursor from a previous response."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size; Ragie documents 100 as the maximum."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, name: string, external_id?: string | null, metadata: Record<string, string | number | boolean | string[]>, partition: string, chunk_count?: number | null, page_count?: number | null, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.listElements",
+      "shortPath": "documents.listElements",
+      "description": "List the structural elements Ragie parsed from a document (titles, text, tables, images), paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these element types (text, table, image, title...)"
+          },
+          {
+            "key": "index_start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "index_end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_elements",
+            "optional": false,
+            "type": "{ id: string, document_id?: string, type?: string, index?: number }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.listEntities",
+      "shortPath": "documents.listEntities",
+      "description": "List the entities instructions extracted from one document, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "The document id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ id: string, created_at?: string, updated_at?: string, instruction_id: string, document_id: string, chunk_id?: string | null, data: Record<string, any> }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.patchMetadata",
+      "shortPath": "documents.patchMetadata",
+      "description": "Merge metadata onto a document; a null value deletes that key",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition the document is in; omit for the default partition"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | string[] | null>",
+            "description": "Metadata to merge; a null value deletes that key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metadata: Record<string, string | number | boolean | string[]> } | { status: string }"
+      }
+    },
+    {
+      "path": "ragie.api.documents.updateFile",
+      "shortPath": "documents.updateFile",
+      "description": "Replace a document with a new file. Reprocessing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}; or a Blob or File from TypeScript."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.updateFromUrl",
+      "shortPath": "documents.updateFromUrl",
+      "description": "Replace a document with content fetched from a URL. Reprocessing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL to fetch as the replacement content."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.documents.updateRaw",
+      "shortPath": "documents.updateRaw",
+      "description": "Replace a document with new raw text. Reprocessing runs in the background: poll documents.get until status is ready or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "documents.get",
+          "idArg": "document_id",
+          "statusPath": "status",
+          "done": ["ready"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string",
+            "description": "The replacement raw text."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.elements.get",
+      "shortPath": "elements.get",
+      "description": "Read one parsed document element",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "element_id",
+            "optional": false,
+            "type": "string",
+            "description": "The element id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "document_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "index",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.create",
+      "shortPath": "instructions.create",
+      "description": "Create an entity extraction instruction; it runs on matching documents and their extraction is billed",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Unique instruction name"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "What to extract"
+          },
+          {
+            "key": "entity_schema",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "JSON schema of each extracted entity"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "document | chunk",
+            "description": "Run once per document, or once per chunk"
+          },
+          {
+            "key": "context_template",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Metadata filter for which documents it runs on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "context_template",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_schema",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.delete",
+      "shortPath": "instructions.delete",
+      "description": "Delete an instruction and the entities it extracted",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruction_id",
+            "optional": false,
+            "type": "string",
+            "description": "The instruction id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.list",
+      "shortPath": "instructions.list",
+      "description": "List entity extraction instructions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instructions",
+            "optional": false,
+            "type": "{ id: string, created_at?: string, updated_at?: string, name: string, active?: boolean, scope?: string, prompt?: string, context_template?: string | null, entity_schema?: Record<string, any>, filter?: Record<string, any> | null, partition?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.listEntities",
+      "shortPath": "instructions.listEntities",
+      "description": "List the entities one instruction extracted, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruction_id",
+            "optional": false,
+            "type": "string",
+            "description": "The instruction id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ id: string, created_at?: string, updated_at?: string, instruction_id: string, document_id: string, chunk_id?: string | null, data: Record<string, any> }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.listExtractionLogs",
+      "shortPath": "instructions.listExtractionLogs",
+      "description": "List extraction attempts for an instruction with status and reasons, filterable by document, status and date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruction_id",
+            "optional": false,
+            "type": "string",
+            "description": "The instruction id"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string",
+            "description": "The partition to read from; omit for the default partition"
+          },
+          {
+            "key": "document_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "extracted | not_found | error"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 datetime"
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 datetime"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ id: string, instruction_id?: string, document_id?: string, scope?: string, chunk_index?: number | null, status: string, reason_code?: string | null, reason?: string | null, errors?: string[], page_count?: number }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.instructions.update",
+      "shortPath": "instructions.update",
+      "description": "Change an instruction's prompt, schema, filter or active flag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instruction_id",
+            "optional": false,
+            "type": "string",
+            "description": "The instruction id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "entity_schema",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "document | chunk",
+            "description": "Run once per document, or once per chunk"
+          },
+          {
+            "key": "context_template",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Metadata filter for which documents it runs on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "context_template",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_schema",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.create",
+      "shortPath": "partitions.create",
+      "description": "Create a partition with optional page and media limits and a metadata schema",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Partition name: lowercase letters, numbers, _ and -"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "JSON schema for document metadata in this partition"
+          },
+          {
+            "key": "pages_hosted_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_hosted_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "audio_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "audio_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_streamed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_streamed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_hosted_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_hosted_limit_max",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit_exceeded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "context_aware",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ pages_hosted_limit_monthly?: number | null, pages_processed_limit_monthly?: number | null, pages_hosted_limit_max?: number | null, pages_processed_limit_max?: number | null, audio_processed_limit_monthly?: number | null, audio_processed_limit_max?: number | null, video_processed_limit_monthly?: number | null, video_processed_limit_max?: number | null, media_streamed_limit_monthly?: number | null, media_streamed_limit_max?: number | null, media_hosted_limit_monthly?: number | null, media_hosted_limit_max?: number | null }"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.delete",
+      "shortPath": "partitions.delete",
+      "description": "Delete a partition and every document in it",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partition_id",
+            "optional": false,
+            "type": "string",
+            "description": "Partition name: lowercase letters, numbers, _ and -"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean",
+            "description": "Delete in the background and answer at once"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.get",
+      "shortPath": "partitions.get",
+      "description": "Read a partition with its limits and usage stats",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partition_id",
+            "optional": false,
+            "type": "string",
+            "description": "Partition name: lowercase letters, numbers, _ and -"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit_exceeded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "context_aware",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ pages_hosted_limit_monthly?: number | null, pages_processed_limit_monthly?: number | null, pages_hosted_limit_max?: number | null, pages_processed_limit_max?: number | null, audio_processed_limit_monthly?: number | null, audio_processed_limit_max?: number | null, video_processed_limit_monthly?: number | null, video_processed_limit_max?: number | null, media_streamed_limit_monthly?: number | null, media_streamed_limit_max?: number | null, media_hosted_limit_monthly?: number | null, media_hosted_limit_max?: number | null }"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.list",
+      "shortPath": "partitions.list",
+      "description": "List partitions with their limits, paged by cursor",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partitions",
+            "optional": false,
+            "type": "{ name: string, is_default?: boolean, limit_exceeded_at?: string | null, description?: string | null, context_aware?: boolean, metadata_schema?: Record<string, any> | null, limits?: { pages_hosted_limit_monthly?: number | null, pages_processed_limit_monthly?: number | null, pages_hosted_limit_max?: number | null, pages_processed_limit_max?: number | null, audio_processed_limit_monthly?: number | null, audio_processed_limit_max?: number | null, video_processed_limit_monthly?: number | null, video_processed_limit_max?: number | null, media_streamed_limit_monthly?: number | null, media_streamed_limit_max?: number | null, media_hosted_limit_monthly?: number | null, media_hosted_limit_max?: number | null }, stats?: Record<string, any> }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.setLimits",
+      "shortPath": "partitions.setLimits",
+      "description": "Set a partition's monthly and maximum page and media limits",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partition_id",
+            "optional": false,
+            "type": "string",
+            "description": "Partition name: lowercase letters, numbers, _ and -"
+          },
+          {
+            "key": "pages_hosted_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_hosted_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "audio_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "audio_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_processed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_processed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_streamed_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_streamed_limit_max",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_hosted_limit_monthly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "media_hosted_limit_max",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit_exceeded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "context_aware",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ pages_hosted_limit_monthly?: number | null, pages_processed_limit_monthly?: number | null, pages_hosted_limit_max?: number | null, pages_processed_limit_max?: number | null, audio_processed_limit_monthly?: number | null, audio_processed_limit_max?: number | null, video_processed_limit_monthly?: number | null, video_processed_limit_max?: number | null, media_streamed_limit_monthly?: number | null, media_streamed_limit_max?: number | null, media_hosted_limit_monthly?: number | null, media_hosted_limit_max?: number | null }"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.partitions.update",
+      "shortPath": "partitions.update",
+      "description": "Change a partition's description, context awareness or metadata schema",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "partition_id",
+            "optional": false,
+            "type": "string",
+            "description": "Partition name: lowercase letters, numbers, _ and -"
+          },
+          {
+            "key": "context_aware",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit_exceeded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "context_aware",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "metadata_schema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ pages_hosted_limit_monthly?: number | null, pages_processed_limit_monthly?: number | null, pages_hosted_limit_max?: number | null, pages_processed_limit_max?: number | null, audio_processed_limit_monthly?: number | null, audio_processed_limit_max?: number | null, video_processed_limit_monthly?: number | null, video_processed_limit_max?: number | null, media_streamed_limit_monthly?: number | null, media_streamed_limit_max?: number | null, media_hosted_limit_monthly?: number | null, media_hosted_limit_max?: number | null }"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.responses.create",
+      "shortPath": "responses.create",
+      "description": "Generate a grounded answer with the deep-search model. Bills LLM usage; poll responses.get until status is completed or failed",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "responses.get",
+          "idArg": "response_id",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed", "cancelled"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "What to answer, grounded in retrieved documents."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "in_progress | completed | failed | cancelled"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "any[]"
+          },
+          {
+            "key": "output_parsed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "parallel_tool_calls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previous_response_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "truncation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ input_tokens?: number | null, output_tokens?: number | null, total_tokens?: number | null }"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.responses.get",
+      "shortPath": "responses.get",
+      "description": "Read a generated response, including its status and the final answer",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string",
+            "description": "The response's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "in_progress | completed | failed | cancelled"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "any[]"
+          },
+          {
+            "key": "output_parsed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "parallel_tool_calls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previous_response_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "truncation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ input_tokens?: number | null, output_tokens?: number | null, total_tokens?: number | null }"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.retrievals.retrieve",
+      "shortPath": "retrievals.retrieve",
+      "description": "Search ingested documents and return scored chunks, optionally reranked and filtered by metadata operators",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "The text to search for."
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum chunks to return. Defaults to 8."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "A metadata filter object using $eq, $ne, $gt, $gte, $lt, $lte, $in or $nin."
+          },
+          {
+            "key": "rerank",
+            "optional": true,
+            "type": "boolean",
+            "description": "Rerank chunks for semantic relevancy after retrieval. Slower but sharper."
+          },
+          {
+            "key": "max_chunks_per_document",
+            "optional": true,
+            "type": "number",
+            "description": "Beta. Cap per document to widen the set of documents returned."
+          },
+          {
+            "key": "partition",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recency_bias",
+            "optional": true,
+            "type": "boolean",
+            "description": "Favor more recent documents over older ones."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scored_chunks",
+            "optional": false,
+            "type": "{ text: string, score: number, id: string, index: number, metadata?: Record<string, any> | null, document_id: string, document_name: string, document_metadata: Record<string, string | number | boolean | string[]>, links?: Record<string, any> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.webhookEndpoints.create",
+      "shortPath": "webhookEndpoints.create",
+      "description": "Register a webhook endpoint. The answer carries its signing secret (reads of the endpoint return it too); keep it somewhere safe",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A name for the endpoint (required by Ragie)"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Where Ragie POSTs tenant events."
+          },
+          {
+            "key": "partition_pattern",
+            "optional": true,
+            "type": "string",
+            "description": "Pattern choosing which partitions a delivery is for; leave it out to receive every partition."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partition_pattern",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.webhookEndpoints.delete",
+      "shortPath": "webhookEndpoints.delete",
+      "description": "Delete a webhook endpoint registration; its signing secret stops working",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint_id",
+            "optional": false,
+            "type": "string",
+            "description": "The webhook endpoint's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "ragie.api.webhookEndpoints.get",
+      "shortPath": "webhookEndpoints.get",
+      "description": "Read one webhook endpoint registration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint_id",
+            "optional": false,
+            "type": "string",
+            "description": "The webhook endpoint's `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partition_pattern",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.webhookEndpoints.list",
+      "shortPath": "webhookEndpoints.list",
+      "description": "List the webhook endpoints registered to receive tenant events, paged by cursor. This plugin verifies and handles the deliveries (see webhooks)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The next page cursor from a previous response."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size; Ragie documents 100 as the maximum."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_endpoints",
+            "optional": false,
+            "type": "{ id: string, created_at: string, updated_at: string, name: string, url: string, partition_pattern: string | null, active: boolean, secret: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, total_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ragie.api.webhookEndpoints.update",
+      "shortPath": "webhookEndpoints.update",
+      "description": "Update a webhook endpoint name, URL, partition pattern or active flag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partition_pattern",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partition_pattern",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ragie.webhooks.connections.limitExceeded",
+      "shortPath": "connections.limitExceeded",
+      "description": "A connection reached its page limit and stopped syncing",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "connection_limit_exceeded"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: connection_limit_exceeded, payload: { connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        connections: {\n            limitExceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.connections.syncFinished",
+      "shortPath": "connections.syncFinished",
+      "description": "A connection sync finished",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "connection_sync_finished"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: connection_sync_finished, payload: { connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        connections: {\n            syncFinished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.connections.syncProgress",
+      "shortPath": "connections.syncProgress",
+      "description": "A connection sync reports progress (documents created, updated, deleted)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "connection_sync_progress"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: connection_sync_progress, payload: { connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        connections: {\n            syncProgress: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.connections.syncStarted",
+      "shortPath": "connections.syncStarted",
+      "description": "A connection began syncing",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "connection_sync_started"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: connection_sync_started, payload: { connection_id: string, partition?: string | null, connection_metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        connections: {\n            syncStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.documents.deleted",
+      "shortPath": "documents.deleted",
+      "description": "A document was deleted",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "document_deleted"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ document_id: string, external_id?: string | null, partition?: string | null, status?: string, metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: document_deleted, payload: { document_id: string, external_id?: string | null, partition?: string | null, status?: string, metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        documents: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.documents.statusUpdated",
+      "shortPath": "documents.statusUpdated",
+      "description": "A document moved to a new processing status (pending, partitioned, indexed, ready, failed...)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "document_status_updated"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ document_id: string, external_id?: string | null, partition?: string | null, status?: string, metadata?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: document_status_updated, payload: { document_id: string, external_id?: string | null, partition?: string | null, status?: string, metadata?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        documents: {\n            statusUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.entities.extracted",
+      "shortPath": "entities.extracted",
+      "description": "An instruction extracted an entity from a document",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "entity_extracted"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ entity_id?: string, document_id?: string, instruction_id?: string, data?: Record<string, any> }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: entity_extracted, payload: { entity_id?: string, document_id?: string, instruction_id?: string, data?: Record<string, any> }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        entities: {\n            extracted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ragie.webhooks.partitions.limitExceeded",
+      "shortPath": "partitions.limitExceeded",
+      "description": "A partition reached one of its page or media limits",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "partition_limit_exceeded"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ partition: string }"
+          },
+          {
+            "key": "nonce",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type: partition_limit_exceeded, payload: { partition: string }, nonce: string }",
+      "usageExample": "ragie({\n    webhookHooks: {\n        partitions: {\n            limitExceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "ai"
+}

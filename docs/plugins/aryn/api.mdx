@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Aryn: every `aryn.api.*` operation with input and output types."
+title: "Aryn API reference"
+sidebarTitle: "API"
+description: "API reference for the Aryn plugin in Corsair: every `aryn.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `aryn.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -40,9 +39,11 @@ await corsair.aryn.api.asyncTasks.list({});
 <AccordionGroup>
 <Accordion title="tasks full type">
 
-```ts
-{
-}
+```text
+Record<string, {
+  action: string,
+  task_status: done | abort | cancel | run | queue
+}>
 ```
 </Accordion>
 </AccordionGroup>
@@ -71,26 +72,8 @@ await corsair.aryn.api.docset.create({});
 |------|------|----------|-------------|
 | `name` | `string` | Yes | — |
 | `schema` | `any` | No | — |
-| `properties` | `object` | No | — |
-| `prompts` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="prompts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `properties` | `Record<string, any>` | No | — |
+| `prompts` | `Record<string, string>` | No | — |
 
 
 
@@ -101,19 +84,9 @@ await corsair.aryn.api.docset.create({});
 | `docset_id` | `string` | Yes | — |
 | `name` | `string` | Yes | — |
 | `readonly` | `boolean` | Yes | — |
-| `properties` | `object` | No | — |
-| `schema` | `any` | No | — |
-| `size` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `properties` | `Record<string, any> \| null` | No | — |
+| `schema` | `any \| null` | No | — |
+| `size` | `number \| null` | No | — |
 
 
 
@@ -146,19 +119,9 @@ await corsair.aryn.api.docset.delete({});
 | `docset_id` | `string` | Yes | — |
 | `name` | `string` | Yes | — |
 | `readonly` | `boolean` | Yes | — |
-| `properties` | `object` | No | — |
-| `schema` | `any` | No | — |
-| `size` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `properties` | `Record<string, any> \| null` | No | — |
+| `schema` | `any \| null` | No | — |
+| `size` | `number \| null` | No | — |
 
 
 
@@ -191,19 +154,9 @@ await corsair.aryn.api.docset.get({});
 | `docset_id` | `string` | Yes | — |
 | `name` | `string` | Yes | — |
 | `readonly` | `boolean` | Yes | — |
-| `properties` | `object` | No | — |
-| `schema` | `any` | No | — |
-| `size` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
+| `properties` | `Record<string, any> \| null` | No | — |
+| `schema` | `any \| null` | No | — |
+| `size` | `number \| null` | No | — |
 
 
 
@@ -241,13 +194,13 @@ await corsair.aryn.api.document.get({});
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `elements` | `object[]` | No | — |
-| `properties` | `object` | No | — |
-| `binary_data` | `string` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `binary_data` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
   type?: string,
   bbox?: number[],
@@ -258,14 +211,6 @@ await corsair.aryn.api.document.get({});
   text_representation?: string | null,
   binary_representation?: any
 }[]
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```ts
-{
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -311,7 +256,7 @@ await corsair.aryn.api.document.getBinary({});
 
 `document.partition`
 
-Partition document using Aryn DocParse
+Partition document using Aryn DocParse. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.
 
 **Risk:** `write`
 
@@ -323,23 +268,36 @@ await corsair.aryn.api.document.partition({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `custom` | No | — |
+| `file` | `string \| object \| custom` | No | The document: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…). Downloaded here and uploaded; file_url instead has Aryn fetch the link itself. |
 | `file_url` | `string` | No | — |
 | `options` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="options full type">
 
-```ts
+```text
 {
   threshold?: number | auto,
   text_mode?: string,
   table_mode?: string,
   extract_images?: boolean,
   extract_image_format?: string,
-  selected_pages?: (
-    number | number[]
-  )[],
+  selected_pages?: (number | number[])[],
   strategy?: string,
   max_tokens?: number,
   tokenizer?: string,
@@ -365,14 +323,14 @@ await corsair.aryn.api.document.partition({});
 |------|------|----------|-------------|
 | `status` | `string[]` | Yes | — |
 | `status_code` | `number` | No | — |
-| `error` | `string` | No | — |
-| `elements` | `object[]` | No | — |
-| `markdown` | `string` | No | — |
+| `error` | `string \| null` | No | — |
+| `elements` | `object[] \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
   type?: string,
   bbox?: number[],
@@ -382,7 +340,7 @@ await corsair.aryn.api.document.partition({});
   } | null,
   text_representation?: string | null,
   binary_representation?: any
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -395,7 +353,7 @@ await corsair.aryn.api.document.partition({});
 
 `document.submitAsyncAdd`
 
-Submit document asynchronously to a DocSet
+Submit document asynchronously to a DocSet. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.
 
 **Risk:** `write`
 
@@ -408,23 +366,36 @@ await corsair.aryn.api.document.submitAsyncAdd({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `docset_id` | `string` | Yes | — |
-| `file` | `custom` | No | — |
+| `file` | `string \| object \| custom` | No | The document: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…). Downloaded here and uploaded; file_url instead has Aryn fetch the link itself. |
 | `file_url` | `string` | No | — |
 | `options` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="options full type">
 
-```ts
+```text
 {
   threshold?: number | auto,
   text_mode?: string,
   table_mode?: string,
   extract_images?: boolean,
   extract_image_format?: string,
-  selected_pages?: (
-    number | number[]
-  )[],
+  selected_pages?: (number | number[])[],
   strategy?: string,
   max_tokens?: number,
   tokenizer?: string,
@@ -486,15 +457,19 @@ await corsair.aryn.api.query.generatePlan({});
 | `query` | `string` | Yes | — |
 | `nodes` | `object` | Yes | — |
 | `result_node` | `number` | Yes | — |
-| `llm_prompt` | `any` | No | — |
-| `llm_plan` | `string` | No | — |
+| `llm_prompt` | `any \| null` | No | — |
+| `llm_plan` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="nodes full type">
 
-```ts
-{
-}
+```text
+Record<string, {
+  node_id: number,
+  node_type?: string | null,
+  description?: string | null,
+  inputs?: number[]
+}>
 ```
 </Accordion>
 </AccordionGroup>

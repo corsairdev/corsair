@@ -1,102 +1,438 @@
 ---
-title: API
-description: "API reference for X (Twitter): every `twitter.api.*` operation with input and output types."
+title: "X (Twitter) API reference"
+sidebarTitle: "API"
+description: "API reference for the X (Twitter) plugin in Corsair: every `twitter.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `twitter.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+X (Twitter) has 259 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/twitter/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.ensure`](/plugins/twitter/api/account#ensure) | `write` | Creates an X Developer Platform account for the authenticated user if they do not already have one, and returns it. |
+| [`account.get`](/plugins/twitter/api/account#get) | `read` | Returns the X Developer Platform account that is billed for the authenticated user's API access. |
+
+## Account Activity
+
+Reference: [Account Activity](/plugins/twitter/api/account-activity)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accountActivity.subscriptions.count`](/plugins/twitter/api/account-activity#subscriptions-count) | `read` | Retrieves a count of currently active Account Activity subscriptions. |
+| [`accountActivity.subscriptions.create`](/plugins/twitter/api/account-activity#subscriptions-create) | `write` | Creates an Account Activity subscription for the user and the given webhook. |
+| [`accountActivity.subscriptions.delete`](/plugins/twitter/api/account-activity#subscriptions-delete) | `destructive` · irreversible | Deletes an Account Activity subscription for the given webhook and user ID. |
+| [`accountActivity.subscriptions.list`](/plugins/twitter/api/account-activity#subscriptions-list) | `read` | Retrieves a list of all active subscriptions for a given webhook. |
+| [`accountActivity.subscriptions.validate`](/plugins/twitter/api/account-activity#subscriptions-validate) | `read` | Checks a user's Account Activity subscription for a given webhook. |
+
+## Activity
+
+Reference: [Activity](/plugins/twitter/api/activity)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`activity.subscriptions.create`](/plugins/twitter/api/activity#subscriptions-create) | `write` | Creates a subscription for an X activity event. |
+| [`activity.subscriptions.delete`](/plugins/twitter/api/activity#subscriptions-delete) | `destructive` · irreversible | Deletes a subscription for an X activity event. |
+| [`activity.subscriptions.deleteMany`](/plugins/twitter/api/activity#subscriptions-deletemany) | `destructive` · irreversible | Deletes multiple subscriptions for X activity events by their IDs. |
+| [`activity.subscriptions.list`](/plugins/twitter/api/activity#subscriptions-list) | `read` | Get a list of active subscriptions for XAA. |
+| [`activity.subscriptions.update`](/plugins/twitter/api/activity#subscriptions-update) | `write` | Updates a subscription for an X activity event. |
+
+## Articles
+
+Reference: [Articles](/plugins/twitter/api/articles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`articles.createDraft`](/plugins/twitter/api/articles#createdraft) | `write` | Creates a new Article draft that can later be published. |
+| [`articles.publish`](/plugins/twitter/api/articles#publish) | `destructive` | Publishes a draft Article, making it publicly visible. |
+
+## Bots
+
+Reference: [Bots](/plugins/twitter/api/bots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bots.create`](/plugins/twitter/api/bots#create) | `destructive` | Creates a bot account in the calling app's project and returns its bearer token. |
+| [`bots.delete`](/plugins/twitter/api/bots#delete) | `destructive` · irreversible | Deletes a bot account from the calling app's project. |
+| [`bots.list`](/plugins/twitter/api/bots#list) | `read` | Retrieves the bot accounts in the calling app's project. |
+| [`bots.token.revoke`](/plugins/twitter/api/bots#token-revoke) | `destructive` · irreversible | Revokes a bot's bearer token. |
+| [`bots.token.rotate`](/plugins/twitter/api/bots#token-rotate) | `destructive` | Mints a new bearer token for a bot and invalidates every token previously issued for it. |
+| [`bots.update`](/plugins/twitter/api/bots#update) | `write` | Updates a bot's handle, display name, or who may send it Direct Messages. |
+
+## Broadcasts
+
+Reference: [part 1](/plugins/twitter/api/broadcasts-part-1), [part 2](/plugins/twitter/api/broadcasts-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`broadcasts.chat.deleteMessage`](/plugins/twitter/api/broadcasts-part-1#chat-deletemessage) | `destructive` · irreversible | Removes a specific chat message from a running broadcast where the authenticated user is the host or a moderator. |
+| [`broadcasts.chat.list`](/plugins/twitter/api/broadcasts-part-1#chat-list) | `read` | Returns newest-first chat messages for a broadcast owned by the authenticated user. |
+| [`broadcasts.chat.muteUser`](/plugins/twitter/api/broadcasts-part-1#chat-muteuser) | `write` | Prevents a user from posting further messages in a running broadcast chat. |
+| [`broadcasts.chat.send`](/plugins/twitter/api/broadcasts-part-1#chat-send) | `destructive` | Posts a chat message to a running broadcast, attributed to the authenticated user. |
+| [`broadcasts.chat.unmuteUser`](/plugins/twitter/api/broadcasts-part-1#chat-unmuteuser) | `write` | Allows a muted user to post messages in a running broadcast chat again. |
+| [`broadcasts.chatModerators.add`](/plugins/twitter/api/broadcasts-part-1#chatmoderators-add) | `write` | Adds a moderator to the authenticated broadcaster's persistent list and returns the updated moderator user IDs. |
+| [`broadcasts.chatModerators.list`](/plugins/twitter/api/broadcasts-part-1#chatmoderators-list) | `read` | Returns the authenticated broadcaster's persistent moderators as User resources. |
+| [`broadcasts.chatModerators.remove`](/plugins/twitter/api/broadcasts-part-1#chatmoderators-remove) | `write` | Removes a moderator from the authenticated broadcaster's persistent list and returns the updated moderator user IDs. |
+| [`broadcasts.chatMutes.create`](/plugins/twitter/api/broadcasts-part-1#chatmutes-create) | `write` | Prevents a user from posting messages in all of a broadcaster's chats. |
+| [`broadcasts.chatMutes.delete`](/plugins/twitter/api/broadcasts-part-1#chatmutes-delete) | `write` | Allows a muted user to post messages in a broadcaster's chats again. |
+| [`broadcasts.chatMutes.list`](/plugins/twitter/api/broadcasts-part-1#chatmutes-list) | `read` | Returns the users muted in the authenticated broadcaster's chat, with the expiry time of timed mutes. |
+| [`broadcasts.create`](/plugins/twitter/api/broadcasts-part-1#create) | `destructive` | Takes one or more of the authenticated user's sources live and returns 201 with the new broadcast. |
+| [`broadcasts.delete`](/plugins/twitter/api/broadcasts-part-1#delete) | `destructive` · irreversible | Deletes one of the authenticated user's broadcasts, scheduled or ended, including its replay. |
+| [`broadcasts.end`](/plugins/twitter/api/broadcasts-part-1#end) | `destructive` | Ends one of the authenticated user's broadcasts. |
+| [`broadcasts.get`](/plugins/twitter/api/broadcasts-part-1#get) | `read` | Returns a broadcast owned by the authenticated user. |
+| [`broadcasts.list`](/plugins/twitter/api/broadcasts-part-1#list) | `read` | Returns the authenticated user's live-video broadcasts, or selected owned broadcasts when ids are provided. |
+| [`broadcasts.listCategories`](/plugins/twitter/api/broadcasts-part-1#listcategories) | `read` | Returns the live categories a host can pick when going live, in display order. |
+| [`broadcasts.scheduled.create`](/plugins/twitter/api/broadcasts-part-1#scheduled-create) | `write` | Schedules a broadcast for the authenticated user on one of their sources: `source_id` is required. |
+| [`broadcasts.scheduled.delete`](/plugins/twitter/api/broadcasts-part-1#scheduled-delete) | `destructive` · irreversible | Deletes a scheduled broadcast by its alphanumeric broadcast id. |
+| [`broadcasts.scheduled.get`](/plugins/twitter/api/broadcasts-part-1#scheduled-get) | `read` | Returns a single scheduled broadcast by its alphanumeric broadcast id. |
+| [`broadcasts.scheduled.goLive`](/plugins/twitter/api/broadcasts-part-1#scheduled-golive) | `destructive` | Publishes a schedule that was created or updated with `manual_publish: true`. |
+| [`broadcasts.scheduled.list`](/plugins/twitter/api/broadcasts-part-2#scheduled-list) | `read` | Returns scheduled broadcasts owned by the authenticated user. |
+| [`broadcasts.scheduled.update`](/plugins/twitter/api/broadcasts-part-2#scheduled-update) | `write` | Updates a scheduled broadcast. |
+| [`broadcasts.update`](/plugins/twitter/api/broadcasts-part-2#update) | `write` | Changes the title, chat option or live category of one of the authenticated user's broadcasts and returns the broadcast. |
+
+## Calls
+
+Reference: [Calls](/plugins/twitter/api/calls)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`calls.create`](/plugins/twitter/api/calls#create) | `destructive` | Starts an X call hosted by the authenticated user (typically a bot). |
+| [`calls.get`](/plugins/twitter/api/calls#get) | `read` | Returns a call's title, join policy, host and participant count, and whether the authenticated user may join it without asking the host. |
+| [`calls.join`](/plugins/twitter/api/calls#join) | `write` | Starts a media session that takes part in the call as the authenticated user. |
+| [`calls.leave`](/plugins/twitter/api/calls#leave) | `write` | Ends the authenticated user's media session in the call (its WebSocket receives session.ended with reason left) and removes the user from… |
+| [`calls.scheduled.cancel`](/plugins/twitter/api/calls#scheduled-cancel) | `destructive` · irreversible | Cancels a scheduled call the authenticated user organizes, and takes it off invitees' calendars. |
+| [`calls.scheduled.create`](/plugins/twitter/api/calls#scheduled-create) | `destructive` | Puts an X call on the authenticated user's X Calls calendar, with them as its organizer, and invites people to it. |
+| [`calls.scheduled.get`](/plugins/twitter/api/calls#scheduled-get) | `read` | Returns a scheduled call the authenticated user organizes or is invited to, at its occurrence running now or its next one within a year… |
+| [`calls.scheduled.list`](/plugins/twitter/api/calls#scheduled-list) | `read` | Returns the X calls on the authenticated user's calendar, earliest first: events on their X Calls calendar, and events on the Microsoft… |
+| [`calls.scheduled.respond`](/plugins/twitter/api/calls#scheduled-respond) | `write` | Accepts, declines or tentatively accepts an invitation to a scheduled call for the authenticated user. |
+| [`calls.scheduled.update`](/plugins/twitter/api/calls#scheduled-update) | `destructive` | Moves, renames or re-invites a scheduled call the authenticated user organizes. |
+
+## Chat
+
+Reference: [part 1](/plugins/twitter/api/chat-part-1), [part 2](/plugins/twitter/api/chat-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`chat.conversations.addKeys`](/plugins/twitter/api/chat-part-1#conversations-addkeys) | `write` | Adds (initializes or rotates) the encryption keys for a Chat conversation. |
+| [`chat.conversations.archive`](/plugins/twitter/api/chat-part-1#conversations-archive) | `write` | Archives a Chat conversation for the authenticated user only. |
+| [`chat.conversations.delete`](/plugins/twitter/api/chat-part-1#conversations-delete) | `destructive` · irreversible | Deletes a Chat conversation for the authenticated user only; other participants keep it. |
+| [`chat.conversations.disableMessageTtl`](/plugins/twitter/api/chat-part-1#conversations-disablemessagettl) | `write` | Stops new messages in a 1:1 or group Chat conversation from disappearing, for every participant. |
+| [`chat.conversations.enableMessageTtl`](/plugins/twitter/api/chat-part-1#conversations-enablemessagettl) | `write` | Sets how long new messages in a 1:1 or group Chat conversation last before they disappear, for every participant. |
+| [`chat.conversations.get`](/plugins/twitter/api/chat-part-1#conversations-get) | `read` | Returns metadata for a Chat conversation including type, muted status, group details, and your unread state. |
+| [`chat.conversations.list`](/plugins/twitter/api/chat-part-1#conversations-list) | `read` | Retrieves a list of Chat conversations for the authenticated user's inbox, newest first: the most recently active conversation comes first. |
+| [`chat.conversations.listEvents`](/plugins/twitter/api/chat-part-1#conversations-listevents) | `read` | Retrieves the events of a specific Chat conversation, newest first, with pagination support: messages, key changes, group changes, and read… |
+| [`chat.conversations.listPinnedMessages`](/plugins/twitter/api/chat-part-1#conversations-listpinnedmessages) | `read` | Retrieves the pinned message events of a Chat conversation with pagination support. |
+| [`chat.conversations.markRead`](/plugins/twitter/api/chat-part-1#conversations-markread) | `write` | Marks a specific Chat conversation as read on behalf of the authenticated user. |
+| [`chat.conversations.markUnread`](/plugins/twitter/api/chat-part-1#conversations-markunread) | `write` | Marks a specific Chat conversation as unread on behalf of the authenticated user. |
+| [`chat.conversations.mute`](/plugins/twitter/api/chat-part-1#conversations-mute) | `write` | Mutes notifications for a Chat conversation for the authenticated user only. |
+| [`chat.conversations.sendTyping`](/plugins/twitter/api/chat-part-1#conversations-sendtyping) | `write` | Sends a typing indicator to a specific Chat conversation on behalf of the authenticated user. |
+| [`chat.conversations.unarchive`](/plugins/twitter/api/chat-part-1#conversations-unarchive) | `write` | Unarchives a Chat conversation for the authenticated user only. |
+| [`chat.conversations.unmute`](/plugins/twitter/api/chat-part-1#conversations-unmute) | `write` | Unmutes notifications for a Chat conversation for the authenticated user only. |
+| [`chat.conversations.updateScreenCapture`](/plugins/twitter/api/chat-part-1#conversations-updatescreencapture) | `write` | Turns screenshot blocking or screenshot detection on or off in a Chat conversation, for every participant. |
+| [`chat.groups.adminRequests.approve`](/plugins/twitter/api/chat-part-1#groups-adminrequests-approve) | `write` | Makes the user who requested admin permissions an admin of an encrypted Chat group conversation. |
+| [`chat.groups.adminRequests.create`](/plugins/twitter/api/chat-part-1#groups-adminrequests-create) | `write` | Asks the admins of an encrypted Chat group conversation to make the authenticated user an admin. |
+| [`chat.groups.adminRequests.list`](/plugins/twitter/api/chat-part-1#groups-adminrequests-list) | `read` | Returns the users who have asked to become admins of an encrypted Chat group conversation. |
+| [`chat.groups.adminRequests.reject`](/plugins/twitter/api/chat-part-1#groups-adminrequests-reject) | `write` | Declines a user's pending request for admin permissions in an encrypted Chat group conversation. |
+| [`chat.groups.admins.add`](/plugins/twitter/api/chat-part-1#groups-admins-add) | `write` | Grants admin rights to one or more members of an existing encrypted Chat group conversation. |
+| [`chat.groups.admins.remove`](/plugins/twitter/api/chat-part-2#groups-admins-remove) | `write` | Revokes admin rights from one or more admins of an existing encrypted Chat group conversation. |
+| [`chat.groups.create`](/plugins/twitter/api/chat-part-2#groups-create) | `destructive` | Creates a new encrypted Chat group conversation on behalf of the authenticated user. |
+| [`chat.groups.initialize`](/plugins/twitter/api/chat-part-2#groups-initialize) | `write` | Initializes a new Chat group conversation and returns a unique conversation ID. |
+| [`chat.groups.inviteLink.disable`](/plugins/twitter/api/chat-part-2#groups-invitelink-disable) | `write` | Turns off the invite link for an encrypted Chat group conversation. |
+| [`chat.groups.inviteLink.enable`](/plugins/twitter/api/chat-part-2#groups-invitelink-enable) | `write` | Turns on the invite link for an encrypted Chat group conversation and returns the link details. |
+| [`chat.groups.inviteLink.get`](/plugins/twitter/api/chat-part-2#groups-invitelink-get) | `read` | Returns the preview of an encrypted Chat group conversation from its invite link: group name, avatar, member count, and the authenticated… |
+| [`chat.groups.joinRequests.create`](/plugins/twitter/api/chat-part-2#groups-joinrequests-create) | `write` | Asks to join an encrypted Chat group conversation through its invite link. |
+| [`chat.groups.joinRequests.reject`](/plugins/twitter/api/chat-part-2#groups-joinrequests-reject) | `write` | Rejects pending requests to join an encrypted Chat group conversation. |
+| [`chat.groups.members.add`](/plugins/twitter/api/chat-part-2#groups-members-add) | `write` | Adds one or more members to an existing encrypted Chat group conversation, rotating the conversation key. |
+| [`chat.groups.members.remove`](/plugins/twitter/api/chat-part-2#groups-members-remove) | `write` | Removes one or more members from an existing encrypted Chat group conversation. |
+| [`chat.groups.update`](/plugins/twitter/api/chat-part-2#groups-update) | `write` | Renames an encrypted Chat group conversation, changes its avatar, or sets its description. |
+| [`chat.groups.updateAdminSettings`](/plugins/twitter/api/chat-part-2#groups-updateadminsettings) | `write` | Sets which actions only admins can perform in an existing encrypted Chat group conversation. |
+| [`chat.media.appendUpload`](/plugins/twitter/api/chat-part-2#media-appendupload) | `write` | Appends media data to an XChat upload session. |
+| [`chat.media.download`](/plugins/twitter/api/chat-part-2#media-download) | `read` | Downloads encrypted media bytes from an XChat conversation. |
+| [`chat.media.finalizeUpload`](/plugins/twitter/api/chat-part-2#media-finalizeupload) | `write` | Finalizes an XChat media upload session. |
+| [`chat.media.initializeUpload`](/plugins/twitter/api/chat-part-2#media-initializeupload) | `write` | Initializes an XChat media upload session. |
+| [`chat.messageRequests.accept`](/plugins/twitter/api/chat-part-2#messagerequests-accept) | `write` | Accepts the other user's pending message request in a 1:1 Chat conversation, which moves to the authenticated user's inbox. |
+| [`chat.messageRequests.get`](/plugins/twitter/api/chat-part-2#messagerequests-get) | `write` | Retrieves the message request state of a 1:1 Chat conversation and its newest message events. |
+| [`chat.messageRequests.list`](/plugins/twitter/api/chat-part-2#messagerequests-list) | `read` | Retrieves the authenticated user's pending Chat message requests from one inbox. |
+| [`chat.messages.delete`](/plugins/twitter/api/chat-part-2#messages-delete) | `destructive` · irreversible | Deletes one or more messages from a Chat conversation. |
+| [`chat.messages.send`](/plugins/twitter/api/chat-part-2#messages-send) | `destructive` | Sends a message or reaction to a Chat conversation, which you can find with `participant_query` on Get Chat Conversations. |
+| [`chat.settings.get`](/plugins/twitter/api/chat-part-2#settings-get) | `read` | Returns the authenticated user's Chat privacy settings: who can message them, read receipts, the message quality filter, and audio/video… |
+| [`chat.settings.update`](/plugins/twitter/api/chat-part-2#settings-update) | `write` | Updates the authenticated user's Chat privacy settings: who can message them, read receipts, the message quality filter, and audio/video… |
+
+## Communities
+
+Reference: [Communities](/plugins/twitter/api/communities)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`communities.get`](/plugins/twitter/api/communities#get) | `read` | Retrieves details of a specific Community by its ID. |
+| [`communities.search`](/plugins/twitter/api/communities#search) | `read` | Retrieves a list of Communities matching the specified search query. |
+
+## Community Notes
+
+Reference: [Community Notes](/plugins/twitter/api/community-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`communityNotes.create`](/plugins/twitter/api/community-notes#create) | `destructive` | Creates a Community Note on a Post. |
+| [`communityNotes.delete`](/plugins/twitter/api/community-notes#delete) | `destructive` · irreversible | Deletes a community note. |
+| [`communityNotes.evaluate`](/plugins/twitter/api/community-notes#evaluate) | `write` | Evaluates the text of a proposed Community Note on a Post and returns its claim-opinion score. |
+| [`communityNotes.searchEligiblePosts`](/plugins/twitter/api/community-notes#searcheligibleposts) | `read` | Retrieves Posts that are eligible for Community Notes. |
+| [`communityNotes.searchWritten`](/plugins/twitter/api/community-notes#searchwritten) | `read` | Retrieves the Community Notes written by the authenticated user. |
+
+## Compliance
+
+Reference: [Compliance](/plugins/twitter/api/compliance)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`compliance.jobs.cancel`](/plugins/twitter/api/compliance#jobs-cancel) | `destructive` · irreversible | Cancels a Compliance Job that has not finished processing; its status becomes failed and a new job of the same type can be created. |
+| [`compliance.jobs.create`](/plugins/twitter/api/compliance#jobs-create) | `write` | Creates a new Compliance Job for the specified job type. |
+| [`compliance.jobs.downloadResults`](/plugins/twitter/api/compliance#jobs-downloadresults) | `read` | Downloads the results file of a completed Compliance Job using the signed URL returned at job creation. |
+| [`compliance.jobs.get`](/plugins/twitter/api/compliance#jobs-get) | `read` | Retrieves details of a specific Compliance Job by its ID. |
+| [`compliance.jobs.list`](/plugins/twitter/api/compliance#jobs-list) | `read` | Retrieves a list of Compliance Jobs filtered by job type and optional status. |
+| [`compliance.jobs.upload`](/plugins/twitter/api/compliance#jobs-upload) | `write` | Uploads the newline-delimited ID file for a Compliance Job using the signed URL returned at job creation. |
+
+## Connections
+
+Reference: [Connections](/plugins/twitter/api/connections)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`connections.history`](/plugins/twitter/api/connections#history) | `read` | Returns active and historical streaming connections with disconnect reasons for the authenticated application. |
+| [`connections.terminateAll`](/plugins/twitter/api/connections#terminateall) | `destructive` · irreversible | Terminates all active streaming connections for the authenticated application. |
+| [`connections.terminateByEndpoint`](/plugins/twitter/api/connections#terminatebyendpoint) | `destructive` · irreversible | Terminates all streaming connections for a specific endpoint ID for the authenticated application. |
+| [`connections.terminateMany`](/plugins/twitter/api/connections#terminatemany) | `destructive` · irreversible | Terminates multiple streaming connections by their UUIDs for the authenticated application. |
+
+## Direct Messages
+
+Reference: [Direct Messages](/plugins/twitter/api/direct-messages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`directMessages.conversations.create`](/plugins/twitter/api/direct-messages#conversations-create) | `destructive` | Initiates a new direct message conversation with specified participants. |
+| [`directMessages.events.delete`](/plugins/twitter/api/direct-messages#events-delete) | `destructive` · irreversible | Deletes a specific direct message event by its ID, if owned by the authenticated user. |
+| [`directMessages.events.get`](/plugins/twitter/api/direct-messages#events-get) | `read` | Retrieves details of a specific direct message event by its ID. |
+| [`directMessages.events.list`](/plugins/twitter/api/direct-messages#events-list) | `read` | Retrieves a list of recent direct message events across all conversations. |
+| [`directMessages.events.listByConversation`](/plugins/twitter/api/direct-messages#events-listbyconversation) | `read` | Retrieves direct message events for a specific conversation by its ID. |
+| [`directMessages.events.listWithParticipant`](/plugins/twitter/api/direct-messages#events-listwithparticipant) | `read` | Retrieves direct message events for the one-to-one conversation between the authenticated user and a specific participant. |
+| [`directMessages.media.download`](/plugins/twitter/api/direct-messages#media-download) | `read` | Downloads media attached to a legacy Direct Message. |
+| [`directMessages.sendToConversation`](/plugins/twitter/api/direct-messages#sendtoconversation) | `destructive` | Sends a new direct message to a specific conversation by its ID. |
+| [`directMessages.sendToParticipant`](/plugins/twitter/api/direct-messages#sendtoparticipant) | `destructive` | Sends a new direct message to a specific participant by their ID. |
+
+## Lists
+
+Reference: [Lists](/plugins/twitter/api/lists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`lists.create`](/plugins/twitter/api/lists#create) | `write` | Creates a new List for the authenticated user. |
+| [`lists.delete`](/plugins/twitter/api/lists#delete) | `destructive` · irreversible | Deletes a specific List owned by the authenticated user by its ID. |
+| [`lists.followers.list`](/plugins/twitter/api/lists#followers-list) | `read` | Retrieves a list of Users who follow a specific List by its ID. |
+| [`lists.get`](/plugins/twitter/api/lists#get) | `read` | Retrieves details of a specific List by its ID. |
+| [`lists.members.add`](/plugins/twitter/api/lists#members-add) | `write` | Adds a User to a specific List by its ID. |
+| [`lists.members.list`](/plugins/twitter/api/lists#members-list) | `read` | Retrieves a list of Users who are members of a specific List by its ID. |
+| [`lists.members.remove`](/plugins/twitter/api/lists#members-remove) | `write` | Removes a User from a List by their ID. |
+| [`lists.posts.list`](/plugins/twitter/api/lists#posts-list) | `read` | Retrieves a list of Posts associated with a specific List by its ID. |
+| [`lists.update`](/plugins/twitter/api/lists#update) | `write` | Updates the details of a specific List owned by the authenticated user by its ID. |
+
+## Media
+
+Reference: [Media](/plugins/twitter/api/media)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`media.amplify.addPost`](/plugins/twitter/api/media#amplify-addpost) | `destructive` | Publishes one of the authenticated user's video posts into one or more active Amplify pre-roll programs the user is enrolled in as a… |
+| [`media.amplify.programs.get`](/plugins/twitter/api/media#amplify-programs-get) | `read` | Returns one Amplify pre-roll program the authenticated user is enrolled in as a publisher. |
+| [`media.amplify.programs.list`](/plugins/twitter/api/media#amplify-programs-list) | `read` | Returns the Amplify pre-roll programs the authenticated user is enrolled in as a publisher. |
+| [`media.amplify.programs.listPosts`](/plugins/twitter/api/media#amplify-programs-listposts) | `read` | Returns the posts published into an Amplify pre-roll program the authenticated user is enrolled in as a publisher. |
+| [`media.analytics`](/plugins/twitter/api/media#analytics) | `read` | Retrieves analytics data for media. |
+| [`media.get`](/plugins/twitter/api/media#get) | `read` | Retrieves details of a specific Media file by its media key. |
+| [`media.getMany`](/plugins/twitter/api/media#getmany) | `read` | Retrieves details of Media files by their media keys. |
+| [`media.library.add`](/plugins/twitter/api/media#library-add) | `write` | Adds previously uploaded media to the authenticated user's Media Library with its library metadata. |
+| [`media.library.listCategories`](/plugins/twitter/api/media#library-listcategories) | `read` | Returns the video categories a publisher can assign to a media library item and the advertiser categories whose ads can be blocked from… |
+| [`media.library.remove`](/plugins/twitter/api/media#library-remove) | `destructive` · irreversible | Removes an item from the authenticated user's Media Library. |
+| [`media.library.update`](/plugins/twitter/api/media#library-update) | `write` | Updates the library metadata of an item in the authenticated user's Media Library. |
+| [`media.metadata.create`](/plugins/twitter/api/media#metadata-create) | `write` | Creates metadata for a Media file. |
+| [`media.subtitles.create`](/plugins/twitter/api/media#subtitles-create) | `write` | Creates subtitles for a specific Media file. |
+| [`media.subtitles.delete`](/plugins/twitter/api/media#subtitles-delete) | `destructive` · irreversible | Deletes subtitles for a specific Media file. |
+| [`media.upload.append`](/plugins/twitter/api/media#upload-append) | `write` | Appends one segment of the file to a chunked upload. |
+| [`media.upload.finalize`](/plugins/twitter/api/media#upload-finalize) | `write` | Completes a chunked upload once every segment is appended. |
+| [`media.upload.getStatus`](/plugins/twitter/api/media#upload-getstatus) | `read` | Returns how far X has processed an uploaded media file, in processing_info.state: pending, in_progress, succeeded or failed. |
+| [`media.upload.initialize`](/plugins/twitter/api/media#upload-initialize) | `write` | Starts a chunked media upload and returns its id. |
+| [`media.upload.single`](/plugins/twitter/api/media#upload-single) | `write` | Uploads a media file in one request and returns its id. |
+
+## News
+
+Reference: [News](/plugins/twitter/api/news)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`news.get`](/plugins/twitter/api/news#get) | `read` | Retrieves news story by its ID. |
+| [`news.search`](/plugins/twitter/api/news#search) | `read` | Retrieves a list of News stories matching the specified search query. |
+
+## Posts
+
+Reference: [part 1](/plugins/twitter/api/posts-part-1), [part 2](/plugins/twitter/api/posts-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`posts.analytics`](/plugins/twitter/api/posts-part-1#analytics) | `read` | Retrieves analytics data for specified Posts within a defined time range. |
+| [`posts.counts.all`](/plugins/twitter/api/posts-part-1#counts-all) | `read` | Retrieves the count of Posts matching a search query from the full archive. |
+| [`posts.counts.recent`](/plugins/twitter/api/posts-part-1#counts-recent) | `read` | Retrieves the count of Posts from the last 7 days matching a search query. |
+| [`posts.create`](/plugins/twitter/api/posts-part-1#create) | `destructive` | Creates a new Post for the authenticated user, or edits an existing Post when edit_options are provided. |
+| [`posts.delete`](/plugins/twitter/api/posts-part-1#delete) | `destructive` · irreversible | Deletes a specific Post by its ID, if owned by the authenticated user. |
+| [`posts.drafts.create`](/plugins/twitter/api/posts-part-1#drafts-create) | `write` | Saves a Post draft to the authenticated user's X account without publishing it. |
+| [`posts.drafts.delete`](/plugins/twitter/api/posts-part-1#drafts-delete) | `destructive` · irreversible | Deletes one of the authenticated user's Post drafts by its ID. |
+| [`posts.drafts.list`](/plugins/twitter/api/posts-part-1#drafts-list) | `read` | Returns the authenticated user's Post drafts, newest first, in the fields of the Create or Edit Post body. |
+| [`posts.get`](/plugins/twitter/api/posts-part-1#get) | `read` | Retrieves details of a specific Post by its ID. |
+| [`posts.getMany`](/plugins/twitter/api/posts-part-1#getmany) | `read` | Retrieves details of multiple Posts by their IDs. |
+| [`posts.hideReply`](/plugins/twitter/api/posts-part-1#hidereply) | `write` | Hides or unhides a reply to a conversation owned by the authenticated user. |
+| [`posts.likingUsers`](/plugins/twitter/api/posts-part-1#likingusers) | `read` | Retrieves a list of Users who liked a specific Post by its ID. |
+| [`posts.quotes`](/plugins/twitter/api/posts-part-1#quotes) | `read` | Retrieves a list of Posts that quote a specific Post by its ID. |
+| [`posts.repostedBy`](/plugins/twitter/api/posts-part-1#repostedby) | `read` | Retrieves a list of Users who reposted a specific Post by its ID. |
+| [`posts.reposts`](/plugins/twitter/api/posts-part-1#reposts) | `read` | Retrieves a list of Posts that repost a specific Post by its ID. |
+| [`posts.search.all`](/plugins/twitter/api/posts-part-2#search-all) | `read` | Retrieves Posts from the full archive matching a search query. |
+| [`posts.search.recent`](/plugins/twitter/api/posts-part-2#search-recent) | `read` | Retrieves Posts from the last 7 days matching a search query. |
+| [`posts.streamLinks.create`](/plugins/twitter/api/posts-part-2#streamlinks-create) | `write` | Creates a link to deliver FilteredStream events to the given webhook. |
+| [`posts.streamLinks.delete`](/plugins/twitter/api/posts-part-2#streamlinks-delete) | `destructive` · irreversible | Deletes the link delivering FilteredStream events to the given webhook. |
+| [`posts.streamLinks.list`](/plugins/twitter/api/posts-part-2#streamlinks-list) | `read` | Get a list of webhook links associated with a filtered stream ruleset. |
+| [`posts.streamRules.counts`](/plugins/twitter/api/posts-part-2#streamrules-counts) | `read` | Retrieves the count of rules in the active rule set for the filtered stream. |
+| [`posts.streamRules.list`](/plugins/twitter/api/posts-part-2#streamrules-list) | `read` | Returns the active filtered-stream rules for the authenticated app. |
+| [`posts.streamRules.update`](/plugins/twitter/api/posts-part-2#streamrules-update) | `destructive` | Adds or deletes rules from the active rule set for the filtered stream. |
+
+## Sources
+
+Reference: [Sources](/plugins/twitter/api/sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sources.create`](/plugins/twitter/api/sources#create) | `write` | Creates a persistent RTMP/RTMPS ingest point for the authenticated user. |
+| [`sources.delete`](/plugins/twitter/api/sources#delete) | `destructive` · irreversible | Deletes one of the authenticated user's stream sources. |
+| [`sources.get`](/plugins/twitter/api/sources#get) | `read` | Returns one of the authenticated user's stream sources. |
+| [`sources.getIngestRegion`](/plugins/twitter/api/sources#getingestregion) | `read` | Returns the ingest region nearest the server handling the request. |
+| [`sources.getStreamKey`](/plugins/twitter/api/sources#getstreamkey) | `read` | Returns the stream key of one of the authenticated user's stream sources. |
+| [`sources.list`](/plugins/twitter/api/sources#list) | `read` | Returns the authenticated user's RTMP/RTMPS stream sources. |
+| [`sources.rename`](/plugins/twitter/api/sources#rename) | `write` | Renames one of the authenticated user's stream sources. |
+
+## Spaces
+
+Reference: [Spaces](/plugins/twitter/api/spaces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`spaces.get`](/plugins/twitter/api/spaces#get) | `read` | Retrieves details of a specific Space by its ID. |
+| [`spaces.getByCreators`](/plugins/twitter/api/spaces#getbycreators) | `read` | Retrieves details of Spaces created by specified User IDs. |
+| [`spaces.getMany`](/plugins/twitter/api/spaces#getmany) | `read` | Retrieves details of multiple Spaces by their IDs. |
+| [`spaces.listBuyers`](/plugins/twitter/api/spaces#listbuyers) | `read` | Retrieves a list of Users who purchased tickets to a specific Space by its ID. |
+| [`spaces.listPosts`](/plugins/twitter/api/spaces#listposts) | `read` | Retrieves a list of Posts shared in a specific Space by its ID. |
+| [`spaces.search`](/plugins/twitter/api/spaces#search) | `read` | Retrieves a list of Spaces matching the specified search query. |
+
+## Trends
+
+Reference: [Trends](/plugins/twitter/api/trends)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`trends.byWoeid`](/plugins/twitter/api/trends#bywoeid) | `read` | Retrieves trending topics for a specific location identified by its WOEID. |
+| [`trends.locations`](/plugins/twitter/api/trends#locations) | `read` | Retrieves every location that has trends. |
+| [`trends.personalized`](/plugins/twitter/api/trends#personalized) | `read` | Retrieves personalized trending topics for the authenticated user. |
+
 ## Tweets
 
-### create
+Reference: [Tweets](/plugins/twitter/api/tweets)
 
-`tweets.create`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tweets.create`](/plugins/twitter/api/tweets#create) | `destructive` | Publish a post on X as the connected user (camelCase inputs; posts.create takes X's own fields). |
+| [`tweets.createReply`](/plugins/twitter/api/tweets#createreply) | `destructive` | Reply to a post on X as the connected user. |
 
-Post a new tweet
+## Usage
 
-**Risk:** `write`
+Reference: [Usage](/plugins/twitter/api/usage)
 
-```ts
-await corsair.twitter.api.tweets.create({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`usage.credits`](/plugins/twitter/api/usage#credits) | `read` | Returns the payer's developer-platform credit balance in USD. |
+| [`usage.get`](/plugins/twitter/api/usage#get) | `read` | Retrieves usage statistics for Posts over a specified number of days. |
 
-**Input**
+## Users
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `text` | `string` | Yes | Tweet text content (max 280 weighted characters) |
-| `quoteTweetId` | `string` | No | ID of the tweet to quote |
-| `mediaIds` | `string[]` | No | Up to 4 media IDs to attach |
-| `replySettings` | `following \| mentionedUsers \| subscribers` | No | Restricts who can reply to this tweet |
+Reference: [part 1](/plugins/twitter/api/users-part-1), [part 2](/plugins/twitter/api/users-part-2), [part 3](/plugins/twitter/api/users-part-3), [part 4](/plugins/twitter/api/users-part-4)
 
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.affiliates`](/plugins/twitter/api/users-part-1#affiliates) | `read` | Retrieves a list of Users who are affiliated with a specific organization User by their ID. |
+| [`users.blockDms`](/plugins/twitter/api/users-part-1#blockdms) | `write` | Blocks direct messages to or from a specific User by their ID for the authenticated user. |
+| [`users.blocking.block`](/plugins/twitter/api/users-part-1#blocking-block) | `destructive` | Causes the source User to block the target User. |
+| [`users.blocking.list`](/plugins/twitter/api/users-part-1#blocking-list) | `read` | Returns the Users that the given User is blocking. |
+| [`users.blocking.unblock`](/plugins/twitter/api/users-part-1#blocking-unblock) | `write` | Causes the source User to unblock the target User. |
+| [`users.bookmarks.create`](/plugins/twitter/api/users-part-1#bookmarks-create) | `write` | Adds one or more Posts to the authenticated user's Bookmarks. |
+| [`users.bookmarks.delete`](/plugins/twitter/api/users-part-1#bookmarks-delete) | `write` | Removes a Post from the authenticated user's Bookmarks by its ID. |
+| [`users.bookmarks.folders.create`](/plugins/twitter/api/users-part-1#bookmarks-folders-create) | `write` | Creates a new Bookmark folder for the authenticated user. |
+| [`users.bookmarks.folders.list`](/plugins/twitter/api/users-part-1#bookmarks-folders-list) | `read` | Retrieves a list of Bookmark folders created by the authenticated user. |
+| [`users.bookmarks.folders.listPosts`](/plugins/twitter/api/users-part-1#bookmarks-folders-listposts) | `read` | Retrieves Posts in a specific Bookmark folder by its ID for the authenticated user. |
+| [`users.bookmarks.list`](/plugins/twitter/api/users-part-1#bookmarks-list) | `read` | Retrieves a list of Posts bookmarked by the authenticated user. |
+| [`users.broadcasts.create`](/plugins/twitter/api/users-part-1#broadcasts-create) | `destructive` | Creates a broadcast on one of the authenticated user's sources. |
+| [`users.broadcasts.delete`](/plugins/twitter/api/users-part-1#broadcasts-delete) | `destructive` · irreversible | Deletes one of the authenticated user's broadcasts. |
+| [`users.broadcasts.get`](/plugins/twitter/api/users-part-1#broadcasts-get) | `read` | Returns one of the authenticated user's broadcasts. |
+| [`users.broadcasts.list`](/plugins/twitter/api/users-part-1#broadcasts-list) | `read` | Returns the authenticated user's broadcasts, 100 per page. |
+| [`users.broadcasts.updateState`](/plugins/twitter/api/users-part-1#broadcasts-updatestate) | `destructive` | Publishes or ends one of the authenticated user's broadcasts. |
+| [`users.followedLists.follow`](/plugins/twitter/api/users-part-1#followedlists-follow) | `write` | Causes the authenticated user to follow a specific List by its ID. |
+| [`users.followedLists.list`](/plugins/twitter/api/users-part-1#followedlists-list) | `read` | Retrieves a list of Lists followed by a specific User by their ID. |
+| [`users.followedLists.unfollow`](/plugins/twitter/api/users-part-1#followedlists-unfollow) | `write` | Causes the authenticated user to unfollow a List by its ID. |
+| [`users.followers`](/plugins/twitter/api/users-part-1#followers) | `read` | Retrieves a list of Users who follow a specific User by their ID. |
+| [`users.following.follow`](/plugins/twitter/api/users-part-2#following-follow) | `write` | Causes the authenticated user to follow a specific User by their ID. |
+| [`users.following.list`](/plugins/twitter/api/users-part-2#following-list) | `read` | Retrieves a list of Users followed by a specific User by their ID. |
+| [`users.following.unfollow`](/plugins/twitter/api/users-part-2#following-unfollow) | `write` | Causes the authenticated user to unfollow a specific user by their ID. |
+| [`users.get`](/plugins/twitter/api/users-part-2#get) | `read` | Retrieves details of a specific User by their ID. |
+| [`users.getByUsername`](/plugins/twitter/api/users-part-2#getbyusername) | `read` | Retrieves details of a specific User by their username. |
+| [`users.getMany`](/plugins/twitter/api/users-part-2#getmany) | `read` | Retrieves details of multiple Users by their IDs. |
+| [`users.getManyByUsernames`](/plugins/twitter/api/users-part-2#getmanybyusernames) | `read` | Retrieves details of multiple Users by their usernames. |
+| [`users.likes.like`](/plugins/twitter/api/users-part-2#likes-like) | `write` | Causes the authenticated user to like a specific Post by its ID. |
+| [`users.likes.list`](/plugins/twitter/api/users-part-2#likes-list) | `read` | Retrieves a list of Posts liked by a specific User by their ID. |
+| [`users.likes.unlike`](/plugins/twitter/api/users-part-2#likes-unlike) | `write` | Causes the authenticated user to unlike a specific Post by its ID. |
+| [`users.listMemberships`](/plugins/twitter/api/users-part-2#listmemberships) | `read` | Retrieves a list of Lists that a specific User is a member of by their ID. |
+| [`users.me`](/plugins/twitter/api/users-part-2#me) | `read` | Get the user the access token belongs to (id, name, username). |
+| [`users.mentions`](/plugins/twitter/api/users-part-2#mentions) | `read` | Retrieves a list of Posts that mention a specific User by their ID. |
+| [`users.muting.list`](/plugins/twitter/api/users-part-3#muting-list) | `read` | Retrieves a list of Users muted by the authenticated user. |
+| [`users.muting.mute`](/plugins/twitter/api/users-part-3#muting-mute) | `write` | Causes the authenticated user to mute a specific User by their ID. |
+| [`users.muting.unmute`](/plugins/twitter/api/users-part-3#muting-unmute) | `write` | Causes the authenticated user to unmute the target user. |
+| [`users.myFollowers`](/plugins/twitter/api/users-part-3#myfollowers) | `read` | Returns the Users who follow the authenticated user. |
+| [`users.myFollowing`](/plugins/twitter/api/users-part-3#myfollowing) | `read` | Returns the Users the authenticated user follows. |
+| [`users.ownedLists`](/plugins/twitter/api/users-part-3#ownedlists) | `read` | Retrieves a list of Lists owned by a specific User by their ID. |
+| [`users.pinnedLists.list`](/plugins/twitter/api/users-part-3#pinnedlists-list) | `read` | Retrieves a list of Lists pinned by the authenticated user. |
+| [`users.pinnedLists.pin`](/plugins/twitter/api/users-part-3#pinnedlists-pin) | `write` | Causes the authenticated user to pin a specific List by its ID. |
+| [`users.pinnedLists.unpin`](/plugins/twitter/api/users-part-3#pinnedlists-unpin) | `write` | Causes the authenticated user to unpin a List by its ID. |
+| [`users.posts`](/plugins/twitter/api/users-part-3#posts) | `read` | Retrieves a list of Posts authored by a specific User by their ID. |
+| [`users.publicKeys.add`](/plugins/twitter/api/users-part-3#publickeys-add) | `write` | Registers a user's public key for X Chat encryption. |
+| [`users.publicKeys.get`](/plugins/twitter/api/users-part-3#publickeys-get) | `read` | Returns a user's registered public keys for X Chat encryption. |
+| [`users.publicKeys.getMany`](/plugins/twitter/api/users-part-3#publickeys-getmany) | `read` | Returns the public keys that up to 100 users registered for X Chat encryption, looked up by numeric user ID. |
+| [`users.reposts.create`](/plugins/twitter/api/users-part-3#reposts-create) | `destructive` | Causes the authenticated user to repost a specific Post by its ID. |
+| [`users.reposts.delete`](/plugins/twitter/api/users-part-3#reposts-delete) | `write` | Causes the authenticated user to unrepost a specific Post by its ID. |
+| [`users.repostsOfMe`](/plugins/twitter/api/users-part-3#repostsofme) | `read` | Retrieves a list of Posts that repost content from the authenticated user. |
+| [`users.search`](/plugins/twitter/api/users-part-4#search) | `read` | Retrieves a list of Users matching a search query. |
+| [`users.sources.create`](/plugins/twitter/api/users-part-4#sources-create) | `write` | Creates a persistent RTMP/RTMPS ingest point for the authenticated user. |
+| [`users.sources.delete`](/plugins/twitter/api/users-part-4#sources-delete) | `destructive` · irreversible | Deletes one of the authenticated user's stream sources. |
+| [`users.sources.get`](/plugins/twitter/api/users-part-4#sources-get) | `read` | Returns one of the authenticated user's stream sources. |
+| [`users.sources.list`](/plugins/twitter/api/users-part-4#sources-list) | `read` | Returns the authenticated user's RTMP/RTMPS stream sources (empty array if none). |
+| [`users.sources.rename`](/plugins/twitter/api/users-part-4#sources-rename) | `write` | Renames one of the authenticated user's stream sources. |
+| [`users.timeline`](/plugins/twitter/api/users-part-4#timeline) | `read` | Retrieves a reverse chronological list of Posts in the authenticated user's Timeline. |
+| [`users.unblockDms`](/plugins/twitter/api/users-part-4#unblockdms) | `write` | Unblocks direct messages to or from a specific User by their ID for the authenticated user. |
 
+## Webhooks
 
-**Output**
+Reference: [Webhooks](/plugins/twitter/api/webhooks)
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: string,
-  text: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### createReply
-
-`tweets.createReply`
-
-Post a reply to an existing tweet
-
-**Risk:** `write`
-
-```ts
-await corsair.twitter.api.tweets.createReply({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `text` | `string` | Yes | Reply text content (max 280 weighted characters) |
-| `inReplyToTweetId` | `string` | Yes | ID of the tweet to reply to |
-| `excludeReplyUserIds` | `string[]` | No | User IDs to exclude from @mentioning in the reply |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: string,
-  text: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/twitter/api/webhooks#create) | `write` | Creates a new webhook configuration. |
+| [`webhooks.delete`](/plugins/twitter/api/webhooks#delete) | `destructive` · irreversible | Deletes an existing webhook configuration. |
+| [`webhooks.list`](/plugins/twitter/api/webhooks#list) | `read` | Get a list of webhook configs associated with a client app. |
+| [`webhooks.replay`](/plugins/twitter/api/webhooks#replay) | `destructive` | Creates a replay job to retrieve events from up to the past 24 hours for all events delivered or attempted to be delivered to the webhook. |
+| [`webhooks.validate`](/plugins/twitter/api/webhooks#validate) | `write` | Triggers a CRC check for a given webhook. |

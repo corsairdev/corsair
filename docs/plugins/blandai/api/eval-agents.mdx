@@ -1,0 +1,703 @@
+---
+title: "Bland AI API: Eval Agents"
+sidebarTitle: "Eval Agents"
+description: "Bland AI API reference for Eval Agents: 10 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evalAgents.create`
+
+Create a new eval agent, optionally seeded from a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalAgents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Display name for the eval agent. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Optional description of what the eval agent grades. |
+| `template_key` | `string \| null` | No | Key of a shipped template to seed the agent from. |
+| `user_template_id` | `string \| null` | No | ID of a saved user template to seed the agent from. |
+| `modality` | `string` | No | The modality for the eval agent. One of `text` or `audio`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_agent_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    modality?: string | null,
+    system_prompt_md?: string | null,
+    prompt_md?: string | null,
+    levels?: {
+      level_key?: string | null,
+      label?: string | null,
+      prompt_md?: string | null,
+      color?: string | null
+    }[] | null,
+    target_level_keys?: string[] | null,
+    weight?: number | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`evalAgents.createVersion`
+
+Fork a new editable draft version of an eval agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalAgents.createVersion({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent. |
+| `name` | `string` | No | Display name for the new version. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Optional description for the new version. |
+| `from_version_id` | `string` | No | ID of the version to fork from. Defaults to the current draft if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_agent_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  weight?: number | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evalAgents.delete`
+
+Soft-delete an eval agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.evalAgents.delete({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`evalAgents.get`
+
+Fetch one eval agent and its current draft version.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalAgents.get({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_agent_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    modality?: string | null,
+    system_prompt_md?: string | null,
+    prompt_md?: string | null,
+    levels?: {
+      level_key?: string | null,
+      label?: string | null,
+      prompt_md?: string | null,
+      color?: string | null
+    }[] | null,
+    target_level_keys?: string[] | null,
+    weight?: number | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`evalAgents.getVersion`
+
+Fetch one version of an eval agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalAgents.getVersion({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent. |
+| `version_id` | `string` | Yes | The unique identifier of the version to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_agent_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  weight?: number | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evalAgents.list`
+
+List the eval agents in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalAgents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of eval agents. Each item contains the fields below. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `starting_after` to fetch the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  current_version_id?: string | null,
+  active_version_id?: string | null | null,
+  active_version_number?: number | null | null,
+  enabled?: boolean | null,
+  modality?: string | null,
+  latest_run?: {
+  } | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null,
+    active_version_number?: number | null,
+    enabled?: boolean | null,
+    modality?: string | null,
+    latest_run?: {
+      id?: string | null,
+      status?: string | null,
+      created_at?: string | null,
+      call_count?: number | null,
+      target_hit_count?: number | null,
+      graded_count?: number | null
+    } | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`evalAgents.listVersions`
+
+List all versions of an eval agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalAgents.listVersions({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent. |
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of versions. Each item contains the fields below. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `starting_after` to fetch the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  eval_agent_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  state?: string | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  latest_run?: {
+  } | null | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    eval_agent_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    state?: string | null,
+    created_by?: string | null,
+    created_at?: string | null,
+    latest_run?: {
+      id?: string | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`evalAgents.publish`
+
+Publish the agent's current draft as a new active version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalAgents.publish({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eval_agent_id?: string | null,
+  current_version_id?: string | null,
+  active_version_id?: string | null,
+  published_version?: {
+    id?: string | null,
+    eval_agent_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    state?: string | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    latest_run?: {
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evalAgents.update`
+
+Update an eval agent's metadata or repoint its active version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalAgents.update({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent to update. |
+| `name` | `string` | No | New display name for the eval agent. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Updated description, or `null` to clear it. |
+| `active_version_id` | `string \| null` | No | Repoint the published version to this version ID. Pass `null` to unpublish the agent. |
+| `metadata` | `Record<string, any>` | No | Key-value metadata to associate with the eval agent. Values must be strings. Replaces the existing metadata object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+      team?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_agent_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    modality?: string | null,
+    system_prompt_md?: string | null,
+    prompt_md?: string | null,
+    levels?: {
+      level_key?: string | null,
+      label?: string | null,
+      prompt_md?: string | null,
+      color?: string | null
+    }[] | null,
+    target_level_keys?: string[] | null,
+    weight?: number | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVersion
+
+`evalAgents.updateVersion`
+
+Edit a draft version's prompt, levels, targets, or weight.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalAgents.updateVersion({ eval_agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | Yes | The unique identifier of the eval agent. |
+| `version_id` | `string` | Yes | The unique identifier of the version to update. Must be in the `editable` state. |
+| `name` | `string` | No | Updated display name for this version. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Updated description, or `null` to clear it. |
+| `modality` | `string` | No | The modality for this version. One of `text` or `audio`. |
+| `system_prompt_md` | `string` | No | Updated system prompt for the judge LLM, in Markdown. Maximum 8000 characters. |
+| `prompt_md` | `string` | No | Updated grading prompt for the judge LLM, in Markdown. Maximum 8000 characters. |
+| `levels` | `Record<string, any>[]` | No | Verdict levels for graded mode. Pass an empty array for pass/fail mode. Maximum 5 levels. Each level object requires: - `level_key` (string, 1-64 characters): unique key within this version. - `label` (string, 1-80 characters): display label shown in results. - `prompt_md` (string): description used in the grading prompt. - `color` (string, optional): one of `rose`, `amber`, `gold`, `emerald`, `blue`, `indigo`, `violet`, `fog`. |
+| `target_level_keys` | `string[]` | No | Which level keys count as a target match. Must be empty for pass/fail agents. Every key listed must match a defined level. |
+| `weight` | `number` | No | Relative weight of this agent in aggregate scoring. Between 0 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_agent_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  weight?: number | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

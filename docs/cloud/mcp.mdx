@@ -1,0 +1,340 @@
+---
+title: Corsair MCP
+description: One address, https://mcp.corsair.dev/mcp, that lets Claude, ChatGPT, Cursor and other agents use the apps you've connected to Corsair.
+---
+
+Corsair MCP lets an AI agent use the apps you've connected to Corsair. It can read your inbox, post in Slack, open a GitHub issue, search everything Corsair has synced, hand a file to one of your apps, remember what you tell it so your other agents know it too, or set up an automation that runs on a schedule or when something happens in one of your apps. It reaches more than 1,000 apps.
+
+Every client uses the same address:
+
+```
+https://mcp.corsair.dev/mcp
+```
+
+You add it once, sign in to Corsair, and choose which of your links the client uses.
+
+## Before you start
+
+- A Corsair account. Sign up at [hub.corsair.dev](https://hub.corsair.dev) with Google, GitHub or an emailed sign-in link.
+- Apps to use. You can connect them in Corsair first, or ask the agent to connect one later. It hands you a sign-in link for that app.
+
+## How sign-in works
+
+<Steps>
+  <Step title="Add the address to your client">
+    See [Add it to your client](#add-it-to-your-client) below.
+  </Step>
+  <Step title="Sign in to Corsair">
+    The client opens Corsair in your browser.
+  </Step>
+  <Step title="Pick a link">
+    A link is a set of your connected apps plus a [mode](#modes-and-approvals) that decides what the agent may do without asking. Pick an existing link or make a new one for this client. If you have no link yet, Corsair asks you to make one first.
+  </Step>
+  <Step title="Allow">
+    The client gets the apps on that link and your email address. Nothing else on your account is shared.
+  </Step>
+</Steps>
+
+One connection uses one link. To switch links, remove Corsair from the client, add it again and pick the other link. You can sign a client out of a link at any time from [hub.corsair.dev/me](https://hub.corsair.dev/me).
+
+## Add it to your client
+
+<Tabs>
+  <Tab title="Claude">
+    1. In Claude, open **Plugins**, select **Add**, then **Add custom connector**.
+    2. Name it Corsair, paste `https://mcp.corsair.dev/mcp` and select **Continue**.
+    3. Keep the settings Claude detects and select **Add**, then sign in to Corsair.
+
+    On a Team or Enterprise plan, an owner adds connectors under Organization settings.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Open [Corsair in ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and install it.
+    2. Connect it, then sign in to Corsair and pick a link.
+
+    You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. On personal plans ChatGPT uses only the read tools from a custom server, so Corsair could look things up but not connect apps or make changes; the plugin has no such limit. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
+  </Tab>
+  <Tab title="Cursor / Grok Build">
+    [Add to Cursor / Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "corsair": { "url": "https://mcp.corsair.dev/mcp" }
+      }
+    }
+    ```
+
+    It opens Corsair to sign in the first time it connects.
+
+    Cursor is now Grok Build. The app's install link and `~/.cursor/mcp.json` are unchanged. In its terminal, run:
+
+    ```bash
+    grok mcp add --transport http corsair https://mcp.corsair.dev/mcp
+    ```
+
+    Then run `/mcps` in Grok Build, pick corsair and press `i` to sign in.
+  </Tab>
+  <Tab title="VS Code">
+    Add this to `.vscode/mcp.json`, or run **MCP: Add Server → HTTP** and paste the address:
+
+    ```json
+    {
+      "servers": {
+        "corsair": { "type": "http", "url": "https://mcp.corsair.dev/mcp" }
+      }
+    }
+    ```
+
+    VS Code signs you in when it first connects.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --scope user --transport http corsair https://mcp.corsair.dev/mcp && claude mcp login corsair
+    ```
+
+    Sign in when your browser opens, then start Claude Code. On an older version without `claude mcp login`, run `/mcp` inside Claude Code and pick corsair.
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    codex mcp add corsair --url https://mcp.corsair.dev/mcp
+    ```
+
+    Codex usually opens Corsair to sign in as soon as you add it. If it says the server may or may not require login instead, or you need to sign in again later, run `codex mcp login corsair`.
+  </Tab>
+  <Tab title="Antigravity">
+    ```bash
+    agy mcp add corsair https://mcp.corsair.dev/mcp
+    ```
+
+    Then run `/mcp` in Antigravity CLI, pick corsair and **Authenticate**. Sign in when your browser opens, and paste the code the last page shows back into the CLI.
+
+    The Antigravity app and IDE read the same file this writes, `~/.gemini/config/mcp_config.json`. Without the CLI, add it there yourself:
+
+    ```json
+    {
+      "mcpServers": {
+        "corsair": { "serverUrl": "https://mcp.corsair.dev/mcp" }
+      }
+    }
+    ```
+
+    In the app or IDE, open Settings → Customizations and click **Refresh** under Installed MCP Servers. Select **Authenticate** next to corsair, sign in when your browser opens, then paste the code its last page shows and click **Submit**.
+  </Tab>
+  <Tab title="Gemini CLI">
+    ```bash
+    gemini mcp add --transport http corsair https://mcp.corsair.dev/mcp
+    ```
+
+    Then run `/mcp auth corsair` to sign in. Gemini CLI still works with a Gemini Code Assist license or an API key. Google ended it for free, Pro and Ultra accounts, which use Antigravity.
+  </Tab>
+  <Tab title="Zed">
+    Add this to your Zed settings. Zed signs you in when it first connects.
+
+    ```json
+    {
+      "context_servers": {
+        "corsair": { "url": "https://mcp.corsair.dev/mcp" }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+Any other client that supports remote MCP servers with OAuth sign-in works the same way.
+
+<Note>
+Some clients can't sign in to an MCP server, such as GitHub Copilot's coding agent. For those, use a link's own address with an API key. Open the link at [hub.corsair.dev/me](https://hub.corsair.dev/me) and follow the steps for your client there.
+</Note>
+
+## What the agent can do
+
+| Tool | What it does | Type |
+| --- | --- | --- |
+| `list_integrations` | Lists the apps on this link, whether each is connected and every account it's signed in as, with the Corsair credits left and spent this month. With a name, it also finds an app that could be added | Read |
+| `get_connect_link` | Returns the sign-in link for an app, adding the app first if it isn't here. For an app already signed in, the link adds [another account](#more-than-one-account). Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](#cards) where the chat supports it | Write |
+| `list_operations` | Shows what connected apps can do, with each action's risk and price. Searched by what you want to do, it returns the matching actions with their arguments; one call takes several asks. A single match, or an action's exact path, also gives what it returns | Read |
+| `search` | Answers a question about your data, usually in one call: the email, chat, issues, docs, calendars and files of your connected apps, and [your repo](#your-repo) (notes, memories, to-dos, uploads). It says what it covered and when nothing matched. It also opens results in full, walks from a result to the records around it (a thread, the same person's other issues), and with a short script reads an app live, for what the synced copy doesn't have or what must be current. A script there stops before any action that would change something | Read |
+| `run_script` | Makes changes in your apps with a short script: send, create, update or delete | Sensitive write |
+| `get_job` | Waits for a [long job](#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](#cards) where the chat supports it | Read |
+| `repo` | Runs one shell command in [your repo](#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](#automations) are written with it | Write |
+| `upload_file` | Adds [files](#files) to your repo so your apps can use them: files you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](#cards) where the chat supports it | Write |
+| `file_access` | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](#cards) where the chat supports it | Read |
+| `memory` | Saves a [memory](#memories), changes one or forgets one. Agents find memories with `search` | Write |
+| `submit_feedback` | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data | Write |
+
+Read tools never change anything in your apps. A read can still use [credits](#corsair-credits): a live read with `search` on an app that runs on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup and your repo, or send Corsair a note. Sensitive writes act in your apps, so a client should ask you before every call.
+
+Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
+
+Not every link shows every tool:
+
+- `repo`, `upload_file`, `file_access` and `memory` come only on a link whose project has [a repo](#your-repo) connected. Without one, the agent can still search, read and act in your apps.
+- A link that isn't allowed to add apps has no `get_connect_link`.
+- A link in Read mode has no `run_script`, `repo`, `upload_file` or `memory`.
+
+`list_integrations`, `list_operations`, `search`, `get_job` and `file_access` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+
+### What replies can carry
+
+A reply can end with a line for you, which the agent passes on:
+
+- **Needs you:** what's waiting on you, such as an app whose sign-in expired, with the fix for each.
+- **Setup bonus:** what connecting apps and agents earned you.
+- **You could:** an offer the agent makes once, in its own words, and acts on only if you want it.
+
+When a reply gives a `chat_id`, the agent passes it on every later call in that conversation, with a few words naming what you asked, so Corsair keeps one conversation's calls together.
+
+## More than one account
+
+An app can be signed in as several accounts, such as a work and a personal Gmail. To add one, ask the agent to connect the app again: `get_connect_link` gives a link that adds another account. `list_integrations` lists every account with its label.
+
+A read with no account named asks each account (up to four) and labels every answer. A change has to name the account it goes out as, with `{ as: "<account>" }` as the action's second argument in the script, so a message never leaves from the wrong address.
+
+## Long jobs
+
+Some actions start work that takes longer than one call: a site crawl, an async document parse, an agent run, an image or video prediction. Corsair notices when a script starts one and waits a few seconds. If the job finishes in that time, the result comes back with the script's. If not, the reply names the job, and the agent calls `get_job` to wait for it and get the result. The reply also gives a line to stop the job, where the app has one.
+
+This works whether the app is connected with your own account or runs on Corsair's.
+
+## Files
+
+Files live in [your repo](#your-repo), so `upload_file` needs one connected. A script can't carry a file itself, so the agent first adds the file with `upload_file`, then passes its repo path to the app wherever the app takes a file or a file URL. Corsair gives the app a short-lived link to the file in its place.
+
+Each file lands at `<space>/downloads/<name>.<ext>`, where `<space>` is your link's folder, such as `work`, or in a subfolder of `downloads/` when you or the agent picks one. Its text follows at `<name>.<ext>.json` about a minute later, for PDFs, images and Office files. The agent sends several files in one call, up to 4 MB together; a file up to 25 MB goes in parts.
+
+How a file gets in depends on where you're chatting:
+
+- **ChatGPT.** A file you attach goes straight to your repo.
+- **Claude.** The agent sends a file you attached from its code sandbox. That needs the sandbox to reach Corsair: in claude.ai, add `auth.corsair.dev` under **Settings > Capabilities > Allowed websites**. Until you do, you pick the file in the upload card instead.
+- **An agent with a shell**, such as Claude Code or Codex, sends a file from your computer with one command. The file goes straight to Corsair without passing through the chat.
+- **Anywhere else**, you pick the file in the upload card, or on the upload page its link opens. The link works for 10 minutes.
+- **A public URL**: Corsair fetches it.
+
+`upload_file` only adds files, and sending the same file twice keeps one copy. Search finds files by name, and by what they say when they have text.
+
+### Files your apps return
+
+An app can return a file, such as an attachment or an export. Corsair keeps it in your repo at `<space>/downloads/<app>/<name>.<ext>`, and the reply gives its path instead of its bytes. The agent reads it with `repo` or passes the path to another app. Without a repo, the reply says the file wasn't kept.
+
+Until you say agents may open files, the reply holds the file back and gives only its name, type and size. The agent then asks you, with a [file card](#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
+
+### Files others shared with you
+
+When someone shares files from their repo with you, the agent finds them with `search` limited to shared files. Each comes with the id that opens it.
+
+## Corsair's own apps
+
+Besides the apps you connect, Corsair keeps a few things for you itself. They need no other account.
+
+- **Your repo**: a GitHub repo of yours that holds your notes, files, memories, to-dos and automations as markdown. See [Your repo](#your-repo).
+- **pg**: your own Postgres databases, queried by name. See [Postgres databases](#postgres-databases).
+
+### Postgres databases
+
+pg lets the agent run SQL on your own Postgres databases without ever seeing their connection URLs.
+
+- **Adding a database.** Ask the agent to add one, and it gives you a setup link. The workspace owner opens it within 30 minutes and pastes the connection URL there. Corsair stores the URL encrypted; it never passes through the chat.
+- **Reading and writing.** The agent runs one statement at a time. A read runs in a transaction that is always rolled back, so nothing it does persists, and returns up to 1,000 rows. A write commits, and needs write access. A database marked read-only takes reads only, for everyone.
+- **Access.** The owner chooses which teammates can read or write each database on the link's **pg** page, and its **Audit** tab lists every query.
+- **Limits.** Per database: 10 queries per 10 seconds and 60 per minute for each person, and 120 per minute for everyone together.
+
+## Your repo
+
+Connect a GitHub repo of yours and Corsair keeps your notes, documents, files, memories, to-dos, skills and automations in it as markdown. You can read and change them like any other repo, and so can your agents. To connect one, open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. You make a private repo if you need one, let Corsair see it, then pick it.
+
+Each link has its own folder in the repo, named after the link's path (`work/`, `personal/`), and an automation in it runs with that link's apps. Skills sit in `skills/` at the top, for every link.
+
+- **How agents work in it.** Agents find things with `search`, which covers the repo, and use `repo` for a path they already know. `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `rg`, `grep`, `sed`, `jq` and so on) but no network, git or running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` and `corsair diff` show what a commit would send, and `corsair check` and `corsair fix` find and repair what the commit check would refuse. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the `skills/` folder.
+
+### Memories
+
+Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory with `memory`. Every agent you connect finds your memories with `search` before it answers something personal, so you only say it once, in whichever client you use.
+
+- **Outcomes.** When an agent settles something from your data, such as a decision or an approval, it saves that too, citing the messages it found it in, and tells you where it saved it. It doesn't save something still in review or waiting on someone.
+- **Changing them.** Ask an agent to correct a memory or forget one. It searches for it and changes or forgets that one, rather than adding a second.
+
+Each memory is a markdown file in your link's `memory/` folder.
+
+### To-dos
+
+Your to-dos are items in your link's `inbox/` folder, one markdown file each. An agent finds them with `search`, and adds one when you say "remind me to" or "add a to-do" with `corsair inbox "<title>" --kind todo` in `repo`, then commits it. Besides to-dos, an agent or automation can leave you an approval, a question, a review, an issue or a note for your information.
+
+An agent working a to-do or an issue marks it in progress, then done, in the item's file. Every other decision is yours: approving, answering or dismissing an item, in Corsair or by editing the file. Git history keeps the record of each one.
+
+### Automations
+
+Ask an agent to do something later or on repeat, such as "every weekday at 9am New York time, send me my unread mail from customers", and it writes an automation in your repo: `<space>/automations/<name>/SKILL.md`, with a `wake.ts` next to it when the work is code. An automation wakes on a schedule, on an event in one of your apps (an event can be described in plain words, such as "a customer asks for a refund"), on a webhook, or when asked.
+
+After `corsair commit`, the agent runs it once with `corsair run <space>/<name>` to show you what it does. `corsair automations` lists every automation with how it wakes, its next and last run and any errors, and `corsair wake <space>/<name> --in 3h` wakes one once more later.
+
+## Cards
+
+In chats that show MCP Apps, such as Claude, four tools add a small card to the conversation:
+
+- **Connect card** (`get_connect_link`): the app's logo, its name and one button. **Connect** opens the sign-in. The card shows when the sign-in has landed and offers **Continue** so the agent carries on. If the link runs out (after 10 minutes) it shows **New link** and gets a fresh one itself.
+- **Job card** (`get_job`): a job that is still running, which keeps checking until the job finishes, fails or is cancelled, then offers **Continue**.
+- **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it's saved, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
+- **File card** (`file_access`): a file an app returned that agents may not open yet, with **Always allow**, **Allow once** and **Don't allow**.
+
+Clients without cards get the same information as text, so nothing is lost.
+
+## Apps on Corsair's account
+
+Some apps, such as Firecrawl, Exa, Reducto and TinyFish, can run on Corsair's own account with nothing to sign in to. Each call is billed to your organization's Corsair credits. `list_operations` gives each action's price.
+
+## Corsair credits
+
+Each organization gets free credits. To add more, open **Upgrade** in your Corsair account at [hub.corsair.dev/upgrade](https://hub.corsair.dev/upgrade). The agent doesn't link you there itself.
+
+`list_integrations` gives the credits left, when the free ones come back and what this project spent this month. When credits run low, the agent says so in its next reply. When they run out or a spend limit is reached, the call doesn't run, nothing is charged and the agent tells you.
+
+When a call fails at the app, Corsair gives its credits back. That refund is best effort: if it can't be recorded, the charge stays, so email [primary@corsair.dev](mailto:primary@corsair.dev) about a failed call you were charged for.
+
+## Modes and approvals
+
+Each link has a mode. Corsair checks every action against it, whatever the client allows.
+
+| Mode | What it allows |
+| --- | --- |
+| Read | Reads only. Writes are refused. |
+| Cautious (default) | Writes go through. A destructive action, such as a delete, needs your approval. |
+| Strict | Every write needs your approval. Destructive actions are refused. |
+| Open | Everything, without asking. |
+
+When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
+
+Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The agent says an app isn't connected">
+    Ask it to connect the app. It calls `get_connect_link` and gives you a sign-in link, or in Claude a card with a **Connect** button. Open it, sign in to the app, then tell the agent you're done or press **Continue** on the card. A few apps Corsair provides directly come back ready with no link, and the agent can use them right away.
+  </Accordion>
+  <Accordion title="The sign-in link stopped working">
+    Links last 10 minutes. On the card, press **New link**. Without a card, ask the agent for a new link.
+  </Accordion>
+  <Accordion title="I want to tell Corsair something went wrong">
+    Ask the agent to send Corsair feedback. It calls `submit_feedback` with a short note in its own words, plus the error's reference code when the note is about an error, without anything from your apps. When Corsair can't do what you asked, or an error is on Corsair's side, the agent sends the note on its own and tells you. Or email [primary@corsair.dev](mailto:primary@corsair.dev).
+  </Accordion>
+  <Accordion title="An app needs setting up before it can be connected">
+    The project behind your link has to finish setting the app up first, for example by adding its OAuth credentials. Whoever manages the project does this in Corsair.
+  </Accordion>
+  <Accordion title="An action is blocked by the permission mode">
+    The link's mode doesn't allow that kind of action. Change the mode at [hub.corsair.dev/me](https://hub.corsair.dev/me), or use a link with a different mode.
+  </Accordion>
+  <Accordion title="The agent can't save a note, file, memory or automation">
+    Those live in your repo, so the link needs one connected. Open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. Then start a new chat, so the client lists the new tools.
+  </Accordion>
+  <Accordion title="I want this client to use a different link">
+    Remove Corsair from the client, add it again and pick the other link when you sign in.
+  </Accordion>
+  <Accordion title="I added https://mcp.corsair.cloud/mcp earlier">
+    That address still works and reaches the same server, so nothing needs to change. New setups use `https://mcp.corsair.dev/mcp`.
+  </Accordion>
+</AccordionGroup>
+
+## Support and privacy
+
+Email [primary@corsair.dev](mailto:primary@corsair.dev). See the [privacy policy](https://corsair.dev/privacy-policy) and [terms](https://corsair.dev/terms-of-service).

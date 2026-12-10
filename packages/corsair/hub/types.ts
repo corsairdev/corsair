@@ -36,6 +36,13 @@ export type HubConfigInput = {
 	 * object is an advanced escape hatch to override the tunnel URL zone.
 	 */
 	tunnel?: boolean | TunnelConfig;
+	/**
+	 * Set by Corsair Cloud's runtime only: signs its managed-pricing requests
+	 * to Hub. Leave unset elsewhere.
+	 */
+	runtimeProofKey?: string;
+	/** Set from `createCorsair({ multiAccount })`; gates the capability header. */
+	multiAccount?: boolean;
 };
 
 /**
@@ -61,6 +68,12 @@ export type HubConfig = {
 	redirectURL?: string;
 	allowWorkflowExecution?: boolean;
 	tunnel?: boolean | TunnelConfig;
+	/**
+	 * Set by Corsair Cloud's runtime only: signs its managed-pricing requests
+	 * to Hub. Leave unset elsewhere.
+	 */
+	runtimeProofKey?: string;
+	multiAccount?: boolean;
 };
 
 export type HubConnectSessionInput = {
@@ -71,6 +84,14 @@ export type HubConnectSessionInput = {
 	deliveryUrl?: string;
 	providerName?: string;
 	oauthMode?: HubOAuthMode;
+	/**
+	 * The Hub user the link is for. This asks Hub to bind the link; a Hub that
+	 * enforces it (corsairdev/hub#1007 onward) opens the link only for that
+	 * person, signed in, and asks anyone else to sign in or says the link is
+	 * another account's. An older Hub ignores the field and the link stays open
+	 * to anyone holding it. Leave unset for an ordinary link anyone can open.
+	 */
+	userId?: string;
 };
 
 export type HubConnectSessionResult = {

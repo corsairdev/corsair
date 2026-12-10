@@ -1,0 +1,497 @@
+---
+title: "Affinity API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "Affinity API reference for Opportunities: 6 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`opportunities.create`
+
+(Beta) Creates an Opportunity on an opportunity List. The Opportunity is added to the List as a List Entry. When `listId` is not an opportunity List, the request fails. The new List Entry gets the default values of the List. When the List has a Status Field, the Status is the first open status. When the List has an Owners Field, the requester is added as an Owner. The name must be unique on the List. Use `fields` to set values on the new List Entry, such as the List's required Fields. To get the required Fields, use GET `/v2/lists/{listId}/fields?filter=isRequired=true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.opportunities.create({ name: 'Horizon Technologies Upsell $10k', listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the opportunity. It must be unique on the list. |
+| `listId` | `number` | Yes | The ID of the opportunity list that the opportunity is added to. |
+| `isRestricted` | `boolean` | No | Whether to create a restricted opportunity. |
+| `fields` | `object[]` | No | Field values to set on the new Opportunity's List Entry. Use it for the List's required Fields. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  value: {
+    type: company-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: company,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: datetime,
+    data: string | null
+  } | {
+    type: dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: dropdown-multi,
+    data: {
+      dropdownOptionId: number
+    }[] | null
+  } | {
+    type: number,
+    data: number | null
+  } | {
+    type: number-multi,
+    data: number[] | null,
+    totalCount?: number
+  } | {
+    type: location,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    } | null
+  } | {
+    type: location-multi,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    }[] | null,
+    totalCount?: number
+  } | {
+    type: person,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: person-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: ranked-dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: filterable-text | text,
+    data: string | null
+  } | {
+    type: filterable-text-multi,
+    data: string[] | null,
+    totalCount?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the opportunity |
+| `name` | `string \| null` | No | The name of the opportunity. When `isRedacted` is `true`, the real name is masked and this value is the literal string `[Hidden]`. |
+| `listId` | `number \| null` | No | The ID of the list that the opportunity belongs to |
+| `listName` | `string \| null` | No | The name of the list that the opportunity belongs to |
+| `isRestricted` | `boolean \| null` | No | Whether the opportunity is restricted. `false` for customers without the Restricted Opportunities feature enabled. |
+| `isRedacted` | `boolean \| null` | No | Whether the response is redacted because the requesting user does not have access to this restricted opportunity. The real name is masked as `[Hidden]` when `true`. Always `false` when `isRestricted` is `false`. |
+
+
+
+---
+
+## delete
+
+`opportunities.delete`
+
+(Beta) Deletes an Opportunity. Requires manage access to the opportunity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.opportunities.delete({ opportunityId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `number` | Yes | Opportunity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`opportunities.get`
+
+Returns basic information but **not** field data on the requested Opportunity. To access field data on Opportunities, use the `/v2/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.opportunities.get({ opportunityId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `number` | Yes | Opportunity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the opportunity |
+| `name` | `string \| null` | No | The name of the opportunity. When `isRedacted` is `true`, the real name is masked and this value is the literal string `[Hidden]`. |
+| `listId` | `number \| null` | No | The ID of the list that the opportunity belongs to |
+| `listName` | `string \| null` | No | The name of the list that the opportunity belongs to |
+| `isRestricted` | `boolean \| null` | No | Whether the opportunity is restricted. `false` for customers without the Restricted Opportunities feature enabled. |
+| `isRedacted` | `boolean \| null` | No | Whether the response is redacted because the requesting user does not have access to this restricted opportunity. The real name is masked as `[Hidden]` when `true`. Always `false` when `isRestricted` is `false`. |
+
+
+
+---
+
+## list
+
+`opportunities.list`
+
+Paginate through Opportunities in Affinity. Returns basic information but **not** field data on each Opportunity. To access field data on Opportunities, use the `/v2/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint. Requires the "Export data from Lists" permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.opportunities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `ids` | `number[]` | No | Opportunity IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Opportunity results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  listId?: number | null,
+  listName?: string | null,
+  isRestricted?: boolean | null,
+  isRedacted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`opportunities.listNotes`
+
+Returns Notes for a given Opportunity which includes directly attached notes and those attached to persons on this Opportunity. You can filter notes using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties. | **Property Name** | **Type** | **Allowed Operators** | **Examples** | |---|---|---|---| | `creator.id` | `int32` | `=` | `creator.id=1` | | `createdAt` | `datetime` | `>`, `<`, `>=`, `<=` | `createdAt<2025-02-04T10:48:24Z` | | `updatedAt` | `datetime` | `>`, `<`, `>=`, `<=` | `updatedAt>=2025-02-03T10:48:24Z` |
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.opportunities.listNotes({ opportunityId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `number` | Yes | Opportunity ID |
+| `filter` | `string` | No | Filter options |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Note objects |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`opportunities.update`
+
+(Beta) Updates an Opportunity. Only provided properties are updated; properties omitted from the request keep their current value. When `isRestricted` is `true`, the Opportunity becomes restricted, and the requester is added to its allow list. When a Field of the List sets the allow list, the requester is added to that Field only if it is a Person Field. Enterprise Admins are not added to that Field. When your organization does not allow restricted Opportunities, or does not have the Restricted Opportunities feature, the request fails with `403`.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.opportunities.update({ opportunityId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `number` | Yes | Opportunity ID |
+| `name` | `string` | No | The name of the opportunity. |
+| `isRestricted` | `true` | No | Set to `true` to restrict the opportunity. Only `true` is allowed, because a restricted opportunity cannot be made unrestricted. A `false` value returns a `400` validation error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+

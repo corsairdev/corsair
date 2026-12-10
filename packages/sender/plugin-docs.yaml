@@ -1,0 +1,151 @@
+displayName: Sender
+description: Sender.net email marketing - subscribers, groups, segments, fields, campaigns and their reports, transactional emails, workflows, custom events and signed account webhooks.
+domain: sender.net
+recommendedAuth: api_key
+overviewNote: |
+  Create an API access token in Sender under Settings > API access tokens; the plugin sends it as a Bearer token to https://api.sender.net/v2.
+  Lists return `data`, `links` and `meta` (current_page, last_page, total). Paging and sorting inputs differ per operation: most take page and limit, some also order and direction (see each operation's inputs).
+  Sending (campaigns.send, campaigns.schedule, transactional.send, messages.send, workflows.start) emails real people and is marked destructive. Campaign and transactional sender addresses must be on a domain verified in the Sender account.
+  Webhooks: Sender signs each delivery with HMAC-SHA256 of the raw body (header X-Sender-Hmac-Sha256, lowercase hex) using the account's signing secret (Settings > Webhooks), stored as the webhook signature. After rotating it, store `<new>,<old>` for 10 minutes, then the new one alone. A `webhookSecret` plugin option replaces the stored secret, so with that option set, put the pair in the option instead. The body carries no topic: create each webhook with `?topic=<topic>` on its URL (for example `https://.../sender?topic=subscribers/new`). Without it, only groups/new, campaigns/new and bounces/new can be told apart by their payload.
+examples:
+  read:
+    path: subscribers.list
+    title: List subscribers
+    args: {"limit": 10}
+  write:
+    path: groups.create
+    title: Create a group
+    args: {"title": "Newsletter"}
+apiNotes:
+  subscribers.list: |
+    GET /v2/subscribers
+  subscribers.get: |
+    GET /v2/subscribers/{subscriber}
+  subscribers.create: |
+    POST /v2/subscribers
+  subscribers.update: |
+    PATCH /v2/subscribers/{subscriber}
+  subscribers.delete: |
+    DELETE /v2/subscribers
+  subscribers.events: |
+    GET /v2/subscribers/{subscriber}/events
+  subscribers.addToGroup: |
+    POST /v2/subscribers/groups/{groupId}
+  subscribers.removeFromGroup: |
+    DELETE /v2/subscribers/groups/{groupId}
+  subscribers.removePhone: |
+    DELETE /v2/subscribers/{id}/remove_phone
+  groups.list: |
+    GET /v2/groups
+  groups.get: |
+    GET /v2/groups/{id}
+  groups.create: |
+    POST /v2/groups
+  groups.update: |
+    PATCH /v2/groups/{id}
+  groups.delete: |
+    DELETE /v2/groups/{id}
+  groups.subscribers: |
+    GET /v2/groups/{id}/subscribers
+  segments.list: |
+    GET /v2/segments
+  segments.get: |
+    GET /v2/segments/{id}
+  segments.delete: |
+    DELETE /v2/segments/{id}
+  segments.subscribers: |
+    GET /v2/segments/{id}/subscribers
+  fields.list: |
+    GET /v2/fields
+  fields.create: |
+    POST /v2/fields
+  fields.update: |
+    PATCH /v2/fields/{id}
+  fields.delete: |
+    DELETE /v2/fields/{id}
+  campaigns.list: |
+    GET /v2/campaigns
+  campaigns.get: |
+    GET /v2/campaigns/{id}
+  campaigns.create: |
+    POST /v2/campaigns
+  campaigns.copy: |
+    POST /v2/campaigns/{id}/copy
+  campaigns.send: |
+    POST /v2/campaigns/{id}/send
+  campaigns.schedule: |
+    POST /v2/campaigns/{id}/schedule
+  campaigns.cancelSchedule: |
+    DELETE /v2/campaigns/{id}/schedule
+  campaigns.cancelFollowup: |
+    POST /v2/campaigns/{id}/cancel_followup
+  campaigns.delete: |
+    DELETE /v2/campaigns
+  campaigns.errors: |
+    GET /v2/campaigns/{id}/errors
+  campaigns.opens: |
+    GET /v2/campaigns/{id}/opens
+  campaigns.clicks: |
+    GET /v2/campaigns/{id}/clicks
+  campaigns.sent: |
+    GET /v2/campaigns/{id}/emails-sent
+  campaigns.unsubscribes: |
+    GET /v2/campaigns/{id}/unsubscribes
+  campaigns.hardBounces: |
+    GET /v2/campaigns/{id}/hard_bounces
+  campaigns.softBounces: |
+    GET /v2/campaigns/{id}/soft_bounces
+  campaigns.complaints: |
+    GET /v2/campaigns/{id}/complaints
+  campaigns.groupStats: |
+    GET /v2/campaigns/{id}/groups
+  transactional.list: |
+    GET /v2/transactional
+  transactional.get: |
+    GET /v2/transactional/{id}
+  transactional.create: |
+    POST /v2/transactional
+  transactional.update: |
+    PATCH /v2/transactional/{id}
+  transactional.delete: |
+    DELETE /v2/transactional
+  transactional.send: |
+    POST /v2/message/{id}/send
+  transactional.sent: |
+    GET /v2/transactional/{id}/sent
+  transactional.opens: |
+    GET /v2/transactional/{id}/opens
+  transactional.clicks: |
+    GET /v2/transactional/{id}/clicks
+  transactional.bounces: |
+    GET /v2/transactional/{id}/bounces
+  transactional.complaints: |
+    GET /v2/transactional/{id}/complaints
+  transactional.report: |
+    GET /v2/transactional/{id}/report
+  messages.send: |
+    POST /v2/message/send
+  workflows.list: |
+    GET /v2/workflows
+  workflows.get: |
+    GET /v2/workflows/{id}
+  workflows.steps: |
+    GET /v2/workflows/{id}/steps
+  workflows.statistics: |
+    GET /v2/workflows/{id}/average_report
+  workflows.performance: |
+    GET /v2/workflows/{id}/ecommerce-report
+  workflows.start: |
+    POST /v2/workflows/{id}/start
+  events.create: |
+    POST /v2/events
+  webhooks.list: |
+    GET /v2/account/webhooks
+  webhooks.get: |
+    GET /v2/account/webhooks/{id}
+  webhooks.create: |
+    POST /v2/account/webhooks
+  webhooks.update: |
+    POST /v2/account/webhooks/{id}
+  webhooks.delete: |
+    DELETE /v2/account/webhooks/{id}

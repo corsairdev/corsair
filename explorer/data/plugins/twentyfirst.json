@@ -1,0 +1,1508 @@
+{
+  "id": "twentyfirst",
+  "displayName": "21st",
+  "description": "Search, publish, and manage 21st components, libraries, templates, themes, profiles, and Studio drafts.",
+  "npmPackageName": "@corsair-dev/twentyfirst",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 33,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://21st.dev/api-docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "twentyfirst.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the caller’s identity, plan, and remaining request quota.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, displayName?: string | null }"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, hasGithub?: boolean | null } | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestsRemaining",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.account.getRegistry",
+      "shortPath": "account.getRegistry",
+      "description": "Get the caller's identity for registry/CLI context (includes team slug)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, displayName?: string | null }"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null, hasGithub?: boolean | null } | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestsRemaining",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.getInstallPackage",
+      "shortPath": "components.getInstallPackage",
+      "description": "Retrieve component source files and dependency metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Author username, optionally prefixed with @ as in install_ref."
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Component slug, the part after / in install_ref."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ path?: string | null, type?: string | null, content?: string | null }[]"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "registry_dependencies",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "index_css_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "{ bundle_html_url?: string | null, preview_image_url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.publish",
+      "shortPath": "components.publish",
+      "description": "Publish a new component, or update an existing one. 21st builds it in a sandbox and answers when the build is done (30 publishes per hour).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { name: string, slug?: string, description: string, runtime: react | expo, dependencies?: Record<string, string>, component_dependencies?: Record<string, string>, registry_dependencies?: string[], registry: ui | hooks | blocks | icons, license?: string, visibility?: published | private | unlisted | public, submit_for_featuring?: boolean, registry_slug?: string, website_url?: string, tags?: string[], demos: { name: string, slug: string, file_index: number, preview_index?: number, preview_dark_index?: number, tags?: string[], dependencies?: Record<string, string>, registry_dependencies?: string[] }[] }, componentCode: { filename: string, content?: string, base64?: string, contentType?: string }, demoFiles?: { filename: string, content?: string, base64?: string, contentType?: string }[], previewImages?: { filename: string, content?: string, base64?: string, contentType?: string }[], expectedComponentId?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_new",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "demos",
+            "optional": true,
+            "type": "{}[]"
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.search",
+      "shortPath": "components.search",
+      "description": "Search the 21st component catalog or your team library.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Search text."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "team | mine | public",
+            "description": "public searches the whole registry, team your team library, mine your own components. 21st defaults to team."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1-50 (default 25)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name?: string | null, slug?: string | null, description?: string | null, registry?: string | null, visibility?: string | null, author?: string | null, install_ref?: string | null, url?: string | null, preview_url?: string | null, bundle_html_url?: string | null, tags?: string[] | null, updated_at?: string | null, score?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.submitReview",
+      "shortPath": "components.submitReview",
+      "description": "Move a component through catalog review",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ action: submit | withdraw | resubmit | remove_from_catalog }"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Component slug or numeric id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.unpublish",
+      "shortPath": "components.unpublish",
+      "description": "Unpublish a component: 21st sets it to private. It is not hard-deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Component slug or numeric id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unpublished",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "already",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.components.update",
+      "shortPath": "components.update",
+      "description": "Update an owned component's visibility, description, or tags",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ visibility?: published | private | unlisted | public, description?: string | null, tags?: string[] }"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Component slug or numeric id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.create",
+      "shortPath": "drafts.create",
+      "description": "Create a new draft (spawns a sandbox)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { name: string, slug?: string, description: string, runtime: react | expo, dependencies?: Record<string, string>, component_dependencies?: Record<string, string>, registry_dependencies?: string[], registry: ui | hooks | blocks | icons, license?: string, visibility?: published | private | unlisted | public, submit_for_featuring?: boolean, registry_slug?: string, website_url?: string, tags?: string[], demos: { name: string, slug: string, file_index: number, preview_index?: number, preview_dark_index?: number, tags?: string[], dependencies?: Record<string, string>, registry_dependencies?: string[] }[] }, componentCode: { filename: string, content?: string, base64?: string, contentType?: string }, demoFiles?: { filename: string, content?: string, base64?: string, contentType?: string }[], previewImages?: { filename: string, content?: string, base64?: string, contentType?: string }[], expectedComponentId?: number, draftRequestId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sandbox_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "retryable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.createRevision",
+      "shortPath": "drafts.createRevision",
+      "description": "Check out a published component into an editable draft",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "componentId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sandbox_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "retryable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.delete",
+      "shortPath": "drafts.delete",
+      "description": "Delete a draft",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.get",
+      "shortPath": "drafts.get",
+      "description": "Poll a draft's status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "draft_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sandbox_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "retryable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.getReview",
+      "shortPath": "drafts.getReview",
+      "description": "Get review context for a draft",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "draftId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceDigest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "component",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "demos",
+            "optional": true,
+            "type": "{}[]"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.listWorkspaces",
+      "shortPath": "drafts.listWorkspaces",
+      "description": "List the caller's published components and in-progress drafts together",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "all | draft | published | private"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "componentCursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "draftCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ items?: { ref?: string | null, kind?: string | null, id?: number | null, name?: string | null, slug?: string | null, status?: string | null, visibility?: string, reviewStatus?: string | null, demoCount?: number | null, updatedAt?: string | null, editorUrl?: string | null, canEdit?: boolean | null, canEditCode?: boolean | null }[], nextCursor?: string | null }"
+          },
+          {
+            "key": "drafts",
+            "optional": true,
+            "type": "{ items?: { ref?: string | null, kind?: string | null, id?: string | null, name?: string | null, status?: string | null, editorUrl?: string | null, updatedAt?: string | null }[], nextCursor?: string | null }"
+          },
+          {
+            "key": "draftAllowance",
+            "optional": true,
+            "type": "{ remaining?: number | null, limit?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.publish",
+      "shortPath": "drafts.publish",
+      "description": "Publish a draft as a real component",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { name: string, slug?: string, description: string, runtime: react | expo, dependencies?: Record<string, string>, component_dependencies?: Record<string, string>, registry_dependencies?: string[], registry: ui | hooks | blocks | icons, license?: string, visibility?: published | private | unlisted | public, submit_for_featuring?: boolean, registry_slug?: string, website_url?: string, tags?: string[], demos: { name: string, slug: string, file_index: number, preview_index?: number, preview_dark_index?: number, tags?: string[], dependencies?: Record<string, string>, registry_dependencies?: string[] }[] }, componentCode: { filename: string, content?: string, base64?: string, contentType?: string }, demoFiles?: { filename: string, content?: string, base64?: string, contentType?: string }[], previewImages?: { filename: string, content?: string, base64?: string, contentType?: string }[], expectedComponentId?: number }",
+            "description": "The same source and metadata the draft holds. 21st checks it against the draft before publishing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_new",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "install_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "demos",
+            "optional": true,
+            "type": "{}[]"
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.requestReview",
+      "shortPath": "drafts.requestReview",
+      "description": "Trigger generated cover/video capture for a draft",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ action: ensure_media }"
+          },
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "twentyfirst.api.drafts.updateSource",
+      "shortPath": "drafts.updateSource",
+      "description": "Push updated source into an existing draft",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { name: string, slug?: string, description: string, runtime: react | expo, dependencies?: Record<string, string>, component_dependencies?: Record<string, string>, registry_dependencies?: string[], registry: ui | hooks | blocks | icons, license?: string, visibility?: published | private | unlisted | public, submit_for_featuring?: boolean, registry_slug?: string, website_url?: string, tags?: string[], demos: { name: string, slug: string, file_index: number, preview_index?: number, preview_dark_index?: number, tags?: string[], dependencies?: Record<string, string>, registry_dependencies?: string[] }[] }, componentCode: { filename: string, content?: string, base64?: string, contentType?: string }, demoFiles?: { filename: string, content?: string, base64?: string, contentType?: string }[], previewImages?: { filename: string, content?: string, base64?: string, contentType?: string }[], expectedComponentId?: number }"
+          },
+          {
+            "key": "draftId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "draftId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceDigest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "requiresRetry",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "mediaQueued",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.libraries.create",
+      "shortPath": "libraries.create",
+      "description": "Create a new library",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, slug: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "library",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null, description?: string | null, displayName?: string | null, logoUrl?: string | null, websiteUrl?: string | null, githubUrl?: string | null, twitterUrl?: string | null, isPublicPage?: boolean | null, scope?: { kind?: string | null, teamId?: string | null }, componentCount?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.libraries.get",
+      "shortPath": "libraries.get",
+      "description": "Get one manageable library",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "library",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null, description?: string | null, displayName?: string | null, logoUrl?: string | null, websiteUrl?: string | null, githubUrl?: string | null, twitterUrl?: string | null, isPublicPage?: boolean | null, scope?: { kind?: string | null, teamId?: string | null }, componentCount?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.libraries.list",
+      "shortPath": "libraries.list",
+      "description": "List every library (personal and team) the caller can manage",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "libraries",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null, description?: string | null, displayName?: string | null, logoUrl?: string | null, websiteUrl?: string | null, githubUrl?: string | null, twitterUrl?: string | null, isPublicPage?: boolean | null, scope?: { kind?: string | null, teamId?: string | null }, componentCount?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.libraries.update",
+      "shortPath": "libraries.update",
+      "description": "Edit a library's identity/branding",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, display_name?: string, website_url?: string, github_url?: string, twitter_url?: string, public_page?: boolean, logo_url?: string, logo?: { filename: string, content?: string, base64?: string, contentType?: string } }"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Library slug."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "library",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null, description?: string | null, displayName?: string | null, logoUrl?: string | null, websiteUrl?: string | null, githubUrl?: string | null, twitterUrl?: string | null, isPublicPage?: boolean | null, scope?: { kind?: string | null, teamId?: string | null }, componentCount?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.profile.get",
+      "shortPath": "profile.get",
+      "description": "Get the caller's own bento profile board",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{ type: string, demoId?: string | null, refId?: string | null, url?: string | null, headline?: string | null, body?: string | null, email?: string | null, cta?: string | null, text?: string | null, mediaUrl?: string | null, w?: number | null, h?: number | null }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.profile.replaceBento",
+      "shortPath": "profile.replaceBento",
+      "description": "Replace the caller's public bento profile board, clear it, or turn it on or off. The old board is not kept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blocks?: { type: component | social | hire | pro | support | note | image | divider | ascii | template | theme | gradient | library, demoId?: string, refId?: string, url?: string, headline?: string, body?: string, email?: string, cta?: string, text?: string, mediaUrl?: string, w?: number, h?: number }[], clear?: true, enabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{ type: string, demoId?: string | null, refId?: string | null, url?: string | null, headline?: string | null, body?: string | null, email?: string | null, cta?: string | null, text?: string | null, mediaUrl?: string | null, w?: number | null, h?: number | null }[]"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.profile.uploadMedia",
+      "shortPath": "profile.uploadMedia",
+      "description": "Upload an image for use in an `image` bento block",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dataUrl: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.teams.createInviteLink",
+      "shortPath": "teams.createInviteLink",
+      "description": "Create the team's invite link if it doesn't exist yet",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "twentyfirst.api.teams.getInviteLink",
+      "shortPath": "teams.getInviteLink",
+      "description": "Get the team's invite link. Needs a team API key; a personal key gets 403 no_team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invite_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rotated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "onboarding",
+            "optional": true,
+            "type": "{ cli_setup_url?: string | null, install_command?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.teams.rotateInviteLink",
+      "shortPath": "teams.rotateInviteLink",
+      "description": "Rotate the team's invite link so the old link stops working (team owner only).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invite_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rotated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "onboarding",
+            "optional": true,
+            "type": "{ cli_setup_url?: string | null, install_command?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete an owned template",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.templates.publish",
+      "shortPath": "templates.publish",
+      "description": "Publish a new template listing",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, website_preview_url: string, preview_url: string, video_url?: string, payment_url?: string, price?: number, tagIds?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id?: number | null, slug?: string | null, name?: string | null, description?: string | null, status?: string | null, website_preview_url?: string | null, preview_url?: string | null, video_url?: string | null, payment_url?: string | null, price?: number | null, url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Edit a template listing",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, website_preview_url?: string, payment_url?: string, price?: number, preview_url?: string, video_url?: string, tagIds?: number[] }"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id?: number | null, slug?: string | null, name?: string | null, description?: string | null, status?: string | null, website_preview_url?: string | null, preview_url?: string | null, video_url?: string | null, payment_url?: string | null, price?: number | null, url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.themes.publish",
+      "shortPath": "themes.publish",
+      "description": "Publish a community theme",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, css: string, tags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.themes.unpublish",
+      "shortPath": "themes.unpublish",
+      "description": "Unpublish an owned theme",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unpublished",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "already",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twentyfirst.api.themes.update",
+      "shortPath": "themes.update",
+      "description": "Rename, retag, or change visibility of an owned theme",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, tags?: string[], visibility?: public | private }"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "developer"
+}

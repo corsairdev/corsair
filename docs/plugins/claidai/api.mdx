@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Claid.ai: every `claidai.api.*` operation with input and output types."
+title: "Claid.ai API reference"
+sidebarTitle: "API"
+description: "API reference for the Claid.ai plugin in Corsair: every `claidai.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `claidai.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -34,7 +33,7 @@ await corsair.claidai.api.backgroundGenerate({});
 <AccordionGroup>
 <Accordion title="object full type">
 
-```ts
+```text
 {
   image_url: string,
   placement_type?: absolute | original,
@@ -50,7 +49,7 @@ await corsair.claidai.api.backgroundGenerate({});
 
 <Accordion title="scene full type">
 
-```ts
+```text
 {
   prompt?: string | {
     generate: boolean,
@@ -70,7 +69,7 @@ await corsair.claidai.api.backgroundGenerate({});
 
 <Accordion title="output full type">
 
-```ts
+```text
 {
   destination?: string,
   number_of_images?: number,
@@ -91,10 +90,9 @@ await corsair.claidai.api.backgroundGenerate({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
-  input?: {
-  },
+  input?: Record<string, JsonValue>,
   output?: {
     ext?: string | null,
     mps?: number | null,
@@ -137,12 +135,12 @@ await corsair.claidai.api.backgroundRemove({});
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Image URL or storage URI of the input image |
 | `color` | `string` | No | Background color, for example "#ffffff" or "transparent" |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -162,7 +160,7 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   input?: {
     ext?: string | null,
@@ -230,7 +228,7 @@ await corsair.claidai.api.createStorage({});
 <AccordionGroup>
 <Accordion title="Input full type">
 
-```ts
+```text
 {
   name: string,
   type: s3,
@@ -274,7 +272,7 @@ await corsair.claidai.api.createStorage({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   name: string,
@@ -324,7 +322,7 @@ await corsair.claidai.api.deleteStorage({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `lazy` | No | Deletion result |
+| `data` | `JsonValue` | No | Deletion result |
 
 
 
@@ -352,12 +350,12 @@ await corsair.claidai.api.generativeResize({});
 | `width` | `number \| string` | Yes | Target width |
 | `height` | `number \| string` | Yes | Target height |
 | `feathering` | `string` | No | Transition smoothness, for example "20%" |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -377,7 +375,7 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   input?: {
     ext?: string | null,
@@ -451,7 +449,7 @@ await corsair.claidai.api.imageAiEdit({});
 <AccordionGroup>
 <Accordion title="options full type">
 
-```ts
+```text
 {
   prompt: string,
   model?: v1 | v2,
@@ -464,7 +462,7 @@ await corsair.claidai.api.imageAiEdit({});
 
 <Accordion title="output full type">
 
-```ts
+```text
 {
   destination?: string,
   format?: png | jpeg,
@@ -485,14 +483,13 @@ await corsair.claidai.api.imageAiEdit({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   status: string,
   result_url?: string,
   created_at?: string,
-  request?: {
-  },
+  request?: Record<string, JsonValue>,
   errors?: {
     error: string,
     created_at?: string | number
@@ -606,14 +603,14 @@ await corsair.claidai.api.imageEditBatch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `object` | Yes | Storage folder URI, list of image URLs, or a source object |
-| `operations` | `object` | Yes | Image editing operations, for example { resizing: { width: 1000 } } |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `input` | `string \| string[] \| object` | Yes | Storage folder URI, list of image URLs, or a source object |
+| `operations` | `Record<string, JsonValue>` | Yes | Image editing operations, for example &#123; resizing: &#123; width: 1000 &#125; &#125; |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | string[] | {
   source: string,
   recursive?: boolean
@@ -621,17 +618,9 @@ string | string[] | {
 ```
 </Accordion>
 
-<Accordion title="operations full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -651,14 +640,13 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   status: string,
   result_url?: string,
   created_at?: string,
-  request?: {
-  },
+  request?: Record<string, JsonValue>,
   errors?: {
     error: string,
     created_at?: string | number
@@ -779,7 +767,7 @@ await corsair.claidai.api.imageGenerate({});
 <AccordionGroup>
 <Accordion title="options full type">
 
-```ts
+```text
 {
   number_of_images?: number,
   guidance_scale?: number
@@ -799,10 +787,9 @@ await corsair.claidai.api.imageGenerate({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
-  input?: {
-  },
+  input?: Record<string, JsonValue>,
   output?: {
     ext?: string | null,
     mps?: number | null,
@@ -844,12 +831,12 @@ await corsair.claidai.api.licensePlateBlur({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Image URL or storage URI of the input image |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -869,7 +856,7 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   input?: {
     ext?: string | null,
@@ -944,7 +931,7 @@ await corsair.claidai.api.patchStorage({});
 <AccordionGroup>
 <Accordion title="parameters full type">
 
-```ts
+```text
 {
   base_url: string
 } | {
@@ -970,7 +957,7 @@ await corsair.claidai.api.patchStorage({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   name: string,
@@ -1013,12 +1000,12 @@ await corsair.claidai.api.polishImage({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Image URL or storage URI of the input image |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -1038,7 +1025,7 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   input?: {
     ext?: string | null,
@@ -1110,12 +1097,12 @@ await corsair.claidai.api.smartFrame({});
 | `height` | `number \| string` | Yes | Canvas height |
 | `padding` | `string` | No | Space around the object, for example "10%" or "30px" |
 | `background_color` | `string` | No | Canvas color, for example "#ffffff" |
-| `output` | `object` | No | Output destination: a storage URI or an output settings object |
+| `output` | `string \| object` | No | Output destination: a storage URI or an output settings object |
 
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 string | {
   destination?: string,
   format?: jpeg | png | webp | avif | tiff
@@ -1135,7 +1122,7 @@ string | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   input?: {
     ext?: string | null,
@@ -1215,7 +1202,7 @@ await corsair.claidai.api.storageDetails({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   name: string,
@@ -1265,7 +1252,7 @@ await corsair.claidai.api.storageList({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: number,
   name: string,
@@ -1310,7 +1297,7 @@ await corsair.claidai.api.storageTypes({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `web_folder \| s3 \| gcs[]` | Yes | — |
+| `data` | `(web_folder \| s3 \| gcs)[]` | Yes | — |
 
 
 

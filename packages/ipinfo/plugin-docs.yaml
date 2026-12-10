@@ -1,0 +1,44 @@
+displayName: IPinfo
+description: Look up IPv4 and IPv6 geolocation, ASN details, batch IP enrichment, hosted domains, company CIDR ranges, residential proxy signals, and token quota through IPinfo.
+domain: ipinfo.io
+recommendedAuth: api_key
+overviewNote: |
+  Create an API token on the IPinfo dashboard at `https://ipinfo.io/dashboard/token`. The plugin sends your token in an `Authorization: Bearer` header on every request.
+
+  - **API tiers and hosts.** `ip.lookupLite` calls `api.ipinfo.io/lite` (free tier with unlimited requests). `ip.lookupCore` calls `api.ipinfo.io/lookup` (Core, Plus, and Max paid plans). `ip.lookup`, `ip.getResidentialProxy`, `asn.get`, `domains.listHosted`, `domains.getRanges`, and `account.getQuota` call `ipinfo.io`.
+  - **Batch enrichment.** `ip.batch` accepts 1 to 1,000 IP addresses or IPinfo URL patterns. Set `tier: 'lite'` for free-tier tokens (`api.ipinfo.io/batch/lite`), `tier: 'lookup'` (default) for Core/Plus/Max (`api.ipinfo.io/batch`), or `tier: 'legacy'` for `ipinfo.io/batch`.
+  - **Quotas and retries.** IPinfo returns HTTP 429 when monthly quota is exhausted. The plugin detects quota-exhaustion responses and fails immediately without retrying; transient 429s and read-only 5xx/network errors retry with exponential backoff.
+  - **Token safety.** `account.getQuota` calls `/me` and strips the echoed `token` field before returning so credentials do not appear in tool output or logs.
+  - **Live verification note.** `account.getQuota`, `ip.lookupLite`, `ip.lookup` (IPv4 and IPv6), and `ip.batch` (`lite` and `legacy` tiers) were verified against the live IPinfo API with a free-tier token, along with live error paths (bad token, malformed IP, and plan-restricted responses on paid routes). Paid-route success payloads (`ip.lookupCore`, `ip.getResidentialProxy`, `asn.get`, `domains.listHosted`, `domains.getRanges`) remain modeled from IPinfo's official OpenAPI specification (`https://ipinfo.io/developers/openapi.yaml`).
+examples:
+  read:
+    path: ip.lookupLite
+    title: Look up an IP address on IPinfo Lite
+    args:
+      ip: 8.8.8.8
+apiExamples:
+  ip.lookup:
+    call: "{ ip: '8.8.8.8' }"
+  ip.lookupLite:
+    call: "{ ip: '8.8.8.8' }"
+  ip.lookupCore:
+    call: "{ ip: '1.1.1.1' }"
+  ip.batch:
+    call: "{ queries: ['8.8.8.8', '1.1.1.1'], tier: 'lite' }"
+  ip.getResidentialProxy:
+    call: "{ ip: '175.107.211.204' }"
+  asn.get:
+    call: "{ asn: 'AS15169' }"
+  domains.listHosted:
+    call: "{ ip: '198.35.26.96', page: 0, limit: 100 }"
+  domains.getRanges:
+    call: "{ domain: 'nytimes.com' }"
+  account.getQuota: {}
+apiNotes:
+  ip.lookupCore: 'Requires an IPinfo Core, Plus, or Max paid plan. Lower-tier tokens receive HTTP 403 (`PLAN_ERROR`).'
+  ip.batch: 'Default `tier: ''lookup''` requires Core, Plus, or Max (lower-tier tokens return per-item plan errors converted to `PLAN_ERROR`). Free-tier tokens should pass `tier: ''lite''` or `tier: ''legacy''`.'
+  ip.getResidentialProxy: 'Requires IPinfo Custom API or enterprise residential proxy access. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).'
+  asn.get: 'Requires an IPinfo Custom API or paid ASN plan. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).'
+  domains.listHosted: 'Requires an IPinfo Custom API hosted domains plan. Zero-based `page` pagination with up to 1,000 domains per page. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).'
+  domains.getRanges: 'Requires an IPinfo Custom API IP ranges plan. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).'
+  account.getQuota: 'Calls `GET /me` and removes the echoed `token` field from the returned object.'

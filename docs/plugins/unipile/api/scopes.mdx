@@ -1,0 +1,212 @@
+---
+title: "Unipile API: Scopes"
+sidebarTitle: "Scopes"
+description: "Unipile API reference for Scopes: 5 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scopes.create`
+
+Create a Scope to group one customer's accounts. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.scopes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | An internal name used to identify the Scope. |
+| `reference` | `string` | No | Optional metadata used to map the Scope to an external resource. Must be unique in the Application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned object. |
+| `id` | `string` | Yes | The unique public ID of the Scope. |
+| `application_id` | `string` | Yes | The ID of the Application that owns the Scope. |
+| `name` | `string` | Yes | The internal name of the Scope. |
+| `reference` | `string \| null` | Yes | External metadata used to map the Scope to another resource, or `null` when none is defined. |
+| `status` | `string` | Yes | The status of the Scope. A disabled scope blocks its scoped API keys and authentication flows until it is enabled again. |
+| `created_at` | `string` | Yes | The date and time when the Scope was created. |
+| `accounts_count` | `number` | Yes | The number of Accounts permanently assigned to the Scope. |
+| `api_keys_count` | `number` | Yes | The number of API Keys assigned to the Scope. |
+
+
+
+---
+
+## delete
+
+`scopes.delete`
+
+Delete a Scope. Needs a Service API Key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.scopes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `string` | Yes | The ID of the Scope to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | Indicates that the Scope was successfully deleted. |
+
+
+
+---
+
+## get
+
+`scopes.get`
+
+Get one Scope. Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.scopes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `string` | Yes | The ID of the Scope to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned object. |
+| `id` | `string` | Yes | The unique public ID of the Scope. |
+| `application_id` | `string` | Yes | The ID of the Application that owns the Scope. |
+| `name` | `string` | Yes | The internal name of the Scope. |
+| `reference` | `string \| null` | Yes | External metadata used to map the Scope to another resource, or `null` when none is defined. |
+| `status` | `string` | Yes | The status of the Scope. A disabled scope blocks its scoped API keys and authentication flows until it is enabled again. |
+| `created_at` | `string` | Yes | The date and time when the Scope was created. |
+| `accounts_count` | `number` | Yes | The number of Accounts permanently assigned to the Scope. |
+| `api_keys_count` | `number` | Yes | The number of API Keys assigned to the Scope. |
+
+
+
+---
+
+## list
+
+`scopes.list`
+
+List the Scopes (customer or workspace boundaries) in the application. Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.scopes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `active \| disabled` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned collection. |
+| `data` | `object[]` | Yes | The scopes in the current page. |
+| `has_more` | `boolean` | Yes | Whether more scopes are available after the current page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  application_id: string,
+  name: string,
+  reference: string | null,
+  status: string,
+  created_at: string,
+  accounts_count: number,
+  api_keys_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scopes.update`
+
+Rename, enable or disable a Scope. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.scopes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `string` | Yes | The ID of the Scope to update. |
+| `name` | `string` | No | The new internal name of the Scope. |
+| `reference` | `string \| null` | No | The new external reference of the Scope. Must be unique in the Application. Set to `null` to remove it. |
+| `status` | `active \| disabled` | No | The status of the Scope. A disabled scope blocks its scoped API keys and authentication flows until it is enabled again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned object. |
+| `id` | `string` | Yes | The unique public ID of the Scope. |
+| `application_id` | `string` | Yes | The ID of the Application that owns the Scope. |
+| `name` | `string` | Yes | The internal name of the Scope. |
+| `reference` | `string \| null` | Yes | External metadata used to map the Scope to another resource, or `null` when none is defined. |
+| `status` | `string` | Yes | The status of the Scope. A disabled scope blocks its scoped API keys and authentication flows until it is enabled again. |
+| `created_at` | `string` | Yes | The date and time when the Scope was created. |
+| `accounts_count` | `number` | Yes | The number of Accounts permanently assigned to the Scope. |
+| `api_keys_count` | `number` | Yes | The number of API Keys assigned to the Scope. |
+
+
+
+---
+

@@ -1,0 +1,381 @@
+---
+title: "Mindbody API: Pick ASpot"
+sidebarTitle: "Pick ASpot"
+description: "Mindbody API reference for Pick ASpot: 5 `mindbody.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mindbody API reference](/plugins/mindbody/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createReservation
+
+`pickASpot.createReservation`
+
+Reserves a spot in a pick-a-spot class for a client who is already booked in it (ReservationExternalId is the class visit id). AutoAssignSpot picks a free spot. Reserves the spot in the class for the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.pickASpot.createReservation({
+	ClassId: '6571c9e4b2a0f1d3c8e7a1f2',
+	ReservationExternalId: '288104',
+	MemberExternalId: '100015642',
+	SpotNumber: '5',
+	LocationId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SiteId` | `number` | No | The site ID. |
+| `LocationId` | `number` | No | The location ID. |
+| `ClassId` | `string` | Yes | The pick-a-spot ClassId (from pickaspot.listClasses). |
+| `ReservationExternalId` | `string` | Yes | The Visit.Id of the client's class visit; the visit must exist (book it with classes.addClient first). |
+| `MemberExternalId` | `string` | Yes | The client's UniqueId. |
+| `SpotNumber` | `string` | No | The spot to reserve. |
+| `ReservationDisplayName` | `string` | No | Display name on the reservation. |
+| `ReservationType` | `Member \| Guest \| Instructor \| FamilyMember` | No | Who the spot is for. Default Member. |
+| `AutoConfirm` | `boolean` | No | Confirm the reservation at once. Default false. |
+| `AutoAssignSpot` | `boolean` | No | Pick a free spot, ignoring SpotNumber. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Reservation` | `object \| null` | No | Contains information about the reservation. |
+| `ResponseDetails` | `object \| null` | No | Contains information about the response message detail. |
+
+<AccordionGroup>
+<Accordion title="Reservation full type">
+
+```text
+{
+  ReservationId?: string | null,
+  ReservationExternalId?: string | null,
+  ClassId?: string | null,
+  ClassExternalId?: string | null,
+  MemberExternalId?: string | null,
+  ReservationType?: string | null,
+  Spots?: {
+    ReservedSpotNumbers?: number[] | null,
+    AvailableSpotNumbers?: number[] | null,
+    UnavailableSpotNumbers?: number[] | null
+  } | null,
+  IsConfirmed?: boolean | null,
+  ConfirmationDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ResponseDetails full type">
+
+```text
+{
+  Status?: string | null,
+  TransactionId?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteReservation
+
+`pickASpot.deleteReservation`
+
+Deletes a pick-a-spot reservation. Frees the client's reserved spot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.pickASpot.deleteReservation({ reservationId: '6571c9e4b2a0f1d3c8e7a451' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string` | Yes | The reservation's ReservationId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mindbody accepted the call; it answered with no body. |
+
+
+
+---
+
+## getClass
+
+`pickASpot.getClass`
+
+Returns one pick-a-spot class: its room layout, spots and which are reserved.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.pickASpot.getClass({ classId: '6571c9e4b2a0f1d3c8e7a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classes` | `object[] \| null` | No | Contains information about the PickASpot classes. |
+| `pagination` | `object \| null` | No | Contains information about the pagination used. |
+| `responseDetails` | `object \| null` | No | Contains information about the response message detail. |
+
+<AccordionGroup>
+<Accordion title="classes full type">
+
+```text
+{
+  SiteId?: number | null,
+  LocationId?: number | null,
+  ClassId?: string | null,
+  ClassExternalId?: string | null,
+  ClassName?: string | null,
+  ClassStartTime?: string | null,
+  ClassEndTime?: string | null,
+  ClassMaximumCapacity?: number | null,
+  RoomId?: string | null,
+  Spots?: {
+    ReservedSpotNumbers?: number[] | null,
+    AvailableSpotNumbers?: number[] | null,
+    UnavailableSpotNumbers?: number[] | null
+  } | null,
+  Reservations?: {
+    ReservationId?: string | null,
+    ReservationExternalId?: string | null,
+    ClassId?: string | null,
+    ClassExternalId?: string | null,
+    MemberExternalId?: string | null,
+    ReservationType?: string | null,
+    Spots?: {
+      ReservedSpotNumbers?: number[] | null,
+      AvailableSpotNumbers?: number[] | null,
+      UnavailableSpotNumbers?: number[] | null
+    } | null,
+    IsConfirmed?: boolean | null,
+    ConfirmationDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  PageNumber?: number | null,
+  PageSize?: number | null,
+  TotalResultCount?: number | null,
+  TotalPageCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responseDetails full type">
+
+```text
+{
+  Status?: string | null,
+  TransactionId?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReservation
+
+`pickASpot.getReservation`
+
+Returns a pick-a-spot reservation: the class, the client (MemberExternalId), the spot and whether it is confirmed.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.pickASpot.getReservation({ reservationId: '6571c9e4b2a0f1d3c8e7a451' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string` | Yes | The reservation's ReservationId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Reservations` | `object[] \| null` | No | Contains information about the reservation details. |
+| `Pagination` | `object \| null` | No | Contains information about the pagination used. |
+| `ResponseDetails` | `object \| null` | No | Contains information about the response message detail. |
+
+<AccordionGroup>
+<Accordion title="Reservations full type">
+
+```text
+{
+  ReservationId?: string | null,
+  ReservationExternalId?: string | null,
+  ClassId?: string | null,
+  ClassExternalId?: string | null,
+  MemberExternalId?: string | null,
+  ReservationType?: string | null,
+  Spots?: {
+    ReservedSpotNumbers?: number[] | null,
+    AvailableSpotNumbers?: number[] | null,
+    UnavailableSpotNumbers?: number[] | null
+  } | null,
+  IsConfirmed?: boolean | null,
+  ConfirmationDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Pagination full type">
+
+```text
+{
+  PageNumber?: number | null,
+  PageSize?: number | null,
+  TotalResultCount?: number | null,
+  TotalPageCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ResponseDetails full type">
+
+```text
+{
+  Status?: string | null,
+  TransactionId?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClasses
+
+`pickASpot.listClasses`
+
+Lists the site's pick-a-spot classes (classes where clients choose a spot in the room), with their room, spots and capacity. Pages with PageNumber and PageSize in the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.pickASpot.listClasses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classes` | `object[] \| null` | No | Contains information about the PickASpot classes. |
+| `pagination` | `object \| null` | No | Contains information about the pagination used. |
+| `responseDetails` | `object \| null` | No | Contains information about the response message detail. |
+
+<AccordionGroup>
+<Accordion title="classes full type">
+
+```text
+{
+  SiteId?: number | null,
+  LocationId?: number | null,
+  ClassId?: string | null,
+  ClassExternalId?: string | null,
+  ClassName?: string | null,
+  ClassStartTime?: string | null,
+  ClassEndTime?: string | null,
+  ClassMaximumCapacity?: number | null,
+  RoomId?: string | null,
+  Spots?: {
+    ReservedSpotNumbers?: number[] | null,
+    AvailableSpotNumbers?: number[] | null,
+    UnavailableSpotNumbers?: number[] | null
+  } | null,
+  Reservations?: {
+    ReservationId?: string | null,
+    ReservationExternalId?: string | null,
+    ClassId?: string | null,
+    ClassExternalId?: string | null,
+    MemberExternalId?: string | null,
+    ReservationType?: string | null,
+    Spots?: {
+      ReservedSpotNumbers?: number[] | null,
+      AvailableSpotNumbers?: number[] | null,
+      UnavailableSpotNumbers?: number[] | null
+    } | null,
+    IsConfirmed?: boolean | null,
+    ConfirmationDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  PageNumber?: number | null,
+  PageSize?: number | null,
+  TotalResultCount?: number | null,
+  TotalPageCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responseDetails full type">
+
+```text
+{
+  Status?: string | null,
+  TransactionId?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

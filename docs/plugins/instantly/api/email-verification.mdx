@@ -1,0 +1,89 @@
+---
+title: "Instantly API: Email Verification"
+sidebarTitle: "Email Verification"
+description: "Instantly API reference for Email Verification: 2 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`emailVerification.getStatus`
+
+Get the result of an email verification started with emailVerification.verify
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.emailVerification.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to verify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The request status. Do not use this field to determine the verification status. Please use `verification_status` instead to check the...; success The verification was successful, error The verification was unsuccessful |
+| `email` | `string \| null` | No | The email address to verify |
+| `verification_status` | `string \| null` | No | The verification status.; pending The verification is pending, verified The verification is verified, invalid The verification is invalid |
+| `catch_all` | `any` | No | — |
+| `credits` | `number \| null` | No | The number of verification credits available after the verification |
+| `credits_used` | `number \| null` | No | The number of verification credits used |
+
+
+
+---
+
+## verify
+
+`emailVerification.verify`
+
+Verify one email address. SPENDS Instantly email-verification credits (the response reports credits and credits_used) and is never retried automatically. A slow check answers pending; read the result with emailVerification.getStatus
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.emailVerification.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to verify |
+| `webhook_url` | `string` | No | A webhook URL to receive the verification results. If the email verification takes more than 10 seconds we will send the results to this URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  email?: string | null,
+  verification_status?: string | null,
+  catch_all?: any,
+  credits?: number | null,
+  credits_used?: number | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

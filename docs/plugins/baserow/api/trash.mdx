@@ -1,0 +1,173 @@
+---
+title: "Baserow API: Trash"
+sidebarTitle: "Trash"
+description: "Baserow API reference for Trash: 4 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emptyContents
+
+`trash.emptyContents`
+
+Empties the specified workspace and/or application of trash, including the workspace and application themselves if they are trashed also. Deletes the trashed items for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.trash.emptyContents({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | No | Optionally filters down the trash to delete to only items for this application in the workspace. |
+| `workspace_id` | `number \| string` | Yes | The workspace whose trash contents to empty, including the workspace itself if it is also trashed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## getContents
+
+`trash.getContents`
+
+Responds with trash contents for a workspace optionally filtered to a specific application.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.trash.getContents({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | No | Optionally filters down the trash to only items for this application in the workspace. |
+| `page` | `number` | No | Selects which page of trash contents should be returned. |
+| `workspace_id` | `number \| string` | Yes | Returns the trash for the workspace with this id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  user_who_trashed?: any | null,
+  trash_item_type?: string | null,
+  trash_item_id?: number | null,
+  parent_trash_item_id?: number | null | null,
+  trashed_at?: string | null,
+  application?: number | null | null,
+  workspace?: number | null,
+  name?: string | null,
+  names?: string[] | null | null,
+  parent_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStructure
+
+`trash.getStructure`
+
+Responds with the workspaces and applications available for the requesting user to inspect the trash contents of.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.trash.getStructure({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[] \| null` | No | An array of workspace trash structure records |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: number | null,
+  trashed?: boolean | null,
+  name?: string | null,
+  applications?: {
+    id?: number | null,
+    name?: string | null,
+    trashed?: boolean | null,
+    type?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`trash.restore`
+
+Restores the specified trashed item back into baserow.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.trash.restore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trash_item_id` | `number` | No | — |
+| `parent_trash_item_id` | `number \| null` | No | — |
+| `trash_item_type` | `workspace \| application \| identity \| integration \| user_source \| table \| field \| row \| rows \| view \| database_workflow_action \| builder_domain \| builder_page \| builder_element \| builder_data_source \| builder_workflow_action \| widget \| automation \| automation_workflow \| automation_node \| agent_conversation \| agent_trigger \| agent_action \| row_comment \| team` | No | * `workspace` - workspace * `application` - application * `identity` - identity * `integration` - integration * `user_source` - user_source * `table` - table * `field` - field * `row` - row * `rows` - rows * `view` - view * `database_workflow_action` - database_workflow_action * `builder_domain` - builder_domain * `builder_page` - builder_page * `builder_element` - builder_element * `builder_data_source` - builder_data_source * `builder_workflow_action` - builder_workflow_action * `widget` - widget * `automation` - automation * `automation_workflow` - automation_workflow * `automation_node` - automation_node * `agent_conversation` - agent_conversation * `agent_trigger` - agent_trigger * `agent_action` - agent_action * `row_comment` - row_comment * `team` - team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+

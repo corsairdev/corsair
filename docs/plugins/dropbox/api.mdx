@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Dropbox: every `dropbox.api.*` operation with input and output types."
+title: "Dropbox API reference"
+sidebarTitle: "API"
+description: "API reference for the Dropbox plugin in Corsair: every `dropbox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `dropbox.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -44,7 +43,7 @@ await corsair.dropbox.api.files.copy({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -106,7 +105,7 @@ await corsair.dropbox.api.files.delete({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -143,7 +142,7 @@ await corsair.dropbox.api.files.delete({});
 
 `files.download`
 
-Download a file
+Download a file. A text file comes back as text, any other file as base64, up to about 700 KB; size and type are always returned.
 
 **Risk:** `read`
 
@@ -163,10 +162,13 @@ await corsair.dropbox.api.files.download({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `content` | `string` | Yes | — |
-| `name` | `string` | No | — |
-| `size` | `number` | No | — |
-| `path_lower` | `string` | No | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file, in place of its content, when it was over the limit. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
 
 
 
@@ -205,7 +207,7 @@ await corsair.dropbox.api.files.move({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -317,7 +319,7 @@ await corsair.dropbox.api.folders.copy({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -380,7 +382,7 @@ await corsair.dropbox.api.folders.create({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: folder,
   id: string,
@@ -425,7 +427,7 @@ await corsair.dropbox.api.folders.delete({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -493,7 +495,7 @@ await corsair.dropbox.api.folders.list({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 (
   {
     .tag: file,
@@ -559,7 +561,7 @@ await corsair.dropbox.api.folders.listContinue({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 (
   {
     .tag: file,
@@ -627,7 +629,7 @@ await corsair.dropbox.api.folders.move({});
 <AccordionGroup>
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   .tag: file,
   id: string,
@@ -696,7 +698,7 @@ await corsair.dropbox.api.search.query({});
 <AccordionGroup>
 <Accordion title="matches full type">
 
-```ts
+```text
 {
   metadata?: {
     metadata: {
@@ -724,8 +726,7 @@ await corsair.dropbox.api.search.query({});
       path_display?: string
     }
   },
-  match_type?: {
-  }
+  match_type?: Record<string, any>
 }[]
 ```
 </Accordion>

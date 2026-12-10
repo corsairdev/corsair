@@ -1,0 +1,501 @@
+---
+title: "Kernel API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Kernel API reference for Api Keys: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create a Kernel API key. The secret is shown once in the response: store it right away and never paste it into chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kernel.api.apiKeys.create({ name: 'my-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days_to_expire` | `number \| null` | No | Number of days until expiry, up to 3650. Use null for never. Cannot be combined with expires_at. |
+| `expires_at` | `string \| null` | No | Exact expiry time. Must be in the future and no later than the issuing credential's own expiry. Cannot be combined with days_to_expire. |
+| `name` | `string` | Yes | Label for the API key (1-255 characters). API keys are not addressable by name. |
+| `policy` | `object` | No | — |
+| `project_id` | `string \| null` | No | Unique project identifier |
+| `service_account_id` | `string` | No | Link to an active same-organization service account. Requires an organization administrator, explicit project and nonempty policy. Omit for a personal key. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  statements: {
+    action: string,
+    condition?: {
+      key: source_ip,
+      operator: in,
+      values: string[]
+    },
+    resource: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the API key was created |
+| `created_by` | `object \| null` | No | Human audit creator, or null after creator deletion. Not the service credential's principal. |
+| `deleted_at` | `string \| null \| null` | No | When the API key was deleted (soft-deleted). Null for keys that have not been deleted. |
+| `expires_at` | `string \| null \| null` | No | When the API key expires |
+| `id` | `string \| null` | No | Unique API key identifier |
+| `last_used_at` | `string \| null \| null` | No | When the API key last authenticated a request, accurate to within about 20 minutes. Null if the key has not been used since last-use tracking began. |
+| `masked_key` | `string \| null` | No | Masked version of the API key |
+| `name` | `string \| null` | No | Label for the API key. API keys are not addressable by name; use the ID or key identifier for stable references. |
+| `policy` | `object \| null` | No | — |
+| `principal` | `object \| null` | No | — |
+| `project_id` | `string \| null \| null` | No | Project identifier for project-scoped API keys. Null means org-wide. |
+| `project_name` | `string \| null \| null` | No | Project name for project-scoped API keys. Null means the key is org-wide or the project name is unavailable. |
+| `service_account_id` | `string \| null` | No | Organization-owned service principal, when linked. |
+| `key` | `string \| null` | No | Plaintext API key. Only returned once when the key is created. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  statements?: {
+    action?: string | null,
+    condition?: {
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    } | null,
+    resource?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete an API key; anything using it stops working. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.apiKeys.delete({ id: 'apiKey_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | API key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Get an API key's metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.apiKeys.get({ id: 'apiKey_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | API key ID |
+| `include_deleted` | `boolean` | No | When true, return the API key even if it has been deleted (soft-deleted), for audit purposes. Defaults to false, which returns 404 for a deleted key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the API key was created |
+| `created_by` | `object \| null` | No | Human audit creator, or null after creator deletion. Not the service credential's principal. |
+| `deleted_at` | `string \| null \| null` | No | When the API key was deleted (soft-deleted). Null for keys that have not been deleted. |
+| `expires_at` | `string \| null \| null` | No | When the API key expires |
+| `id` | `string \| null` | No | Unique API key identifier |
+| `last_used_at` | `string \| null \| null` | No | When the API key last authenticated a request, accurate to within about 20 minutes. Null if the key has not been used since last-use tracking began. |
+| `masked_key` | `string \| null` | No | Masked version of the API key |
+| `name` | `string \| null` | No | Label for the API key. API keys are not addressable by name; use the ID or key identifier for stable references. |
+| `policy` | `object \| null` | No | — |
+| `principal` | `object \| null` | No | — |
+| `project_id` | `string \| null \| null` | No | Project identifier for project-scoped API keys. Null means org-wide. |
+| `project_name` | `string \| null \| null` | No | Project name for project-scoped API keys. Null means the key is org-wide or the project name is unavailable. |
+| `service_account_id` | `string \| null` | No | Organization-owned service principal, when linked. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  statements?: {
+    action?: string | null,
+    condition?: {
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    } | null,
+    resource?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys (names, scopes, last used; never the secrets).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return |
+| `offset` | `number` | No | Number of results to skip |
+| `query` | `string` | No | Case-insensitive substring match against API key name, creator, and project. API key identifiers and masked keys match by exact value or prefix. |
+| `name` | `string` | No | Exact-match filter on API key name using the database collation. In production, matching is case- and accent-insensitive. Names are not required to be unique, so multiple keys may match. When status=all or include_deleted=true is set, soft-deleted keys with the same name may also match. |
+| `sort_by` | `created_at \| name \| expires_at \| last_used_at` | No | Field to sort API keys by. Keys with no expiry or no recorded use sort last for expires_at and last_used_at in either direction. |
+| `sort_direction` | `asc \| desc` | No | Sort direction for API keys. |
+| `status` | `active \| expired \| deleted \| all` | No | Filter API keys by status. "active" returns keys that are neither deleted nor expired (default), "expired" returns keys that are not deleted and whose expiry has passed, "deleted" returns only soft-deleted keys, "all" returns every key. |
+| `service_account_id` | `string` | No | Return only keys that belong to this service account. |
+| `principal_type` | `user \| service_account` | No | Return only keys that act as a user, or only keys that act as a service account. |
+| `created_by` | `string` | No | Return only keys created by this user ID. This is the same person the key's created_by field describes. |
+| `project_id` | `string` | No | Return only keys scoped to this project ID. The value "org" returns keys that are not scoped to a project. |
+| `include_deleted` | `boolean` | No | Deprecated: use status=all instead. When true, include deleted (soft-deleted) API keys in the results for audit purposes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  deleted_at?: string | null | null,
+  expires_at?: string | null | null,
+  id?: string | null,
+  last_used_at?: string | null | null,
+  masked_key?: string | null,
+  name?: string | null,
+  policy?: {
+    statements?: {
+      action?: string | null,
+      condition?: {
+        key?: string | null,
+        operator?: string | null,
+        values?: string[] | null
+      } | null,
+      resource?: string | null
+    }[] | null
+  } | null | null,
+  principal?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  project_id?: string | null | null,
+  project_name?: string | null | null,
+  service_account_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`apiKeys.rotate`
+
+Replace an API key's secret. The new secret is shown once. The old one keeps working for expire_in_days (7 by default); pass expire_in_days: 0 to end it now.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.apiKeys.rotate({ id: 'apiKey_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | API key ID |
+| `days_to_expire` | `number \| null` | No | Lifetime in days for the new key, up to 3650. Omit to reuse the rotated key's original lifetime, or never-expires if it had none. |
+| `expire_in_days` | `number \| null` | No | Grace period in days before the rotated key expires. Use 0 to expire it immediately. Omit for the default grace period of 7 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the API key was created |
+| `created_by` | `object \| null` | No | Human audit creator, or null after creator deletion. Not the service credential's principal. |
+| `deleted_at` | `string \| null \| null` | No | When the API key was deleted (soft-deleted). Null for keys that have not been deleted. |
+| `expires_at` | `string \| null \| null` | No | When the API key expires |
+| `id` | `string \| null` | No | Unique API key identifier |
+| `last_used_at` | `string \| null \| null` | No | When the API key last authenticated a request, accurate to within about 20 minutes. Null if the key has not been used since last-use tracking began. |
+| `masked_key` | `string \| null` | No | Masked version of the API key |
+| `name` | `string \| null` | No | Label for the API key. API keys are not addressable by name; use the ID or key identifier for stable references. |
+| `policy` | `object \| null` | No | — |
+| `principal` | `object \| null` | No | — |
+| `project_id` | `string \| null \| null` | No | Project identifier for project-scoped API keys. Null means org-wide. |
+| `project_name` | `string \| null \| null` | No | Project name for project-scoped API keys. Null means the key is org-wide or the project name is unavailable. |
+| `service_account_id` | `string \| null` | No | Organization-owned service principal, when linked. |
+| `key` | `string \| null` | No | Plaintext API key. Only returned once when the key is created. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  statements?: {
+    action?: string | null,
+    condition?: {
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    } | null,
+    resource?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Rename an API key or change its settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.apiKeys.update({ id: 'apiKey_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | API key ID |
+| `name` | `string` | No | New API key name |
+| `policy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  statements: {
+    action: string,
+    condition?: {
+      key: source_ip,
+      operator: in,
+      values: string[]
+    },
+    resource: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the API key was created |
+| `created_by` | `object \| null` | No | Human audit creator, or null after creator deletion. Not the service credential's principal. |
+| `deleted_at` | `string \| null \| null` | No | When the API key was deleted (soft-deleted). Null for keys that have not been deleted. |
+| `expires_at` | `string \| null \| null` | No | When the API key expires |
+| `id` | `string \| null` | No | Unique API key identifier |
+| `last_used_at` | `string \| null \| null` | No | When the API key last authenticated a request, accurate to within about 20 minutes. Null if the key has not been used since last-use tracking began. |
+| `masked_key` | `string \| null` | No | Masked version of the API key |
+| `name` | `string \| null` | No | Label for the API key. API keys are not addressable by name; use the ID or key identifier for stable references. |
+| `policy` | `object \| null` | No | — |
+| `principal` | `object \| null` | No | — |
+| `project_id` | `string \| null \| null` | No | Project identifier for project-scoped API keys. Null means org-wide. |
+| `project_name` | `string \| null \| null` | No | Project name for project-scoped API keys. Null means the key is org-wide or the project name is unavailable. |
+| `service_account_id` | `string \| null` | No | Organization-owned service principal, when linked. |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  name?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  statements?: {
+    action?: string | null,
+    condition?: {
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    } | null,
+    resource?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

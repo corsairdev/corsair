@@ -1,0 +1,209 @@
+---
+title: "Tailscale API reference"
+sidebarTitle: "API"
+description: "API reference for the Tailscale plugin in Corsair: every `tailscale.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Tailscale has 93 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Contacts
+
+Reference: [Contacts](/plugins/tailscale/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.get`](/plugins/tailscale/api/contacts#get) | `read` | Get the tailnet's account, support and security contact emails. |
+| [`contacts.resendVerificationEmail`](/plugins/tailscale/api/contacts#resendverificationemail) | `destructive` | Email the verification link for a contact address again. |
+| [`contacts.update`](/plugins/tailscale/api/contacts#update) | `destructive` | Change the account, support or security contact email. |
+
+## Device Invites
+
+Reference: [Device Invites](/plugins/tailscale/api/device-invites)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deviceInvites.accept`](/plugins/tailscale/api/device-invites#accept) | `write` | Accept a device share invite from another tailnet into this key's tailnet, by its invite URL or code. |
+| [`deviceInvites.create`](/plugins/tailscale/api/device-invites#create) | `destructive` | Share a device with people outside the tailnet. |
+| [`deviceInvites.delete`](/plugins/tailscale/api/device-invites#delete) | `write` | Delete a device share invite; its link stops working. |
+| [`deviceInvites.get`](/plugins/tailscale/api/device-invites#get) | `read` | Get a device share invite: its invite URL, who accepted it and when. |
+| [`deviceInvites.list`](/plugins/tailscale/api/device-invites#list) | `read` | List the share invites for a device (who it was shared with, accepted or not); null when there are none. |
+| [`deviceInvites.resend`](/plugins/tailscale/api/device-invites#resend) | `destructive` | Email a device share invite again to the address it was created for. |
+
+## Devices
+
+Reference: [Devices](/plugins/tailscale/api/devices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`devices.authorize`](/plugins/tailscale/api/devices#authorize) | `write` | Approve (authorized: true) or revoke approval for (authorized: false) a device when the tailnet requires device approval. |
+| [`devices.delete`](/plugins/tailscale/api/devices#delete) | `destructive` · irreversible | Remove a device from the tailnet. |
+| [`devices.expireKey`](/plugins/tailscale/api/devices#expirekey) | `destructive` | Expire a device's node key now: the device is disconnected until someone signs in on it again. |
+| [`devices.get`](/plugins/tailscale/api/devices#get) | `read` | Get one device. |
+| [`devices.list`](/plugins/tailscale/api/devices#list) | `read` | List the devices in the tailnet: name, hostname, Tailscale IPs, owner, OS, client version, tags, last seen, key expiry, authorized. |
+| [`devices.postureAttributes.batchUpdate`](/plugins/tailscale/api/devices#postureattributes-batchupdate) | `write` | Set or delete custom posture attributes on many devices in one call. |
+| [`devices.postureAttributes.delete`](/plugins/tailscale/api/devices#postureattributes-delete) | `write` | Delete a custom posture attribute (custom:...) from a device. |
+| [`devices.postureAttributes.get`](/plugins/tailscale/api/devices#postureattributes-get) | `read` | Get a device's posture attributes: Tailscale's own (node:os, node:tsVersion, node:tsReleaseTrack, ...) and custom ones (custom:&lt;name&gt;) set… |
+| [`devices.postureAttributes.set`](/plugins/tailscale/api/devices#postureattributes-set) | `write` | Set a custom posture attribute on a device. |
+| [`devices.routes.list`](/plugins/tailscale/api/devices#routes-list) | `read` | List the subnet routes and exit-node routes a device advertises and which of them are enabled. |
+| [`devices.routes.set`](/plugins/tailscale/api/devices#routes-set) | `write` | Set which of the routes a device advertises are enabled (subnet routes, and 0.0.0.0/0 plus ::/0 for an exit node). |
+| [`devices.setIp`](/plugins/tailscale/api/devices#setip) | `write` | Change a device's Tailscale IPv4 address to an unused one in the tailnet's range (100.64.0.0/10 by default). |
+| [`devices.setName`](/plugins/tailscale/api/devices#setname) | `write` | Rename a device: its MagicDNS name becomes &lt;name&gt;.&lt;tailnet&gt;.ts.net. |
+| [`devices.setTags`](/plugins/tailscale/api/devices#settags) | `write` | Replace a device's ACL tags (tag:server, tag:mcp, ...). |
+| [`devices.updateKey`](/plugins/tailscale/api/devices#updatekey) | `write` | Turn key expiry off (keyExpiryDisabled: true) or back on for a device, for servers that should stay signed in. |
+
+## Dns
+
+Reference: [Dns](/plugins/tailscale/api/dns)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dns.configuration.get`](/plugins/tailscale/api/dns#configuration-get) | `read` | Get the tailnet's whole DNS configuration in one object: nameservers, split DNS, search paths and preferences. |
+| [`dns.configuration.set`](/plugins/tailscale/api/dns#configuration-set) | `write` | Replace the tailnet's whole DNS configuration in one call (nameservers, split DNS, search paths, preferences). |
+| [`dns.nameservers.list`](/plugins/tailscale/api/dns#nameservers-list) | `read` | List the global DNS nameservers devices use. |
+| [`dns.nameservers.set`](/plugins/tailscale/api/dns#nameservers-set) | `write` | Replace the global DNS nameservers (IP addresses). |
+| [`dns.preferences.get`](/plugins/tailscale/api/dns#preferences-get) | `read` | Get whether MagicDNS is on. |
+| [`dns.preferences.set`](/plugins/tailscale/api/dns#preferences-set) | `write` | Turn MagicDNS on or off. |
+| [`dns.searchPaths.list`](/plugins/tailscale/api/dns#searchpaths-list) | `read` | List the DNS search domains pushed to devices. |
+| [`dns.searchPaths.set`](/plugins/tailscale/api/dns#searchpaths-set) | `write` | Replace the DNS search domains pushed to devices. |
+| [`dns.splitDns.get`](/plugins/tailscale/api/dns#splitdns-get) | `read` | Get split DNS: which nameservers answer for which domains. |
+| [`dns.splitDns.set`](/plugins/tailscale/api/dns#splitdns-set) | `write` | Replace the whole split DNS map (domain to nameservers). |
+| [`dns.splitDns.update`](/plugins/tailscale/api/dns#splitdns-update) | `write` | Change split DNS for the given domains only; a domain set to null is removed, others are kept. |
+
+## Keys
+
+Reference: [Keys](/plugins/tailscale/api/keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`keys.create`](/plugins/tailscale/api/keys#create) | `destructive` | Create an auth key (keyType "auth", the default) that adds a device to the tailnet, or a trust credential (keyType "client" for an OAuth… |
+| [`keys.delete`](/plugins/tailscale/api/keys#delete) | `destructive` · irreversible | Revoke a key. |
+| [`keys.get`](/plugins/tailscale/api/keys#get) | `read` | Get a key: type, description, scopes, tags, created, expires, revoked. |
+| [`keys.list`](/plugins/tailscale/api/keys#list) | `read` | List the keys of the caller (all: true for every key in the tailnet): auth keys, API access tokens, OAuth clients and federated identities… |
+| [`keys.update`](/plugins/tailscale/api/keys#update) | `write` | Change an OAuth client's or federated identity's description, scopes or tags (auth keys and API tokens can't be edited). |
+
+## Logging
+
+Reference: [Logging](/plugins/tailscale/api/logging)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`logging.awsExternalId.get`](/plugins/tailscale/api/logging#awsexternalid-get) | `write` | Get (or create on first use) the AWS external ID to put in an IAM role trust policy before streaming logs to S3. |
+| [`logging.awsExternalId.validate`](/plugins/tailscale/api/logging#awsexternalid-validate) | `read` | Check that an IAM role trusts Tailscale with this external ID, before log streaming to S3 is turned on. |
+| [`logging.configurationLogs.list`](/plugins/tailscale/api/logging#configurationlogs-list) | `read` | Read the configuration audit log between start and end (RFC 3339): who changed the policy file, approved or deleted a device, created a… |
+| [`logging.networkLogs.list`](/plugins/tailscale/api/logging#networklogs-list) | `read` | Read network flow logs between start and end (RFC 3339): which device talked to which, over what protocol and ports, and how many bytes. |
+| [`logging.streaming.disable`](/plugins/tailscale/api/logging#streaming-disable) | `destructive` | Stop streaming configuration or network logs; the destination settings are removed. |
+| [`logging.streaming.get`](/plugins/tailscale/api/logging#streaming-get) | `read` | Get where configuration or network logs are streamed (Splunk, Elastic, Panther, Cribl, CrowdStrike, Datadog, Axiom or S3). |
+| [`logging.streaming.getStatus`](/plugins/tailscale/api/logging#streaming-getstatus) | `read` | Get whether log streaming to a SIEM is working for configuration or network logs, and its last errors. |
+| [`logging.streaming.set`](/plugins/tailscale/api/logging#streaming-set) | `write` | Start or change streaming of configuration or network logs to a SIEM or bucket. |
+
+## Oauth Apps
+
+Reference: [Oauth Apps](/plugins/tailscale/api/oauth-apps)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`oauthApps.create`](/plugins/tailscale/api/oauth-apps#create) | `destructive` | Register an OAuth app in the tailnet with its redirect URIs and scopes. |
+| [`oauthApps.delete`](/plugins/tailscale/api/oauth-apps#delete) | `destructive` · irreversible | Delete an OAuth app; sign-ins and tokens issued through it stop working. |
+| [`oauthApps.get`](/plugins/tailscale/api/oauth-apps#get) | `read` | Get an OAuth app: name, redirect URIs, scopes. |
+| [`oauthApps.list`](/plugins/tailscale/api/oauth-apps#list) | `read` | List the OAuth apps registered in the tailnet (apps people in the tailnet sign in to so it can act on their behalf). |
+| [`oauthApps.update`](/plugins/tailscale/api/oauth-apps#update) | `write` | Replace an OAuth app's name, redirect URIs or scopes. |
+
+## Policy File
+
+Reference: [Policy File](/plugins/tailscale/api/policy-file)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`policyFile.get`](/plugins/tailscale/api/policy-file#get) | `read` | Get the tailnet's policy file (ACLs or grants, groups, tagOwners, autoApprovers, postures, tests). |
+| [`policyFile.preview`](/plugins/tailscale/api/policy-file#preview) | `read` | Show which rules of the policy file you pass apply to a user (type "user", previewFor their email) or a destination (type "ipport"… |
+| [`policyFile.set`](/plugins/tailscale/api/policy-file#set) | `destructive` | Replace the tailnet's policy file, as HuJSON text (keeps comments) or a JSON object. |
+| [`policyFile.validate`](/plugins/tailscale/api/policy-file#validate) | `read` | Check a draft policy file without saving it: pass policy (HuJSON text or object) to parse it and run its tests, or tests (at least one) to… |
+
+## Posture Integrations
+
+Reference: [Posture Integrations](/plugins/tailscale/api/posture-integrations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`postureIntegrations.create`](/plugins/tailscale/api/posture-integrations#create) | `write` | Connect a device posture provider, so its attributes (compliance, risk score) can gate access in the policy file. |
+| [`postureIntegrations.delete`](/plugins/tailscale/api/posture-integrations#delete) | `destructive` · irreversible | Disconnect a device posture provider; rules that rely on its attributes stop matching. |
+| [`postureIntegrations.get`](/plugins/tailscale/api/posture-integrations#get) | `read` | Get a device posture integration and its sync status. |
+| [`postureIntegrations.list`](/plugins/tailscale/api/posture-integrations#list) | `read` | List device posture integrations (CrowdStrike Falcon, Intune, Jamf Pro, Kandji, Kolide, SentinelOne, ...). |
+| [`postureIntegrations.update`](/plugins/tailscale/api/posture-integrations#update) | `write` | Change a device posture integration (credentials, tenant, which devices it reads). |
+
+## Services
+
+Reference: [Services](/plugins/tailscale/api/services)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`services.delete`](/plugins/tailscale/api/services#delete) | `destructive` · irreversible | Delete a Tailscale Service; its address stops answering on every host. |
+| [`services.get`](/plugins/tailscale/api/services#get) | `read` | Get a Tailscale Service: its addresses, ports, tags and comment. |
+| [`services.hosts.getApproval`](/plugins/tailscale/api/services#hosts-getapproval) | `read` | Get whether a device is approved to serve a Tailscale Service. |
+| [`services.hosts.list`](/plugins/tailscale/api/services#hosts-list) | `read` | List the devices that advertise a Tailscale Service and whether each is approved to serve it. |
+| [`services.hosts.setApproval`](/plugins/tailscale/api/services#hosts-setapproval) | `write` | Approve (approved: true) or stop (false) a device serving a Tailscale Service, when its tags are not auto-approved. |
+| [`services.list`](/plugins/tailscale/api/services#list) | `read` | List Tailscale Services: named virtual endpoints (svc:&lt;name&gt;) with their own Tailscale IPs and MagicDNS name, served by one or more hosts. |
+| [`services.update`](/plugins/tailscale/api/services#update) | `write` | Create or replace a Tailscale Service (serviceName svc:&lt;name&gt;; name defaults to it): ports ("tcp:443", "do-not-validate") and tags. |
+
+## Tailnets
+
+Reference: [Tailnets](/plugins/tailscale/api/tailnets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tailnets.create`](/plugins/tailscale/api/tailnets#create) | `destructive` | Create an API-only tailnet in the organization (no human users, not in the admin console), for an app or agent fleet that manages its own… |
+| [`tailnets.delete`](/plugins/tailscale/api/tailnets#delete) | `destructive` · irreversible | Delete a whole tailnet with all of its users, devices and settings. |
+| [`tailnets.list`](/plugins/tailscale/api/tailnets#list) | `read` | List the tailnets in the organization: the original one and any API-only tailnets made with tailnets.create. |
+
+## Tailnet Settings
+
+Reference: [Tailnet Settings](/plugins/tailscale/api/tailnet-settings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tailnetSettings.get`](/plugins/tailscale/api/tailnet-settings#get) | `read` | Get tailnet settings: device and user approval, device auto-updates, key expiry days, who may join, posture identity collection, network… |
+| [`tailnetSettings.update`](/plugins/tailscale/api/tailnet-settings#update) | `write` | Change tailnet settings; only the fields sent change. |
+
+## User Invites
+
+Reference: [User Invites](/plugins/tailscale/api/user-invites)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userInvites.create`](/plugins/tailscale/api/user-invites#create) | `destructive` | Invite people to join the tailnet with a role (member, admin, ...). |
+| [`userInvites.delete`](/plugins/tailscale/api/user-invites#delete) | `write` | Delete an invite to join the tailnet; its link stops working. |
+| [`userInvites.get`](/plugins/tailscale/api/user-invites#get) | `read` | Get an invite to join the tailnet: role, invite URL, email and whether it was accepted. |
+| [`userInvites.list`](/plugins/tailscale/api/user-invites#list) | `read` | List pending invites for people to join the tailnet; null when there are none. |
+| [`userInvites.resend`](/plugins/tailscale/api/user-invites#resend) | `destructive` | Email an invite to join the tailnet again. |
+
+## Users
+
+Reference: [Users](/plugins/tailscale/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.approve`](/plugins/tailscale/api/users#approve) | `write` | Approve a user waiting for approval (when the tailnet requires user approval). |
+| [`users.delete`](/plugins/tailscale/api/users#delete) | `destructive` · irreversible | Delete a user from the tailnet, with their devices. |
+| [`users.get`](/plugins/tailscale/api/users#get) | `read` | Get one user: role, status, login name, device count, last seen. |
+| [`users.list`](/plugins/tailscale/api/users#list) | `read` | List users: role, status (active, idle, suspended, needs-approval), device count, last seen. |
+| [`users.restore`](/plugins/tailscale/api/users#restore) | `write` | Restore a suspended user and their access. |
+| [`users.suspend`](/plugins/tailscale/api/users#suspend) | `write` | Suspend a user: they lose access to the tailnet until restored; their devices and settings are kept. |
+| [`users.updateRole`](/plugins/tailscale/api/users#updaterole) | `write` | Change a user's role (member, admin, it-admin, network-admin, billing-admin, auditor, owner). |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/tailscale/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/tailscale/api/webhooks#create) | `write` | Add a webhook endpoint for tailnet events (nodeCreated, nodeNeedsApproval, nodeKeyExpiringInOneDay, nodeDeleted, policyUpdate… |
+| [`webhooks.delete`](/plugins/tailscale/api/webhooks#delete) | `destructive` · irreversible | Delete a webhook endpoint; Tailscale stops sending it events. |
+| [`webhooks.get`](/plugins/tailscale/api/webhooks#get) | `read` | Get a webhook endpoint: URL, provider type and subscribed events. |
+| [`webhooks.list`](/plugins/tailscale/api/webhooks#list) | `read` | List the webhook endpoints that receive tailnet events (device added, needs approval, policy changed, user joined, ...). |
+| [`webhooks.rotateSecret`](/plugins/tailscale/api/webhooks#rotatesecret) | `destructive` · irreversible | Replace a webhook endpoint's signing secret. |
+| [`webhooks.test`](/plugins/tailscale/api/webhooks#test) | `destructive` | Send a test event to a webhook endpoint (a chat channel, for a Slack or Discord one) to check it receives and accepts deliveries. |
+| [`webhooks.update`](/plugins/tailscale/api/webhooks#update) | `write` | Change which events a webhook endpoint receives. |

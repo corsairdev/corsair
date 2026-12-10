@@ -1,0 +1,254 @@
+---
+title: "Power BI API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Power BI API reference for Workspaces: 5 `powerbi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Power BI API reference](/plugins/powerbi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Creates a workspace. The response may contain the workspace object or a value array containing it.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaces.create({ name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceV2` | `true` | No | (Preview feature) Whether to create a workspace. The only supported value is `true`. |
+| `name` | `string` | Yes | The name of the newly created group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The list of groups |
+| `id` | `string \| null` | No | The workspace ID |
+| `name` | `string \| null` | No | The group name |
+| `isReadOnly` | `boolean \| null` | No | Whether the group is read-only |
+| `isOnDedicatedCapacity` | `boolean \| null` | No | Whether the group is assigned to a dedicated capacity |
+| `capacityId` | `string \| null` | No | The capacity ID |
+| `dataflowStorageId` | `string \| null` | No | The Power BI dataflow storage account ID |
+| `defaultDatasetStorageFormat` | `string \| null` | No | The default dataset storage format in the group |
+| `logAnalyticsWorkspace` | `object \| null` | No | A response detailing a user-owned Azure resource such as a Log Analytics workspace. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isReadOnly?: boolean | null,
+  isOnDedicatedCapacity?: boolean | null,
+  capacityId?: string | null,
+  dataflowStorageId?: string | null,
+  defaultDatasetStorageFormat?: string | null,
+  logAnalyticsWorkspace?: {
+    id?: string | null,
+    subscriptionId?: string | null,
+    resourceGroup?: string | null,
+    resourceName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logAnalyticsWorkspace full type">
+
+```text
+{
+  id?: string | null,
+  subscriptionId?: string | null,
+  resourceGroup?: string | null,
+  resourceName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Deletes the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaces.delete({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Returns a specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaces.get({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workspace ID |
+| `name` | `string \| null` | No | The group name |
+| `isReadOnly` | `boolean \| null` | No | Whether the group is read-only |
+| `isOnDedicatedCapacity` | `boolean \| null` | No | Whether the group is assigned to a dedicated capacity |
+| `capacityId` | `string \| null` | No | The capacity ID |
+| `dataflowStorageId` | `string \| null` | No | The Power BI dataflow storage account ID |
+| `defaultDatasetStorageFormat` | `string \| null` | No | The default dataset storage format in the group |
+| `logAnalyticsWorkspace` | `object \| null` | No | A response detailing a user-owned Azure resource such as a Log Analytics workspace. |
+
+<AccordionGroup>
+<Accordion title="logAnalyticsWorkspace full type">
+
+```text
+{
+  id?: string | null,
+  subscriptionId?: string | null,
+  resourceGroup?: string | null,
+  resourceName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Returns a list of workspaces the user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaces.list({ top: 25, skip: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition. |
+| `top` | `number` | No | Returns only the first n results |
+| `skip` | `number` | No | Skips the first n results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The list of groups |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isReadOnly?: boolean | null,
+  isOnDedicatedCapacity?: boolean | null,
+  capacityId?: string | null,
+  dataflowStorageId?: string | null,
+  defaultDatasetStorageFormat?: string | null,
+  logAnalyticsWorkspace?: {
+    id?: string | null,
+    subscriptionId?: string | null,
+    resourceGroup?: string | null,
+    resourceName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Updates a specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaces.update({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `name` | `string` | No | The group name |
+| `defaultDatasetStorageFormat` | `Small \| Large` | No | The default dataset storage format in the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+

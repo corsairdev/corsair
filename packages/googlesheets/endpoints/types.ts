@@ -153,6 +153,11 @@ const ValueRangeSchema = z.object({
 		.optional(),
 });
 
+// getRows reads one tab; with no tab named it also lists them all.
+const GetRowsResponseSchema = ValueRangeSchema.extend({
+	sheetNames: z.array(z.string()).optional(),
+});
+
 const BatchUpdateValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	totalUpdatedRows: z.number().optional(),
@@ -165,6 +170,21 @@ const BatchUpdateValuesResponseSchema = z.object({
 const ClearValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	clearedRange: z.string().optional(),
+});
+
+const UpdateValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	updatedRange: z.string().optional(),
+	updatedRows: z.number().optional(),
+	updatedColumns: z.number().optional(),
+	updatedCells: z.number().optional(),
+	updatedData: ValueRangeSchema.optional(),
+});
+
+const AppendValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	tableRange: z.string().optional(),
+	updates: UpdateValuesResponseSchema.optional(),
 });
 
 const SheetPropertiesSchema = z.object({
@@ -207,9 +227,9 @@ export const GoogleSheetsEndpointOutputSchemas = {
 	spreadsheetsCreate: SpreadsheetSchema,
 	spreadsheetsDelete: z.void(),
 	spreadsheetsList: ListSpreadsheetsResponseSchema,
-	sheetsAppendRow: BatchUpdateValuesResponseSchema,
+	sheetsAppendRow: AppendValuesResponseSchema,
 	sheetsAppendOrUpdateRow: BatchUpdateValuesResponseSchema,
-	sheetsGetRows: ValueRangeSchema,
+	sheetsGetRows: GetRowsResponseSchema,
 	sheetsUpdateRow: BatchUpdateValuesResponseSchema,
 	sheetsClearSheet: ClearValuesResponseSchema,
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponseSchema,
@@ -240,9 +260,9 @@ export type GoogleSheetsEndpointOutputs = {
 	spreadsheetsCreate: Spreadsheet;
 	spreadsheetsDelete: void;
 	spreadsheetsList: ListSpreadsheetsResponse;
-	sheetsAppendRow: BatchUpdateValuesResponse;
+	sheetsAppendRow: AppendValuesResponse;
 	sheetsAppendOrUpdateRow: UpdateValuesResponse | AppendValuesResponse;
-	sheetsGetRows: ValueRange;
+	sheetsGetRows: ValueRange & { sheetNames?: string[] };
 	sheetsUpdateRow: BatchUpdateValuesResponse;
 	sheetsClearSheet: ClearValuesResponse;
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponse;

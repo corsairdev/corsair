@@ -4,11 +4,16 @@ import {
 	parseHubReconnectBody,
 } from '../contracts/connect-api';
 import { resolveHubDeliveryUrl } from '../resolve-delivery-url';
-import { CORSAIR_SDK_VERSION } from '../sdk-version';
+import { CORSAIR_SDK_CAPABILITIES, CORSAIR_SDK_VERSION } from '../sdk-version';
 import type { HubConfig } from '../types';
 
-function corsairSdkVersionHeader(): Record<string, string> {
-	return { 'x-corsair-sdk-version': CORSAIR_SDK_VERSION };
+function corsairSdkHeaders(hub: HubConfig): Record<string, string> {
+	return {
+		'x-corsair-sdk-version': CORSAIR_SDK_VERSION,
+		...(hub.multiAccount
+			? { 'x-corsair-capabilities': CORSAIR_SDK_CAPABILITIES }
+			: {}),
+	};
 }
 
 export function normalizeHubApiUrl(apiUrl: string): string {
@@ -108,7 +113,23 @@ function throwHubApiError(
 			reason: reconnect.reason ?? undefined,
 		});
 	}
-	throw new Error(parseHubApiError(payload, status, notFoundMessage));
+	// The status rides along so a caller can tell a refusal from a Hub that
+	// is down.
+	throw Object.assign(
+		new Error(parseHubApiError(payload, status, notFoundMessage)),
+		{ status },
+	);
+}
+
+/** The HTTP status Hub answered a failed request with, if it answered. */
+// unknown: whatever the request threw.
+export function hubErrorStatus(error: unknown): number | undefined {
+	return typeof error === 'object' &&
+		error !== null &&
+		'status' in error &&
+		typeof error.status === 'number'
+		? error.status
+		: undefined;
 }
 
 export async function hubApiPost<T>(input: {
@@ -118,16 +139,18 @@ export async function hubApiPost<T>(input: {
 	notFoundMessage?: string;
 	parseResponse: (payload: unknown) => T;
 	extraHeaders?: Record<string, string>;
+	signal?: AbortSignal;
 }): Promise<T> {
 	const apiUrl = normalizeHubApiUrl(input.hub.apiUrl);
 	const response = await fetch(`${apiUrl}${input.path}`, {
 		method: 'POST',
+		signal: input.signal,
 		headers: {
 			'content-type': 'application/json',
 			authorization: `Bearer ${input.hub.projectApiKey}`,
 			...appDeliveryUrlHeader(input.hub),
 			...instanceKeyHeader(input.hub),
-			...corsairSdkVersionHeader(),
+			...corsairSdkHeaders(input.hub),
 			...input.extraHeaders,
 		},
 		body: JSON.stringify(input.body),
@@ -147,10 +170,12 @@ export async function hubApiGet<T>(input: {
 	path: string;
 	notFoundMessage?: string;
 	parseResponse: (payload: unknown) => T;
+	signal?: AbortSignal;
 }): Promise<T> {
 	const apiUrl = normalizeHubApiUrl(input.hub.apiUrl);
 	const response = await fetch(`${apiUrl}${input.path}`, {
 		method: 'GET',
+		...(input.signal ? { signal: input.signal } : {}),
 		headers: {
 			authorization: `Bearer ${input.hub.projectApiKey}`,
 			...appDeliveryUrlHeader(input.hub),

@@ -1,0 +1,111 @@
+---
+title: "Unipile webhooks"
+sidebarTitle: "Webhooks"
+description: "Unipile incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Unipile plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/unipile/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `accounts`
+  - [`add`](/plugins/unipile/webhooks/accounts#add) (`accounts.add`)
+  - [`initialSyncCompleted`](/plugins/unipile/webhooks/accounts#initial-sync-completed) (`accounts.initialSyncCompleted`)
+  - [`initialSyncFailed`](/plugins/unipile/webhooks/accounts#initial-sync-failed) (`accounts.initialSyncFailed`)
+  - [`initialSyncRunning`](/plugins/unipile/webhooks/accounts#initial-sync-running) (`accounts.initialSyncRunning`)
+  - [`locked`](/plugins/unipile/webhooks/accounts#locked) (`accounts.locked`)
+  - [`reconnect`](/plugins/unipile/webhooks/accounts#reconnect) (`accounts.reconnect`)
+  - [`remove`](/plugins/unipile/webhooks/accounts#remove) (`accounts.remove`)
+  - [`statusDegraded`](/plugins/unipile/webhooks/accounts#status-degraded) (`accounts.statusDegraded`)
+  - [`statusDisconnected`](/plugins/unipile/webhooks/accounts#status-disconnected) (`accounts.statusDisconnected`)
+  - [`statusErrored`](/plugins/unipile/webhooks/accounts#status-errored) (`accounts.statusErrored`)
+  - [`statusPartial`](/plugins/unipile/webhooks/accounts#status-partial) (`accounts.statusPartial`)
+  - [`statusRunning`](/plugins/unipile/webhooks/accounts#status-running) (`accounts.statusRunning`)
+  - [`unlocked`](/plugins/unipile/webhooks/accounts#unlocked) (`accounts.unlocked`)
+- `calendarEvents`
+  - [`delete`](/plugins/unipile/webhooks/calendar-events#delete) (`calendarEvents.delete`)
+  - [`new`](/plugins/unipile/webhooks/calendar-events#new) (`calendarEvents.new`)
+  - [`update`](/plugins/unipile/webhooks/calendar-events#update) (`calendarEvents.update`)
+- `calendars`
+  - [`create`](/plugins/unipile/webhooks/calendars#create) (`calendars.create`)
+  - [`delete`](/plugins/unipile/webhooks/calendars#delete) (`calendars.delete`)
+  - [`update`](/plugins/unipile/webhooks/calendars#update) (`calendars.update`)
+- `chats`
+  - [`delete`](/plugins/unipile/webhooks/chats#delete) (`chats.delete`)
+  - [`update`](/plugins/unipile/webhooks/chats#update) (`chats.update`)
+- `emailDrafts`
+  - [`delete`](/plugins/unipile/webhooks/email-drafts#delete) (`emailDrafts.delete`)
+  - [`new`](/plugins/unipile/webhooks/email-drafts#new) (`emailDrafts.new`)
+- `emailFolders`
+  - [`create`](/plugins/unipile/webhooks/email-folders#create) (`emailFolders.create`)
+  - [`delete`](/plugins/unipile/webhooks/email-folders#delete) (`emailFolders.delete`)
+  - [`update`](/plugins/unipile/webhooks/email-folders#update) (`emailFolders.update`)
+- `emails`
+  - [`bounce`](/plugins/unipile/webhooks/emails#bounce) (`emails.bounce`)
+  - [`delete`](/plugins/unipile/webhooks/emails#delete) (`emails.delete`)
+  - [`new`](/plugins/unipile/webhooks/emails#new) (`emails.new`)
+- `followers`
+  - [`new`](/plugins/unipile/webhooks/followers#new) (`followers.new`)
+- `messages`
+  - [`delete`](/plugins/unipile/webhooks/messages#delete) (`messages.delete`)
+  - [`new`](/plugins/unipile/webhooks/messages#new) (`messages.new`)
+  - [`reactionDelete`](/plugins/unipile/webhooks/messages#reaction-delete) (`messages.reactionDelete`)
+  - [`reactionNew`](/plugins/unipile/webhooks/messages#reaction-new) (`messages.reactionNew`)
+  - [`receiptDelivery`](/plugins/unipile/webhooks/messages#receipt-delivery) (`messages.receiptDelivery`)
+  - [`receiptRead`](/plugins/unipile/webhooks/messages#receipt-read) (`messages.receiptRead`)
+  - [`update`](/plugins/unipile/webhooks/messages#update) (`messages.update`)
+- `relations`
+  - [`new`](/plugins/unipile/webhooks/relations#new) (`relations.new`)
+- `tracking`
+  - [`click`](/plugins/unipile/webhooks/tracking#click) (`tracking.click`)
+  - [`open`](/plugins/unipile/webhooks/tracking#open) (`tracking.open`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Unipile has 40 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Accounts | 13 | [Accounts](/plugins/unipile/webhooks/accounts) |
+| Calendar Events | 3 | [Calendar Events](/plugins/unipile/webhooks/calendar-events) |
+| Calendars | 3 | [Calendars](/plugins/unipile/webhooks/calendars) |
+| Chats | 2 | [Chats](/plugins/unipile/webhooks/chats) |
+| Email Drafts | 2 | [Email Drafts](/plugins/unipile/webhooks/email-drafts) |
+| Email Folders | 3 | [Email Folders](/plugins/unipile/webhooks/email-folders) |
+| Emails | 3 | [Emails](/plugins/unipile/webhooks/emails) |
+| Followers | 1 | [Followers](/plugins/unipile/webhooks/followers) |
+| Messages | 7 | [Messages](/plugins/unipile/webhooks/messages) |
+| Relations | 1 | [Relations](/plugins/unipile/webhooks/relations) |
+| Tracking | 2 | [Tracking](/plugins/unipile/webhooks/tracking) |

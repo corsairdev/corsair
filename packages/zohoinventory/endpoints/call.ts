@@ -1,5 +1,8 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedZohoInventoryRequest } from '../client';
+import {
+	makeAuthenticatedZohoInventoryRequest,
+	resolveZohoInventoryApiDomain,
+} from '../client';
 import type { ZohoInventoryContext } from '../index';
 
 export type RouteSpec = {
@@ -137,11 +140,16 @@ async function persistLists(
 	}
 }
 
+/**
+ * `dataCenter` carries an `api_domain` the operation already resolved, so an
+ * operation that makes an earlier request sends both to the same data center.
+ */
 export async function runZohoInventory(
 	ctx: ZohoInventoryContext,
 	event: string,
 	input: Record<string, unknown>,
 	spec: RouteSpec,
+	dataCenter?: { apiDomain: string | undefined },
 ): Promise<Record<string, unknown>> {
 	const query = {
 		...(spec.org === false
@@ -165,7 +173,9 @@ export async function runZohoInventory(
 	>(openApiPath(spec.path), ctx, {
 		method: spec.method,
 		region: ctx.options.region,
-		apiDomain: ctx.options.apiDomain,
+		apiDomain: dataCenter
+			? dataCenter.apiDomain
+			: await resolveZohoInventoryApiDomain(ctx),
 		query,
 		path: pathParams(input, spec.params),
 		body: jsonBody(input, spec),

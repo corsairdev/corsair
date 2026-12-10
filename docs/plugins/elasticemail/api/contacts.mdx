@@ -1,0 +1,480 @@
+---
+title: "Elastic Email API: Contacts"
+sidebarTitle: "Contacts"
+description: "Elastic Email API reference for Contacts: 9 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add new Contacts to your Lists. Up to 1000 can be added (for more please refer to the import request). Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.contacts.create({
+	body: [{ Email: 'jane.doe@northwind.test' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listnames` | `string[]` | No | Names of lists to which the uploaded contacts should be added to |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Email: string,
+  Status?: Transactional | Engaged | Active | Bounced | Unsubscribed | Abuse | Inactive | Stale | NotConfirmed,
+  FirstName?: string,
+  LastName?: string,
+  CustomFields?: Record<string, string>,
+  Consent?: {
+    ConsentIP?: string,
+    ConsentDate?: string | null,
+    ConsentTracking?: Unknown | Allow | Deny
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Email?: string | null,
+  Status?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  CustomFields?: Record<string, string> | null,
+  Consent?: {
+    ConsentIP?: string | null,
+    ConsentDate?: string | null | null,
+    ConsentTracking?: string | null
+  } | null,
+  Source?: string | null,
+  SourceInfo?: string | null,
+  DateAdded?: string | null,
+  DateUpdated?: string | null | null,
+  StatusChangeDate?: string | null | null,
+  Activity?: {
+    TotalSent?: number | null,
+    TotalOpened?: number | null,
+    TotalClicked?: number | null,
+    TotalFailed?: number | null,
+    LastSent?: string | null | null,
+    LastOpened?: string | null | null,
+    LastClicked?: string | null | null,
+    LastFailed?: string | null | null,
+    LastIP?: string | null,
+    ErrorCode?: number | null | null,
+    FriendlyErrorMessage?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes the provided contact. Required Access Level: ModifyContacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.contacts.delete({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Proper email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Deletes provided contacts in bulk. Required Access Level: ModifyContacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.contacts.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rule` | `string` | No | SQL-like rule. Sending 'All' as a value loads all resources of the given type. Help for building a segment rule can be found here: https://help.elasticemail.com/en/articles/5162182-segment-rules |
+| `Emails` | `string[]` | No | Comma delimited list of contact emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## export
+
+`contacts.export`
+
+Request an Export of specified Contacts. Required Access Level: Export.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.contacts.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileFormat` | `Csv \| Xml \| Json` | No | Format of the exported file. |
+| `rule` | `string` | No | Query used for filtering. |
+| `emails` | `string[]` | No | Comma delimited list of contact emails |
+| `compressionFormat` | `None \| Zip` | No | FileResponse compression format |
+| `fileName` | `string` | No | Name of your file including extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Link` | `string \| null` | No | Direct URL to the exported file |
+| `PublicExportID` | `string \| null` | No | ID of the exported file |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Load detailed contact information for specified email. Required Access Level: ViewContacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.contacts.get({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Proper email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string \| null` | No | Proper email address. |
+| `Status` | `string \| null` | No | — |
+| `FirstName` | `string \| null` | No | First name. |
+| `LastName` | `string \| null` | No | Last name. |
+| `CustomFields` | `Record<string, string> \| null` | No | A key-value collection of custom contact fields which can be used in the system. |
+| `Consent` | `object \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `SourceInfo` | `string \| null` | No | — |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `DateUpdated` | `string \| null \| null` | No | Last change date |
+| `StatusChangeDate` | `string \| null \| null` | No | Date of last status change. |
+| `Activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Consent full type">
+
+```text
+{
+  ConsentIP?: string | null,
+  ConsentDate?: string | null | null,
+  ConsentTracking?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Activity full type">
+
+```text
+{
+  TotalSent?: number | null,
+  TotalOpened?: number | null,
+  TotalClicked?: number | null,
+  TotalFailed?: number | null,
+  LastSent?: string | null | null,
+  LastOpened?: string | null | null,
+  LastClicked?: string | null | null,
+  LastFailed?: string | null | null,
+  LastIP?: string | null,
+  ErrorCode?: number | null | null,
+  FriendlyErrorMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportStatus
+
+`contacts.getExportStatus`
+
+Check the current status of the export. Required Access Level: Export.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.contacts.getExportStatus({ id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the exported file |
+
+
+
+**Output:** `string`
+
+
+---
+
+## import
+
+`contacts.import`
+
+Upload contacts from a file. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.contacts.import({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | No | Name of an existing list to add these contacts to |
+| `encodingName` | `string` | No | In what encoding the file is uploaded |
+| `fileUrl` | `string` | No | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. |
+| `file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Returns a list of contacts. Required Access Level: ViewContacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Email?: string | null,
+  Status?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  CustomFields?: Record<string, string> | null,
+  Consent?: {
+    ConsentIP?: string | null,
+    ConsentDate?: string | null | null,
+    ConsentTracking?: string | null
+  } | null,
+  Source?: string | null,
+  SourceInfo?: string | null,
+  DateAdded?: string | null,
+  DateUpdated?: string | null | null,
+  StatusChangeDate?: string | null | null,
+  Activity?: {
+    TotalSent?: number | null,
+    TotalOpened?: number | null,
+    TotalClicked?: number | null,
+    TotalFailed?: number | null,
+    LastSent?: string | null | null,
+    LastOpened?: string | null | null,
+    LastClicked?: string | null | null,
+    LastFailed?: string | null | null,
+    LastIP?: string | null,
+    ErrorCode?: number | null | null,
+    FriendlyErrorMessage?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update selected contact. Omitted contact's fields will not be changed. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.contacts.update({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Proper email address. |
+| `FirstName` | `string` | No | First name. |
+| `LastName` | `string` | No | Last name. |
+| `CustomFields` | `Record<string, string>` | No | A key-value collection of custom contact fields which can be used in the system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string \| null` | No | Proper email address. |
+| `Status` | `string \| null` | No | — |
+| `FirstName` | `string \| null` | No | First name. |
+| `LastName` | `string \| null` | No | Last name. |
+| `CustomFields` | `Record<string, string> \| null` | No | A key-value collection of custom contact fields which can be used in the system. |
+| `Consent` | `object \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `SourceInfo` | `string \| null` | No | — |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `DateUpdated` | `string \| null \| null` | No | Last change date |
+| `StatusChangeDate` | `string \| null \| null` | No | Date of last status change. |
+| `Activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Consent full type">
+
+```text
+{
+  ConsentIP?: string | null,
+  ConsentDate?: string | null | null,
+  ConsentTracking?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Activity full type">
+
+```text
+{
+  TotalSent?: number | null,
+  TotalOpened?: number | null,
+  TotalClicked?: number | null,
+  TotalFailed?: number | null,
+  LastSent?: string | null | null,
+  LastOpened?: string | null | null,
+  LastClicked?: string | null | null,
+  LastFailed?: string | null | null,
+  LastIP?: string | null,
+  ErrorCode?: number | null | null,
+  FriendlyErrorMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

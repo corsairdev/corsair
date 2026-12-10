@@ -1,7 +1,25 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeSlackRequest } from '../client';
-import type { SlackEndpoints } from '../index';
+import type { SlackContext, SlackEndpoints } from '../index';
 import type { SlackEndpointOutputs } from './types';
+import { slackSearchParams } from './types';
+import { userKey } from './user-key';
+
+// as_user: true acts as the connecting user (their token); default is the bot.
+// Slack's own as_user field is retired for new apps, so it never goes to Slack:
+// the token alone decides whose name is on the message.
+const actingKey = (
+	ctx: SlackContext,
+	input: { as_user?: boolean },
+	operation: string,
+) => (input.as_user ? userKey(ctx, { required: true, operation }) : ctx.key);
+
+function withoutAsUser<T extends { as_user?: boolean }>(
+	input: T,
+): Omit<T, 'as_user'> {
+	const { as_user: _asUser, ...rest } = input;
+	return rest;
+}
 
 export const postMessage: SlackEndpoints['postMessage'] = async (
 	ctx,
@@ -9,10 +27,10 @@ export const postMessage: SlackEndpoints['postMessage'] = async (
 ) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['postMessage']>(
 		'chat.postMessage',
-		ctx.key,
+		await actingKey(ctx, input, 'messages.post'),
 		{
 			method: 'POST',
-			body: input,
+			body: withoutAsUser(input),
 		},
 	);
 
@@ -56,13 +74,12 @@ export const deleteMessage: SlackEndpoints['messagesDelete'] = async (
 ) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['messagesDelete']>(
 		'chat.delete',
-		ctx.key,
+		await actingKey(ctx, input, 'messages.delete'),
 		{
 			method: 'POST',
 			body: {
 				channel: input.channel,
 				ts: input.ts,
-				as_user: input.as_user,
 			},
 		},
 	);
@@ -87,10 +104,10 @@ export const deleteMessage: SlackEndpoints['messagesDelete'] = async (
 export const update: SlackEndpoints['messagesUpdate'] = async (ctx, input) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['messagesUpdate']>(
 		'chat.update',
-		ctx.key,
+		await actingKey(ctx, input, 'messages.update'),
 		{
 			method: 'POST',
-			body: input,
+			body: withoutAsUser(input),
 		},
 	);
 
@@ -153,10 +170,10 @@ export const getPermalink: SlackEndpoints['messagesGetPermalink'] = async (
 export const search: SlackEndpoints['messagesSearch'] = async (ctx, input) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['messagesSearch']>(
 		'search.messages',
-		ctx.key,
+		await userKey(ctx),
 		{
 			method: 'GET',
-			query: input,
+			query: slackSearchParams(input),
 		},
 	);
 

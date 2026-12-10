@@ -1,0 +1,339 @@
+---
+title: "Sender API: Segments"
+sidebarTitle: "Segments"
+description: "Sender API reference for Segments: 4 `sender.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sender API reference](/plugins/sender/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`segments.delete`
+
+Delete a segment (its subscribers stay).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sender.api.segments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The segment id. |
+
+DELETE /v2/segments/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get a segment with its conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.segments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The segment id. |
+
+GET /v2/segments/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  account_id?: string | number | null,
+  conditions?: any[] | null,
+  created?: string | null,
+  modified?: string | null,
+  subscribers?: number | null,
+  phone_count?: number | null,
+  active_subscribers?: number | null,
+  active_phone_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments with their conditions and subscriber counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/segments
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  account_id?: string | number | null,
+  conditions?: any[] | null,
+  created?: string | null,
+  modified?: string | null,
+  subscribers?: number | null,
+  phone_count?: number | null,
+  active_subscribers?: number | null,
+  active_phone_count?: number | null
+}[] | {
+  id: string | number,
+  name?: string | null,
+  account_id?: string | number | null,
+  conditions?: any[] | null,
+  created?: string | null,
+  modified?: string | null,
+  subscribers?: number | null,
+  phone_count?: number | null,
+  active_subscribers?: number | null,
+  active_phone_count?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribers
+
+`segments.subscribers`
+
+List the subscribers that match a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.segments.subscribers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The segment id. |
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/segments/&#123;id&#125;/subscribers
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+| `has_more_not_deleted_subscribers` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}[] | {
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

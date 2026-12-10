@@ -1,0 +1,156 @@
+---
+title: "Sauce Labs API: Private Devices"
+sidebarTitle: "Private Devices"
+description: "Sauce Labs API reference for Private Devices: 3 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`privateDevices.list`
+
+Returns the private devices of your organization with their current state, the teams they are assigned to and their persistence settings (apps, accounts and folders kept between sessions). Organization admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.privateDevices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  os?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  state?: string | null,
+  team?: string | null | null,
+  teams?: string[] | null,
+  appWhitelist?: string[] | null,
+  accountWhitelist?: string[] | null,
+  systemAppAllowlist?: string[] | null,
+  applePaySupportEnabled?: boolean | null | null,
+  skipCleaningFolders?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setTeams
+
+`privateDevices.setTeams`
+
+Assigns a private device to one or more teams, so only their members can use it. The list you send replaces the current assignment: send every team the device should belong to, or an empty list to make the device available to the whole organization again. Organization admins only. Team ids are the `id` of a team in the Accounts API (https://docs.saucelabs.com/dev/api/accounts/#lookup-teams) or in the Sauce Labs UI under Organization Management &gt; Teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.privateDevices.setTeams({
+	device_id: 'iPhone_14_real',
+	ids: ['6571c2d9e4f8a10012b3c4d5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | The id of one of your private devices, as listed by [Get Private Devices](#tag/private-real-device-management/GET/v1/rdc/device-management/devices). |
+| `ids` | `string[]` | Yes | The ids of the teams the device belongs to. An empty list removes every assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSettings
+
+`privateDevices.updateSettings`
+
+Sets what persists on a private device between sessions: installed apps and their data, Google and Apple account sign-ins, iOS system apps your tests may use, Apple Pay support and, on Android, folders that are not wiped. The settings you send replace the stored ones, so send all of them every time. Organization admins only. See the available device settings (https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#app-allow-list) for what each setting does. `systemAppAllowlist` and `applePaySupportEnabled` apply to iOS devices only and are ignored on Android. Each list holds at most 100 entries. The response is the full list of your private devices, as returned by Get Private Devices, with the new settings applied.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.privateDevices.updateSettings({
+	device_id: 'iPhone_14_real',
+	appWhitelist: ['com.acme.checkout'],
+	accountWhitelist: ['jordan.lee@acme.com'],
+	systemAppAllowlist: ['com.android.chrome'],
+	applePaySupportEnabled: true,
+	skipCleaningFolders: ['/sdcard/Download'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | The id of one of your private devices, as listed by [Get Private Devices](#tag/private-real-device-management/GET/v1/rdc/device-management/devices). |
+| `id` | `string` | No | The device id. Optional; the id in the path is used. |
+| `appWhitelist` | `string[]` | Yes | [Persist installed apps](https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#app-allow-list) and their data between sessions: package names (Android) or bundle ids (iOS). At most 100 entries. |
+| `accountWhitelist` | `string[]` | Yes | Preserve [store and payment account sign-ins](https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#account-allow-list) between sessions: the email of each Google account or Apple ID. At most 100 entries. |
+| `systemAppAllowlist` | `string[]` | Yes | Allow access to [iOS preinstalled apps](https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#system-app-allow-list-ios): their bundle ids. iOS only; ignored on Android. At most 100 entries. |
+| `applePaySupportEnabled` | `boolean` | Yes | Enable [Apple Pay testing](https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#enable-apple-pay). iOS only; ignored on Android. Contact your Sauce Labs representative or Support for the additional configuration. |
+| `skipCleaningFolders` | `string[]` | Yes | [Retain folders](https://docs.saucelabs.com/basics/acct-team-mgmt/private-device-mgmt/#retain-foldersfilepath-android) on an Android device between sessions: absolute paths. At most 100 entries. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  os?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  state?: string | null,
+  team?: string | null | null,
+  teams?: string[] | null,
+  appWhitelist?: string[] | null,
+  accountWhitelist?: string[] | null,
+  systemAppAllowlist?: string[] | null,
+  applePaySupportEnabled?: boolean | null | null,
+  skipCleaningFolders?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

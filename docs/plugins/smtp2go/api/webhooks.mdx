@@ -1,0 +1,251 @@
+---
+title: "SMTP2GO API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "SMTP2GO API reference for Webhooks: 4 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`webhooks.add`
+
+Register a webhook URL for chosen email (or SMS) events, in form or JSON output, with optional auth headers
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.webhooks.add({ url: 'https://example.com/smtp2go-events', events: ['delivered', 'open', 'click', 'spam', 'bounce'], output_format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The https URL events are posted to. |
+| `events` | `string[]` | No | Email events to receive: 'delivered', 'unsubscribe', 'spam', 'bounce', 'processed', 'reject', 'click', 'open'. Defaults to all. |
+| `sms_events` | `string[]` | No | — |
+| `headers` | `string[]` | No | Email headers echoed to the webhook. |
+| `usernames` | `string[]` | No | Restrict the webhook to these SMTP users. |
+| `output_format` | `form \| json` | No | Defaults to 'form'. |
+| `auth_header_type` | `string` | No | — |
+| `auth_header_value` | `string` | No | — |
+| `custom_headers` | `string[]` | No | Extra headers sent with every delivery. |
+| `subaccount_id` | `string` | No | — |
+
+`output_format` accepts `form` or `json` and defaults to `form`. With no
+`events` list the webhook receives all email events. Set `auth_header_type`
+and `auth_header_value`, and store the value as the plugin's webhook
+secret: the plugin's `email.event` and `sms.event` webhooks receive the
+deliveries and check that header.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  events?: string[] | null,
+  sms_events?: string[] | null,
+  headers?: string | string[] | null,
+  usernames?: string | string[] | null,
+  output_format?: string | null,
+  auth_header_type?: string | null,
+  auth_header_value?: string | null,
+  disabled?: boolean | null,
+  custom_headers?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`webhooks.edit`
+
+Change a webhook registration by id; the edit replaces its settings, so pass url every time and auth_header_type/auth_header_value again or the Authorization header is dropped
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.webhooks.edit({ id: 4320, url: 'https://example.com/hooks/smtp2go', disabled: true, auth_header_type: 'bearer', auth_header_value: '<token>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook registration to change. |
+| `url` | `string` | Yes | The webhook URL; required on every edit, even when unchanged. |
+| `events` | `string[]` | No | — |
+| `sms_events` | `string[]` | No | — |
+| `headers` | `string[]` | No | — |
+| `usernames` | `string[]` | No | — |
+| `output_format` | `form \| json` | No | — |
+| `disabled` | `boolean` | No | — |
+| `auth_header_type` | `string` | No | — |
+| `auth_header_value` | `string` | No | — |
+| `custom_headers` | `string[]` | No | — |
+| `subaccount_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  events?: string[] | null,
+  sms_events?: string[] | null,
+  headers?: string | string[] | null,
+  usernames?: string | string[] | null,
+  output_format?: string | null,
+  auth_header_type?: string | null,
+  auth_header_value?: string | null,
+  disabled?: boolean | null,
+  custom_headers?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Read the account webhook registration with its events, output format and auth header settings
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount_id` | `string` | No | — |
+
+Returns an array of registrations in `data`, each with its `events`,
+`output_format` and auth header settings (an empty array when there are
+none). The reference shows a single object; the live API answers an array.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  events?: string[] | null,
+  sms_events?: string[] | null,
+  headers?: string | string[] | null,
+  usernames?: string | string[] | null,
+  output_format?: string | null,
+  auth_header_type?: string | null,
+  auth_header_value?: string | null,
+  disabled?: boolean | null,
+  custom_headers?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Remove a webhook registration by id; deliveries to that URL stop
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.webhooks.remove({ id: 4320 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook registration to remove. |
+| `subaccount_id` | `string` | No | — |
+
+Removals are permanent; deliveries to that URL stop.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  events?: string[] | null,
+  sms_events?: string[] | null,
+  headers?: string | string[] | null,
+  usernames?: string | string[] | null,
+  output_format?: string | null,
+  auth_header_type?: string | null,
+  auth_header_value?: string | null,
+  disabled?: boolean | null,
+  custom_headers?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

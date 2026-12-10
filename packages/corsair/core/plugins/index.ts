@@ -3,6 +3,7 @@ import type {
 	CorsairDatabaseInput,
 	CorsairDbTables,
 } from '../../db/kysely/database';
+import type { EncryptedSearchOptions } from '../../db/kysely/orm';
 import type { CorsairPluginSchema } from '../../db/orm';
 import type { HubConfig, HubConfigInput } from '../../hub';
 import type { AccountKeyManagerFor, PluginAuthConfig } from '../auth/types';
@@ -61,6 +62,32 @@ export type PermissionMode = 'open' | 'cautious' | 'strict' | 'readonly';
 export type PermissionPolicy = 'allow' | 'deny' | 'require_approval';
 
 /**
+ * Declared on an operation that starts work the provider finishes later (a
+ * prediction, a render, a transcription), so an agent or a routine can follow
+ * it to its end: read it back with `status.op` until `status.statusPath` reads
+ * one of `done` or `failed`. Every path and status value is the provider's own,
+ * as the plugin's output schema states it.
+ */
+export type EndpointJob = {
+	/** Dot path in this operation's result to the provider's job id, e.g. `id`. */
+	idPath: string;
+	status: {
+		/** The operation in this plugin that reads the job back, e.g. `predictions.get`. */
+		op: string;
+		/** That operation's argument that takes the job id, e.g. `predictionId`. */
+		idArg: string;
+		/** Dot path in its result to where the job stands, e.g. `status`. */
+		statusPath: string;
+		/** Values that mean the job finished. */
+		done: readonly string[];
+		/** Values that mean it ended without finishing (failed, cancelled, timed out). */
+		failed: readonly string[];
+	};
+	/** The operation in this plugin that stops the job, when the provider has one. */
+	cancel?: { op: string; idArg: string };
+};
+
+/**
  * Metadata for a single endpoint entry. Drives permission decisions and MCP tool descriptions.
  * Plugin authors populate this on the `endpointMeta` field of their plugin definition.
  */
@@ -77,6 +104,8 @@ export type EndpointMetaEntry = {
 	 * Included in the MCP tool description surfaced to the AI agent.
 	 */
 	description?: string;
+	/** Set when the operation starts a long job; see {@link EndpointJob}. */
+	job?: EndpointJob;
 };
 
 /**
@@ -161,6 +190,12 @@ export type PluginPermissionsConfig<T extends EndpointTree = EndpointTree> = {
 	 * Only valid paths for this specific plugin compile — typos are type errors.
 	 */
 	overrides?: Partial<Record<EndpointPathsOf<T>, PermissionPolicy>>;
+	/**
+	 * A mode per account, keyed by its id or ref (e.g. its email). It
+	 * stands in for `mode` on that account's calls; the caller's mode still
+	 * tightens either.
+	 */
+	accounts?: Record<string, PermissionMode>;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -537,6 +572,14 @@ export type CorsairPlugin<
 	 */
 	keyBuilder?: CorsairKeyBuilder<Options, AuthConfig>;
 	/**
+	 * When an endpoint fails with HTTP 401 and does not refresh the token
+	 * itself, core refreshes it once (through the keyBuilder's `_refreshAuth`)
+	 * and calls the endpoint again. Set false for a plugin whose endpoints
+	 * decide on their own which 401s are worth a refresh.
+	 * @default true
+	 */
+	refreshOnUnauthorized?: boolean;
+	/**
 	 * @internal Type-only field for inference. Do not set at runtime.
 	 * Specifies the default auth type when authType is optional and not provided.
 	 */
@@ -648,6 +691,13 @@ export type OAuthConfig = {
 	 * e.g. `{ access_type: 'offline', prompt: 'consent' }` for Google offline access.
 	 */
 	authParams?: Record<string, string>;
+	/**
+	 * The provider requires PKCE (RFC 7636), as Canva does: the sign-in link
+	 * carries an S256 `code_challenge` and the code exchange sends the matching
+	 * `code_verifier`. Set `authParams.code_challenge_method` when the provider
+	 * spells the method differently.
+	 */
+	pkce?: boolean;
 };
 
 /**
@@ -776,6 +826,11 @@ export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	plugins: Plugins;
 	/** If true, enables tenant-scoped access via `withTenant()` */
 	multiTenancy?: boolean;
+	/**
+	 * Allow several accounts per tenant and plugin. Off (default): one account,
+	 * and connecting a different identity replaces it.
+	 */
+	multiAccount?: boolean;
 	/** Root-level error handlers that apply when plugin-specific handlers are not defined */
 	errorHandlers?: CorsairErrorHandler;
 	/**
@@ -785,6 +840,20 @@ export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	 * throws a clear error on first access. Not used in cloud mode (`ck_cloud_`).
 	 */
 	kek?: string;
+	/**
+	 * Encrypt entity documents and event payloads with the account data key
+	 * before they are written. Defaults to false. The Postgres full-text index
+	 * cannot see plaintext while this is on: the stored document is a single
+	 * ciphertext field. `search` still takes `data` filters (see encryptedSearch).
+	 */
+	encryptDataAtRest?: boolean;
+	/**
+	 * How entity `search` answers `data` filters while encryptDataAtRest is on.
+	 * Each candidate row is opened and checked in memory. `prefilter` names the
+	 * candidates from an index kept beside the ciphertext; without one, search
+	 * reads the newest rows in batches, up to `maxScanRows` (5000 by default).
+	 */
+	encryptedSearch?: EncryptedSearchOptions;
 	/**
 	 * Global permissions configuration — approval timeouts and sync/async blocking.
 	 * Pair with per-plugin `permissions: { mode, overrides }` on each plugin.

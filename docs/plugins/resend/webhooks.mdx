@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "Resend incoming webhooks: event paths, payloads, and response data."
+title: "Resend webhooks"
+sidebarTitle: "Webhooks"
+description: "Resend incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The Resend plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/resend/overview) for setup context and the exact URL shape).
@@ -39,9 +40,23 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -66,7 +81,7 @@ A new contact was created
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   email?: string,
@@ -84,7 +99,7 @@ A new contact was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: contact.created,
   created_at: string,
@@ -138,7 +153,7 @@ A contact was deleted
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   email?: string
@@ -152,7 +167,7 @@ A contact was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: contact.deleted,
   created_at: string,
@@ -202,7 +217,7 @@ A contact was updated
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   email?: string,
@@ -220,7 +235,7 @@ A contact was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: contact.updated,
   created_at: string,
@@ -276,7 +291,7 @@ A new sending domain was created
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   domain_id: string,
   name: string,
@@ -292,7 +307,7 @@ A new sending domain was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: domain.created,
   created_at: string,
@@ -344,7 +359,7 @@ A sending domain was deleted
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name?: string
@@ -358,7 +373,7 @@ A sending domain was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: domain.deleted,
   created_at: string,
@@ -408,7 +423,7 @@ A sending domain was updated
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   domain_id: string,
   name: string,
@@ -424,7 +439,7 @@ A sending domain was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: domain.updated,
   created_at: string,
@@ -478,7 +493,7 @@ An email bounced and was not delivered
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -496,7 +511,7 @@ An email bounced and was not delivered
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.bounced,
   created_at: string,
@@ -550,7 +565,7 @@ A recipient clicked a link in an email
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -568,7 +583,7 @@ A recipient clicked a link in an email
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.clicked,
   created_at: string,
@@ -622,7 +637,7 @@ A recipient marked an email as spam
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -639,7 +654,7 @@ A recipient marked an email as spam
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.complained,
   created_at: string,
@@ -692,7 +707,7 @@ An email was delivered to the recipient
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -709,7 +724,7 @@ An email was delivered to the recipient
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.delivered,
   created_at: string,
@@ -762,7 +777,7 @@ An email failed to send
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -780,7 +795,7 @@ An email failed to send
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.failed,
   created_at: string,
@@ -834,7 +849,7 @@ A recipient opened an email
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -851,7 +866,7 @@ A recipient opened an email
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.opened,
   created_at: string,
@@ -904,7 +919,7 @@ An inbound email was received
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -921,7 +936,7 @@ An inbound email was received
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.received,
   created_at: string,
@@ -974,7 +989,7 @@ An email was scheduled to be sent
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -991,7 +1006,7 @@ An email was scheduled to be sent
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.scheduled,
   created_at: string,
@@ -1044,7 +1059,7 @@ An email was accepted and sent
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -1061,7 +1076,7 @@ An email was accepted and sent
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.sent,
   created_at: string,
@@ -1114,7 +1129,7 @@ An email was suppressed
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   email_id: string,
   from: string,
@@ -1135,7 +1150,7 @@ An email was suppressed
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   type: email.suppressed,
   created_at: string,

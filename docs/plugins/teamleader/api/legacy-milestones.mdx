@@ -1,0 +1,530 @@
+---
+title: "Teamleader Focus API: Legacy Milestones"
+sidebarTitle: "Legacy Milestones"
+description: "Teamleader Focus API reference for Legacy Milestones: 7 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`legacyMilestones.close`
+
+Close a milestone. All open tasks will be closed, open meetings will remain open. Closing the last open milestone will also close the project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.close({ id: '67e80ad8-d14f-4510-a2bd-a4c6aa578c37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`legacyMilestones.create`
+
+Create a new milestone. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `project_id`, `due_on`, `name`, `responsible_user_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.create({
+	project_id: '1c159f98-4b07-438a-9f42-fb4206b9530d',
+	due_on: '2018-01-01',
+	name: 'Initial setup',
+	responsible_user_id: 'e1240972-6cfc-4549-b49c-edda7568cc48',
+	starts_on: '2017-01-01',
+	billing_method: 'time_and_materials',
+	budget: { amount: 123.3, currency: 'EUR' },
+	depends_on: '0488d792-ba9b-059f-bd57-bea75d3f4f4e',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `starts_on` | `string \| null` | No | — |
+| `due_on` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `responsible_user_id` | `string` | Yes | — |
+| `depends_on` | `string \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `billing_method` | `non_invoiceable \| time_and_materials \| fixed_price` | No | — |
+| `budget` | `object` | No | Required when `billing_method` is provided. The currency must match the account currency. |
+| `price` | `object` | No | The currency must match the account currency. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`legacyMilestones.delete`
+
+Delete a milestone. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.legacyMilestones.delete({ id: '67e80ad8-d14f-4510-a2bd-a4c6aa578c37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`legacyMilestones.get`
+
+Get details for a single milestone. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.get({ id: '64349fa2-6ca2-4b19-82e6-d3258ceab2d8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    starts_on?: string | null | null,
+    due_on?: string | null,
+    name?: string | null,
+    description?: string | null,
+    responsible_user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    invoicing_method?: string | null,
+    depends_on?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    dependency_for?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    actuals?: {
+      billable_amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      costs?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      result?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }& any | null,
+    budget?: {
+      provided?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      spent?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      remaining?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      allocated?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      forecasted?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    }& any | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`legacyMilestones.list`
+
+Get a list of project milestones. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Takes `filter`, `page`, `sort`. Filters: `ids`, `project_id`, `status`, `due_before`, `due_after`, `term`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `starts_on`, `due_on`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.list({
+	filter: {
+		ids: ['bbbfe0da-e692-4ee3-9d3d-0716808d6523', '722e1eb9-53d5-4b8c-9d17-154dcc65c610'],
+		project_id: '082e6289-30c5-45ad-bcd0-190b02d21e81',
+		due_before: '2017-01-01',
+		due_after: '2017-01-01',
+		term: 'coffee',
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'starts_on' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  project_id?: string,
+  status?: open | closed,
+  due_before?: string,
+  due_after?: string,
+  term?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (starts_on | due_on),
+  order?: (asc | desc)& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    starts_on?: string | null | null,
+    due_on?: string | null,
+    name?: string | null,
+    responsible_user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    invoicing_method?: string | null,
+    depends_on?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    dependency_for?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    actuals?: {
+      billable_amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      costs?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      result?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }& any | null,
+    budget?: {
+      provided?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      spent?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      remaining?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      allocated?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      forecasted?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    }& any | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## open
+
+`legacyMilestones.open`
+
+(Re)open a milestone. If the milestone's project is closed, the project will be reopened. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.open({ id: '67e80ad8-d14f-4510-a2bd-a4c6aa578c37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`legacyMilestones.update`
+
+Update a milestone. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyMilestones.update({
+	id: '67e80ad8-d14f-4510-a2bd-a4c6aa578c37',
+	starts_on: '2017-01-01',
+	due_on: '2018-01-01',
+	name: 'Initial setup',
+	responsible_user_id: 'e1240972-6cfc-4549-b49c-edda7568cc48',
+	depends_on: '0488d792-ba9b-059f-bd57-bea75d3f4f4e',
+	propagate_date_changes: false,
+	billing_method: 'fixed_price',
+	price: { amount: 1500, currency: 'EUR' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `starts_on` | `string \| null` | No | — |
+| `due_on` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `responsible_user_id` | `string` | No | — |
+| `depends_on` | `string \| null` | No | — |
+| `propagate_date_changes` | `boolean` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `billing_method` | `non_invoiceable \| time_and_materials \| fixed_price` | No | — |
+| `budget` | `object` | No | Required when `billing_method` is provided. The currency must match the account currency. |
+| `price` | `object` | No | The currency must match the account currency. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

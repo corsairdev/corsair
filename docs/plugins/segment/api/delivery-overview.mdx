@@ -1,0 +1,597 @@
+---
+title: "Segment API: Delivery Overview"
+sidebarTitle: "Delivery Overview"
+description: "Segment API reference for Delivery Overview: 6 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFailedDelivery
+
+`deliveryOverview.getFailedDelivery`
+
+Get Egress Failed Metrics from Delivery Overview. Get events that failed to be delivered to Destination. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getFailedDelivery({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	destinationConfigId: 'example',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `destinationConfigId` | `string` | Yes | The id tied to a Workspace Destination. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, `discard Reason`, `app Version`, `subscription Id`, `activationId`, `audienceId`, and `spaceId`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewDestinationFilterBy` object is a map of the filterable fields and their values. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  discardReason?: string[],
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[],
+  subscriptionId?: string[],
+  activationId?: string[],
+  audienceId?: string[],
+  spaceId?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFailedOnIngest
+
+`deliveryOverview.getFailedOnIngest`
+
+Get Ingress Failed Metrics from Delivery Overview. Get events that failed on ingest. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getFailedOnIngest({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, `discard Reason`, and/or `appVersion`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewSourceFilterBy` object is a map of the filterable fields and their values. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  discardReason?: string[],
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilteredAtDestination
+
+`deliveryOverview.getFilteredAtDestination`
+
+Get Filtered At Destination Metrics from Delivery Overview. Get events that were filtered at Destination. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getFilteredAtDestination({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	destinationConfigId: 'example',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `destinationConfigId` | `string` | Yes | The id tied to a Workspace Destination. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, `discard Reason`, `app Version`, `subscription Id`, `activationId`, `audienceId`, and `spaceId`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewDestinationFilterBy` object is a map of the filterable fields and their values. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  discardReason?: string[],
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[],
+  subscriptionId?: string[],
+  activationId?: string[],
+  audienceId?: string[],
+  spaceId?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilteredAtSource
+
+`deliveryOverview.getFilteredAtSource`
+
+Get Filtered At Source Metrics from Delivery Overview. Get events that were filtered at Source. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getFilteredAtSource({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, `discard Reason`, and `app Version`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewSourceFilterBy` object is a map of the filterable fields and their values. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  discardReason?: string[],
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSuccessfulDelivery
+
+`deliveryOverview.getSuccessfulDelivery`
+
+Get Egress Success Metrics from Delivery Overview. Get events successfully delivered to Destination. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getSuccessfulDelivery({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	destinationConfigId: 'example',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `destinationConfigId` | `string` | Yes | The id tied to a Workspace Destination. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, `discard Reason`, `app Version`, `subscription Id`, `activationId`, `audienceId`, and `spaceId`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewDestinationFilterBy` object is a map of the filterable fields and their values. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  discardReason?: string[],
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[],
+  subscriptionId?: string[],
+  activationId?: string[],
+  audienceId?: string[],
+  spaceId?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSuccessfullyReceived
+
+`deliveryOverview.getSuccessfullyReceived`
+
+Get Ingress Success Metrics from Delivery Overview. Get events that were successfully received by Segment. Beta in Segment's API.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.deliveryOverview.getSuccessfullyReceived({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	startTime: 'example',
+	endTime: 'example',
+	granularity: 'DAY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | The sourceId for the Workspace. This parameter exists in beta. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the beginning of the requested time frame, inclusive. This parameter exists in beta. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp corresponding to the end of the requested time frame, noninclusive. This parameter exists in beta. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings representing one or more dimensions to group the result by. Valid options are: `event Name`, `event Type`, and/or `app Version`. This parameter exists in beta. |
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. Based on the granularity chosen, there are restrictions on the time range you can query: **Minute**: - Max time range: 4 hours - Oldest possible start time: 48 hours in the past **Hour**: - Max Time range: 14 days - Oldest possible start time: 30 days in the past **Day**: - Max time range: 30 days - Oldest possible start time: 30 days in the past This parameter exists in beta. |
+| `filter` | `object` | No | The `DeliveryOverviewSuccessfullyReceivedFilterBy` object is a map of the filterable fields and their values for the Successfully Received pipeline step. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  eventName?: string[],
+  eventType?: string[],
+  appVersion?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of the Delivery Overview public API endpoints. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  dataset?: {
+    eventName?: string | null,
+    appVersion?: string | null,
+    eventType?: string | null,
+    discardReason?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null,
+      retryCount?: number | null
+    }[] | null,
+    totalRetryCount?: number | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,199 @@
+---
+title: "InboxKit API: Verified Domains"
+sidebarTitle: "Verified Domains"
+description: "InboxKit API reference for Verified Domains: 4 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`verifiedDomains.add`
+
+Add a website to mask domains to. It must then be verified with a TXT record.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.verifiedDomains.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain or URL of your website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | `true` when the request worked. |
+| `data` | `object \| null` | No | The destination you added. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  is_grandfathered?: boolean | null,
+  verified_at?: string | null,
+  last_checked_at?: string | null,
+  last_error?: string | null,
+  created_at?: string | null,
+  txt_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`verifiedDomains.list`
+
+Websites the team has added for URL masking, with each one's status and TXT record.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.verifiedDomains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | `true` when the request worked. |
+| `data` | `object[] \| null` | No | Your destinations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  is_grandfathered?: boolean | null,
+  verified_at?: string | null,
+  last_checked_at?: string | null,
+  last_error?: string | null,
+  created_at?: string | null,
+  txt_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`verifiedDomains.remove`
+
+Remove a website from the verified destinations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.verifiedDomains.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | `uid` of the destination, from List verified destinations or Add a destination to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | `true` when the destination was removed. |
+
+
+
+---
+
+## verify
+
+`verifiedDomains.verify`
+
+Check whether the TXT record for a destination is published, and mark it verified if so.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.verifiedDomains.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | `uid` of the destination, from List verified destinations or Add a destination to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | `true` when the check ran. |
+| `verified` | `boolean \| null` | No | `true` when the TXT record was found. |
+| `data` | `object \| null` | No | The destination, with its updated status. |
+| `message` | `string \| null` | No | Result of the check. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  is_grandfathered?: boolean | null,
+  verified_at?: string | null,
+  last_checked_at?: string | null,
+  last_error?: string | null,
+  created_at?: string | null,
+  txt_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

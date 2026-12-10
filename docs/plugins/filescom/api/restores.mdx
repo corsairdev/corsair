@@ -1,0 +1,151 @@
+---
+title: "Files.com API: Restores"
+sidebarTitle: "Restores"
+description: "Files.com API reference for Restores: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`restores.create`
+
+Create Restore (POST /api/rest/v1/restores).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.restores.create({ earliest_date: '2026-12-07T12:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `earliest_date` | `string` | Yes | Restore files or users deleted on or after this date/time. Don't set this earlier than you need. Can not be greater than 365 days prior to the restore request. |
+| `prefix` | `string` | No | Prefix of the files/folders to restore, or a case-insensitive username prefix for a user restore. A trailing slash selects that folder and its contents only; without it, the prefix matches any path beginning with that text. Do not use a leading slash. To restore all deleted items of the selected restoration type within the selected site or workspace scope, specify an empty string (`''`) or omit the field. |
+| `restoration_type` | `files \| users` | No | Type of restoration to perform. `files` restores deleted filesystem items. `users` restores deleted users and associated authentication records, plus permissions when `restore_deleted_permissions=true`. A 5-minute grace period allows for batch deletion processes: associated records deleted within the 5 minutes before the user are included, even if removed independently. Records deleted earlier, or before `earliest_date`, remain deleted. |
+| `restore_deleted_permissions` | `boolean` | No | If true, a user restore restores permissions deleted along with the selected users, including permissions removed independently within the 5 minutes before user deletion. Permissions deleted earlier, or before `earliest_date`, remain deleted. An in-place file restore restores user and group permissions on returned folders and their subfolders that were deleted from the time of the folder's deletion through 24 hours afterward, including permissions removed independently within that window. File restores into a new folder do not restore permissions. |
+| `restore_in_place` | `boolean` | No | If true, we will restore the files in place (into their original paths). If false, we will create a new restoration folder in the root and restore files there. |
+| `update_timestamps` | `boolean` | No | If true, we will update the last modified timestamp of restored files to today's date. If false, we might trigger File Expiration to delete the file again. |
+| `workspace_id` | `number` | No | Workspace ID for a workspace-scoped restore. `0` means the default site-wide scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `earliest_date` | `string \| null` | No | Restore files or users deleted on or after this date/time. Don't set this earlier than you need. Can not be greater than 365 days prior to the restore request. |
+| `id` | `number \| null` | No | Restore Record ID. |
+| `dirs_restored` | `number \| null` | No | Number of directories that were successfully restored. |
+| `dirs_errored` | `number \| null` | No | Number of directories that were not able to be restored. |
+| `dirs_total` | `number \| null` | No | Total number of directories processed. |
+| `files_restored` | `number \| null` | No | Number of files successfully restored. |
+| `files_errored` | `number \| null` | No | Number of files that were not able to be restored. |
+| `files_total` | `number \| null` | No | Total number of files processed. |
+| `prefix` | `string \| null` | No | Prefix of the files/folders to restore, or a case-insensitive username prefix for a user restore. A trailing slash selects that folder and its contents only; without it, the prefix matches any path beginning with that text. Do not use a leading slash. To restore all deleted items of the selected restoration type within the selected site or workspace scope, specify an empty string (`''`) or omit the field. |
+| `restoration_type` | `string \| null` | No | Type of restoration to perform. `files` restores deleted filesystem items. `users` restores deleted users and associated authentication records, plus permissions when `restore_deleted_permissions=true`. A 5-minute grace period allows for batch deletion processes: associated records deleted within the 5 minutes before the user are included, even if removed independently. Records deleted earlier, or before `earliest_date`, remain deleted. |
+| `restore_in_place` | `boolean \| null` | No | If true, we will restore the files in place (into their original paths). If false, we will create a new restoration folder in the root and restore files there. |
+| `restore_deleted_permissions` | `boolean \| null` | No | If true, a user restore restores permissions deleted along with the selected users, including permissions removed independently within the 5 minutes before user deletion. Permissions deleted earlier, or before `earliest_date`, remain deleted. An in-place file restore restores user and group permissions on returned folders and their subfolders that were deleted from the time of the folder's deletion through 24 hours afterward, including permissions removed independently within that window. File restores into a new folder do not restore permissions. |
+| `users_restored` | `number \| null` | No | Number of users successfully restored (only present for `restoration_type=users`). |
+| `users_errored` | `number \| null` | No | Number of users that failed to restore (only present for `restoration_type=users`). |
+| `users_total` | `number \| null` | No | Total number of users processed (only present for `restoration_type=users`). |
+| `api_keys_restored` | `number \| null` | No | Number of API keys restored (only present for `restoration_type=users`). |
+| `public_keys_restored` | `number \| null` | No | Number of public keys restored (only present for `restoration_type=users`). |
+| `two_factor_authentication_methods_restored` | `number \| null` | No | Number of two factor authentication methods restored (only present for `restoration_type=users`). |
+| `status` | `string \| null` | No | Status of the restoration process. |
+| `update_timestamps` | `boolean \| null` | No | If true, we will update the last modified timestamp of restored files to today's date. If false, we might trigger File Expiration to delete the file again. |
+| `workspace_id` | `number \| null` | No | Workspace ID for a workspace-scoped restore. `0` means the default site-wide scope. |
+| `error_messages` | `string[] \| null` | No | Error messages received while restoring files and/or directories. Only present if there were errors. |
+
+
+
+---
+
+## list
+
+`restores.list`
+
+List Restores (GET /api/rest/v1/restores).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.restores.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `restoration_type`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  earliest_date?: string | null,
+  id?: number | null,
+  dirs_restored?: number | null,
+  dirs_errored?: number | null,
+  dirs_total?: number | null,
+  files_restored?: number | null,
+  files_errored?: number | null,
+  files_total?: number | null,
+  prefix?: string | null,
+  restoration_type?: string | null,
+  restore_in_place?: boolean | null,
+  restore_deleted_permissions?: boolean | null,
+  users_restored?: number | null,
+  users_errored?: number | null,
+  users_total?: number | null,
+  api_keys_restored?: number | null,
+  public_keys_restored?: number | null,
+  two_factor_authentication_methods_restored?: number | null,
+  status?: string | null,
+  update_timestamps?: boolean | null,
+  workspace_id?: number | null,
+  error_messages?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

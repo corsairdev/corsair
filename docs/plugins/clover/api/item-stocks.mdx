@@ -1,0 +1,212 @@
+---
+title: "Clover API: Item Stocks"
+sidebarTitle: "Item Stocks"
+description: "Clover API reference for Item Stocks: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`itemStocks.delete`
+
+Delete the stock of an inventory item. Clover DELETE /v3/merchants/&#123;mId&#125;/item_stocks/&#123;itemId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.itemStocks.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `itemId` | `string` | Yes | Item Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`itemStocks.get`
+
+Get the stock of an inventory item. Clover GET /v3/merchants/&#123;mId&#125;/item_stocks/&#123;itemId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.itemStocks.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `itemId` | `string` | Yes | Item Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `stockCount` | `number \| null` | No | Deprecated. Use quantity instead. |
+| `quantity` | `number \| null` | No | Current count of the items in stock. |
+| `stockAlertThreshold` | `number \| null` | No | The quantity threshold at which a low stock alert is triggered. Only appears if the Low Stock Alert feature is enabled. |
+| `modifiedTime` | `number \| null` | No | Time when the item stock was modified. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`itemStocks.list`
+
+Get the stock of all inventory items. Clover GET /v3/merchants/&#123;mId&#125;/item_stocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.itemStocks.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`itemStocks.update`
+
+Create item stock. Clover POST /v3/merchants/&#123;mId&#125;/item_stocks/&#123;itemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.itemStocks.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f', quantity: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `itemId` | `string` | Yes | Unique identifier of an item in the inventory. |
+| `quantity` | `number` | Yes | Initial count of this item in stock. |
+| `stockAlertThreshold` | `number` | No | The quantity threshold at which a low stock alert is triggered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `stockCount` | `number \| null` | No | Deprecated. Use quantity instead. |
+| `quantity` | `number \| null` | No | Current count of the items in stock. |
+| `stockAlertThreshold` | `number \| null` | No | The quantity threshold at which a low stock alert is triggered. |
+| `modifiedTime` | `number \| null` | No | Time when the item stock was modified. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItemStock
+
+`itemStocks.updateItemStock`
+
+Update the stock of an inventory item. Clover PUT /v3/merchants/&#123;mId&#125;/item_stocks/&#123;itemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.itemStocks.updateItemStock({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', itemId: '505c3d59-a2b8-51ed-a0ab-7ccd0ff3af6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `itemId` | `string` | Yes | Item Id |
+| `item` | `object` | No | Reference to an item |
+| `stockCount` | `number` | No | Deprecated, use quantity instead. |
+| `quantity` | `number` | No | Current count of this item in stock. |
+| `stockAlertThreshold` | `number` | No | The quantity threshold at which a low stock alert is triggered. Only appears if the Low Stock Alert feature is enabled. |
+| `modifiedTime` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

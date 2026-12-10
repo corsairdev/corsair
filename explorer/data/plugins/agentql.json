@@ -10,6 +10,7 @@
     "webhooks": 0,
     "db": 4
   },
+  "docsUrl": "https://docs.agentql.com/home",
   "auth": [
     {
       "authType": "api_key",
@@ -44,7 +45,7 @@
           {
             "key": "proxy",
             "optional": true,
-            "type": "{ type?: tetra, country_code?: string } | { type?: custom, url: string, username?: string | null, password?: string | null }"
+            "type": "{ type?: tetra, country_code?: string } | { type?: custom, url: string, username?: string | null, password?: string | null } | null"
           },
           {
             "key": "shutdown_mode",
@@ -54,7 +55,7 @@
           {
             "key": "sub_user_id",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "branding",
@@ -64,7 +65,7 @@
           {
             "key": "browser_startup_url",
             "optional": true,
-            "type": "string | about:blank"
+            "type": "string | about:blank | null"
           }
         ]
       },
@@ -130,12 +131,12 @@
           {
             "key": "data",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "metadata",
             "optional": true,
-            "type": "{ request_id?: string, generated_query?: string | null, screenshot?: string | null }"
+            "type": "{ request_id?: string, generated_query?: string | null, screenshot?: string | null } | null"
           }
         ]
       }
@@ -143,7 +144,7 @@
     {
       "path": "agentql.api.data.queryDocument",
       "shortPath": "data.queryDocument",
-      "description": "Tool to extract structured data from PDF or image documents using an AgentQL query or natural language prompt. Accepts a file upload plus query or prompt.",
+      "description": "Tool to extract structured data from PDF or image documents using an AgentQL query or natural language prompt. Accepts a file plus query or prompt. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -151,12 +152,14 @@
           {
             "key": "file",
             "optional": false,
-            "type": "custom"
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The PDF or image (.pdf, .png, .jpg, .jpeg): a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…)."
           },
           {
             "key": "fileName",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The name stored with the result. Defaults to the name of a linked or base64 file; a Blob's is not taken."
           },
           {
             "key": "query",
@@ -181,12 +184,12 @@
           {
             "key": "data",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "metadata",
             "optional": true,
-            "type": "{ request_id?: string, generated_query?: string | null }"
+            "type": "{ request_id?: string, generated_query?: string | null } | null"
           }
         ]
       }
@@ -367,6 +370,11 @@
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
+          "field": "sourceType",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
           "field": "generatedQuery",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
@@ -383,5 +391,6 @@
         }
       ]
     }
-  ]
+  ],
+  "category": "web"
 }

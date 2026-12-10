@@ -1,0 +1,79 @@
+---
+title: "Gitea webhooks"
+sidebarTitle: "Webhooks"
+description: "Gitea incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Gitea plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/gitea/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- [`fork`](/plugins/gitea/webhooks/fork#fork) (`fork`)
+- [`issueComment`](/plugins/gitea/webhooks/issue-comment#issue-comment) (`issueComment`)
+- [`issues`](/plugins/gitea/webhooks/issues#issues) (`issues`)
+- [`package`](/plugins/gitea/webhooks/package#package) (`package`)
+- [`pullRequest`](/plugins/gitea/webhooks/pull-request#pull-request) (`pullRequest`)
+- [`pullRequestReview`](/plugins/gitea/webhooks/pull-request-review#pull-request-review) (`pullRequestReview`)
+- [`push`](/plugins/gitea/webhooks/push#push) (`push`)
+- [`refCreated`](/plugins/gitea/webhooks/ref-created#ref-created) (`refCreated`)
+- [`refDeleted`](/plugins/gitea/webhooks/ref-deleted#ref-deleted) (`refDeleted`)
+- [`release`](/plugins/gitea/webhooks/release#release) (`release`)
+- [`repository`](/plugins/gitea/webhooks/repository#repository) (`repository`)
+- [`status`](/plugins/gitea/webhooks/status#status) (`status`)
+- [`wiki`](/plugins/gitea/webhooks/wiki#wiki) (`wiki`)
+- [`workflowJob`](/plugins/gitea/webhooks/workflow-job#workflow-job) (`workflowJob`)
+- [`workflowRun`](/plugins/gitea/webhooks/workflow-run#workflow-run) (`workflowRun`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Gitea has 15 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Fork | 1 | [Fork](/plugins/gitea/webhooks/fork) |
+| Issue Comment | 1 | [Issue Comment](/plugins/gitea/webhooks/issue-comment) |
+| Issues | 1 | [Issues](/plugins/gitea/webhooks/issues) |
+| Package | 1 | [Package](/plugins/gitea/webhooks/package) |
+| Pull Request | 1 | [Pull Request](/plugins/gitea/webhooks/pull-request) |
+| Pull Request Review | 1 | [Pull Request Review](/plugins/gitea/webhooks/pull-request-review) |
+| Push | 1 | [Push](/plugins/gitea/webhooks/push) |
+| Ref Created | 1 | [Ref Created](/plugins/gitea/webhooks/ref-created) |
+| Ref Deleted | 1 | [Ref Deleted](/plugins/gitea/webhooks/ref-deleted) |
+| Release | 1 | [Release](/plugins/gitea/webhooks/release) |
+| Repository | 1 | [Repository](/plugins/gitea/webhooks/repository) |
+| Status | 1 | [Status](/plugins/gitea/webhooks/status) |
+| Wiki | 1 | [Wiki](/plugins/gitea/webhooks/wiki) |
+| Workflow Job | 1 | [Workflow Job](/plugins/gitea/webhooks/workflow-job) |
+| Workflow Run | 1 | [Workflow Run](/plugins/gitea/webhooks/workflow-run) |

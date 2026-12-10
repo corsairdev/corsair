@@ -1,9 +1,46 @@
 ---
-title: Overview
-description: "Cloudflare API token plugin for Corsair"
+title: "Cloudflare API Token (deprecated) plugin"
+sidebarTitle: "Overview"
+description: "Deprecated: use the Cloudflare plugin (cloudflare), which has every operation of this one and the rest of the Cloudflare API. Existing connections keep working."
 ---
 
-Use **Cloudflare API token** through Corsair: one client, typed API calls, local DB sync.
+<Warning>
+This plugin is deprecated. Use the [Cloudflare plugin](/plugins/cloudflare/overview) (`@corsair-dev/cloudflare`) instead. This package stays published, and connections made with it keep working.
+</Warning>
+
+Use **Cloudflare API Token (deprecated)** through Corsair: one client, typed API calls, local DB sync.
+
+The Cloudflare plugin takes the same API token. Each operation here maps to one there:
+
+| This plugin | Cloudflare plugin |
+|-------------|-------------------|
+| `zones.list` | `zones.list` |
+| `zones.get` | `zones.get` |
+| `zones.update` | `zones.edit` |
+| `zones.delete` | `zones.delete` |
+| `zones.rerunActivationCheck` | `zones.rerunActivationCheck` |
+| `dns.list` | `dns.list` |
+| `dns.create` | `dns.create` |
+| `dns.overwrite` | `dns.update` |
+| `dns.delete` | `dns.delete` |
+| `dnssec.update` | `dnssec.edit` |
+| `dnssec.delete` | `dnssec.delete` |
+| `lockdowns.create` | `firewall.lockdowns.create` |
+| `lockdowns.get` | `firewall.lockdowns.get` |
+| `lockdowns.update` | `firewall.lockdowns.update` |
+| `rulesets.get` | `rulesets.get` |
+| `rulesets.create` | `rulesets.create` |
+| `rulesets.update` | `rulesets.update` |
+| `rulesets.delete` | `rulesets.delete` |
+| `rulesets.createRule` | `rulesets.rules.create` |
+| `rulesets.updateRule` | `rulesets.rules.edit` |
+| `rulesets.deleteRule` | `rulesets.rules.delete` |
+| `rulesets.getEntrypointVersion` | `rulesets.phases.entrypoint.versions.get` |
+| `cache.getRegionalTieredCache` | `cache.regionalTieredCache.get` |
+| `ips.get` | `ips.get` |
+| `s3.upload` | `r2.buckets.objects.upload` |
+
+What changes on the way over: lists return `{ result, result_info }` (the page info stays); `lockdowns.get` / `lockdowns.update` take `lock_downs_id` (Cloudflare's name) instead of `lockdown_id`; `s3.upload`'s `content` and `content_type` become `file: { base64, filename, contentType }` on `r2.buckets.objects.upload`. Routes that take `account_id` fall back to the connected account.
 
 **What you get:**
 
@@ -17,16 +54,20 @@ Use **Cloudflare API token** through Corsair: one client, typed API calls, local
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/cloudflareapikey
+npm install corsair @corsair-dev/cloudflareapikey better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/cloudflareapikey
+yarn add corsair @corsair-dev/cloudflareapikey better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/cloudflareapikey
+pnpm install corsair @corsair-dev/cloudflareapikey better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/cloudflareapikey
+bun add corsair @corsair-dev/cloudflareapikey better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -44,6 +85,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,7 +93,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -59,7 +101,7 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Cloudflare API Token (deprecated) API key before the first call: `pnpm corsair setup --plugin=cloudflareapikey --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 ```ts
 cloudflareapikey()
@@ -89,19 +131,24 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`cache.getRegionalTieredCache`**
+**List zones**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cloudflareapikey.api.cache.getRegionalTieredCache({});
+await tenant.cloudflareapikey.api.zones.list({});
 ```
 
 
-**`dns.create`**
+**Create a DNS record**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cloudflareapikey.api.dns.create({});
+await tenant.cloudflareapikey.api.dns.create({
+	zone_id: '023e105f4ecef8ad9ca31a8372d0c353',
+	type: 'A',
+	name: 'www.example.com',
+	content: '203.0.113.10',
+});
 ```
 
 
@@ -109,9 +156,17 @@ See the full list on the [API](/plugins/cloudflareapikey/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.cloudflareapikey.db.<entity>.search()` and `.list()`: `dnsRecords`, `dnssec`, `lockdowns`, `r2Objects`, `rulesets`, `zones`.
+Search synced zones without hitting Cloudflare.
 
-See [Database](/plugins/cloudflareapikey/database) for filters and operators.
+```ts
+const tenant = corsair.withTenant('acme');
+const rows = await tenant.cloudflareapikey.db.zones.search({
+	data: {},
+	limit: 50,
+});
+```
+
+Synced entities: `dnsRecords`, `dnssec`, `lockdowns`, `r2Objects`, `rulesets`, `zones`. See [Database](/plugins/cloudflareapikey/database) for filters and operators.
 
 ## What's next
 

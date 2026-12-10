@@ -1,0 +1,174 @@
+---
+title: "Etsy API: Ledger Entries"
+sidebarTitle: "Ledger Entries"
+description: "Etsy API reference for Ledger Entries: 2 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ledgerEntries.get`
+
+Reads one entry of the shop's payment account ledger by `ledger_entry_id`: amount, running balance, currency, description, reference type and id, and when it was created. Needs `transactions_r`.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.ledgerEntries.get({ shop_id: 12345678, ledger_entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `ledger_entry_id` | `number` | Yes | The unique ID of the shop owner ledger entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `number \| null` | No | The ledger entry's numeric ID. |
+| `ledger_id` | `number \| null` | No | The ledger's numeric ID. |
+| `sequence_number` | `number \| null` | No | The sequence allows ledger entries to be sorted chronologically. The higher the sequence, the more recent the entry. |
+| `amount` | `number \| null` | No | The amount of money credited to the ledger. |
+| `currency` | `string \| null` | No | The currency of the entry on the ledger. |
+| `description` | `string \| null` | No | Details what kind of ledger entry this is: a payment, refund, reversal of a failed refund, disbursement, returned disbursement, recoupment, miscellaneous credit, miscellaneous debit, or bill payment. |
+| `balance` | `number \| null` | No | The amount of money in the shop's ledger the moment after this entry was applied. |
+| `create_date` | `number \| null` | No | The date and time the ledger entry was created in Epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The date and time the ledger entry was created in Epoch seconds. |
+| `ledger_type` | `string \| null` | No | The original reference type for the ledger entry. |
+| `reference_type` | `string \| null` | No | The object type the ledger entry refers to. |
+| `reference_id` | `string \| null \| null` | No | The object id the ledger entry refers to. |
+| `parent_entry_id` | `number \| null` | No | The parent ledger entry ID used to match related entries (e.g., vat_seller_services to originating seller fees). |
+| `payment_adjustments` | `object[] \| null` | No | List of refund objects on an Etsy Payments transaction. All monetary amounts are in USD pennies unless otherwise specified. |
+
+<AccordionGroup>
+<Accordion title="payment_adjustments full type">
+
+```text
+{
+  payment_adjustment_id?: number | null,
+  payment_id?: number | null,
+  status?: string | null,
+  is_success?: boolean | null,
+  user_id?: number | null,
+  reason_code?: string | null,
+  total_adjustment_amount?: number | null | null,
+  shop_total_adjustment_amount?: number | null | null,
+  buyer_total_adjustment_amount?: number | null | null,
+  total_fee_adjustment_amount?: number | null | null,
+  create_timestamp?: number | null,
+  created_timestamp?: number | null,
+  update_timestamp?: number | null,
+  updated_timestamp?: number | null,
+  payment_adjustment_items?: {
+    payment_adjustment_id?: number | null,
+    payment_adjustment_item_id?: number | null,
+    adjustment_type?: string | null | null,
+    amount?: number | null,
+    shop_amount?: number | null,
+    transaction_id?: number | null | null,
+    bill_payment_id?: number | null | null,
+    created_timestamp?: number | null,
+    updated_timestamp?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerEntries.list`
+
+Lists the shop's payment account ledger entries (each credit or debit to its Etsy Payments balance, with amount, running balance, currency, description and reference) created between `min_created` and `max_created` (Unix seconds, both required), with `limit`/`offset` paging. Needs `transactions_r`.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.ledgerEntries.list({ shop_id: 12345678, min_created: 946684800, max_created: 946684800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `min_created` | `number` | Yes | The earliest unix timestamp for when a record was created. |
+| `max_created` | `number` | Yes | The latest unix timestamp for when a record was created. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of PaymentAccountLedgerEntry resources found. |
+| `results` | `object[] \| null` | No | The PaymentAccountLedgerEntry resources found. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  entry_id?: number | null,
+  ledger_id?: number | null,
+  sequence_number?: number | null,
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  balance?: number | null,
+  create_date?: number | null,
+  created_timestamp?: number | null,
+  ledger_type?: string | null,
+  reference_type?: string | null,
+  reference_id?: string | null | null,
+  parent_entry_id?: number | null,
+  payment_adjustments?: {
+    payment_adjustment_id?: number | null,
+    payment_id?: number | null,
+    status?: string | null,
+    is_success?: boolean | null,
+    user_id?: number | null,
+    reason_code?: string | null,
+    total_adjustment_amount?: number | null | null,
+    shop_total_adjustment_amount?: number | null | null,
+    buyer_total_adjustment_amount?: number | null | null,
+    total_fee_adjustment_amount?: number | null | null,
+    create_timestamp?: number | null,
+    created_timestamp?: number | null,
+    update_timestamp?: number | null,
+    updated_timestamp?: number | null,
+    payment_adjustment_items?: {
+      payment_adjustment_id?: number | null,
+      payment_adjustment_item_id?: number | null,
+      adjustment_type?: string | null | null,
+      amount?: number | null,
+      shop_amount?: number | null,
+      transaction_id?: number | null | null,
+      bill_payment_id?: number | null | null,
+      created_timestamp?: number | null,
+      updated_timestamp?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

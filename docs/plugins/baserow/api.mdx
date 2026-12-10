@@ -1,0 +1,772 @@
+---
+title: "Baserow API reference"
+sidebarTitle: "API"
+description: "API reference for the Baserow plugin in Corsair: every `baserow.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Baserow has 488 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Abuse Reports
+
+Reference: [Abuse Reports](/plugins/baserow/api/abuse-reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`abuseReports.create`](/plugins/baserow/api/abuse-reports#create) | `destructive` | Reports a publicly shared resource, like a shared view or form, for abuse. |
+
+## Admin
+
+Reference: [Admin](/plugins/baserow/api/admin)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`admin.addUserToLicense`](/plugins/baserow/api/admin#addusertolicense) | `write` | Adds the user related to the provided parameter and to the license related to the parameter. |
+| [`admin.approveUserTemplate`](/plugins/baserow/api/admin#approveusertemplate) | `write` | Approves a user template in review or rejected, if the requesting user is staff: the revision they reviewed is listed for everybody on this… |
+| [`admin.blockUserTemplate`](/plugins/baserow/api/admin#blockusertemplate) | `write` | Blocks a user template in any state, if the requesting user is staff. |
+| [`admin.checkLicense`](/plugins/baserow/api/admin#checklicense) | `read` | This endpoint checks with the authority if the license needs to be updated. |
+| [`admin.countUserTemplates`](/plugins/baserow/api/admin#countusertemplates) | `read` | Returns how many user templates are in review, public, rejected, blocked and private, if the requesting user is staff. |
+| [`admin.createUser`](/plugins/baserow/api/admin#createuser) | `write` | Creates and returns a new user if the requesting user is staff. |
+| [`admin.dataScanner.createScan`](/plugins/baserow/api/admin#datascanner-createscan) | `write` | Creates a new data scan. |
+| [`admin.dataScanner.deleteResult`](/plugins/baserow/api/admin#datascanner-deleteresult) | `destructive` · irreversible | Deletes (resolves) a single data scan result, marking it as reviewed. |
+| [`admin.dataScanner.deleteScan`](/plugins/baserow/api/admin#datascanner-deletescan) | `destructive` · irreversible | Deletes a data scan and all of its results. |
+| [`admin.dataScanner.exportResults`](/plugins/baserow/api/admin#datascanner-exportresults) | `write` | Creates a job to export data scan results to CSV. |
+| [`admin.dataScanner.getScan`](/plugins/baserow/api/admin#datascanner-getscan) | `read` | Returns a single data scan configuration. |
+| [`admin.dataScanner.getWorkspaceStructure`](/plugins/baserow/api/admin#datascanner-getworkspacestructure) | `read` | Returns the database/table/field structure of a workspace for use in data scan configuration. |
+| [`admin.dataScanner.listResults`](/plugins/baserow/api/admin#datascanner-listresults) | `read` | Lists all data scan results across all scans. |
+| [`admin.dataScanner.listScans`](/plugins/baserow/api/admin#datascanner-listscans) | `read` | Lists all data scans configured for this Baserow instance. |
+| [`admin.dataScanner.triggerScan`](/plugins/baserow/api/admin#datascanner-triggerscan) | `write` | Triggers an immediate run of the given data scan. |
+| [`admin.dataScanner.updateScan`](/plugins/baserow/api/admin#datascanner-updatescan) | `write` | Updates a data scan configuration. |
+| [`admin.deleteAllUsersFromLicense`](/plugins/baserow/api/admin#deleteallusersfromlicense) | `destructive` · irreversible | Removes all the users that are on the license. |
+| [`admin.deleteLicense`](/plugins/baserow/api/admin#deletelicense) | `destructive` · irreversible | Removes the existing license related to the provided parameter. |
+| [`admin.deleteUser`](/plugins/baserow/api/admin#deleteuser) | `destructive` · irreversible | Deletes the specified user, if the requesting user has admin permissions. |
+| [`admin.deleteUserFromLicense`](/plugins/baserow/api/admin#deleteuserfromlicense) | `destructive` · irreversible | Removes the user related to the provided parameter and to the license related to the parameter. |
+| [`admin.deleteWorkspace`](/plugins/baserow/api/admin#deleteworkspace) | `destructive` · irreversible | Deletes the specified workspace and the applications inside that workspace, if the requesting user is staff. |
+| [`admin.disableUserTwoFactorAuth`](/plugins/baserow/api/admin#disableusertwofactorauth) | `destructive` · irreversible | Removes the configured two-factor authentication of the specified user, if the requesting user is staff. |
+| [`admin.fillLicenseSeats`](/plugins/baserow/api/admin#filllicenseseats) | `write` | Fills the remaining empty seats of the license with the first users that are found. |
+| [`admin.getDashboard`](/plugins/baserow/api/admin#getdashboard) | `read` | Returns the new and active users for the last 24 hours, 7 days and 30 days. |
+| [`admin.getLicense`](/plugins/baserow/api/admin#getlicense) | `read` | Responds with detailed information about the license related to the provided parameter. |
+| [`admin.impersonateUser`](/plugins/baserow/api/admin#impersonateuser) | `destructive` · irreversible | This endpoint allows staff to impersonate another user by requesting a JWT token and user object. |
+| [`admin.listLicenses`](/plugins/baserow/api/admin#listlicenses) | `read` | Lists all the valid licenses that are registered to this instance. |
+| [`admin.listUsers`](/plugins/baserow/api/admin#listusers) | `read` | Returns all users with detailed information on each user, if the requesting user is staff. |
+| [`admin.listUserTemplates`](/plugins/baserow/api/admin#listusertemplates) | `read` | Returns the user templates in review, public, rejected, blocked or private, if the requesting user is staff: the revision under review of a… |
+| [`admin.listViews`](/plugins/baserow/api/admin#listviews) | `read` | Returns all database views in the instance with information about the table, database and workspace they belong to, if the requesting user… |
+| [`admin.listWorkspaces`](/plugins/baserow/api/admin#listworkspaces) | `read` | Returns all workspaces with detailed information on each workspace, if the requesting user is staff. |
+| [`admin.listWorkspacesAsOptions`](/plugins/baserow/api/admin#listworkspacesasoptions) | `read` | Lists all workspaces. |
+| [`admin.lookupLicenseUsers`](/plugins/baserow/api/admin#lookuplicenseusers) | `read` | This endpoint can be used to lookup users that can be added to a license. |
+| [`admin.registerLicense`](/plugins/baserow/api/admin#registerlicense) | `write` | Registers a new license. |
+| [`admin.rejectUserTemplate`](/plugins/baserow/api/admin#rejectusertemplate) | `write` | Rejects a user template in review, or a listed one, if the requesting user is staff. |
+| [`admin.rotateViewSlug`](/plugins/baserow/api/admin#rotateviewslug) | `destructive` · irreversible | Rotates the slug of the specified view, permanently invalidating the current public URL, if the requesting user is staff. |
+| [`admin.unblockUserTemplate`](/plugins/baserow/api/admin#unblockusertemplate) | `write` | Lifts the block of a user template, if the requesting user is staff, which restores the state it had before the block, its private link… |
+| [`admin.updateUser`](/plugins/baserow/api/admin#updateuser) | `write` | Updates specified user attributes and returns the updated user if the requesting user is staff. |
+| [`admin.updateView`](/plugins/baserow/api/admin#updateview) | `write` | Updates whether the specified view is publicly shared, if the requesting user is staff. |
+
+## Agents
+
+Reference: [Agents](/plugins/baserow/api/agents)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agents.createAction`](/plugins/baserow/api/agents#createaction) | `write` | Create action (agents): POST /api/agent/&#123;agent_id&#125;/actions/. |
+| [`agents.createConversation`](/plugins/baserow/api/agents#createconversation) | `write` | Starts a private conversation with its first message. |
+| [`agents.createMessage`](/plugins/baserow/api/agents#createmessage) | `destructive` | Adds a message to one of the authenticated user's conversations. |
+| [`agents.createTrigger`](/plugins/baserow/api/agents#createtrigger) | `write` | Adds a trigger of one of the configuration's available_trigger_types to the agent, with initial values for its service. |
+| [`agents.decideToolApprovals`](/plugins/baserow/api/agents#decidetoolapprovals) | `write` | Approves or rejects tool calls that the waiting reply of one of the authenticated user's conversations, or of a shared conversation a… |
+| [`agents.deleteAction`](/plugins/baserow/api/agents#deleteaction) | `destructive` · irreversible | Delete action (agents): DELETE /api/agent/&#123;agent_id&#125;/actions/&#123;action_id&#125;/. |
+| [`agents.deleteConversation`](/plugins/baserow/api/agents#deleteconversation) | `destructive` · irreversible | Moves one of the authenticated user's conversations to the trash and stops the reply being written in it. |
+| [`agents.deleteTrigger`](/plugins/baserow/api/agents#deletetrigger) | `destructive` · irreversible | Moves the trigger to the trash, where it can be restored. |
+| [`agents.get`](/plugins/baserow/api/agents#get) | `read` | Returns the agent, including its readiness, and records that the user opened it. |
+| [`agents.getAction`](/plugins/baserow/api/agents#getaction) | `read` | Get action (agents): GET /api/agent/&#123;agent_id&#125;/actions/&#123;action_id&#125;/. |
+| [`agents.getConfiguration`](/plugins/baserow/api/agents#getconfiguration) | `read` | Returns the instructions, provider, model, reasoning effort and run-as identity of the agent, with its readiness and the fields that are… |
+| [`agents.listActions`](/plugins/baserow/api/agents#listactions) | `read` | List actions (agents): GET /api/agent/&#123;agent_id&#125;/actions/. |
+| [`agents.listConversations`](/plugins/baserow/api/agents#listconversations) | `read` | Lists the authenticated user's own conversations with the agent and the shared ones its triggers started, pinned first, then most recently… |
+| [`agents.listMessages`](/plugins/baserow/api/agents#listmessages) | `read` | Lists the messages of one of the authenticated user's conversations, newest page first, each page in chronological order. |
+| [`agents.listRunAsIdentities`](/plugins/baserow/api/agents#listrunasidentities) | `read` | Lists active workspace identities selectable for this Agent. |
+| [`agents.listTriggers`](/plugins/baserow/api/agents#listtriggers) | `read` | Lists the triggers of the agent with their service, message and the schema of the payload each event provides. |
+| [`agents.listTriggerTypes`](/plugins/baserow/api/agents#listtriggertypes) | `read` | Lists the trigger types the agent may use, each with what its form may choose from for the agent's run identity, such as the tables it can… |
+| [`agents.load`](/plugins/baserow/api/agents#load) | `write` | Records that the user opened the agent. |
+| [`agents.updateAction`](/plugins/baserow/api/agents#updateaction) | `write` | Update action (agents): PATCH /api/agent/&#123;agent_id&#125;/actions/&#123;action_id&#125;/. |
+| [`agents.updateConfiguration`](/plugins/baserow/api/agents#updateconfiguration) | `write` | Updates the provided fields of the agent configuration and returns the result. |
+| [`agents.updateConversation`](/plugins/baserow/api/agents#updateconversation) | `write` | Updates the title or pinned state of one of the authenticated user's conversations, without changing its last activity time. |
+| [`agents.updateTrigger`](/plugins/baserow/api/agents#updatetrigger) | `write` | Updates the provided fields of the trigger: its name, its switch, its message, its overlap rule, its batch size, its type and the values of… |
+
+## Ai Providers
+
+Reference: [Ai Providers](/plugins/baserow/api/ai-providers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`aiProviders.create`](/plugins/baserow/api/ai-providers#create) | `write` | Create (ai providers): POST /api/ai-providers/. |
+| [`aiProviders.createModel`](/plugins/baserow/api/ai-providers#createmodel) | `write` | Create model (ai providers): POST /api/ai-providers/&#123;provider_id&#125;/models/. |
+| [`aiProviders.delete`](/plugins/baserow/api/ai-providers#delete) | `destructive` · irreversible | Delete (ai providers): DELETE /api/ai-providers/&#123;provider_id&#125;/. |
+| [`aiProviders.deleteModel`](/plugins/baserow/api/ai-providers#deletemodel) | `destructive` · irreversible | Delete model (ai providers): DELETE /api/ai-providers/models/&#123;model_id&#125;/. |
+| [`aiProviders.discoverModels`](/plugins/baserow/api/ai-providers#discovermodels) | `read` | Discover models (ai providers): GET /api/ai-providers/models/discover/. |
+| [`aiProviders.getModelUsage`](/plugins/baserow/api/ai-providers#getmodelusage) | `read` | Get model usage (ai providers): GET /api/ai-providers/models/&#123;model_id&#125;/usage/. |
+| [`aiProviders.list`](/plugins/baserow/api/ai-providers#list) | `read` | List (ai providers): GET /api/ai-providers/. |
+| [`aiProviders.listFeatureSettings`](/plugins/baserow/api/ai-providers#listfeaturesettings) | `read` | List feature settings (ai providers): GET /api/ai-providers/features/. |
+| [`aiProviders.listTypes`](/plugins/baserow/api/ai-providers#listtypes) | `read` | List types (ai providers): GET /api/ai-providers/types/. |
+| [`aiProviders.testModels`](/plugins/baserow/api/ai-providers#testmodels) | `destructive` | Test models (ai providers): POST /api/ai-providers/models/test/. |
+| [`aiProviders.update`](/plugins/baserow/api/ai-providers#update) | `write` | Update (ai providers): PATCH /api/ai-providers/&#123;provider_id&#125;/. |
+| [`aiProviders.updateFeatureSetting`](/plugins/baserow/api/ai-providers#updatefeaturesetting) | `write` | Update feature setting (ai providers): PUT /api/ai-providers/features/&#123;feature_type&#125;/. |
+| [`aiProviders.updateModel`](/plugins/baserow/api/ai-providers#updatemodel) | `write` | Update model (ai providers): PATCH /api/ai-providers/models/&#123;model_id&#125;/. |
+
+## Applications
+
+Reference: [Applications](/plugins/baserow/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.create`](/plugins/baserow/api/applications#create) | `write` | Creates a new application based on the provided type. |
+| [`applications.delete`](/plugins/baserow/api/applications#delete) | `destructive` · irreversible | Deletes an application if the authorized user is in the application's workspace. |
+| [`applications.duplicateAsync`](/plugins/baserow/api/applications#duplicateasync) | `write` | Duplicate an application if the authorized user is in the application's workspace. |
+| [`applications.get`](/plugins/baserow/api/applications#get) | `read` | Returns the requested application if the authorized user is in the application's workspace. |
+| [`applications.list`](/plugins/baserow/api/applications#list) | `read` | Lists all the applications of the workspace related to the provided workspace_id parameter if the authorized user is in that workspace. |
+| [`applications.listAll`](/plugins/baserow/api/applications#listall) | `read` | Lists all the applications that the user has access to. |
+| [`applications.order`](/plugins/baserow/api/applications#order) | `write` | Changes the order of the provided application ids to the matching position that the id has in the list. |
+| [`applications.update`](/plugins/baserow/api/applications#update) | `write` | Updates the existing application related to the provided application_id param if the authorized user is in the application's workspace. |
+
+## Assistant
+
+Reference: [Assistant](/plugins/baserow/api/assistant)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`assistant.cancelMessage`](/plugins/baserow/api/assistant#cancelmessage) | `destructive` · irreversible | Cancel an ongoing assistant message generation in the specified chat. |
+| [`assistant.getOnboardingPromptSuggestions`](/plugins/baserow/api/assistant#getonboardingpromptsuggestions) | `read` | Suggests databases the user could create during the onboarding, based on the industry and team they provided. |
+| [`assistant.listChatMessages`](/plugins/baserow/api/assistant#listchatmessages) | `read` | List all messages in the specified AI assistant chat, with the run answering its latest message while Kuma works on it. |
+| [`assistant.listChats`](/plugins/baserow/api/assistant#listchats) | `read` | List all AI assistant chats for the current user in the specified workspace. |
+| [`assistant.sendMessage`](/plugins/baserow/api/assistant#sendmessage) | `destructive` | Send a message to the specified AI assistant chat and stream back the response. |
+| [`assistant.submitMessageFeedback`](/plugins/baserow/api/assistant#submitmessagefeedback) | `write` | Provide sentiment and feedback for the given AI assistant chat message. |
+
+## Audit Log
+
+Reference: [Audit Log](/plugins/baserow/api/audit-log)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auditLog.adminExport`](/plugins/baserow/api/audit-log#adminexport) | `write` | Creates a job to export the filtered audit log to a CSV file. |
+| [`auditLog.adminList`](/plugins/baserow/api/audit-log#adminlist) | `read` | Lists all audit log entries for the given workspace id. |
+| [`auditLog.adminListActionTypes`](/plugins/baserow/api/audit-log#adminlistactiontypes) | `read` | List all distinct action types related to an audit log entry. |
+| [`auditLog.adminListActors`](/plugins/baserow/api/audit-log#adminlistactors) | `read` | List users and identities available as audit log actor filters. |
+| [`auditLog.export`](/plugins/baserow/api/audit-log#export) | `write` | Creates a job to export the filtered audit log to a CSV file. |
+| [`auditLog.list`](/plugins/baserow/api/audit-log#list) | `read` | Lists all audit log entries for the given workspace id. |
+| [`auditLog.listActionTypes`](/plugins/baserow/api/audit-log#listactiontypes) | `read` | List all distinct action types related to an audit log entry. |
+| [`auditLog.listActors`](/plugins/baserow/api/audit-log#listactors) | `read` | List users and identities available as audit log actor filters. |
+
+## Auth
+
+Reference: [Auth](/plugins/baserow/api/auth)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auth.configureTwoFactor`](/plugins/baserow/api/auth#configuretwofactor) | `write` | Configures two-factor authentication for the authenticated user. |
+| [`auth.createProvider`](/plugins/baserow/api/auth#createprovider) | `write` | Creates a new authentication provider. |
+| [`auth.deleteProvider`](/plugins/baserow/api/auth#deleteprovider) | `destructive` · irreversible | Delete an authentication provider. |
+| [`auth.disableTwoFactor`](/plugins/baserow/api/auth#disabletwofactor) | `destructive` · irreversible | Disables two-factor authentication for the authenticated user. |
+| [`auth.getProvider`](/plugins/baserow/api/auth#getprovider) | `read` | Get an authentication provider. |
+| [`auth.listProviders`](/plugins/baserow/api/auth#listproviders) | `read` | List all the available authentication providers. |
+| [`auth.listProvidersLoginOptions`](/plugins/baserow/api/auth#listprovidersloginoptions) | `read` | Lists the available login options for the configured authentication providers. |
+| [`auth.providerLoginUrl`](/plugins/baserow/api/auth#providerloginurl) | `read` | Return the correct redirect_url to initiate the SSO SAML login. |
+| [`auth.twoFactorConfiguration`](/plugins/baserow/api/auth#twofactorconfiguration) | `read` | Returns two-factor auth configuration for the authenticated user. |
+| [`auth.updateProvider`](/plugins/baserow/api/auth#updateprovider) | `write` | Updates a new authentication provider. |
+| [`auth.verifyTotp`](/plugins/baserow/api/auth#verifytotp) | `write` | Verifies TOTP two-factor authentication. |
+
+## Automations
+
+Reference: [Automations](/plugins/baserow/api/automations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`automations.history.cancelWorkflow`](/plugins/baserow/api/automations#history-cancelworkflow) | `write` | Requests the cancellation of a running workflow. |
+| [`automations.history.getNodeResult`](/plugins/baserow/api/automations#history-getnoderesult) | `read` | Returns the node history's result JSON. |
+| [`automations.history.listNodeHistories`](/plugins/baserow/api/automations#history-listnodehistories) | `read` | Returns all node histories for the given workflow history. |
+| [`automations.nodes.create`](/plugins/baserow/api/automations#nodes-create) | `write` | Creates a new automation workflow node. |
+| [`automations.nodes.delete`](/plugins/baserow/api/automations#nodes-delete) | `destructive` · irreversible | Deletes an existing automation node. |
+| [`automations.nodes.duplicate`](/plugins/baserow/api/automations#nodes-duplicate) | `write` | Duplicate a node of a workflow. |
+| [`automations.nodes.list`](/plugins/baserow/api/automations#nodes-list) | `read` | Lists all the nodes of the workflow related to the provided parameter if the user has access to the related automation's workspace. |
+| [`automations.nodes.move`](/plugins/baserow/api/automations#nodes-move) | `write` | Move a node in a workflow to a new position. |
+| [`automations.nodes.replace`](/plugins/baserow/api/automations#nodes-replace) | `write` | Replace a node in a workflow with one of a new type. |
+| [`automations.nodes.simulateDispatch`](/plugins/baserow/api/automations#nodes-simulatedispatch) | `destructive` | Simulate a dispatch for a node. |
+| [`automations.nodes.update`](/plugins/baserow/api/automations#nodes-update) | `write` | Updates an existing automation node. |
+| [`automations.workflows.create`](/plugins/baserow/api/automations#workflows-create) | `write` | Creates a new Automation Workflow. |
+| [`automations.workflows.delete`](/plugins/baserow/api/automations#workflows-delete) | `destructive` · irreversible | Deletes an existing workflow of an automation. |
+| [`automations.workflows.duplicateAsync`](/plugins/baserow/api/automations#workflows-duplicateasync) | `write` | Start a job to duplicate the workflow with the provided workflow_id parameter if the authorized user has access to the automation's… |
+| [`automations.workflows.get`](/plugins/baserow/api/automations#workflows-get) | `read` | Retrieve a single workflow of an automation. |
+| [`automations.workflows.getHistory`](/plugins/baserow/api/automations#workflows-gethistory) | `read` | Retrieve the history for a workflow. |
+| [`automations.workflows.order`](/plugins/baserow/api/automations#workflows-order) | `write` | Apply a new order to the workflows of an automation. |
+| [`automations.workflows.publish`](/plugins/baserow/api/automations#workflows-publish) | `write` | This endpoint starts an asynchronous job to publish the automation workflow. |
+| [`automations.workflows.test`](/plugins/baserow/api/automations#workflows-test) | `destructive` | This endpoint plan the execution of a test run for this workflow. |
+| [`automations.workflows.update`](/plugins/baserow/api/automations#workflows-update) | `write` | Updates an existing workflow of an automation. |
+
+## Builder
+
+Reference: [part 1](/plugins/baserow/api/builder-part-1), [part 2](/plugins/baserow/api/builder-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`builder.dataSources.create`](/plugins/baserow/api/builder-part-1#datasources-create) | `write` | Creates a new builder data_source. |
+| [`builder.dataSources.delete`](/plugins/baserow/api/builder-part-1#datasources-delete) | `destructive` · irreversible | Deletes the data_source related by the given id. |
+| [`builder.dataSources.dispatch`](/plugins/baserow/api/builder-part-1#datasources-dispatch) | `read` | Dispatches the service of the related data_source and returns the result. |
+| [`builder.dataSources.dispatchAll`](/plugins/baserow/api/builder-part-1#datasources-dispatchall) | `read` | Dispatches the service of the related page data_sources. |
+| [`builder.dataSources.dispatchAllPublic`](/plugins/baserow/api/builder-part-1#datasources-dispatchallpublic) | `read` | Dispatches the service of the related page data_sources. |
+| [`builder.dataSources.dispatchPublic`](/plugins/baserow/api/builder-part-1#datasources-dispatchpublic) | `read` | Dispatches the service of the related data_source and returns the result. |
+| [`builder.dataSources.getRecordNames`](/plugins/baserow/api/builder-part-1#datasources-getrecordnames) | `read` | Find the record names associated with a given list of record ids. |
+| [`builder.dataSources.list`](/plugins/baserow/api/builder-part-1#datasources-list) | `read` | Lists all the data_sources of the page related to the provided parameter if the user has access to the related builder's workspace. |
+| [`builder.dataSources.listPublic`](/plugins/baserow/api/builder-part-1#datasources-listpublic) | `read` | Lists all the data_sources of the page related to the provided parameter if the builder is public. |
+| [`builder.dataSources.move`](/plugins/baserow/api/builder-part-1#datasources-move) | `write` | Moves the data_source in the page before another data_source or at the end of the page if no before data_source is given. |
+| [`builder.dataSources.simulateDispatch`](/plugins/baserow/api/builder-part-1#datasources-simulatedispatch) | `write` | Dispatches the service of the related data_source and stores the result as the service's sample data. |
+| [`builder.dataSources.update`](/plugins/baserow/api/builder-part-1#datasources-update) | `write` | Updates an existing builder data_source. |
+| [`builder.domains.askPublicExists`](/plugins/baserow/api/builder-part-1#domains-askpublicexists) | `read` | This endpoint can be used to check whether a domain exists for SSL certificate purposes. |
+| [`builder.domains.create`](/plugins/baserow/api/builder-part-1#domains-create) | `write` | Creates a new domain for an application builder. |
+| [`builder.domains.delete`](/plugins/baserow/api/builder-part-1#domains-delete) | `destructive` · irreversible | Deletes an existing domain of an application builder. |
+| [`builder.domains.list`](/plugins/baserow/api/builder-part-1#domains-list) | `read` | Gets all the domains of a builder. |
+| [`builder.domains.order`](/plugins/baserow/api/builder-part-1#domains-order) | `write` | Apply a new order to the domains of a builder. |
+| [`builder.domains.publish`](/plugins/baserow/api/builder-part-1#domains-publish) | `write` | This endpoint starts an asynchronous job to publish the builder. |
+| [`builder.domains.update`](/plugins/baserow/api/builder-part-1#domains-update) | `write` | Updates an existing domain of an application builder. |
+| [`builder.elements.create`](/plugins/baserow/api/builder-part-1#elements-create) | `write` | Creates a new builder element. |
+| [`builder.elements.delete`](/plugins/baserow/api/builder-part-1#elements-delete) | `destructive` · irreversible | Deletes the element related by the given id. |
+| [`builder.elements.duplicate`](/plugins/baserow/api/builder-part-1#elements-duplicate) | `write` | Duplicates an element and all of the elements children and the associated workflow actions as well. |
+| [`builder.elements.list`](/plugins/baserow/api/builder-part-1#elements-list) | `read` | Lists all the elements of the page related to the provided parameter if the user has access to the related builder's workspace. |
+| [`builder.elements.listPublic`](/plugins/baserow/api/builder-part-1#elements-listpublic) | `read` | Lists all the elements of the page related to the provided parameter. |
+| [`builder.elements.move`](/plugins/baserow/api/builder-part-1#elements-move) | `write` | Moves the element in the page before another element or at the end of the page if no before element is given. |
+| [`builder.elements.update`](/plugins/baserow/api/builder-part-1#elements-update) | `write` | Updates an existing builder element. |
+| [`builder.pages.create`](/plugins/baserow/api/builder-part-1#pages-create) | `write` | Creates a new page for an application builder. |
+| [`builder.pages.delete`](/plugins/baserow/api/builder-part-1#pages-delete) | `destructive` · irreversible | Deletes an existing page of an application builder. |
+| [`builder.pages.duplicateAsync`](/plugins/baserow/api/builder-part-2#pages-duplicateasync) | `write` | Start a job to duplicate the page with the provided page_id parameter if the authorized user has access to the builder's workspace. |
+| [`builder.pages.order`](/plugins/baserow/api/builder-part-2#pages-order) | `write` | Apply a new order to the pages of a builder. |
+| [`builder.pages.update`](/plugins/baserow/api/builder-part-2#pages-update) | `write` | Updates an existing page of an application builder. |
+| [`builder.preview.createGrant`](/plugins/baserow/api/builder-part-2#preview-creategrant) | `write` | Start the preview process for a logged-in editor. |
+| [`builder.preview.exchangeHandoff`](/plugins/baserow/api/builder-part-2#preview-exchangehandoff) | `write` | Let the preview Nuxt server consume an opaque one-time handoff code. |
+| [`builder.public.getByDomainName`](/plugins/baserow/api/builder-part-2#public-getbydomainname) | `read` | Returns the public serialized version of the builder for the given domain name and its pages . |
+| [`builder.public.getById`](/plugins/baserow/api/builder-part-2#public-getbyid) | `read` | Returns the public serialized version of the builder and its pages for the given builder id. |
+| [`builder.public.getCustomCss`](/plugins/baserow/api/builder-part-2#public-getcustomcss) | `read` | Returns the custom code for the given builder. |
+| [`builder.public.getCustomHtml`](/plugins/baserow/api/builder-part-2#public-getcustomhtml) | `read` | Returns the custom code for the given builder. |
+| [`builder.public.getCustomJs`](/plugins/baserow/api/builder-part-2#public-getcustomjs) | `read` | Returns the custom code for the given builder. |
+| [`builder.public.getPreviewCustomCss`](/plugins/baserow/api/builder-part-2#public-getpreviewcustomcss) | `read` | Returns the custom code for the given builder. |
+| [`builder.public.getPreviewCustomHtml`](/plugins/baserow/api/builder-part-2#public-getpreviewcustomhtml) | `read` | Returns the custom code for the given builder. |
+| [`builder.public.getPreviewCustomJs`](/plugins/baserow/api/builder-part-2#public-getpreviewcustomjs) | `read` | Returns the custom code for the given builder. |
+| [`builder.theme.update`](/plugins/baserow/api/builder-part-2#theme-update) | `write` | Updates the theme properties for the provided id. |
+| [`builder.workflowActions.create`](/plugins/baserow/api/builder-part-2#workflowactions-create) | `write` | Creates a new builder workflow action. |
+| [`builder.workflowActions.delete`](/plugins/baserow/api/builder-part-2#workflowactions-delete) | `destructive` · irreversible | Deletes the workflow action related by the given id. |
+| [`builder.workflowActions.dispatch`](/plugins/baserow/api/builder-part-2#workflowactions-dispatch) | `destructive` | Dispatches the service of the related workflow_action and returns the result. |
+| [`builder.workflowActions.list`](/plugins/baserow/api/builder-part-2#workflowactions-list) | `read` | Lists all the workflow actions of the page related to the provided parameter if the user has access to the related builder's workspace. |
+| [`builder.workflowActions.listPublic`](/plugins/baserow/api/builder-part-2#workflowactions-listpublic) | `read` | Lists all the workflow actions with their public accessible data. |
+| [`builder.workflowActions.order`](/plugins/baserow/api/builder-part-2#workflowactions-order) | `write` | Apply a new order to the workflow actions of a page. |
+| [`builder.workflowActions.update`](/plugins/baserow/api/builder-part-2#workflowactions-update) | `write` | Updates an existing builder workflow action. |
+
+## Chat Runs
+
+Reference: [Chat Runs](/plugins/baserow/api/chat-runs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`chatRuns.cancel`](/plugins/baserow/api/chat-runs#cancel) | `write` | Request Stop for this run. |
+| [`chatRuns.get`](/plugins/baserow/api/chat-runs#get) | `read` | Read durable run status and its saved outcome, including after replay expires. |
+| [`chatRuns.stream`](/plugins/baserow/api/chat-runs#stream) | `read` | Follow a run's output as JSON records separated by blank lines, ending with run.finished. |
+
+## Dashboards
+
+Reference: [Dashboards](/plugins/baserow/api/dashboards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dashboards.dataSources.dispatch`](/plugins/baserow/api/dashboards#datasources-dispatch) | `read` | Dispatches the service of the related data source and returns the result. |
+| [`dashboards.dataSources.list`](/plugins/baserow/api/dashboards#datasources-list) | `read` | Lists all the data sources of the dashboard if the user has access to the related dashboard's workspace. |
+| [`dashboards.dataSources.update`](/plugins/baserow/api/dashboards#datasources-update) | `write` | Updates an existing dashboard data source. |
+| [`dashboards.public.dispatchDataSource`](/plugins/baserow/api/dashboards#public-dispatchdatasource) | `read` | Dispatches the service of the related data source of the publicly shared dashboard and returns the result. |
+| [`dashboards.public.getAuthInfo`](/plugins/baserow/api/dashboards#public-getauthinfo) | `read` | Returns what the password page of a publicly shared dashboard needs before the password is entered, currently whether the Baserow logo must… |
+| [`dashboards.public.getInfo`](/plugins/baserow/api/dashboards#public-getinfo) | `read` | Returns the dashboard, its widgets and its data sources of a publicly shared dashboard. |
+| [`dashboards.public.tokenAuth`](/plugins/baserow/api/dashboards#public-tokenauth) | `write` | Returns a valid never-expiring JWT token for this publicly shared dashboard if the password provided matches with the one saved by the… |
+| [`dashboards.rotateSlug`](/plugins/baserow/api/dashboards#rotateslug) | `destructive` · irreversible | Rotates the unique slug of the dashboard by replacing it with a new value. |
+| [`dashboards.updatePremiumAttributes`](/plugins/baserow/api/dashboards#updatepremiumattributes) | `write` | Sets dashboard attributes only available for premium users. |
+| [`dashboards.updateSharing`](/plugins/baserow/api/dashboards#updatesharing) | `write` | Makes the dashboard publicly accessible via its shared URL, or private again, and sets or removes the password that visitors must enter. |
+| [`dashboards.widgets.create`](/plugins/baserow/api/dashboards#widgets-create) | `write` | Creates a new dashboard widget. |
+| [`dashboards.widgets.delete`](/plugins/baserow/api/dashboards#widgets-delete) | `destructive` · irreversible | Deletes the widget related to the given id. |
+| [`dashboards.widgets.list`](/plugins/baserow/api/dashboards#widgets-list) | `read` | Lists all the widgets of the dashboard related to the provided parameter if the user has access to the related workspace. |
+| [`dashboards.widgets.update`](/plugins/baserow/api/dashboards#widgets-update) | `write` | Updates an existing dashboard widget. |
+| [`dashboards.widgets.updateLayout`](/plugins/baserow/api/dashboards#widgets-updatelayout) | `write` | Atomically updates and vertically compacts the layout of every dashboard widget visible to the current user. |
+
+## Database Tokens
+
+Reference: [Database Tokens](/plugins/baserow/api/database-tokens)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`databaseTokens.check`](/plugins/baserow/api/database-tokens#check) | `read` | This endpoint check be used to check if the provided personal API token is valid. |
+| [`databaseTokens.create`](/plugins/baserow/api/database-tokens#create) | `write` | Creates a new database token for a given workspace and for the authorized user. |
+| [`databaseTokens.delete`](/plugins/baserow/api/database-tokens#delete) | `destructive` · irreversible | Deletes the existing database token if it is owned by the authorized user and ifthe user has access to the related workspace. |
+| [`databaseTokens.get`](/plugins/baserow/api/database-tokens#get) | `read` | Returns the requested database token if it is owned by the authorized user andif the user has access to the related workspace. |
+| [`databaseTokens.list`](/plugins/baserow/api/database-tokens#list) | `read` | Lists all the database tokens that belong to the authorized user. |
+| [`databaseTokens.update`](/plugins/baserow/api/database-tokens#update) | `destructive` · irreversible | Updates the existing database token if it is owned by the authorized user and ifthe user has access to the related workspace. |
+
+## Fields
+
+Reference: [Fields](/plugins/baserow/api/fields)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`fields.changePrimary`](/plugins/baserow/api/fields#changeprimary) | `write` | Changes the primary field of a table to the one provided in the body payload. |
+| [`fields.create`](/plugins/baserow/api/fields#create) | `write` | Creates a new field for the table related to the provided table_id parameter if the authorized user has access to the related database's… |
+| [`fields.createWorkflowAction`](/plugins/baserow/api/fields#createworkflowaction) | `write` | Creates a new database workflow action. |
+| [`fields.delete`](/plugins/baserow/api/fields#delete) | `destructive` · irreversible | Deletes the existing field if the authorized user has access to the related database's workspace. |
+| [`fields.deleteWorkflowAction`](/plugins/baserow/api/fields#deleteworkflowaction) | `destructive` · irreversible | Deletes the workflow action related by the given id. |
+| [`fields.dispatchWorkflowActions`](/plugins/baserow/api/fields#dispatchworkflowactions) | `write` | Runs every workflow action of a button field, in order, for the given row, and returns one result per action. |
+| [`fields.duplicate`](/plugins/baserow/api/fields#duplicate) | `write` | Duplicate a field (async). |
+| [`fields.generateAiValue`](/plugins/baserow/api/fields#generateaivalue) | `destructive` | Endpoint that's used by the AI field to start an sync task that will update the cell value of the provided row IDs based on the dynamically… |
+| [`fields.generateFormulaWithAi`](/plugins/baserow/api/fields#generateformulawithai) | `destructive` | This endpoint generates a Baserow formula for the table related to the provided id, based on the human readable input provided in the… |
+| [`fields.get`](/plugins/baserow/api/fields#get) | `read` | Returns the existing field if the authorized user has access to the related database's workspace. |
+| [`fields.getUniqueRowValues`](/plugins/baserow/api/fields#getuniquerowvalues) | `read` | Returns a list of all the unique row values for an existing field, sorted in order of frequency. |
+| [`fields.list`](/plugins/baserow/api/fields#list) | `read` | Lists all the fields of the table related to the provided parameter if the user has access to the related database's workspace. |
+| [`fields.listWorkflowActions`](/plugins/baserow/api/fields#listworkflowactions) | `read` | Lists all the workflow actions of the button field related to the provided parameter if the user has access to the related database's… |
+| [`fields.orderWorkflowActions`](/plugins/baserow/api/fields#orderworkflowactions) | `write` | Apply a new order to the workflow actions of a button field. |
+| [`fields.passwordAuthentication`](/plugins/baserow/api/fields#passwordauthentication) | `write` | Checks if the provided password and row matches what is stored in the cell. |
+| [`fields.permissions.get`](/plugins/baserow/api/fields#permissions-get) | `read` | Retrieve the permissions for writing field values and form visibility of a specific field. |
+| [`fields.permissions.listSubjectOptions`](/plugins/baserow/api/fields#permissions-listsubjectoptions) | `read` | Searches users, identities, and teams that can be selected for a field-specific permission. |
+| [`fields.permissions.update`](/plugins/baserow/api/fields#permissions-update) | `write` | Update permissions for writing field values and form visibility for a specific field. |
+| [`fields.rules.create`](/plugins/baserow/api/fields#rules-create) | `write` | Create a field rule for a table. |
+| [`fields.rules.delete`](/plugins/baserow/api/fields#rules-delete) | `destructive` · irreversible | Delete a field rule. |
+| [`fields.rules.get`](/plugins/baserow/api/fields#rules-get) | `read` | Get a list of field rules for the table. |
+| [`fields.rules.getInvalidRows`](/plugins/baserow/api/fields#rules-getinvalidrows) | `read` | Get a list of invalid rows. |
+| [`fields.rules.update`](/plugins/baserow/api/fields#rules-update) | `write` | Update a specific field rule. |
+| [`fields.typeFormula`](/plugins/baserow/api/fields#typeformula) | `read` | Calculates and returns the type of the specified formula value. |
+| [`fields.update`](/plugins/baserow/api/fields#update) | `write` | Updates the existing field if the authorized user has access to the related database's workspace. |
+| [`fields.updateWorkflowAction`](/plugins/baserow/api/fields#updateworkflowaction) | `write` | Updates an existing database workflow action. |
+
+## Health
+
+Reference: [Health](/plugins/baserow/api/health)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`health.check`](/plugins/baserow/api/health#check) | `read` | Runs a full health check testing as many services and systems as possible. |
+| [`health.checkCeleryQueueSize`](/plugins/baserow/api/health#checkceleryqueuesize) | `read` | Health check endpoint to check if the celery, export and/or chat_run queue has exceeded the maximum healthy size. |
+| [`health.testEmail`](/plugins/baserow/api/health#testemail) | `destructive` | Sends a test email to the provided email address. |
+
+## Identities
+
+Reference: [Identities](/plugins/baserow/api/identities)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`identities.create`](/plugins/baserow/api/identities#create) | `write` | Creates a new identity in a workspace. |
+| [`identities.delete`](/plugins/baserow/api/identities#delete) | `destructive` · irreversible | Deletes an existing identity. |
+| [`identities.list`](/plugins/baserow/api/identities#list) | `read` | Lists the identities in a workspace. |
+| [`identities.update`](/plugins/baserow/api/identities#update) | `write` | Updates an existing identity. |
+
+## Incoming Webhooks
+
+Reference: [Incoming Webhooks](/plugins/baserow/api/incoming-webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`incomingWebhooks.callDelete`](/plugins/baserow/api/incoming-webhooks#calldelete) | `destructive` · irreversible | Receives and handles a webhook request. |
+| [`incomingWebhooks.callGet`](/plugins/baserow/api/incoming-webhooks#callget) | `read` | Receives and handles a webhook request. |
+| [`incomingWebhooks.callPatch`](/plugins/baserow/api/incoming-webhooks#callpatch) | `write` | Receives and handles a webhook request. |
+| [`incomingWebhooks.callPost`](/plugins/baserow/api/incoming-webhooks#callpost) | `write` | Receives and handles a webhook request. |
+| [`incomingWebhooks.callPut`](/plugins/baserow/api/incoming-webhooks#callput) | `write` | Receives and handles a webhook request. |
+
+## Integrations
+
+Reference: [Integrations](/plugins/baserow/api/integrations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`integrations.completeMcpServerOauth`](/plugins/baserow/api/integrations#completemcpserveroauth) | `write` | Finishes connecting an account to an MCP server with the code the provider redirected back with. |
+| [`integrations.create`](/plugins/baserow/api/integrations#create) | `write` | Creates a new integration. |
+| [`integrations.delete`](/plugins/baserow/api/integrations#delete) | `destructive` · irreversible | Deletes the integration related by the given id. |
+| [`integrations.disconnectMcpServerOauth`](/plugins/baserow/api/integrations#disconnectmcpserveroauth) | `write` | Forgets the account connected to an MCP server. |
+| [`integrations.list`](/plugins/baserow/api/integrations#list) | `read` | Lists all the integrations of the application related to the provided parameter if the user has access to the related application's… |
+| [`integrations.move`](/plugins/baserow/api/integrations#move) | `write` | Moves the integration in the application before another integration or at the end of the application if no before integration is given. |
+| [`integrations.refreshMcpServerTools`](/plugins/baserow/api/integrations#refreshmcpservertools) | `write` | Lists the MCP server's tools and stores them. |
+| [`integrations.startMcpServerOauth`](/plugins/baserow/api/integrations#startmcpserveroauth) | `write` | Starts connecting an account to an MCP server that uses OAuth. |
+| [`integrations.update`](/plugins/baserow/api/integrations#update) | `write` | Updates an existing integration. |
+| [`integrations.updateMcpServerTools`](/plugins/baserow/api/integrations#updatemcpservertools) | `write` | Turns the given tools on or off and sets whether they change data. |
+
+## Jobs
+
+Reference: [Jobs](/plugins/baserow/api/jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobs.cancel`](/plugins/baserow/api/jobs#cancel) | `write` | Cancels a job. |
+| [`jobs.create`](/plugins/baserow/api/jobs#create) | `write` | Creates a new job. |
+| [`jobs.get`](/plugins/baserow/api/jobs#get) | `read` | Returns the information related to the provided job id. |
+| [`jobs.list`](/plugins/baserow/api/jobs#list) | `read` | List all existing jobs. |
+
+## Last Viewed
+
+Reference: [Last Viewed](/plugins/baserow/api/last-viewed)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`lastViewed.listItems`](/plugins/baserow/api/last-viewed#listitems) | `read` | Lists the views, application pages, dashboards, automation workflows and agents the authenticated user opened most recently, newest first. |
+
+## Mcp Endpoints
+
+Reference: [Mcp Endpoints](/plugins/baserow/api/mcp-endpoints)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mcpEndpoints.create`](/plugins/baserow/api/mcp-endpoints#create) | `write` | Creates a new MCP endpoint for a given workspace. |
+| [`mcpEndpoints.delete`](/plugins/baserow/api/mcp-endpoints#delete) | `destructive` · irreversible | Deletes an MCP endpoint if the authorized user has access to it. |
+| [`mcpEndpoints.get`](/plugins/baserow/api/mcp-endpoints#get) | `read` | Returns the requested MCP endpoint if the authorized user has access to it. |
+| [`mcpEndpoints.list`](/plugins/baserow/api/mcp-endpoints#list) | `read` | Lists all the MCP (Model Context Protocol) endpoints of a user. |
+| [`mcpEndpoints.update`](/plugins/baserow/api/mcp-endpoints#update) | `write` | Updates the name or the tools of the MCP endpoint if the authorized user has access to it. |
+
+## Mcp Oauth Connections
+
+Reference: [Mcp Oauth Connections](/plugins/baserow/api/mcp-oauth-connections)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mcpOauthConnections.delete`](/plugins/baserow/api/mcp-oauth-connections#delete) | `destructive` · irreversible | Delete (mcp oauth connections): DELETE /api/mcp/oauth/connections/&#123;connection_id&#125;/. |
+| [`mcpOauthConnections.get`](/plugins/baserow/api/mcp-oauth-connections#get) | `read` | Lists the OAuth clients the user granted access to, one per grant endpoint, with the URL MCP clients connect to. |
+| [`mcpOauthConnections.update`](/plugins/baserow/api/mcp-oauth-connections#update) | `write` | Update (mcp oauth connections): PATCH /api/mcp/oauth/connections/&#123;connection_id&#125;/. |
+
+## Notifications
+
+Reference: [Notifications](/plugins/baserow/api/notifications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.clear`](/plugins/baserow/api/notifications#clear) | `destructive` · irreversible | Clear all the notifications for the given workspace and user. |
+| [`notifications.list`](/plugins/baserow/api/notifications#list) | `read` | Lists the notifications for the given workspace and the current user. |
+| [`notifications.markAllAsRead`](/plugins/baserow/api/notifications#markallasread) | `write` | Mark as read all the notifications for the given workspace and user. |
+| [`notifications.markAsRead`](/plugins/baserow/api/notifications#markasread) | `write` | Marks a notification as read. |
+
+## Role Assignments
+
+Reference: [Role Assignments](/plugins/baserow/api/role-assignments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`roleAssignments.assign`](/plugins/baserow/api/role-assignments#assign) | `write` | You can assign a role to a subject into the given workspace for the given scope with this endpoint. |
+| [`roleAssignments.batchAssign`](/plugins/baserow/api/role-assignments#batchassign) | `write` | You can assign a role to a multiple subjects into the given workspace for the given scopes with this endpoint. |
+| [`roleAssignments.createScopedInvitation`](/plugins/baserow/api/role-assignments#createscopedinvitation) | `destructive` | Invites an email address to one scope of the workspace. |
+| [`roleAssignments.createScopedInvitationLink`](/plugins/baserow/api/role-assignments#createscopedinvitationlink) | `write` | Creates a permanent invitation link that gives the chosen role on one scope of the workspace. |
+| [`roleAssignments.deleteScopedInvitation`](/plugins/baserow/api/role-assignments#deletescopedinvitation) | `destructive` · irreversible | Revokes the role a pending invitation grants on its scope. |
+| [`roleAssignments.deleteScopedInvitationLink`](/plugins/baserow/api/role-assignments#deletescopedinvitationlink) | `destructive` · irreversible | Deletes a permanent invitation link to a scope, after which it can't be used anymore. |
+| [`roleAssignments.list`](/plugins/baserow/api/role-assignments#list) | `read` | You can list the role assignments within a workspace, optionally filtered downto a specific scope inside of that workspace. |
+| [`roleAssignments.listEffectiveAccess`](/plugins/baserow/api/role-assignments#listeffectiveaccess) | `read` | Lists the role every user and identity of the workspace effectively holds on the given scope, and the scope it comes from: the given scope… |
+| [`roleAssignments.listScopedInvitationLinks`](/plugins/baserow/api/role-assignments#listscopedinvitationlinks) | `read` | Lists the permanent invitation links that give a role on the given scope to everyone who joins through them. |
+| [`roleAssignments.listScopedInvitations`](/plugins/baserow/api/role-assignments#listscopedinvitations) | `read` | Lists the pending invitations that grant a role on the given scope once they are accepted. |
+| [`roleAssignments.listSubject`](/plugins/baserow/api/role-assignments#listsubject) | `read` | Lists the roles a user, identity or team holds on databases, tables and restricted views of the workspace, limited to the objects whose… |
+| [`roleAssignments.updateScopedInvitation`](/plugins/baserow/api/role-assignments#updatescopedinvitation) | `write` | Changes the role a pending invitation grants on its scope. |
+| [`roleAssignments.updateScopedInvitationLink`](/plugins/baserow/api/role-assignments#updatescopedinvitationlink) | `write` | Changes the name of a permanent invitation link to a scope, or the role people get on the scope when they join through it. |
+
+## Rows
+
+Reference: [Rows](/plugins/baserow/api/rows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rows.batchCreate`](/plugins/baserow/api/rows#batchcreate) | `write` | Creates new rows in the table if the user has access to the related table's workspace. |
+| [`rows.batchDelete`](/plugins/baserow/api/rows#batchdelete) | `write` | Deletes existing rows in the table if the user has access to the table's workspace. |
+| [`rows.batchUpdate`](/plugins/baserow/api/rows#batchupdate) | `write` | Updates existing rows in the table if the user has access to the related table's workspace. |
+| [`rows.create`](/plugins/baserow/api/rows#create) | `write` | Creates a new row in the table if the user has access to the related table's workspace. |
+| [`rows.createComment`](/plugins/baserow/api/rows#createcomment) | `write` | Creates a comment on the specified row. |
+| [`rows.delete`](/plugins/baserow/api/rows#delete) | `destructive` · irreversible | Deletes an existing row in the table if the user has access to the table's workspace. |
+| [`rows.deleteComment`](/plugins/baserow/api/rows#deletecomment) | `destructive` · irreversible | Delete a row comment. |
+| [`rows.get`](/plugins/baserow/api/rows#get) | `read` | Fetches an existing row from the table if the user has access to the related table's workspace. |
+| [`rows.getAdjacent`](/plugins/baserow/api/rows#getadjacent) | `read` | Fetches the adjacent row to a given row_id in the table with the given table_id. |
+| [`rows.getComments`](/plugins/baserow/api/rows#getcomments) | `read` | Returns all row comments for the specified table and row. |
+| [`rows.getHistory`](/plugins/baserow/api/rows#gethistory) | `read` | Fetches the row change history of a given row_id in the table with the given table_id. |
+| [`rows.list`](/plugins/baserow/api/rows#list) | `read` | Lists all the rows of the table related to the provided parameter if the user has access to the related database's workspace. |
+| [`rows.listNames`](/plugins/baserow/api/rows#listnames) | `read` | Returns the names of the given row of the given tables. |
+| [`rows.move`](/plugins/baserow/api/rows#move) | `write` | Moves the row related to given row_id parameter to another position. |
+| [`rows.update`](/plugins/baserow/api/rows#update) | `write` | Updates an existing row in the table if the user has access to the related table's workspace. |
+| [`rows.updateComment`](/plugins/baserow/api/rows#updatecomment) | `write` | Update a row comment. |
+| [`rows.updateCommentNotificationMode`](/plugins/baserow/api/rows#updatecommentnotificationmode) | `write` | Updates the user's notification preferences for comments made on a specified table row. |
+
+## Search
+
+Reference: [Search](/plugins/baserow/api/search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`search.workspace`](/plugins/baserow/api/search#workspace) | `read` | Search across all searchable content within a workspace. |
+
+## Secure Files
+
+Reference: [Secure Files](/plugins/baserow/api/secure-files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`secureFiles.download`](/plugins/baserow/api/secure-files#download) | `read` | Downloads a file using the backend and the secure file serve feature. |
+
+## Settings
+
+Reference: [Settings](/plugins/baserow/api/settings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`settings.get`](/plugins/baserow/api/settings#get) | `read` | Responds with all the admin configured settings. |
+| [`settings.getInstanceId`](/plugins/baserow/api/settings#getinstanceid) | `read` | Responds with the self hosted instance id. |
+| [`settings.update`](/plugins/baserow/api/settings#update) | `write` | Updates the admin configured settings if the user has admin permissions. |
+
+## Snapshots
+
+Reference: [Snapshots](/plugins/baserow/api/snapshots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`snapshots.create`](/plugins/baserow/api/snapshots#create) | `write` | Creates a new application snapshot. |
+| [`snapshots.delete`](/plugins/baserow/api/snapshots#delete) | `destructive` · irreversible | Deletes a snapshot. |
+| [`snapshots.list`](/plugins/baserow/api/snapshots#list) | `read` | Lists snapshots that were created for a given application. |
+| [`snapshots.restore`](/plugins/baserow/api/snapshots#restore) | `destructive` · irreversible | Restores a snapshot. |
+
+## Tables
+
+Reference: [Tables](/plugins/baserow/api/tables)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tables.create`](/plugins/baserow/api/tables#create) | `write` | Creates synchronously a new table for the database related to the provided database_id parameter if the authorized user has access to the… |
+| [`tables.createAsync`](/plugins/baserow/api/tables#createasync) | `write` | Creates a job that creates a new table for the database related to the provided database_id parameter if the authorized user has access to… |
+| [`tables.dataSync.create`](/plugins/baserow/api/tables#datasync-create) | `write` | Creates a new data sync table with the given data sync type. |
+| [`tables.dataSync.get`](/plugins/baserow/api/tables#datasync-get) | `read` | Responds with the data sync, including the data sync type specific properties, if the user has the right permissions. |
+| [`tables.dataSync.getPeriodicInterval`](/plugins/baserow/api/tables#datasync-getperiodicinterval) | `read` | Responds with the periodic data sync interval data, if the user has the right permissions. |
+| [`tables.dataSync.getProperties`](/plugins/baserow/api/tables#datasync-getproperties) | `read` | Lists all the available properties of the provided data sync. |
+| [`tables.dataSync.getTypeProperties`](/plugins/baserow/api/tables#datasync-gettypeproperties) | `write` | Lists all the properties of the provided data sync type given the request data. |
+| [`tables.dataSync.syncAsync`](/plugins/baserow/api/tables#datasync-syncasync) | `write` | Start a job to sync the data sync table with the provided data_sync_id parameter if the authorized user has access to the database's… |
+| [`tables.dataSync.update`](/plugins/baserow/api/tables#datasync-update) | `write` | Updates the properties of the provided data sync, if the user has the right permissions. |
+| [`tables.dataSync.updatePeriodicInterval`](/plugins/baserow/api/tables#datasync-updateperiodicinterval) | `write` | Updates the periodic data sync interval, if the user has the right permissions. |
+| [`tables.delete`](/plugins/baserow/api/tables#delete) | `destructive` · irreversible | Deletes the existing table if the authorized user has access to the related database's workspace. |
+| [`tables.duplicateAsync`](/plugins/baserow/api/tables#duplicateasync) | `write` | Start a job to duplicate the table with the provided table_id parameter if the authorized user has access to the database's workspace. |
+| [`tables.export.getJob`](/plugins/baserow/api/tables#export-getjob) | `read` | Returns information such as export progress and state or the url of the exported file for the specified export job, only if the requesting… |
+| [`tables.export.start`](/plugins/baserow/api/tables#export-start) | `write` | Creates and starts a new export job for a table given some exporter options. |
+| [`tables.get`](/plugins/baserow/api/tables#get) | `read` | Returns the requested table if the authorized user has access to the related database's workspace. |
+| [`tables.importDataAsync`](/plugins/baserow/api/tables#importdataasync) | `write` | Import data in the specified table if the authorized user has access to the related database's workspace. |
+| [`tables.list`](/plugins/baserow/api/tables#list) | `read` | Lists all the tables that are in the database related to the database_id parameter if the user has access to the database's workspace. |
+| [`tables.listForToken`](/plugins/baserow/api/tables#listfortoken) | `read` | This endpoint only works in combination with the token authentication. |
+| [`tables.order`](/plugins/baserow/api/tables#order) | `write` | Changes the order of the provided table ids to the matching position that the id has in the list. |
+| [`tables.update`](/plugins/baserow/api/tables#update) | `write` | Updates the existing table if the authorized user has access to the related database's workspace. |
+
+## Teams
+
+Reference: [Teams](/plugins/baserow/api/teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.create`](/plugins/baserow/api/teams#create) | `write` | Creates a new team. |
+| [`teams.createInvitation`](/plugins/baserow/api/teams#createinvitation) | `destructive` | Invites an email address to the team. |
+| [`teams.createInvitationLink`](/plugins/baserow/api/teams#createinvitationlink) | `write` | Creates a permanent link that anyone can use to join the team. |
+| [`teams.createSubject`](/plugins/baserow/api/teams#createsubject) | `write` | Creates a new team subject. |
+| [`teams.delete`](/plugins/baserow/api/teams#delete) | `destructive` · irreversible | Deletes a team if the authorized user is in the team's workspace. |
+| [`teams.deleteInvitation`](/plugins/baserow/api/teams#deleteinvitation) | `destructive` · irreversible | Revokes the invitation of a person to the team. |
+| [`teams.deleteInvitationLink`](/plugins/baserow/api/teams#deleteinvitationlink) | `destructive` · irreversible | Deletes an invitation link to the team, after which it can't be used anymore. |
+| [`teams.deleteSubject`](/plugins/baserow/api/teams#deletesubject) | `destructive` · irreversible | Deletes a subject if the authorized user is in the team's workspace. |
+| [`teams.get`](/plugins/baserow/api/teams#get) | `read` | Returns the information related to the provided team id. |
+| [`teams.getSubject`](/plugins/baserow/api/teams#getsubject) | `read` | Returns the information related to the provided subject id. |
+| [`teams.list`](/plugins/baserow/api/teams#list) | `read` | Lists all teams in a given workspace. |
+| [`teams.listInvitationLinks`](/plugins/baserow/api/teams#listinvitationlinks) | `read` | Lists the permanent invitation links that anyone can use to join the team. |
+| [`teams.listInvitations`](/plugins/baserow/api/teams#listinvitations) | `read` | Lists the pending invitations that add a person to the team once they are accepted. |
+| [`teams.listSubjects`](/plugins/baserow/api/teams#listsubjects) | `read` | Lists all team subjects in a given team. |
+| [`teams.update`](/plugins/baserow/api/teams#update) | `write` | Updates an existing team with a new name. |
+| [`teams.updateInvitationLink`](/plugins/baserow/api/teams#updateinvitationlink) | `write` | Changes the name of an invitation link to the team or its password. |
+
+## Templates
+
+Reference: [Templates](/plugins/baserow/api/templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`templates.delete`](/plugins/baserow/api/templates#delete) | `destructive` · irreversible | Deletes a user template. |
+| [`templates.download`](/plugins/baserow/api/templates#download) | `write` | Responds with the URL of the archive of a user template, which imports like a workspace export. |
+| [`templates.install`](/plugins/baserow/api/templates#install) | `write` | (Deprecated) Installs the applications of the given template into the given workspace if the user has access to that workspace. |
+| [`templates.installAsync`](/plugins/baserow/api/templates#installasync) | `write` | Start an async job to install the applications of the given template into the given workspace if the user has access to that workspace. |
+| [`templates.list`](/plugins/baserow/api/templates#list) | `read` | Lists the templates. |
+| [`templates.rotatePrivateLinkToken`](/plugins/baserow/api/templates#rotateprivatelinktoken) | `destructive` · irreversible | Replaces the token of the private link of a user template owned by the user, which takes the access away from everybody who has the old… |
+| [`templates.update`](/plugins/baserow/api/templates#update) | `write` | Updates a user template owned by the user. |
+
+## Trash
+
+Reference: [Trash](/plugins/baserow/api/trash)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`trash.emptyContents`](/plugins/baserow/api/trash#emptycontents) | `destructive` · irreversible | Empties the specified workspace and/or application of trash, including the workspace and application themselves if they are trashed also. |
+| [`trash.getContents`](/plugins/baserow/api/trash#getcontents) | `read` | Responds with trash contents for a workspace optionally filtered to a specific application. |
+| [`trash.getStructure`](/plugins/baserow/api/trash#getstructure) | `read` | Responds with the workspaces and applications available for the requesting user to inspect the trash contents of. |
+| [`trash.restore`](/plugins/baserow/api/trash#restore) | `write` | Restores the specified trashed item back into baserow. |
+
+## User
+
+Reference: [User](/plugins/baserow/api/user)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`user.changeEmail`](/plugins/baserow/api/user#changeemail) | `destructive` · irreversible | Changes the email address of a user if the confirmation token is valid. |
+| [`user.changePassword`](/plugins/baserow/api/user#changepassword) | `destructive` · irreversible | Changes the password of an authenticated user, but only if the old password matches. |
+| [`user.getDashboard`](/plugins/baserow/api/user#getdashboard) | `read` | Lists all the relevant user information that for example could be shown on a dashboard. |
+| [`user.redo`](/plugins/baserow/api/user#redo) | `write` | Redoes the latest redoable action performed by the user making the request. |
+| [`user.resetPassword`](/plugins/baserow/api/user#resetpassword) | `destructive` · irreversible | Changes the password of a user if the reset token is valid. |
+| [`user.scheduleAccountDeletion`](/plugins/baserow/api/user#scheduleaccountdeletion) | `destructive` · irreversible | Schedules the account deletion of the authenticated user. |
+| [`user.sendChangeEmailConfirmation`](/plugins/baserow/api/user#sendchangeemailconfirmation) | `destructive` | Sends an email to the new email address containing a confirmation link. |
+| [`user.sendPasswordResetEmail`](/plugins/baserow/api/user#sendpasswordresetemail) | `destructive` | Sends an email containing the password reset link to the email address of the user. |
+| [`user.sendVerifyEmail`](/plugins/baserow/api/user#sendverifyemail) | `destructive` | Sends an email to the user with an email verification link if the user's email is not verified yet. |
+| [`user.signUp`](/plugins/baserow/api/user#signup) | `write` | Creates a new user based on the provided values. |
+| [`user.tokenAuth`](/plugins/baserow/api/user#tokenauth) | `write` | Authenticates an existing user based on their email and their password. |
+| [`user.tokenBlacklist`](/plugins/baserow/api/user#tokenblacklist) | `write` | Blacklists the provided token. |
+| [`user.tokenRefresh`](/plugins/baserow/api/user#tokenrefresh) | `write` | Generate a new access_token that can be used to continue operating on Baserow starting from a valid refresh token. |
+| [`user.tokenVerify`](/plugins/baserow/api/user#tokenverify) | `read` | Verifies if the refresh token is valid and can be used to generate a new access_token. |
+| [`user.undo`](/plugins/baserow/api/user#undo) | `write` | undoes the latest undoable action performed by the user making the request. |
+| [`user.updateAccount`](/plugins/baserow/api/user#updateaccount) | `write` | Updates the account information of the authenticated user. |
+| [`user.updatePreferences`](/plugins/baserow/api/user#updatepreferences) | `write` | Changes one or more preferences of the authenticated user, such as the default sort order of a listing page. |
+| [`user.verifyEmail`](/plugins/baserow/api/user#verifyemail) | `write` | Passing the correct verification token will confirm that the user's email address belongs to the user. |
+
+## User Files
+
+Reference: [User Files](/plugins/baserow/api/user-files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userFiles.upload`](/plugins/baserow/api/user-files#upload) | `write` | Uploads a file to Baserow by uploading the file contents directly. |
+| [`userFiles.uploadViaUrl`](/plugins/baserow/api/user-files#uploadviaurl) | `write` | Uploads a file to Baserow by downloading it from the provided URL. |
+
+## User Sources
+
+Reference: [User Sources](/plugins/baserow/api/user-sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userSources.create`](/plugins/baserow/api/user-sources#create) | `write` | Creates a new user_source. |
+| [`userSources.delete`](/plugins/baserow/api/user-sources#delete) | `destructive` · irreversible | Deletes the user_source related by the given id. |
+| [`userSources.forceTokenAuth`](/plugins/baserow/api/user-sources#forcetokenauth) | `write` | Force authenticates an existing user based on their ID. |
+| [`userSources.list`](/plugins/baserow/api/user-sources#list) | `read` | Lists all the user_sources of the application related to the provided parameter if the user has access to the related application's… |
+| [`userSources.listUsers`](/plugins/baserow/api/user-sources#listusers) | `read` | List per user sources the first 5 users available. |
+| [`userSources.move`](/plugins/baserow/api/user-sources#move) | `write` | Moves the user_source in the application before another user_source or at the end of the application if no before user_source is given. |
+| [`userSources.roles.list`](/plugins/baserow/api/user-sources#roles-list) | `read` | Lists all the roles of the application related to the provided parameter if the user has access to the related application's workspace. |
+| [`userSources.tokenAuth`](/plugins/baserow/api/user-sources#tokenauth) | `write` | Authenticates an existing user against a user source based on their credentials. |
+| [`userSources.tokenBlacklist`](/plugins/baserow/api/user-sources#tokenblacklist) | `write` | Blacklists the provided user source token. |
+| [`userSources.tokenRefresh`](/plugins/baserow/api/user-sources#tokenrefresh) | `write` | Generate a new access_token that can be used to continue operating on Baserow with a user source user starting from a valid refresh token. |
+| [`userSources.update`](/plugins/baserow/api/user-sources#update) | `write` | Updates an existing user_source. |
+
+## Views
+
+Reference: [Views](/plugins/baserow/api/views)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`views.calendar.getIcalFeed`](/plugins/baserow/api/views#calendar-geticalfeed) | `read` | Returns ICal feed for a specific Calendar view identified by ical_slug value. |
+| [`views.calendar.listRows`](/plugins/baserow/api/views#calendar-listrows) | `read` | Responds with serialized rows grouped by date regarding view's date fieldif the user is authenticated and has access to the related… |
+| [`views.calendar.publicListRows`](/plugins/baserow/api/views#calendar-publiclistrows) | `read` | Responds with serialized rows grouped by the view's date field options related to the slug if the calendar view is publicly shared. |
+| [`views.calendar.rotateIcalFeedSlug`](/plugins/baserow/api/views#calendar-rotateicalfeedslug) | `destructive` · irreversible | Rotates the unique slug of the calendar view's ical feed by replacing it with a new value. |
+| [`views.copyConfiguration`](/plugins/baserow/api/views#copyconfiguration) | `write` | Copies the requested configuration categories, the filters or sorts for example, of another view in the same table into this view… |
+| [`views.create`](/plugins/baserow/api/views#create) | `write` | Creates a new view for the table related to the provided table_id parameter. |
+| [`views.decorations.create`](/plugins/baserow/api/views#decorations-create) | `write` | Creates a new decoration for the view related to the provided view_id parameter if the authorized user has access to the related database's… |
+| [`views.decorations.delete`](/plugins/baserow/api/views#decorations-delete) | `destructive` · irreversible | Deletes the existing decoration if the authorized user has access to the related database's workspace. |
+| [`views.decorations.get`](/plugins/baserow/api/views#decorations-get) | `read` | Returns the existing view decoration if the current user has access to the related database's workspace. |
+| [`views.decorations.list`](/plugins/baserow/api/views#decorations-list) | `read` | Lists all decorations of the view related to the provided view_id if the user has access to the related database's workspace. |
+| [`views.decorations.update`](/plugins/baserow/api/views#decorations-update) | `write` | Updates the existing decoration if the authorized user has access to the related database's workspace. |
+| [`views.delete`](/plugins/baserow/api/views#delete) | `destructive` · irreversible | Deletes the existing view. |
+| [`views.duplicate`](/plugins/baserow/api/views#duplicate) | `write` | Duplicates an existing view if the user has access to it. |
+| [`views.export.getPublicJob`](/plugins/baserow/api/views#export-getpublicjob) | `read` | Returns information such as export progress and state or the url of the exported file for the specified export job, only if the requesting… |
+| [`views.export.startPublic`](/plugins/baserow/api/views#export-startpublic) | `write` | Creates and starts a new export job for a publicly shared view given some exporter options. |
+| [`views.filters.create`](/plugins/baserow/api/views#filters-create) | `write` | Creates a new filter for the view related to the provided view_id parameter. |
+| [`views.filters.createGroup`](/plugins/baserow/api/views#filters-creategroup) | `write` | Creates a new filter group for the view related to the provided view_id parameter. |
+| [`views.filters.delete`](/plugins/baserow/api/views#filters-delete) | `destructive` · irreversible | Deletes the existing filter if the authorized user has access to the related database's workspace. |
+| [`views.filters.deleteGroup`](/plugins/baserow/api/views#filters-deletegroup) | `destructive` · irreversible | Deletes the existing filter group with the given view_filter_group_id. |
+| [`views.filters.get`](/plugins/baserow/api/views#filters-get) | `read` | Returns the existing view filter. |
+| [`views.filters.getGroup`](/plugins/baserow/api/views#filters-getgroup) | `read` | Returns the existing view filter group with the given view_filter_group_id. |
+| [`views.filters.list`](/plugins/baserow/api/views#filters-list) | `read` | Lists all filters of the view related to the provided view_id. |
+| [`views.filters.update`](/plugins/baserow/api/views#filters-update) | `write` | Updates the existing filter. |
+| [`views.filters.updateGroup`](/plugins/baserow/api/views#filters-updategroup) | `write` | Updates the existing filter group with the given view_filter_group_id. |
+| [`views.form.getEditRow`](/plugins/baserow/api/views#form-geteditrow) | `read` | Returns the current field values of the row identified by the edit token. |
+| [`views.form.getMeta`](/plugins/baserow/api/views#form-getmeta) | `read` | Returns the metadata related to the form view if the form is publicly shared or if the user has access to the related workspace. |
+| [`views.form.submit`](/plugins/baserow/api/views#form-submit) | `write` | Submits the form if the form is publicly shared or if the user has access to the related workspace. |
+| [`views.form.updateEditRow`](/plugins/baserow/api/views#form-updateeditrow) | `write` | Updates the row identified by the edit token using the submitted field values. |
+| [`views.form.uploadFile`](/plugins/baserow/api/views#form-uploadfile) | `write` | Uploads a file anonymously to Baserow by uploading the file contents directly. |
+| [`views.gallery.listRows`](/plugins/baserow/api/views#gallery-listrows) | `read` | Lists the requested rows of the view's table related to the provided view_id if the authorized user has access to the database's workspace. |
+| [`views.gallery.publicListRows`](/plugins/baserow/api/views#gallery-publiclistrows) | `read` | Lists the requested rows of the view's table related to the provided slug if the gallery view is public.The response is paginated either by… |
+| [`views.get`](/plugins/baserow/api/views#get) | `read` | Returns the existing view. |
+| [`views.getFieldOptions`](/plugins/baserow/api/views#getfieldoptions) | `read` | Responds with the fields options of the provided view if the authenticated user has access to the related workspace. |
+| [`views.getPublicInfo`](/plugins/baserow/api/views#getpublicinfo) | `read` | Returns the required public information to display a single shared view. |
+| [`views.getPublicRow`](/plugins/baserow/api/views#getpublicrow) | `read` | Returns the data for a specific row in a publicly shared view, identified by the view’s slug and the row’s ID. |
+| [`views.grid.filterRows`](/plugins/baserow/api/views#grid-filterrows) | `read` | Lists only the rows and fields that match the request. |
+| [`views.grid.getFieldAggregation`](/plugins/baserow/api/views#grid-getfieldaggregation) | `read` | Computes the aggregation of all the values for a specified field from the selected grid view. |
+| [`views.grid.getFieldAggregations`](/plugins/baserow/api/views#grid-getfieldaggregations) | `read` | Returns all field aggregations values previously defined for this grid view. |
+| [`views.grid.getGroupData`](/plugins/baserow/api/views#grid-getgroupdata) | `read` | Get group data (views, grid): GET /api/database/views/grid/&#123;view_id&#125;/group-by-data/. |
+| [`views.grid.getPublicFieldAggregations`](/plugins/baserow/api/views#grid-getpublicfieldaggregations) | `read` | Returns all field aggregations values previously defined for this grid view. |
+| [`views.grid.getPublicGroupData`](/plugins/baserow/api/views#grid-getpublicgroupdata) | `read` | Get public group data (views, grid): GET /api/database/views/grid/&#123;slug&#125;/public/group-by-data/. |
+| [`views.grid.listRows`](/plugins/baserow/api/views#grid-listrows) | `read` | Lists the requested rows of the view's table related to the provided view_id if the authorized user has access to the database's workspace. |
+| [`views.grid.publicListRows`](/plugins/baserow/api/views#grid-publiclistrows) | `read` | Lists the requested rows of the view's table related to the provided slug if the grid view is public.The response is paginated either by a… |
+| [`views.groupBys.create`](/plugins/baserow/api/views#groupbys-create) | `write` | Creates a new group by for the view related to the provided view_id parameter if the authorized user has access to the related database's… |
+| [`views.groupBys.delete`](/plugins/baserow/api/views#groupbys-delete) | `destructive` · irreversible | Deletes the existing group by if the authorized user has access to the related database's workspace. |
+| [`views.groupBys.get`](/plugins/baserow/api/views#groupbys-get) | `read` | Returns the existing view group by if the authorized user has access to the related database's workspace. |
+| [`views.groupBys.list`](/plugins/baserow/api/views#groupbys-list) | `read` | Lists all groupings of the view related to the provided view_id if the user has access to the related database's workspace. |
+| [`views.groupBys.prioritize`](/plugins/baserow/api/views#groupbys-prioritize) | `write` | Updates the priority of the provided view group by ids to the matching position that the id has in the list. |
+| [`views.groupBys.update`](/plugins/baserow/api/views#groupbys-update) | `write` | Updates the existing group by if the authorized user has access to the related database's workspace. |
+| [`views.kanban.listRows`](/plugins/baserow/api/views#kanban-listrows) | `read` | Responds with serialized rows grouped by the view's single select field options if the user is authenticated and has access to the related… |
+| [`views.kanban.publicListRows`](/plugins/baserow/api/views#kanban-publiclistrows) | `read` | Responds with serialized rows grouped by the view's single select field options related to the slug if the kanban view is publicly shared. |
+| [`views.list`](/plugins/baserow/api/views#list) | `read` | Lists all views of the table related to the provided table_id. |
+| [`views.order`](/plugins/baserow/api/views#order) | `write` | Changes the order of the provided view ids to the matching position that the id has in the list. |
+| [`views.publicLinkRowFieldLookup`](/plugins/baserow/api/views#publiclinkrowfieldlookup) | `read` | If the view is publicly shared or if an authenticated user has access to the related workspace, then this endpoint can be used to do a… |
+| [`views.publicTokenAuth`](/plugins/baserow/api/views#publictokenauth) | `write` | Returns a valid never-expiring JWT token for this public shared view if the password provided matches with the one saved by the view's… |
+| [`views.rotateSlug`](/plugins/baserow/api/views#rotateslug) | `destructive` · irreversible | Rotates the unique slug of the view by replacing it with a new value. |
+| [`views.sortings.create`](/plugins/baserow/api/views#sortings-create) | `write` | Creates a new sort for the view related to the provided view_id parameter if the authorized user has access to the related database's… |
+| [`views.sortings.delete`](/plugins/baserow/api/views#sortings-delete) | `destructive` · irreversible | Deletes the existing sort if the authorized user has access to the related database's workspace. |
+| [`views.sortings.get`](/plugins/baserow/api/views#sortings-get) | `read` | Returns the existing view sort if the authorized user has access to the related database's workspace. |
+| [`views.sortings.list`](/plugins/baserow/api/views#sortings-list) | `read` | Lists all sortings of the view related to the provided view_id if the user has access to the related database's workspace. |
+| [`views.sortings.prioritize`](/plugins/baserow/api/views#sortings-prioritize) | `write` | Updates the priority of the sorts to match the order of the given IDs. |
+| [`views.sortings.update`](/plugins/baserow/api/views#sortings-update) | `write` | Updates the existing sort if the authorized user has access to the related database's workspace. |
+| [`views.timeline.listRows`](/plugins/baserow/api/views#timeline-listrows) | `read` | Lists the requested rows of the view's table related to the provided view_id if the authorized user has access to the database's workspace. |
+| [`views.timeline.publicListRows`](/plugins/baserow/api/views#timeline-publiclistrows) | `read` | Lists the requested rows of the view's table related to the provided slug if the timeline view is public.The response is paginated either… |
+| [`views.update`](/plugins/baserow/api/views#update) | `write` | Updates the existing view. |
+| [`views.updateDefaultValues`](/plugins/baserow/api/views#updatedefaultvalues) | `write` | Updates the default row values for the specified view. |
+| [`views.updateFieldOptions`](/plugins/baserow/api/views#updatefieldoptions) | `write` | Updates the field options of a view. |
+| [`views.updatePremiumAttributes`](/plugins/baserow/api/views#updatepremiumattributes) | `write` | Sets view attributes only available for premium users. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/baserow/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/baserow/api/webhooks#create) | `write` | Creates a new webhook for the table related to the provided table_id parameter if the authorized user has access to the related database… |
+| [`webhooks.delete`](/plugins/baserow/api/webhooks#delete) | `destructive` · irreversible | Deletes the existing webhook if the authorized user has access to the related database's workspace. |
+| [`webhooks.get`](/plugins/baserow/api/webhooks#get) | `read` | Returns the existing webhook if the authorized user has access to the related database workspace. |
+| [`webhooks.list`](/plugins/baserow/api/webhooks#list) | `read` | Lists all webhooks of the table related to the provided table_id if the user has access to the related database workspace. |
+| [`webhooks.testCall`](/plugins/baserow/api/webhooks#testcall) | `destructive` | This endpoint triggers a test call based on the provided data if the user has access to the workspace related to the table. |
+| [`webhooks.update`](/plugins/baserow/api/webhooks#update) | `write` | Update a webhook. |
+
+## Workspaces
+
+Reference: [Workspaces](/plugins/baserow/api/workspaces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspaces.create`](/plugins/baserow/api/workspaces#create) | `write` | Creates a new workspace where only the authorized user has access to. |
+| [`workspaces.createInitial`](/plugins/baserow/api/workspaces#createinitial) | `write` | Creates an initial workspace. |
+| [`workspaces.delete`](/plugins/baserow/api/workspaces#delete) | `destructive` · irreversible | Deletes an existing workspace if the authorized user belongs to the workspace. |
+| [`workspaces.deleteUser`](/plugins/baserow/api/workspaces#deleteuser) | `destructive` · irreversible | Deletes a workspace user if the authorized user has admin rights to the related workspace. |
+| [`workspaces.exportApplicationsAsync`](/plugins/baserow/api/workspaces#exportapplicationsasync) | `write` | Export workspace or set of applications application if the authorized user is in the application's workspace. |
+| [`workspaces.getPermissions`](/plugins/baserow/api/workspaces#getpermissions) | `read` | Returns a the permission data necessary to determine the permissions of a specific user over a specific workspace. |
+| [`workspaces.importApplicationsAsync`](/plugins/baserow/api/workspaces#importapplicationsasync) | `write` | Import a set of applications included in a given resource if the authorized user is in the specified workspace. |
+| [`workspaces.importExportResource`](/plugins/baserow/api/workspaces#importexportresource) | `destructive` · irreversible | Delete a resource. |
+| [`workspaces.importResourceUploadFile`](/plugins/baserow/api/workspaces#importresourceuploadfile) | `write` | Uploads an exported workspace or a set of applications if the authorized user is in the workspace. |
+| [`workspaces.invitationLinks.create`](/plugins/baserow/api/workspaces#invitationlinks-create) | `write` | Creates a new permanent invitation link if the authorized user has admin rights to the related workspace. |
+| [`workspaces.invitationLinks.delete`](/plugins/baserow/api/workspaces#invitationlinks-delete) | `destructive` · irreversible | Deletes an invitation link if the authorized user has admin rights to the related workspace. |
+| [`workspaces.invitationLinks.getPublic`](/plugins/baserow/api/workspaces#invitationlinks-getpublic) | `read` | Responds with the workspace and the inviter of the invitation link with the provided slug, so that someone who opens the link knows what… |
+| [`workspaces.invitationLinks.join`](/plugins/baserow/api/workspaces#invitationlinks-join) | `write` | Adds the authorized user to the workspace of the invitation link with the permissions of the link. |
+| [`workspaces.invitationLinks.list`](/plugins/baserow/api/workspaces#invitationlinks-list) | `read` | Lists all the invitation links of the workspace related to the provided workspace_id parameter if the authorized user has admin rights to… |
+| [`workspaces.invitationLinks.tokenAuth`](/plugins/baserow/api/workspaces#invitationlinks-tokenauth) | `write` | Returns a never-expiring token for the password protected invitation link if the password matches the one set by the admins. |
+| [`workspaces.invitationLinks.update`](/plugins/baserow/api/workspaces#invitationlinks-update) | `write` | Updates the name of the invitation link, the permissions people get when joining through it or its password if the authorized user has… |
+| [`workspaces.invitations.accept`](/plugins/baserow/api/workspaces#invitations-accept) | `write` | Accepts a workspace invitation with the given id if the email address of the user matches that of the invitation. |
+| [`workspaces.invitations.create`](/plugins/baserow/api/workspaces#invitations-create) | `destructive` | Creates a new workspace invitations for an email address if the authorized user has admin rights to the related workspace. |
+| [`workspaces.invitations.delete`](/plugins/baserow/api/workspaces#invitations-delete) | `destructive` · irreversible | Deletes a workspace invitation if the authorized user has admin rights to the related workspace. |
+| [`workspaces.invitations.get`](/plugins/baserow/api/workspaces#invitations-get) | `read` | Returns the requested workspace invitation if the authorized user has admin right to the related workspace. |
+| [`workspaces.invitations.getToken`](/plugins/baserow/api/workspaces#invitations-gettoken) | `read` | Responds with the serialized workspace invitation if an invitation with the provided token is found. |
+| [`workspaces.invitations.list`](/plugins/baserow/api/workspaces#invitations-list) | `read` | Lists all the workspace invitations of the workspace related to the provided workspace_id parameter if the authorized user has admin rights… |
+| [`workspaces.invitations.reject`](/plugins/baserow/api/workspaces#invitations-reject) | `write` | Rejects a workspace invitation with the given id if the email address of the user matches that of the invitation. |
+| [`workspaces.invitations.update`](/plugins/baserow/api/workspaces#invitations-update) | `write` | Updates the existing workspace invitation related to the provided workspace_invitation_id param if the authorized user has admin rights to… |
+| [`workspaces.leave`](/plugins/baserow/api/workspaces#leave) | `destructive` · irreversible | Makes the authenticated user leave the workspace related to the provided workspace_id if the user is in that workspace. |
+| [`workspaces.list`](/plugins/baserow/api/workspaces#list) | `read` | Lists all the workspaces of the authorized user. |
+| [`workspaces.listExports`](/plugins/baserow/api/workspaces#listexports) | `read` | Lists exports that were created for given workspace. |
+| [`workspaces.listUsers`](/plugins/baserow/api/workspaces#listusers) | `read` | Lists all the users that are in a workspace if the authorized user has admin permissions to the related workspace. |
+| [`workspaces.order`](/plugins/baserow/api/workspaces#order) | `write` | Changes the order of the provided workspace ids to the matching position that the id has in the list. |
+| [`workspaces.update`](/plugins/baserow/api/workspaces#update) | `write` | Updates the existing workspace related to the provided workspace_id parameter if the authorized user belongs to the workspace. |
+| [`workspaces.updateUser`](/plugins/baserow/api/workspaces#updateuser) | `write` | Updates the existing workspace user related to the provided workspace_user_id param if the authorized user has admin rights to the related… |

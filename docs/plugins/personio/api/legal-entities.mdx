@@ -1,0 +1,238 @@
+---
+title: "Personio API: Legal Entities"
+sidebarTitle: "Legal Entities"
+description: "Personio API reference for Legal Entities: 2 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`legalEntities.get`
+
+Returns a legal entity for the provided ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.legalEntities.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the legal entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the legal entity. |
+| `status` | `string \| null` | No | The status of the legal entity. |
+| `is_main` | `boolean \| null` | No | Whether this is the main legal entity or not. This field is deprecated and will be removed in the next version. |
+| `valid_from` | `string \| null` | No | Legal entity creation date. |
+| `assigned_employees` | `object \| null` | No | Holds information about the number of employees assigned to the legal entity. |
+| `country` | `string \| null \| null` | No | The country of the the legal entity. Must conform with ISO 3166 alpha-2 country code standard. |
+| `name` | `string \| null` | No | The name of the legal entity. |
+| `type` | `string \| null \| null` | No | The type of the legal entity. |
+| `registration_number` | `string \| null \| null` | No | The company registration number. |
+| `industry_sector` | `string \| null \| null` | No | The industry sector of the legal entity. |
+| `email` | `string \| null \| null` | No | The email address of the legal entity. |
+| `phone` | `string \| null \| null` | No | The phone number of the legal entity. |
+| `address` | `object \| null` | No | The address of the legal entity. |
+| `contact_person` | `object \| null` | No | The contact person of the legal entity. |
+| `bank_details` | `object \| null` | No | The bank details of the legal entity. |
+| `mailing_address` | `object \| null` | No | The mailing address of the legal entity. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="assigned_employees full type">
+
+```text
+{
+  active?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  street_name?: string | null | null,
+  house_number?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_person full type">
+
+```text
+{
+  salutation?: string | null | null,
+  full_name?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  fax?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="bank_details full type">
+
+```text
+{
+  iban?: string | null | null,
+  bic?: string | null | null,
+  account_holder?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mailing_address full type">
+
+```text
+{
+  street_name?: string | null | null,
+  house_number?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  name?: string | null | null,
+  additional_info?: string | null | null,
+  address_type?: string | null | null,
+  country?: string | null | null,
+  po_box_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`legalEntities.list`
+
+- Returns a list of existing legal entities for an authorized company. The legal entities are returned sorted by their creation date, with the most recent appearing first. - If no legal entity can be found for the relevant company the endpoint will return an empty response. - The endpoint supports filtering legal entities by country and ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.legalEntities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number[]` | No | Filter results matching one or more provided legal entity IDs. |
+| `country` | `string[]` | No | Filter legal entities matching the given country. This filter applies to the country of the legal entity, and not to the country on the legal entity address. |
+| `limit` | `number` | No | The number of entities to be returned per one request. It can range between 1 and 100, and the default is 20. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  is_main?: boolean | null,
+  valid_from?: string | null,
+  assigned_employees?: {
+    active?: number | null,
+    total?: number | null
+  } | null,
+  country?: string | null | null,
+  name?: string | null,
+  type?: string | null | null,
+  registration_number?: string | null | null,
+  industry_sector?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  address?: {
+    street_name?: string | null | null,
+    house_number?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null
+  } | null,
+  contact_person?: {
+    salutation?: string | null | null,
+    full_name?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    fax?: string | null | null
+  } | null | null,
+  bank_details?: {
+    iban?: string | null | null,
+    bic?: string | null | null,
+    account_holder?: string | null | null
+  } | null | null,
+  mailing_address?: {
+    street_name?: string | null | null,
+    house_number?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    name?: string | null | null,
+    additional_info?: string | null | null,
+    address_type?: string | null | null,
+    country?: string | null | null,
+    po_box_number?: string | null | null
+  } | null | null,
+  _meta?: {
+    links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,85 @@
+---
+title: "Zoho CRM API: Composite Requests"
+sidebarTitle: "Composite Requests"
+description: "Zoho CRM API reference for Composite Requests: 1 `zohocrm.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## execute
+
+`compositeRequests.execute`
+
+Process multiple API requests in a single call. To bundle multiple Zoho CRM API requests into a single HTTP call, reducing network round-trips and enabling request chaining. You can reference the output of one sub-request in another using the format @&#123;sub_request_id:JSONPath&#125; to build dependent workflows. Runs up to five API calls in one request, writes and deletes included.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.compositeRequests.execute({
+	__composite_requests: [{ method: 'GET', uri: '/crm/v8/Leads' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rollback_on_fail` | `boolean` | No | Specify whether to rollback the composite API request if any of the sub-requests fail. The default value is false. Possible values: **true** - Rollback all operations if any sub-request fails. Workflow automation actions execute only after all sub-requests succeed. **false** - Process each sub-request independently without rollback. This key cannot be **true** when **parallel_execution** is **true**. |
+| `parallel_execution` | `boolean` | No | Specify whether to process all independent sub-requests (sub-requests with no dependencies/references) in parallel. The default value is true. If "rollback_on_fail" is true, then the default value of this key is false. Possible values: **true** - Execute independent sub-requests in parallel. **false** - Execute sub-requests sequentially. This key cannot be **true** when **rollback_on_fail** is **true**. |
+| `__composite_requests` | `object[]` | Yes | Specify the API requests to execute as sub-requests within the composite call. |
+
+<AccordionGroup>
+<Accordion title="__composite_requests full type">
+
+```text
+{
+  method: GET | POST | PUT | DELETE | PATCH,
+  uri: string,
+  sub_request_id?: string,
+  headers?: {
+  },
+  params?: {
+  },
+  body?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __composite_requests?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      response?: {
+        headers?: {
+        } | null,
+        body?: {
+        } | null,
+        status_code?: number | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  __composite_requests?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

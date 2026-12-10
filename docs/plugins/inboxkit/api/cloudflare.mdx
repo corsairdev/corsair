@@ -1,0 +1,350 @@
+---
+title: "InboxKit API: Cloudflare"
+sidebarTitle: "Cloudflare"
+description: "InboxKit API reference for Cloudflare: 5 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`cloudflare.connect`
+
+Connect domains from a Cloudflare account, using an API token or global API key. Limited to 10 requests per 5 minutes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.cloudflare.connect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `auth_type` | `api_token \| global_api_key` | Yes | Authentication method to use with Cloudflare |
+| `api_token` | `string` | No | Cloudflare API token. Required when `auth_type` is `api_token`. Must have Zone:Read and DNS:Edit permissions. |
+| `email` | `string` | No | Cloudflare account email. Required when `auth_type` is `global_api_key`. |
+| `global_api_key` | `string` | No | Cloudflare Global API Key. Required when `auth_type` is `global_api_key`. |
+| `label` | `string` | No | Optional human-readable label for the credentials |
+| `connect_all` | `boolean` | No | Connect all active zones accessible with the credentials. Mutually exclusive with `domains`. Default false. |
+| `domains` | `string[]` | No | Specific domain names to connect. Mutually exclusive with `connect_all`. |
+| `validateDNS` | `boolean` | No | When `true`, each domain's existing DNS is checked before connecting. Default false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Summary of the operation result |
+| `connected_count` | `number \| null` | No | Total number of successfully connected domains (including reconnected) |
+| `reconnected_count` | `number \| null` | No | Number of previously disconnected domains that were reconnected |
+| `failed_count` | `number \| null` | No | Number of domains that failed to connect |
+| `skipped_count` | `number \| null` | No | Number of domains that were skipped (already connected) |
+| `total_zones` | `number \| null` | No | Total number of zones accessible with the provided credentials |
+| `domains` | `object[] \| null` | No | List of successfully connected domains |
+| `results` | `object[] \| null` | No | Detailed per-zone results including failures |
+| `skipped` | `object[] \| null` | No | Domains that were skipped because they are already connected |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  status?: string | null,
+  reconnected?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  zone_name?: string | null,
+  success?: boolean | null,
+  uid?: string | null,
+  error?: string | null,
+  reconnected?: boolean | null,
+  dns_conflict?: {
+    has_conflict?: boolean | null,
+    labels?: (string | null)[] | null,
+    records?: (Record<string, any> | null)[] | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  name?: string | null,
+  reason?: string | null,
+  domain_uid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnect
+
+`cloudflare.disconnect`
+
+Disconnect Cloudflare domains from the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.cloudflare.disconnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Domain UIDs to disconnect |
+| `domains` | `string[]` | No | Domain names to disconnect (case-insensitive) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Summary of the operation result |
+| `disconnected` | `object[] \| null` | No | Domains that were successfully disconnected |
+| `failed` | `object[] \| null` | No | Domains that could not be disconnected |
+
+<AccordionGroup>
+<Accordion title="disconnected full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cloudflare.get`
+
+One Cloudflare-connected domain, by uid or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.cloudflare.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | No | Unique domain identifier. Provide either `uid` or `domain`. |
+| `domain` | `string` | No | Domain name (case-insensitive). Provide either `uid` or `domain`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Human-readable response message |
+| `domain` | `object \| null` | No | Detailed domain information |
+| `credential` | `object \| null` | No | Non-sensitive metadata about the Cloudflare credentials used for this domain. Null if credentials not found. |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_mode?: string | null,
+  cf_zone_id?: string | null,
+  credential_status?: string | null,
+  last_credential_validation?: string | null,
+  assigned_mailboxes?: number | null,
+  available_mailboxes?: number | null,
+  nameservers?: (string | null)[] | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auth_type?: string | null,
+  status?: string | null,
+  label?: string | null,
+  last_validated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cloudflare.list`
+
+Domains connected through Cloudflare.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.cloudflare.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination |
+| `limit` | `number` | No | Number of results per page |
+| `keyword` | `string` | No | Search keyword to filter domains by name (case-insensitive partial match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Human-readable response message |
+| `domains` | `object[] \| null` | No | List of connected Cloudflare domains |
+| `total` | `number \| null` | No | Total number of matching domains across all pages |
+| `pages` | `number \| null` | No | Total number of pages |
+| `current_page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Number of results per page |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  status?: string | null,
+  connection_mode?: string | null,
+  credential_status?: string | null,
+  assigned_mailboxes?: number | null,
+  available_mailboxes?: number | null,
+  nameservers?: (string | null)[] | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listZones
+
+`cloudflare.listZones`
+
+Zones in the connected Cloudflare account.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.cloudflare.listZones({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Number of zones per page |
+| `search` | `string` | No | Search zones by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Human-readable response message |
+| `zones` | `object[] \| null` | No | List of Cloudflare zones |
+| `pagination` | `object \| null` | No | Pagination metadata |
+
+<AccordionGroup>
+<Accordion title="zones full type">
+
+```text
+{
+  zone_id?: string | null,
+  zone_name?: string | null,
+  status?: string | null,
+  name_servers?: (string | null)[] | null,
+  already_connected?: boolean | null,
+  reconnectable?: boolean | null,
+  domain_uid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  total_count?: number | null,
+  total_pages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

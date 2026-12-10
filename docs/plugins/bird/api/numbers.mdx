@@ -1,0 +1,969 @@
+---
+title: "Bird API: Numbers"
+sidebarTitle: "Numbers"
+description: "Bird API reference for Numbers: 11 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelWorkspaceNumber
+
+`numbers.cancelWorkspaceNumber`
+
+Cancel a dedicated number.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.numbers.cancelWorkspaceNumber({ number_id: 'nda_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null \| null` | No | The name you gave this number in your workspace. Null when no name is set. |
+| `reference` | `string \| null \| null` | No | Your own reference for this number in your workspace. Null when no reference is set. |
+| `id` | `string \| null` | No | Identifier of this allocated number. Pass it as `number_id` to read this number, or to cancel or release it when kind is dedicated. |
+| `kind` | `string \| null` | No | How this number is allocated. `dedicated` belongs to your workspace and is billed as a subscription. `shared` is provided through Bird-managed shared infrastructure and is not owned or billed as a workspace subscription. |
+| `number` | `string \| null` | No | Phone number in E.164 format. |
+| `country_code` | `string \| null` | No | Country the number belongs to, as an ISO 3166-1 alpha-2 code. A `uifn` number belongs to no country and carries `XX`. |
+| `number_type` | `string \| null` | No | Physical type of this phone number. A `uifn` number receives voice calls only. |
+| `capabilities` | `string[] \| null` | No | Capabilities supported by this number. |
+| `status` | `string \| null` | No | The allocation and ownership-approval status of this number. - `active` means this number is allocated to your workspace and usable. - `pending_ownership_registration` means this number is allocated to your workspace and billed, but outbound SMS and both inbound and outbound voice calls are blocked until ownership registration is approved and activation completes, or the ownership requirement is withdrawn. This ownership status does not gate inbound SMS or WhatsApp. Read `ownership.status` and `ownership.next` for the current decision and remaining work. - `released` means this number is no longer allocated to your workspace. An allocated number is not always enough to send from it: some destination countries also require an approved registration for the sender. |
+| `allocated_at` | `string \| null` | No | When this number was allocated to your workspace. |
+| `releases_at` | `string \| null \| null` | No | When a scheduled release of this number takes effect, at the end of its current billing period. The number stays allocated, with its current `status`, until then. `null` when no release is scheduled. |
+| `released_at` | `string \| null \| null` | No | When this number was released. `null` while it is still allocated to your workspace. |
+| `ownership` | `object \| null` | No | Ownership paperwork and activation progress. `null` when no ownership requirements, recorded block, or recorded decision apply, or when requirements or progress cannot be read and no ownership block or decision has been recorded. A recorded block still returns an ownership object with `status: unknown` when progress cannot be read; retry the read. We manage the paperwork for shared short codes, so this field is always `null` for them. Other sending requirements can apply even when ownership registration is complete. |
+| `pricing` | `object \| null` | No | What your organization pays for this number. `null` for a `shared` number, and, when the price was read, for a number with no live subscription. Otherwise its prices are `null` when no price applies. When the price could not be read, every dedicated number carries this object with `error` set, whether or not it has a live subscription. |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  submission_id?: string | null,
+  satisfied?: boolean | null,
+  status?: string | null,
+  blocked_at?: string | null | null,
+  unavailable_at?: string | null,
+  registration_due_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  recurring_price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  recurring_period?: {
+    unit?: string | null,
+    count?: number | null
+  } | null | null,
+  intervals_per_charge?: number | null | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    name?: string | null,
+    message?: string | null,
+    param?: string | null,
+    doc_url?: string | null,
+    request_id?: string | null,
+    vendor_code?: string | null,
+    details?: {
+      param?: string | null,
+      message?: string | null
+    }[] | null,
+    remediation?: string | null,
+    next?: {
+      kind?: string | null,
+      description?: string | null,
+      operation?: string | null,
+      params?: Record<string, string> | null,
+      url?: string | null
+    }[] | null,
+    rate_limit?: {
+      policy_key?: string | null,
+      scope?: string | null,
+      window_seconds?: number | null,
+      limit?: number | null
+    } | null,
+    quota?: {
+      quota_key?: string | null,
+      scope?: string | null,
+      limit?: number | null,
+      usage?: number | null,
+      resets_at?: string | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelWorkspaceNumberBulk
+
+`numbers.cancelWorkspaceNumberBulk`
+
+Cancel multiple dedicated numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.numbers.cancelWorkspaceNumberBulk({
+	number_ids: ['nda_01krdgeqcxet5s7t44vh8rt9mg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `number_ids` | `string[]` | Yes | Select up to 25 distinct numbers from one workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One outcome per number, in request order. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number_id?: string | null,
+  outcome?: string | null,
+  releases_at?: string | null,
+  released_at?: string | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrder
+
+`numbers.createOrder`
+
+Create a number order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.numbers.createOrder({ number: '+18005550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `number` | `string` | Yes | The number to acquire, in E.164 format, as returned by `GET /v1/numbers/available`. |
+| `reference` | `string` | No | Your own reference to set on the number when this purchase completes. Leading and trailing whitespace is removed. A pending order keeps the reference until the number is allocated. |
+| `compliance` | `object` | No | Ownership paperwork for a number being ordered, where its country requires any. Optional always: the order completes and the number is yours either way, and supplying this only decides whether it can carry traffic sooner. Read `GET /v1/compliance/requirements` for the number to learn what is asked for, or file it after the order with `POST /v1/compliance/submissions`. Filing this cannot fail your order: if it is refused, the number is still yours and you can file again. The answers are a legal representation filed under the name of the business they describe. Sending this block uses the order's existing `numbers` scope at write level. |
+
+<AccordionGroup>
+<Accordion title="compliance full type">
+
+```text
+{
+  answers: {
+    key: string,
+    value?: string,
+    attachment_id?: string,
+    values?: string[],
+    attachment_ids?: string[]
+  }[],
+  identity_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of this number order. |
+| `number` | `string \| null` | No | The number being acquired, in E.164 format. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string \| null` | No | Physical type of the number being acquired. |
+| `status` | `string \| null` | No | Lifecycle state of a number purchase order: - `charging`: Securing funds. - `ordering`: Placing the order with the carrier. - `pending`: The carrier accepted the order and is provisioning the number. A carrier number is usually charged on delivery: keep funds available, because a delivered number that still cannot be charged is released no sooner than 72 hours after the order was placed, and its order fails. - `completed`: Your workspace owns the number. - `failed`: The purchase did not complete. A number from a carrier is usually charged when the carrier delivers it. A setup fee already charged, for an inventory number or a carrier number charged upfront, is not refunded when its purchase fails, unless the deadline releases the delivered number. Contact support about a failed order. |
+| `number_id` | `string \| null \| null` | No | Identifier of the workspace allocation associated with this completed order. Multiple orders can refer to the same allocation. This historical association remains after release; `GET /v1/numbers/{number_id}` returns its current holding state and can return not found after release. `null` until the order completes. |
+| `failure_reason` | `string \| null \| null` | No | Human-readable reason the purchase failed. `null` unless status is failed. An order can fail some time after it was created, so `updated_at` tells you when the failure was recorded rather than when the order was placed. |
+| `completed_at` | `string \| null \| null` | No | When this order completed (status completed). Completion records the associated allocation and does not establish its current holding state. `null` for orders still in progress or failed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `ownership` | `object \| null` | No | Ownership paperwork and activation progress for the number this order bought: the same object `GET /v1/numbers/{number_id}` reports. Reported once the order is `completed`, when you create an order or read one. `null` when no ownership requirements, block or decision apply to the number, when requirements could not be read and no block or decision is recorded, and after the number is released. Absent from order lists and while the order is in progress or failed. Also absent when the number could not be read; read the order again then. Follow its `next` to see what the country requires and to send your answers. |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  submission_id?: string | null,
+  satisfied?: boolean | null,
+  status?: string | null,
+  blocked_at?: string | null | null,
+  unavailable_at?: string | null,
+  registration_due_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReleaseWorkspaceNumber
+
+`numbers.createReleaseWorkspaceNumber`
+
+Release a dedicated number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.numbers.createReleaseWorkspaceNumber({ number_id: 'nda_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAvailableNumber
+
+`numbers.getAvailableNumber`
+
+Get an available phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.getAvailableNumber({ number: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Phone number in E.164 format. The leading `+` is optional. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| null` | No | Phone number in E.164 format. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string \| null` | No | Physical type of this phone number. |
+| `capabilities` | `string[] \| null` | No | Capabilities supported by this number. |
+| `ownership_registration_required` | `boolean \| null` | No | Whether ownership paperwork must be approved before outbound SMS and voice use. Customer availability accounts for organization exemptions; admin supplier searches report the general country and number-type requirement. You can acquire the number, including Bird stock, and submit paperwork afterward. Any `pricing.setup_price` is charged at assignment for Bird stock and usually on delivery for a carrier number, plus any tax. The recurring charge, net of tax `pricing.recurring_price` multiplied by `pricing.intervals_per_charge`, is taken with any tax at assignment and at each renewal, even while approval is pending; assignment may follow completion of a pending supplier order. |
+| `ownership_address_scope` | `string \| null` | No | Where the carrier requires the business address on this number's ownership registration to be. Present only when the carrier itself registers the number before it carries traffic, as `anywhere` when it restricts no address; omitted otherwise. An address that does not meet the rule is refused after purchase, and only an address that meets it can fix the registration. If the paperwork is not approved by the registration deadline, the number is removed: any setup fee is credited back, and the first recurring charge is not refunded. - `anywhere`: any business address. - `country`: a business address in the number's country. - `number_area`: a business address inside the number's own area code, for example in Amsterdam for an Amsterdam (020) number. `ownership_address_area_name` names the area when it is known. |
+| `ownership_address_area_name` | `string \| null` | No | Name of the area this local number belongs to, for example `Amsterdam`: the area a `number_area` `ownership_address_scope` refers to. Text for display; the address is not checked against it before purchase. Omitted when the number has no `number_area` rule or the area is not known. |
+| `ownership_requirements` | `object \| null` | No | Where to read what this number's ownership paperwork asks for, before you buy it. Call the named operation with `params` to get the form for the number's country and number type: every field, the documents it takes and its guidance, unanswered. That read needs compliance read access, which this search does not. Present when a form is published for the number's country and number type, including when `ownership_registration_required` is false because your organization is exempt from the paperwork. Omitted when no form is published, when the form could not be looked up for this response, and on admin supplier searches. |
+| `pricing` | `object \| null` | No | What your organization pays for this number. Omitted on admin supplier searches, which have no organization to price for. |
+
+<AccordionGroup>
+<Accordion title="ownership_requirements full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  setup_price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  recurring_price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  recurring_period?: {
+    unit?: string | null,
+    count?: number | null
+  } | null | null,
+  intervals_per_charge?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`numbers.getOrder`
+
+Get a number order using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.getOrder({ order_id: 'nor_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of this number order. |
+| `number` | `string \| null` | No | The number being acquired, in E.164 format. |
+| `country_code` | `string \| null` | No | ISO 3166-1 alpha-2 country code. |
+| `number_type` | `string \| null` | No | Physical type of the number being acquired. |
+| `status` | `string \| null` | No | Lifecycle state of a number purchase order: - `charging`: Securing funds. - `ordering`: Placing the order with the carrier. - `pending`: The carrier accepted the order and is provisioning the number. A carrier number is usually charged on delivery: keep funds available, because a delivered number that still cannot be charged is released no sooner than 72 hours after the order was placed, and its order fails. - `completed`: Your workspace owns the number. - `failed`: The purchase did not complete. A number from a carrier is usually charged when the carrier delivers it. A setup fee already charged, for an inventory number or a carrier number charged upfront, is not refunded when its purchase fails, unless the deadline releases the delivered number. Contact support about a failed order. |
+| `number_id` | `string \| null \| null` | No | Identifier of the workspace allocation associated with this completed order. Multiple orders can refer to the same allocation. This historical association remains after release; `GET /v1/numbers/{number_id}` returns its current holding state and can return not found after release. `null` until the order completes. |
+| `failure_reason` | `string \| null \| null` | No | Human-readable reason the purchase failed. `null` unless status is failed. An order can fail some time after it was created, so `updated_at` tells you when the failure was recorded rather than when the order was placed. |
+| `completed_at` | `string \| null \| null` | No | When this order completed (status completed). Completion records the associated allocation and does not establish its current holding state. `null` for orders still in progress or failed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `ownership` | `object \| null` | No | Ownership paperwork and activation progress for the number this order bought: the same object `GET /v1/numbers/{number_id}` reports. Reported once the order is `completed`, when you create an order or read one. `null` when no ownership requirements, block or decision apply to the number, when requirements could not be read and no block or decision is recorded, and after the number is released. Absent from order lists and while the order is in progress or failed. Also absent when the number could not be read; read the order again then. Follow its `next` to see what the country requires and to send your answers. |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  submission_id?: string | null,
+  satisfied?: boolean | null,
+  status?: string | null,
+  blocked_at?: string | null | null,
+  unavailable_at?: string | null,
+  registration_due_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceNumber
+
+`numbers.getWorkspaceNumber`
+
+Get an allocated number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.getWorkspaceNumber({ number_id: 'nda_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null \| null` | No | The name you gave this number in your workspace. Null when no name is set. |
+| `reference` | `string \| null \| null` | No | Your own reference for this number in your workspace. Null when no reference is set. |
+| `id` | `string \| null` | No | Identifier of this allocated number. Pass it as `number_id` to read this number, or to cancel or release it when kind is dedicated. |
+| `kind` | `string \| null` | No | How this number is allocated. `dedicated` belongs to your workspace and is billed as a subscription. `shared` is provided through Bird-managed shared infrastructure and is not owned or billed as a workspace subscription. |
+| `number` | `string \| null` | No | Phone number in E.164 format. |
+| `country_code` | `string \| null` | No | Country the number belongs to, as an ISO 3166-1 alpha-2 code. A `uifn` number belongs to no country and carries `XX`. |
+| `number_type` | `string \| null` | No | Physical type of this phone number. A `uifn` number receives voice calls only. |
+| `capabilities` | `string[] \| null` | No | Capabilities supported by this number. |
+| `status` | `string \| null` | No | The allocation and ownership-approval status of this number. - `active` means this number is allocated to your workspace and usable. - `pending_ownership_registration` means this number is allocated to your workspace and billed, but outbound SMS and both inbound and outbound voice calls are blocked until ownership registration is approved and activation completes, or the ownership requirement is withdrawn. This ownership status does not gate inbound SMS or WhatsApp. Read `ownership.status` and `ownership.next` for the current decision and remaining work. - `released` means this number is no longer allocated to your workspace. An allocated number is not always enough to send from it: some destination countries also require an approved registration for the sender. |
+| `allocated_at` | `string \| null` | No | When this number was allocated to your workspace. |
+| `releases_at` | `string \| null \| null` | No | When a scheduled release of this number takes effect, at the end of its current billing period. The number stays allocated, with its current `status`, until then. `null` when no release is scheduled. |
+| `released_at` | `string \| null \| null` | No | When this number was released. `null` while it is still allocated to your workspace. |
+| `ownership` | `object \| null` | No | Ownership paperwork and activation progress. `null` when no ownership requirements, recorded block, or recorded decision apply, or when requirements or progress cannot be read and no ownership block or decision has been recorded. A recorded block still returns an ownership object with `status: unknown` when progress cannot be read; retry the read. We manage the paperwork for shared short codes, so this field is always `null` for them. Other sending requirements can apply even when ownership registration is complete. |
+| `pricing` | `object \| null` | No | What your organization pays for this number. `null` for a `shared` number, and, when the price was read, for a number with no live subscription. Otherwise its prices are `null` when no price applies. When the price could not be read, every dedicated number carries this object with `error` set, whether or not it has a live subscription. |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  submission_id?: string | null,
+  satisfied?: boolean | null,
+  status?: string | null,
+  blocked_at?: string | null | null,
+  unavailable_at?: string | null,
+  registration_due_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  recurring_price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  recurring_period?: {
+    unit?: string | null,
+    count?: number | null
+  } | null | null,
+  intervals_per_charge?: number | null | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    name?: string | null,
+    message?: string | null,
+    param?: string | null,
+    doc_url?: string | null,
+    request_id?: string | null,
+    vendor_code?: string | null,
+    details?: {
+      param?: string | null,
+      message?: string | null
+    }[] | null,
+    remediation?: string | null,
+    next?: {
+      kind?: string | null,
+      description?: string | null,
+      operation?: string | null,
+      params?: Record<string, string> | null,
+      url?: string | null
+    }[] | null,
+    rate_limit?: {
+      policy_key?: string | null,
+      scope?: string | null,
+      window_seconds?: number | null,
+      limit?: number | null
+    } | null,
+    quota?: {
+      quota_key?: string | null,
+      scope?: string | null,
+      limit?: number | null,
+      usage?: number | null,
+      resets_at?: string | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableNumbers
+
+`numbers.listAvailableNumbers`
+
+List available phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.listAvailableNumbers({ country_code: 'ex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code to search in. |
+| `number_type` | `string` | No | Physical type of a phone number. A `uifn` is a universal international freephone number (+800): it belongs to no country, so its `country_code` is `XX`, and it receives voice calls only. New number types may be added over time, so treat unrecognized values as supported types rather than errors. |
+| `prefix` | `string` | No | Return only numbers that start with these digits, matched right after the country dial code: with `country_code=US`, `prefix=212` matches +1 212 area-code numbers and `prefix=833` matches 833 toll-free numbers. Digits only. Leave out the country dial code and any national dialing prefix such as a leading 0. Short codes never match a prefix search. |
+| `capabilities` | `string[]` | No | Filter by capability. Repeat the parameter to require several at once: `capabilities=sms&capabilities=voice` returns only numbers that support both. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  ownership_registration_required?: boolean | null,
+  ownership_address_scope?: string | null,
+  ownership_address_area_name?: string | null,
+  ownership_requirements?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    setup_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_period?: {
+      unit?: string | null,
+      count?: number | null
+    } | null | null,
+    intervals_per_charge?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`numbers.listOrders`
+
+List your number orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.listOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | No | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `status` | `string` | No | Lifecycle state of a number purchase order: - `charging`: Securing funds. - `ordering`: Placing the order with the carrier. - `pending`: The carrier accepted the order and is provisioning the number. A carrier number is usually charged on delivery: keep funds available, because a delivered number that still cannot be charged is released no sooner than 72 hours after the order was placed, and its order fails. - `completed`: Your workspace owns the number. - `failed`: The purchase did not complete. A number from a carrier is usually charged when the carrier delivers it. A setup fee already charged, for an inventory number or a carrier number charged upfront, is not refunded when its purchase fails, unless the deadline releases the delivered number. Contact support about a failed order. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  status?: string | null,
+  number_id?: string | null | null,
+  failure_reason?: string | null | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ownership?: {
+    submission_id?: string | null,
+    satisfied?: boolean | null,
+    status?: string | null,
+    blocked_at?: string | null | null,
+    unavailable_at?: string | null,
+    registration_due_at?: string | null,
+    next?: {
+      kind?: string | null,
+      description?: string | null,
+      operation?: string | null,
+      params?: Record<string, string> | null,
+      url?: string | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaceNumbers
+
+`numbers.listWorkspaceNumbers`
+
+List your allocated numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.numbers.listWorkspaceNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Matches part of the number, name, or reference, ignoring case. Number matching also ignores phone formatting such as spaces, parentheses, and hyphens. Name and reference matching preserves punctuation. Characters such as percent and underscore match literally. |
+| `reference` | `string` | No | Return numbers with this exact reference. Matching is case-sensitive. |
+| `number` | `string` | No | Return only the number matching these digits. Give a full number with its country code, however your own records spell it: `+12025550188`, `12025550188`, `0012025550188`, and `+1 202 555 0188` all resolve to the same number. Spacing and punctuation are fine once a leading `+` or `00` marks the country code, or when `country_code` names the country; a grouped spelling without either is refused rather than guessed at, and a national spelling (bare digits without the country code) matches only when `country_code` names the country. A short code is matched on its bare digits instead, and since the same short code can be allocated in more than one country, pass `country_code` alongside it to name which one. This filter narrows the list like the others rather than replacing them, so a country or capability filter still applies. To match a range of numbers rather than one, use `prefix`. |
+| `country_code` | `string` | No | Filter by the country a number belongs to, as an ISO 3166-1 alpha-2 code. A `uifn` number belongs to no country and carries `XX`. |
+| `number_type` | `string` | No | Physical type of a phone number. A `uifn` is a universal international freephone number (+800): it belongs to no country, so its `country_code` is `XX`, and it receives voice calls only. New number types may be added over time, so treat unrecognized values as supported types rather than errors. |
+| `prefix` | `string` | No | Return only numbers that start with these digits. With `country_code`, the digits are national ones, matched right after the country dial code: with `country_code=US`, `prefix=212` returns the +1 212 area-code numbers allocated to you. Leave out the dial code and any national dialing prefix such as a leading 0; short codes never match a country-anchored prefix search. Without `country_code`, the digits are matched from the start of each stored number, ignoring a leading `+`, so short codes are reachable and a full number in digits finds itself. Digits only: up to 10 of them with `country_code`, 15 without. |
+| `capabilities` | `string[]` | No | Filter by capability. Repeat the parameter to require several at once: `capabilities=sms&capabilities=voice` returns only numbers that support both. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null | null,
+  reference?: string | null | null,
+  id?: string | null,
+  kind?: string | null,
+  number?: string | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  capabilities?: string[] | null,
+  status?: string | null,
+  allocated_at?: string | null,
+  releases_at?: string | null | null,
+  released_at?: string | null | null,
+  ownership?: {
+    submission_id?: string | null,
+    satisfied?: boolean | null,
+    status?: string | null,
+    blocked_at?: string | null | null,
+    unavailable_at?: string | null,
+    registration_due_at?: string | null,
+    next?: {
+      kind?: string | null,
+      description?: string | null,
+      operation?: string | null,
+      params?: Record<string, string> | null,
+      url?: string | null
+    }[] | null
+  } | null | null,
+  pricing?: {
+    recurring_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null | null,
+    recurring_period?: {
+      unit?: string | null,
+      count?: number | null
+    } | null | null,
+    intervals_per_charge?: number | null | null,
+    error?: {
+      type?: string | null,
+      code?: string | null,
+      name?: string | null,
+      message?: string | null,
+      param?: string | null,
+      doc_url?: string | null,
+      request_id?: string | null,
+      vendor_code?: string | null,
+      details?: {
+        param?: string | null,
+        message?: string | null
+      }[] | null,
+      remediation?: string | null,
+      next?: {
+        kind?: string | null,
+        description?: string | null,
+        operation?: string | null,
+        params?: Record<string, string> | null,
+        url?: string | null
+      }[] | null,
+      rate_limit?: {
+        policy_key?: string | null,
+        scope?: string | null,
+        window_seconds?: number | null,
+        limit?: number | null
+      } | null,
+      quota?: {
+        quota_key?: string | null,
+        scope?: string | null,
+        limit?: number | null,
+        usage?: number | null,
+        resets_at?: string | null
+      } | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceNumber
+
+`numbers.updateWorkspaceNumber`
+
+Update an allocated number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.numbers.updateWorkspaceNumber({ number_id: 'nda_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | Identifier of a number allocated to your workspace, as returned in the id field of `GET /v1/numbers`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string \| null` | No | A name for this number in your workspace, such as Support line. Send null to clear it, or omit it to keep the current name. |
+| `reference` | `string \| null` | No | Your own reference for this number, such as an identifier from your records. References need not be unique. Send null to clear it, or omit it to keep the current reference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null \| null` | No | The name you gave this number in your workspace. Null when no name is set. |
+| `reference` | `string \| null \| null` | No | Your own reference for this number in your workspace. Null when no reference is set. |
+| `id` | `string \| null` | No | Identifier of this allocated number. Pass it as `number_id` to read this number, or to cancel or release it when kind is dedicated. |
+| `kind` | `string \| null` | No | How this number is allocated. `dedicated` belongs to your workspace and is billed as a subscription. `shared` is provided through Bird-managed shared infrastructure and is not owned or billed as a workspace subscription. |
+| `number` | `string \| null` | No | Phone number in E.164 format. |
+| `country_code` | `string \| null` | No | Country the number belongs to, as an ISO 3166-1 alpha-2 code. A `uifn` number belongs to no country and carries `XX`. |
+| `number_type` | `string \| null` | No | Physical type of this phone number. A `uifn` number receives voice calls only. |
+| `capabilities` | `string[] \| null` | No | Capabilities supported by this number. |
+| `status` | `string \| null` | No | The allocation and ownership-approval status of this number. - `active` means this number is allocated to your workspace and usable. - `pending_ownership_registration` means this number is allocated to your workspace and billed, but outbound SMS and both inbound and outbound voice calls are blocked until ownership registration is approved and activation completes, or the ownership requirement is withdrawn. This ownership status does not gate inbound SMS or WhatsApp. Read `ownership.status` and `ownership.next` for the current decision and remaining work. - `released` means this number is no longer allocated to your workspace. An allocated number is not always enough to send from it: some destination countries also require an approved registration for the sender. |
+| `allocated_at` | `string \| null` | No | When this number was allocated to your workspace. |
+| `releases_at` | `string \| null \| null` | No | When a scheduled release of this number takes effect, at the end of its current billing period. The number stays allocated, with its current `status`, until then. `null` when no release is scheduled. |
+| `released_at` | `string \| null \| null` | No | When this number was released. `null` while it is still allocated to your workspace. |
+| `ownership` | `object \| null` | No | Ownership paperwork and activation progress. `null` when no ownership requirements, recorded block, or recorded decision apply, or when requirements or progress cannot be read and no ownership block or decision has been recorded. A recorded block still returns an ownership object with `status: unknown` when progress cannot be read; retry the read. We manage the paperwork for shared short codes, so this field is always `null` for them. Other sending requirements can apply even when ownership registration is complete. |
+| `pricing` | `object \| null` | No | What your organization pays for this number. `null` for a `shared` number, and, when the price was read, for a number with no live subscription. Otherwise its prices are `null` when no price applies. When the price could not be read, every dedicated number carries this object with `error` set, whether or not it has a live subscription. |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  submission_id?: string | null,
+  satisfied?: boolean | null,
+  status?: string | null,
+  blocked_at?: string | null | null,
+  unavailable_at?: string | null,
+  registration_due_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  recurring_price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  recurring_period?: {
+    unit?: string | null,
+    count?: number | null
+  } | null | null,
+  intervals_per_charge?: number | null | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    name?: string | null,
+    message?: string | null,
+    param?: string | null,
+    doc_url?: string | null,
+    request_id?: string | null,
+    vendor_code?: string | null,
+    details?: {
+      param?: string | null,
+      message?: string | null
+    }[] | null,
+    remediation?: string | null,
+    next?: {
+      kind?: string | null,
+      description?: string | null,
+      operation?: string | null,
+      params?: Record<string, string> | null,
+      url?: string | null
+    }[] | null,
+    rate_limit?: {
+      policy_key?: string | null,
+      scope?: string | null,
+      window_seconds?: number | null,
+      limit?: number | null
+    } | null,
+    quota?: {
+      quota_key?: string | null,
+      scope?: string | null,
+      limit?: number | null,
+      usage?: number | null,
+      resets_at?: string | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

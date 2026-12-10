@@ -1,0 +1,793 @@
+---
+title: "Cloudsmith API: Entitlements"
+sidebarTitle: "Entitlements"
+description: "Cloudsmith API reference for Entitlements: 11 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entitlements.create`
+
+Creates an entitlement token in a repository: a name and optional limits (bandwidth, downloads, clients, date range, package and path queries). The token grants download access to the private repository. Returns it with the token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.create({ owner: 'acme-corp', repo: 'packages', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+| `eula_required` | `boolean` | No | If checked, a EULA acceptance is required for this token. |
+| `is_active` | `boolean` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `limit_bandwidth` | `number \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `Byte \| Kilobyte \| Megabyte \| Gigabyte \| Terabyte \| Petabyte \| Exabyte \| Zettabyte \| Yottabyte \| null` | No | — |
+| `limit_date_range_from` | `string \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `scheduled_reset_at` | `string \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `Never Reset \| Daily \| Weekly \| Fortnightly \| Monthly \| Bi-Monthly \| Quarterly \| Every 6 months \| Annual \| null` | No | — |
+| `token` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_private_broadcasts` | `boolean \| null` | No | If enabled, this token can be used for private broadcasts |
+| `clients` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | The datetime the token was updated at. |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default token for this repository. |
+| `disable_url` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `enable_url` | `string \| null` | No | — |
+| `eula_accepted` | `object \| null` | No | — |
+| `eula_accepted_at` | `string \| null \| null` | No | The datetime the EULA was accepted at. |
+| `eula_accepted_from` | `string \| null \| null` | No | — |
+| `eula_required` | `boolean \| null` | No | If checked, a EULA acceptance is required for this token. |
+| `has_limits` | `boolean \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified an entitlement within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `is_limited` | `boolean \| null` | No | — |
+| `limit_bandwidth` | `number \| null \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `string \| null \| null` | No | — |
+| `limit_date_range_from` | `string \| null \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `refresh_url` | `string \| null` | No | — |
+| `reset_url` | `string \| null` | No | — |
+| `scheduled_reset_at` | `string \| null \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `string \| null \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | The datetime the token was updated at. |
+| `updated_by` | `string \| null \| null` | No | — |
+| `updated_by_url` | `string \| null \| null` | No | — |
+| `usage` | `string \| null` | No | — |
+| `user` | `string \| null \| null` | No | — |
+| `user_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eula_accepted full type">
+
+```text
+{
+  identifier?: string | null | null,
+  number?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`entitlements.delete`
+
+Deletes an entitlement token from a repository; clients that download with it get 401 from then on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.entitlements.delete({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## disable
+
+`entitlements.disable`
+
+Turns an entitlement token off: downloads with it are refused until entitlements.enable turns it back on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.disable({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## enable
+
+`entitlements.enable`
+
+Turns a disabled entitlement token back on, so downloads with it work again within its limits. entitlements.disable turns it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.enable({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`entitlements.get`
+
+Returns one entitlement token of a repository with its limits and usage. The token itself (a download credential) comes back masked unless show_tokens is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.get({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `fuzzy` | `boolean` | No | If true, entitlement identifiers including name will be fuzzy matched. |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_private_broadcasts` | `boolean \| null` | No | If enabled, this token can be used for private broadcasts |
+| `clients` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | The datetime the token was updated at. |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default token for this repository. |
+| `disable_url` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `enable_url` | `string \| null` | No | — |
+| `eula_accepted` | `object \| null` | No | — |
+| `eula_accepted_at` | `string \| null \| null` | No | The datetime the EULA was accepted at. |
+| `eula_accepted_from` | `string \| null \| null` | No | — |
+| `eula_required` | `boolean \| null` | No | If checked, a EULA acceptance is required for this token. |
+| `has_limits` | `boolean \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified an entitlement within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `is_limited` | `boolean \| null` | No | — |
+| `limit_bandwidth` | `number \| null \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `string \| null \| null` | No | — |
+| `limit_date_range_from` | `string \| null \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `refresh_url` | `string \| null` | No | — |
+| `reset_url` | `string \| null` | No | — |
+| `scheduled_reset_at` | `string \| null \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `string \| null \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | The datetime the token was updated at. |
+| `updated_by` | `string \| null \| null` | No | — |
+| `updated_by_url` | `string \| null \| null` | No | — |
+| `usage` | `string \| null` | No | — |
+| `user` | `string \| null \| null` | No | — |
+| `user_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eula_accepted full type">
+
+```text
+{
+  identifier?: string | null | null,
+  number?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entitlements.list`
+
+Lists a repository's entitlement tokens, filtered by query and active, with each token's limits and usage. The token itself, which grants download access to the private repository, comes back masked unless show_tokens is true. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.list({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+| `query` | `string` | No | A search term for querying names of entitlements. |
+| `active` | `boolean` | No | If true, only include active tokens |
+| `exclude_other_user_tokens` | `boolean` | No | If true, exclude user tokens that belong to other users |
+| `sort` | `string` | No | A field for sorting objects in ascending or descending order. Use `-` prefix for descending order (e.g., `-name`). Available options: name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  access_private_broadcasts?: boolean | null,
+  clients?: number | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  created_by_url?: string | null,
+  default?: boolean | null,
+  disable_url?: string | null,
+  downloads?: number | null,
+  enable_url?: string | null,
+  eula_accepted?: {
+    identifier?: string | null | null,
+    number?: number | null | null
+  } | null | null,
+  eula_accepted_at?: string | null | null,
+  eula_accepted_from?: string | null | null,
+  eula_required?: boolean | null,
+  has_limits?: boolean | null,
+  identifier?: number | null | null,
+  is_active?: boolean | null,
+  is_limited?: boolean | null,
+  limit_bandwidth?: number | null | null,
+  limit_bandwidth_unit?: string | null | null,
+  limit_date_range_from?: string | null | null,
+  limit_date_range_to?: string | null | null,
+  limit_num_clients?: number | null | null,
+  limit_num_downloads?: number | null | null,
+  limit_package_query?: string | null | null,
+  limit_path_query?: string | null | null,
+  metadata?: {
+  } | null | null,
+  name?: string | null,
+  refresh_url?: string | null,
+  reset_url?: string | null,
+  scheduled_reset_at?: string | null | null,
+  scheduled_reset_period?: string | null | null,
+  self_url?: string | null,
+  slug_perm?: string | null,
+  token?: string | null,
+  updated_at?: string | null | null,
+  updated_by?: string | null | null,
+  updated_by_url?: string | null | null,
+  usage?: string | null,
+  user?: string | null | null,
+  user_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refresh
+
+`entitlements.refresh`
+
+Replaces the token of an entitlement with a new random one: anyone using the old token loses access. Returns the entitlement with the new token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.refresh({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+| `eula_required` | `boolean` | No | If checked, a EULA acceptance is required for this token. |
+| `is_active` | `boolean` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `limit_bandwidth` | `number \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `Byte \| Kilobyte \| Megabyte \| Gigabyte \| Terabyte \| Petabyte \| Exabyte \| Zettabyte \| Yottabyte \| null` | No | — |
+| `limit_date_range_from` | `string \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `scheduled_reset_at` | `string \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `Never Reset \| Daily \| Weekly \| Fortnightly \| Monthly \| Bi-Monthly \| Quarterly \| Every 6 months \| Annual \| null` | No | — |
+| `token` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_private_broadcasts` | `boolean \| null` | No | If enabled, this token can be used for private broadcasts |
+| `clients` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | The datetime the token was updated at. |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default token for this repository. |
+| `disable_url` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `enable_url` | `string \| null` | No | — |
+| `eula_accepted` | `object \| null` | No | — |
+| `eula_accepted_at` | `string \| null \| null` | No | The datetime the EULA was accepted at. |
+| `eula_accepted_from` | `string \| null \| null` | No | — |
+| `eula_required` | `boolean \| null` | No | If checked, a EULA acceptance is required for this token. |
+| `has_limits` | `boolean \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified an entitlement within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `is_limited` | `boolean \| null` | No | — |
+| `limit_bandwidth` | `number \| null \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `string \| null \| null` | No | — |
+| `limit_date_range_from` | `string \| null \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `refresh_url` | `string \| null` | No | — |
+| `reset_url` | `string \| null` | No | — |
+| `scheduled_reset_at` | `string \| null \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `string \| null \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | The datetime the token was updated at. |
+| `updated_by` | `string \| null \| null` | No | — |
+| `updated_by_url` | `string \| null \| null` | No | — |
+| `usage` | `string \| null` | No | — |
+| `user` | `string \| null \| null` | No | — |
+| `user_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eula_accepted full type">
+
+```text
+{
+  identifier?: string | null | null,
+  number?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`entitlements.reset`
+
+Resets the usage statistics of an entitlement token (downloads, bandwidth, clients) to zero. The old figures are not kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.reset({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## sync
+
+`entitlements.sync`
+
+Copies the entitlement tokens of another repository (source) into this one, replacing its own. Returns the tokens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.sync({ owner: 'acme-corp', repo: 'packages', source: 'packages-staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+| `source` | `string` | Yes | The source repository slug (in the same owner namespace). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokens` | `object[] \| null` | No | The entitlements that have been synchronised. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  access_private_broadcasts?: boolean | null,
+  clients?: number | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  created_by_url?: string | null,
+  default?: boolean | null,
+  disable_url?: string | null,
+  downloads?: number | null,
+  enable_url?: string | null,
+  eula_accepted?: {
+    identifier?: string | null | null,
+    number?: number | null | null
+  } | null | null,
+  eula_accepted_at?: string | null | null,
+  eula_accepted_from?: string | null | null,
+  eula_required?: boolean | null,
+  has_limits?: boolean | null,
+  identifier?: number | null | null,
+  is_active?: boolean | null,
+  is_limited?: boolean | null,
+  limit_bandwidth?: number | null | null,
+  limit_bandwidth_unit?: string | null | null,
+  limit_date_range_from?: string | null | null,
+  limit_date_range_to?: string | null | null,
+  limit_num_clients?: number | null | null,
+  limit_num_downloads?: number | null | null,
+  limit_package_query?: string | null | null,
+  limit_path_query?: string | null | null,
+  metadata?: {
+  } | null | null,
+  name?: string | null,
+  refresh_url?: string | null,
+  reset_url?: string | null,
+  scheduled_reset_at?: string | null | null,
+  scheduled_reset_period?: string | null | null,
+  self_url?: string | null,
+  slug_perm?: string | null,
+  token?: string | null,
+  updated_at?: string | null | null,
+  updated_by?: string | null | null,
+  updated_by_url?: string | null | null,
+  usage?: string | null,
+  user?: string | null | null,
+  user_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## togglePrivateBroadcasts
+
+`entitlements.togglePrivateBroadcasts`
+
+Sets whether an entitlement token can also read the repository's private broadcasts (access_private_broadcasts true or false).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.togglePrivateBroadcasts({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	access_private_broadcasts: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `access_private_broadcasts` | `boolean` | Yes | Whether the token should have access to private broadcasts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`entitlements.update`
+
+Changes the given fields of an entitlement token: name, whether it is active, download limits (bandwidth, date range, number of clients or downloads, package and path queries), scheduled reset and EULA requirement. show_tokens returns the token in clear.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.entitlements.update({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `show_tokens` | `boolean` | No | Show entitlement token strings in results |
+| `eula_required` | `boolean` | No | If checked, a EULA acceptance is required for this token. |
+| `is_active` | `boolean` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `limit_bandwidth` | `number \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `Byte \| Kilobyte \| Megabyte \| Gigabyte \| Terabyte \| Petabyte \| Exabyte \| Zettabyte \| Yottabyte \| null` | No | — |
+| `limit_date_range_from` | `string \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string` | No | — |
+| `scheduled_reset_at` | `string \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `Never Reset \| Daily \| Weekly \| Fortnightly \| Monthly \| Bi-Monthly \| Quarterly \| Every 6 months \| Annual \| null` | No | — |
+| `token` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_private_broadcasts` | `boolean \| null` | No | If enabled, this token can be used for private broadcasts |
+| `clients` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | The datetime the token was updated at. |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default token for this repository. |
+| `disable_url` | `string \| null` | No | — |
+| `downloads` | `number \| null` | No | — |
+| `enable_url` | `string \| null` | No | — |
+| `eula_accepted` | `object \| null` | No | — |
+| `eula_accepted_at` | `string \| null \| null` | No | The datetime the EULA was accepted at. |
+| `eula_accepted_from` | `string \| null \| null` | No | — |
+| `eula_required` | `boolean \| null` | No | If checked, a EULA acceptance is required for this token. |
+| `has_limits` | `boolean \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified an entitlement within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the token will allow downloads based on configured restrictions (if any). |
+| `is_limited` | `boolean \| null` | No | — |
+| `limit_bandwidth` | `number \| null \| null` | No | The maximum download bandwidth allowed for the token. Values are expressed as the selected unit of bandwidth. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_bandwidth_unit` | `string \| null \| null` | No | — |
+| `limit_date_range_from` | `string \| null \| null` | No | The starting date/time the token is allowed to be used from. |
+| `limit_date_range_to` | `string \| null \| null` | No | The ending date/time the token is allowed to be used until. |
+| `limit_num_clients` | `number \| null \| null` | No | The maximum number of unique clients allowed for the token. Please note that since clients are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_num_downloads` | `number \| null \| null` | No | The maximum number of downloads allowed for the token. Please note that since downloads are calculated asynchronously (after the download happens), the limit may not be imposed immediately but at a later point. |
+| `limit_package_query` | `string \| null \| null` | No | The package-based search query to apply to restrict downloads to. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. This will still allow access to non-package files, such as metadata. |
+| `limit_path_query` | `string \| null \| null` | No | THIS WILL SOON BE DEPRECATED, please use limit_package_query instead. The path-based search query to apply to restrict downloads to. This supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. The path evaluated does not include the domain name, the namespace, the entitlement code used, the package format, etc. and it always starts with a forward slash. |
+| `metadata` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `refresh_url` | `string \| null` | No | — |
+| `reset_url` | `string \| null` | No | — |
+| `scheduled_reset_at` | `string \| null \| null` | No | The time at which the scheduled reset period has elapsed and the token limits were automatically reset to zero. |
+| `scheduled_reset_period` | `string \| null \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | The datetime the token was updated at. |
+| `updated_by` | `string \| null \| null` | No | — |
+| `updated_by_url` | `string \| null \| null` | No | — |
+| `usage` | `string \| null` | No | — |
+| `user` | `string \| null \| null` | No | — |
+| `user_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eula_accepted full type">
+
+```text
+{
+  identifier?: string | null | null,
+  number?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

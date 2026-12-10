@@ -410,10 +410,18 @@ model CorsairPermission {
 </Accordion>
 </AccordionGroup>
 
-Then run the migration:
+These steps are for Prisma 7. Pin the version when you install it, because Prisma 8 has different commands:
+
+```bash
+npm install --save-dev prisma@7
+npm install @prisma/client@7 @prisma/adapter-pg@7
+```
+
+Then run the migration and regenerate the client. Prisma 7 no longer does that as part of `migrate dev`:
 
 ```bash
 npx prisma migrate dev
+npx prisma generate
 ```
 
   </Tab>
@@ -478,6 +486,21 @@ Corsair doesn't snapshot data once and forget it. Every write path keeps the sam
 3. **Out-of-order events**: if an update arrives before you've seen the create, Corsair fetches from the API and backfills the row (see [Webhooks](/concepts/webhooks)).
 
 You don't build a sync layer or poll for changes. Query `corsair_entities` (or `*.db.*`) and trust that Corsair is maintaining it.
+
+## Encrypt stored data
+
+Credentials are always encrypted with your `kek`. Synced data isn't by default. Set `encryptDataAtRest: true` to encrypt entity documents and event payloads with each account's data key before they're written:
+
+```ts corsair.ts
+export const corsair = createCorsair({
+    plugins: [slack()],
+    database: db,
+    kek: process.env.CORSAIR_KEK!,
+    encryptDataAtRest: true,
+});
+```
+
+With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so JSON field filters and the Postgres full-text index in your database can't see its contents.
 
 ## How to use it
 
@@ -569,9 +592,11 @@ export const corsair = createCorsair({
 </Tab>
 <Tab title="Drizzle / Prisma">
 
-Define the six Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
+Define the five Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg'; // Prisma only
+
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export const corsair = createCorsair({ database: pool, ... });
@@ -580,8 +605,10 @@ export const corsair = createCorsair({ database: pool, ... });
 export const db = drizzle(pool);
 
 // Prisma — your app tables (same pool, not PrismaClient)
-export const prisma = new PrismaClient();
+export const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 ```
+
+Prisma 7 needs a driver adapter to connect. `PrismaPg` from `@prisma/adapter-pg` takes the pool you gave Corsair, so both run on the same connections, and `prisma.$disconnect()` leaves the pool open. Both need the same copy of `pg`: use 8.16.3 or newer and check with `npm ls pg`. With two copies the adapter doesn't recognize your pool and queries can fail.
 
 Corsair also accepts **postgres.js** and a typed **Kysely** instance if you want to share a single query builder.
 

@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for ImgBB: every `imgbb.api.*` operation with input and output types."
+title: "ImgBB API reference"
+sidebarTitle: "API"
+description: "API reference for the ImgBB plugin in Corsair: every `imgbb.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `imgbb.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -43,7 +42,7 @@ await corsair.imgbb.api.auth.getApiKey({});
 
 `images.upload`
 
-Upload an image to ImgBB and return the hosted image URLs and metadata
+Upload an image to ImgBB and return the hosted image URLs and metadata. Takes the image as a public link, base64 or a Blob; on Corsair, pass a Files id.
 
 **Risk:** `write`
 
@@ -55,9 +54,26 @@ await corsair.imgbb.api.images.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `image` | `string \| custom \| custom \| custom` | Yes | Base64-encoded image data, image URL, or binary data (Blob, File, Buffer, Uint8Array) up to 32 MB per the ImgBB API |
+| `image` | `string \| object \| custom` | Yes | The image, up to 32 MB per the ImgBB API: a public URL or base64 string (ImgBB fetches a link itself), &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; binary data (Blob, File, Buffer, Uint8Array) from TypeScript. On Corsair, pass a Files id (fil_…). |
 | `name` | `string` | No | Optional display name for the file |
 | `expiration` | `number` | No | Optional auto-delete window in seconds (60-15552000). Omit to keep the image indefinitely. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -83,7 +99,7 @@ await corsair.imgbb.api.images.upload({});
 <AccordionGroup>
 <Accordion title="image full type">
 
-```ts
+```text
 {
   filename?: string,
   name?: string,
@@ -96,7 +112,7 @@ await corsair.imgbb.api.images.upload({});
 
 <Accordion title="thumb full type">
 
-```ts
+```text
 {
   filename?: string,
   name?: string,
@@ -109,7 +125,7 @@ await corsair.imgbb.api.images.upload({});
 
 <Accordion title="medium full type">
 
-```ts
+```text
 {
   filename?: string,
   name?: string,

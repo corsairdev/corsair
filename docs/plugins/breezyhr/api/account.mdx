@@ -1,0 +1,332 @@
+---
+title: "Breezy HR API: Account"
+sidebarTitle: "Account"
+description: "Breezy HR API reference for Account: 2 `breezyhr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Returns the profile of the currently authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `initial` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `verified_email` | `boolean \| null` | No | — |
+| `signature` | `object \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  enabled?: boolean | null,
+  body?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`account.getDetails`
+
+Returns a snapshot of every company the authenticated user belongs to, keyed by each company's `friendly_id`. Each entry includes the company profile, its members, pipelines, positions, message templates, interview guides, questionnaires, scorecards, and tasks, plus EEOC disposition reasons (returned as an empty array if EEOC reporting is disabled for the company) — useful for bootstrapping an integration with all needed IDs in a single call.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.account.getDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  company?: {
+    _id?: string | null,
+    name?: string | null,
+    friendly_id?: string | null,
+    creation_date?: string | null,
+    updated_date?: string | null,
+    member_count?: number | null,
+    initial?: string | null
+  } | null,
+  messaging?: {
+    questionnaire_template?: {
+      type?: string | null,
+      body?: string | null
+    } | null,
+    subject_template?: {
+      type?: string | null,
+      body?: string | null,
+      _id?: string | null,
+      company_id?: string | null
+    } | null
+  } | null,
+  interview_guides?: any[] | null,
+  tasks?: any[] | null,
+  offers?: {
+    _id?: string | null,
+    title?: string | null,
+    approval_chain_id?: string | null,
+    folder_id?: string | null,
+    company_id?: string | null,
+    creation_date?: string | null,
+    updated_date?: string | null
+  }[] | null,
+  folders?: {
+    position_description_templates?: {
+      _id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      company_id?: string | null,
+      creation_date?: string | null,
+      updated_date?: string | null
+    }[] | null,
+    templates?: {
+      _id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      company_id?: string | null,
+      creation_date?: string | null,
+      updated_date?: string | null
+    }[] | null,
+    scheduling_links?: {
+      _id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      company_id?: string | null,
+      creation_date?: string | null,
+      updated_date?: string | null
+    }[] | null
+  } | null,
+  approval_chains?: {
+    _id?: string | null,
+    name?: string | null,
+    approvers?: string[] | null,
+    type?: string | null,
+    category?: string | null,
+    company_default?: boolean | null,
+    company_id?: string | null,
+    creation_date?: string | null,
+    updated_date?: string | null
+  }[] | null,
+  scorecards?: {
+    _id?: string | null,
+    name?: string | null,
+    sections?: {
+      new?: boolean | null,
+      id?: number | null,
+      criteria?: any[] | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  pipelines?: Record<string, {
+    _id?: string | null,
+    name?: string | null,
+    pipeline?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: string | null,
+      action_count?: number | null,
+      query_id?: string | null,
+      actions?: {
+        message_template_id?: any | null,
+        should_avoid_nights_and_weekends?: any | null,
+        template_force_no_reply?: any | null,
+        message_delay?: any | null,
+        questionnaire_delay?: any | null,
+        templates?: any | null
+      } | null,
+      type?: {
+        id?: any | null,
+        name?: any | null,
+        icon?: any | null
+      } | null,
+      visible_to?: any[] | null
+    }[] | null,
+    creation_date?: string | null,
+    updated_date?: string | null,
+    type?: string | null
+  }> | null,
+  templates?: {
+    _id?: string | null,
+    name?: string | null,
+    body?: string | null
+  }[] | null,
+  reasons?: any[] | null,
+  questionnaires?: {
+    _id?: string | null,
+    name?: string | null,
+    sections?: {
+      _id?: number | null,
+      questions?: any[] | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    message_template?: {
+      type?: string | null,
+      body?: string | null
+    } | null,
+    options?: {
+      move_to?: {
+      } | null
+    } | null
+  }[] | null,
+  user_settings?: {
+    grants?: {
+      model?: {
+        roles?: string[] | null
+      } | null
+    } | null
+  } | null,
+  members?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null,
+    creation_date?: string | null,
+    verified_email?: boolean | null,
+    updated_date?: string | null,
+    signature?: {
+      enabled?: boolean | null,
+      body?: string | null
+    } | null
+  }[] | null,
+  positions?: Record<string, {
+    _id?: string | null,
+    type?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    state?: string | null,
+    name?: string | null,
+    friendly_id?: string | null,
+    experience?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    location?: {
+      country?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      city?: string | null,
+      name?: string | null,
+      primary?: boolean | null,
+      is_remote?: boolean | null,
+      id?: string | null,
+      streetAddress?: {
+        location?: string | null,
+        components?: any[] | null,
+        isOther?: boolean | null,
+        custom?: string | null
+      } | null,
+      isOtherSelected?: boolean | null,
+      state?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      remote_details?: {
+        value?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    education?: string | null,
+    department?: string | null,
+    requisition_id?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      label?: string | null
+    } | null,
+    application_form?: {
+      name?: string | null,
+      headline?: string | null,
+      summary?: string | null,
+      profile_photo?: string | null,
+      address?: string | null,
+      salary?: string | null,
+      email_address?: string | null,
+      phone_number?: string | null,
+      resume?: string | null,
+      work_history?: string | null,
+      education?: string | null,
+      cover_letter?: string | null,
+      questionnaire_in_experience?: boolean | null,
+      preferred_location?: string | null,
+      salary_currency?: {
+        name?: any | null,
+        symbol?: any | null,
+        symbolNative?: any | null,
+        decimalDigits?: any | null,
+        rounding?: any | null,
+        code?: any | null,
+        namePlural?: any | null
+      }[] | null,
+      all_currency?: boolean | null,
+      gdpr?: string | null
+    } | null,
+    creator_id?: string | null,
+    creation_date?: string | null,
+    updated_date?: string | null,
+    questionnaire_id?: string | null,
+    scorecard_id?: string | null,
+    all_users?: string[] | null,
+    all_admins?: string[] | null,
+    pipeline_id?: string | null,
+    candidate_type?: string | null,
+    tags?: string[] | null,
+    bias_enabled?: boolean | null,
+    salary?: {
+      from?: number | null,
+      to?: number | null,
+      period?: string | null,
+      currency?: string | null
+    } | null,
+    org_type?: string | null,
+    custom_attributes?: any[] | null
+  }> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

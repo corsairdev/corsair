@@ -1,0 +1,557 @@
+---
+title: "Zep API: User Groups"
+sidebarTitle: "User Groups"
+description: "Zep API reference for User Groups: 13 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`userGroups.addMembers`
+
+Add user group members. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.userGroups.addMembers({
+	group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	user_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `user_uuids` | `string[]` | Yes | The UUIDs of the users to add or remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added_count` | `number \| null` | No | The number of users added to the group. |
+| `no_op_count` | `number \| null` | No | The number of requested users that already matched the target membership state and were left unchanged. |
+| `removed_count` | `number \| null` | No | The number of users removed from the group. |
+
+
+
+---
+
+## attachPolicySet
+
+`userGroups.attachPolicySet`
+
+Attach policy set to a user group. Administrative operation. Requires a bearer token. Manage policy sets from the Zep dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.userGroups.attachPolicySet({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', policy_set_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `policy_set_uuid` | `string` | Yes | The UUID of the policy set to attach to the user group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The policy sets attached to the user group after this operation. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mode?: string | null,
+  name?: string | null,
+  uuid?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`userGroups.create`
+
+Create user group. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.userGroups.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | A description of the user group. |
+| `name` | `string` | Yes | The name of the user group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user group was created. |
+| `description` | `string \| null` | No | A human-readable description of the user group. |
+| `name` | `string \| null` | No | The name of the user group. |
+| `updated_at` | `string \| null` | No | The time the user group was last updated. |
+| `uuid` | `string \| null` | No | The unique identifier of the user group. |
+| `version` | `number \| null` | No | The user group's version, used for optimistic concurrency on updates. |
+
+
+
+---
+
+## delete
+
+`userGroups.delete`
+
+Delete user group. Requires attribute-based access control to be enabled for your account. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.userGroups.delete({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## detachPolicySet
+
+`userGroups.detachPolicySet`
+
+Detach policy set from a user group. Administrative operation. Requires a bearer token. Manage policy sets from the Zep dashboard. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.userGroups.detachPolicySet({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', policy_set_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `policy_set_uuid` | `string` | Yes | Policy set UUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`userGroups.get`
+
+Get user group. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.userGroups.get({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user group was created. |
+| `description` | `string \| null` | No | A human-readable description of the user group. |
+| `name` | `string \| null` | No | The name of the user group. |
+| `updated_at` | `string \| null` | No | The time the user group was last updated. |
+| `uuid` | `string \| null` | No | The unique identifier of the user group. |
+| `version` | `number \| null` | No | The user group's version, used for optimistic concurrency on updates. |
+
+
+
+---
+
+## list
+
+`userGroups.list`
+
+List user groups. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.userGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `search` | `string` | No | Filters results to items matching this free-text search term. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The user groups on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching user groups, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberCandidates
+
+`userGroups.listMemberCandidates`
+
+List member candidates. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.userGroups.listMemberCandidates({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `search` | `string` | No | Filters results to items matching this free-text search term. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The users on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching users, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  disable_default_ontology?: boolean | null,
+  email?: string | null,
+  first_name?: string | null,
+  graph_uuid?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, any> | null,
+  time_zone?: string | null,
+  user_id?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`userGroups.listMembers`
+
+List user group members. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.userGroups.listMembers({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `search` | `string` | No | Filters results to items matching this free-text search term. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The users on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching users, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  disable_default_ontology?: boolean | null,
+  email?: string | null,
+  first_name?: string | null,
+  graph_uuid?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, any> | null,
+  time_zone?: string | null,
+  user_id?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicySets
+
+`userGroups.listPolicySets`
+
+List policy sets on a user group. Administrative operation. Requires a bearer token. Manage policy sets from the Zep dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.userGroups.listPolicySets({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The policy sets attached to the user group on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of attached policy sets, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mode?: string | null,
+  name?: string | null,
+  uuid?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`userGroups.removeMember`
+
+Remove one user group member. Requires attribute-based access control to be enabled for your account. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.userGroups.removeMember({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `user_uuid` | `string` | Yes | User UUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMembers
+
+`userGroups.removeMembers`
+
+Remove user group members. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.userGroups.removeMembers({
+	group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	user_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `user_uuids` | `string[]` | Yes | The UUIDs of the users to add or remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added_count` | `number \| null` | No | The number of users added to the group. |
+| `no_op_count` | `number \| null` | No | The number of requested users that already matched the target membership state and were left unchanged. |
+| `removed_count` | `number \| null` | No | The number of users removed from the group. |
+
+
+
+---
+
+## update
+
+`userGroups.update`
+
+Update user group. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.userGroups.update({ group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_uuid` | `string` | Yes | User group UUID |
+| `description` | `string` | No | A description of the user group. |
+| `expected_version` | `number` | No | The user group's current version, used to detect concurrent updates. |
+| `name` | `string` | No | The name of the user group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user group was created. |
+| `description` | `string \| null` | No | A human-readable description of the user group. |
+| `name` | `string \| null` | No | The name of the user group. |
+| `updated_at` | `string \| null` | No | The time the user group was last updated. |
+| `uuid` | `string \| null` | No | The unique identifier of the user group. |
+| `version` | `number \| null` | No | The user group's version, used for optimistic concurrency on updates. |
+
+
+
+---
+

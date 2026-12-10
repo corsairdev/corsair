@@ -1,0 +1,377 @@
+---
+title: "MailerSend API: Tokens"
+sidebarTitle: "Tokens"
+description: "MailerSend API reference for Tokens: 6 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Create an API token. Requires `name`, `scopes` in the body; returns the record: `id`, `accessToken`, `name`, `created_at`, `scopes`, `has_full` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.tokens.create({
+	name: 'corsair-plugin-test',
+	domain_id: '7nxe3yjmeq28vp0k',
+	scopes: ['email_full', 'analytics_read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Limits: Max: `50` |
+| `domain_id` | `string` | No | Limits: Must be a verified domain ID |
+| `scopes` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  accessToken?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  scopes?: string[] | null,
+  has_full?: boolean | null,
+  has_only_sending?: boolean | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: any | null,
+    spf?: any | null,
+    mx?: any | null,
+    tracking?: any | null,
+    is_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_trial_domain?: boolean | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      send_paused_by_downgrade?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    can?: {
+      manage?: boolean | null
+    } | null,
+    totals?: any[] | null,
+    is_being_verified?: boolean | null,
+    is_custom_links_available?: boolean | null,
+    needs_dkim_migration?: boolean | null,
+    dkim_deprecation_date?: string | null
+  } | null,
+  preview?: string | null,
+  expires_at?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tokens.delete`
+
+Delete an API token. Answers 200 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.tokens.delete({ token_id: '4243a8ace27a2fd3e3a6c3e7ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tokens.get`
+
+View API token. Returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.tokens.get({ token_id: '4243a8ace27a2fd3e3a6c3e7ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  scopes?: string[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tokens.list`
+
+List API token. Returns a list of items (`id`, `name`, `status`, `created_at`, `scopes`, `domain`) with `links` and `meta` for paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.tokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  scopes?: string[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`tokens.rename`
+
+Change an API token's name. Requires `name` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. Pausing or resuming the token is tokens.updateStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.tokens.rename({ token_id: '4243a8ace27a2fd3e3a6c3e7ac', name: 'Summer collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Limits: max length 50 chars |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  scopes?: string[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`tokens.updateStatus`
+
+Update an API token. Takes `name`, `status` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.tokens.updateStatus({ token_id: '4243a8ace27a2fd3e3a6c3e7ac', status: 'unpause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string` | Yes | — |
+| `name` | `string` | No | Limits: Max: `50` |
+| `status` | `string` | No | Limits: `pause`, `unpause` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  scopes?: string[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

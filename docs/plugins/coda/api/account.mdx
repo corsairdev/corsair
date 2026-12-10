@@ -1,0 +1,136 @@
+---
+title: "Coda API: Account"
+sidebarTitle: "Account"
+description: "Coda API reference for Account: 3 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMutationStatus
+
+`account.getMutationStatus`
+
+Check whether an asynchronous mutation has been applied
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.account.getMutationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | ID of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean` | Yes | — |
+| `warning` | `string` | No | — |
+
+
+
+---
+
+## resolveBrowserLink
+
+`account.resolveBrowserLink`
+
+Resolve a Coda browser URL to the API object it points at
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.account.resolveBrowserLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The browser link to try to resolve. |
+| `degradeGracefully` | `boolean` | No | By default, attempting to resolve the Coda URL of a deleted object will result in an error. If this flag is set, the next-available object, all the way up to the doc itself, will be resolved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `apiLink` | Yes | — |
+| `href` | `string` | Yes | — |
+| `browserLink` | `string` | No | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  type: aclMetadata | aclPermissions | aclSettings | agentPackLog | agentRun | analyticsLastUpdated | apiLink | automation | column | control | doc | customDocDomain | customDocDomainProvider | docAnalytics | docAnalyticsSummary | docAnalyticsV2 | folder | formula | goLink | ingestionBatchExecution | ingestionExecution | ingestionExecutionAttempt | ingestionPackLog | ingestionParentItem | mutationStatus | pack | packAclPermissions | packAnalytics | packAnalyticsSummary | packAsset | packCategory | packConfigurationSchema | packFeaturedDocs | packFormulaAnalytics | packInvitation | packListingDraft | packLog | packMaker | packOauthConfig | packRelease | packReview | packSourceCode | packSystemConnection | packVersion | page | pageContentExport | pageContentExportStatus | principal | row | table | user | workspace,
+  id: string,
+  name?: string,
+  href: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## whoami
+
+`account.whoami`
+
+Get info about the user that owns the API token
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.account.whoami({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `loginId` | `string` | Yes | — |
+| `type` | `user` | Yes | — |
+| `pictureLink` | `string` | No | — |
+| `scoped` | `boolean` | Yes | — |
+| `tokenName` | `string` | Yes | — |
+| `href` | `string` | Yes | — |
+| `workspace` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string,
+  type: workspace,
+  organizationId?: string,
+  browserLink: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,5458 @@
+---
+title: "Google Cloud API: Sql, part 3 of 4"
+sidebarTitle: "Sql (3/4)"
+description: "Google Cloud API reference for Sql, part 3 of 4: 21 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `sql.instances.reencrypt` to `sql.sslCerts.createEphemeral`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## instances.reencrypt
+
+`sql.instances.reencrypt`
+
+Reencrypt CMEK instance with latest key version
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.reencrypt({
+	instance: 'app-db',
+	project: 'demo-project',
+	backupReencryptionConfig: { backupLimit: 10, backupType: 'AUTOMATED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `project` | `string` | Yes | ID of the project that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `backupReencryptionConfig` | `object` | No | Backup Reencryption Config |
+
+<AccordionGroup>
+<Accordion title="backupReencryptionConfig full type">
+
+```text
+{
+  backupLimit?: number,
+  backupType?: BACKUP_TYPE_UNSPECIFIED | AUTOMATED | ON_DEMAND
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.releaseSsrsLease
+
+`sql.instances.releaseSsrsLease`
+
+Release a lease for the setup of SQL Server Reporting Services (SSRS)
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.releaseSsrsLease({ instance: 'app-db', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Required. The Cloud SQL instance ID. This doesn't include the project ID. The instance ID contains lowercase letters, numbers, and hyphens, and it must start with a letter. This ID can have a maximum length of 98 characters. |
+| `project` | `string` | Yes | Required. The project ID that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | The unique identifier for this operation. |
+
+
+
+---
+
+## instances.rescheduleMaintenance
+
+`sql.instances.rescheduleMaintenance`
+
+Reschedules the maintenance on the given instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.rescheduleMaintenance({
+	project: 'demo-project',
+	instance: 'app-db',
+	reschedule: { rescheduleType: 'SPECIFIC_TIME', scheduleTime: '2026-12-06T02:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | ID of the project that contains the instance. |
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `reschedule` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reschedule full type">
+
+```text
+{
+  rescheduleType?: RESCHEDULE_TYPE_UNSPECIFIED | IMMEDIATE | NEXT_AVAILABLE_WINDOW | SPECIFIC_TIME,
+  scheduleTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.resetReplicaSize
+
+`sql.instances.resetReplicaSize`
+
+Reset Replica Size to primary instance disk size
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.resetReplicaSize({ project: 'demo-project', instance: 'app-db', location: 'us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | ID of the project that contains the read replica. |
+| `instance` | `string` | Yes | Cloud SQL read replica instance name. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.resetSslConfig
+
+`sql.instances.resetSslConfig`
+
+Deletes all client certificates and generates a new server SSL certificate for the instance
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.sql.instances.resetSslConfig({ instance: 'app-db', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `mode` | `RESET_SSL_MODE_UNSPECIFIED \| ALL \| SYNC_FROM_PRIMARY` | No | Optional. Reset SSL mode to use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.restart
+
+`sql.instances.restart`
+
+Restarts a Cloud SQL instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.sql.instances.restart({ project: 'demo-project', instance: 'app-db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID of the project that contains the instance to be restarted. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.restoreBackup
+
+`sql.instances.restoreBackup`
+
+Restores a backup of a Cloud SQL instance. Using this operation might cause your instance to restart
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.sql.instances.restoreBackup({
+	instance: 'app-db',
+	project: 'demo-project',
+	restoreBackupContext: { backupRunId: '1700000000000', instanceId: 'app-db', project: 'demo-project' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `restoreInstanceSettings` | `object` | No | A Cloud SQL instance resource. |
+| `ignoreMaintenanceVersion` | `boolean` | No | Optional. If true, the restore operation proceeds even if the target instance's maintenance version is older than the source instance's maintenance version. |
+| `backupdrBackup` | `string` | No | The name of the backup that's used to restore a Cloud SQL instance: Format: "projects/&#123;project-id&#125;/locations/&#123;location&#125;/backupVaults/&#123;backupvault&#125;/dataSources/&#123;datasource&#125;/backups/&#123;backup-uid&#125;". Only one of restore_backup_context, backup, backupdr_backup can be passed to the input. |
+| `backup` | `string` | No | The name of the backup that's used to restore a Cloud SQL instance: Format: projects/&#123;project-id&#125;/backups/&#123;backup-uid&#125;. Only one of restore_backup_context, backup, backupdr_backup can be passed to the input. |
+| `restoreBackupContext` | `object` | No | Database instance restore from backup context. Backup context contains source instance id and project id. |
+| `restoreInstanceClearOverridesFieldNames` | `string[]` | No | Optional. This field has the same purpose as restore_instance_settings, changes any instance settings stored in the backup you are restoring from. With the difference that these fields are cleared in the settings. |
+
+<AccordionGroup>
+<Accordion title="restoreInstanceSettings full type">
+
+```text
+{
+  secondaryGceZone?: string,
+  currentDiskSize?: string | number,
+  ipAddresses?: {
+    ipAddress?: string,
+    timeToRetire?: string,
+    type?: SQL_IP_ADDRESS_TYPE_UNSPECIFIED | PRIMARY | OUTGOING | PRIVATE | MIGRATED_1ST_GEN
+  }[],
+  instanceType?: SQL_INSTANCE_TYPE_UNSPECIFIED | CLOUD_SQL_INSTANCE | ON_PREMISES_INSTANCE | READ_REPLICA_INSTANCE | READ_POOL_INSTANCE | GREEN_INSTANCE,
+  sqlNetworkArchitecture?: SQL_NETWORK_ARCHITECTURE_UNSPECIFIED | NEW_NETWORK_ARCHITECTURE | OLD_NETWORK_ARCHITECTURE,
+  kind?: string,
+  connectionName?: string,
+  masterInstanceName?: string,
+  nodeCount?: number,
+  state?: SQL_INSTANCE_STATE_UNSPECIFIED | RUNNABLE | SUSPENDED | PENDING_DELETE | PENDING_CREATE | MAINTENANCE | FAILED | ONLINE_MAINTENANCE | REPAIRING,
+  switchTransactionLogsToCloudStorageEnabled?: boolean,
+  serviceAccountEmailAddress?: string,
+  onPremisesConfiguration?: {
+    dumpFilePath?: string,
+    sslOption?: SSL_OPTION_UNSPECIFIED | DISABLE | REQUIRE | VERIFY_CA,
+    password?: string,
+    kind?: string,
+    selectedObjects?: {
+      database?: string
+    }[],
+    sourceInstance?: {
+      region?: string,
+      name?: string,
+      project?: string
+    },
+    caCertificate?: string,
+    hostPort?: string,
+    username?: string,
+    clientKey?: string,
+    clientCertificate?: string
+  },
+  rootPassword?: string,
+  replicaConfiguration?: {
+    mysqlReplicaConfiguration?: {
+      sslCipher?: string,
+      username?: string,
+      clientCertificate?: string,
+      masterHeartbeatPeriod?: string | number,
+      clientKey?: string,
+      password?: string,
+      connectRetryInterval?: number,
+      kind?: string,
+      verifyServerCertificate?: boolean,
+      dumpFilePath?: string,
+      caCertificate?: string
+    },
+    failoverTarget?: boolean,
+    kind?: string,
+    cascadableReplica?: boolean
+  },
+  gceZone?: string,
+  ipv6Address?: string,
+  diskEncryptionConfiguration?: {
+    kmsKeyName?: string,
+    kind?: string,
+    confidentialMode?: boolean,
+    cmekSourceLogEncryptionEnforced?: boolean
+  },
+  includeReplicasForMajorVersionUpgrade?: boolean,
+  name?: string,
+  backendType?: SQL_BACKEND_TYPE_UNSPECIFIED | FIRST_GEN | SECOND_GEN | EXTERNAL,
+  project?: string,
+  databaseCenterIntegration?: DATABASE_CENTER_INTEGRATION_UNSPECIFIED | ENABLED | DISABLED,
+  settings?: {
+    dataDiskType?: SQL_DATA_DISK_TYPE_UNSPECIFIED | PD_SSD | PD_HDD | OBSOLETE_LOCAL_SSD | HYPERDISK_BALANCED,
+    availabilityType?: SQL_AVAILABILITY_TYPE_UNSPECIFIED | ZONAL | REGIONAL,
+    enableGoogleMlIntegration?: boolean,
+    dataDiskSizeGb?: string | number,
+    enableDataplexIntegration?: boolean,
+    dataDiskProvisionedIops?: string | number,
+    performanceCaptureConfig?: {
+      transactionKillExcludedUserHosts?: string[],
+      probeThreshold?: number,
+      historyListLengthThresholdCount?: number,
+      transactionKillType?: TRANSACTION_KILL_TYPE_UNSPECIFIED | READ_ONLY_TRANSACTIONS | ALL_TRANSACTIONS,
+      secondsBehindSourceThreshold?: number,
+      memoryUsageThresholdPercent?: number,
+      transactionLockWaitThresholdCount?: number,
+      transactionDurationThreshold?: number,
+      probingIntervalSeconds?: number,
+      enabled?: boolean,
+      runningThreadsThreshold?: number,
+      cpuUtilizationThresholdPercent?: number,
+      semaphoreWaitThresholdCount?: number,
+      transactionKillThresholdSeconds?: number
+    },
+    retainBackupsOnDelete?: boolean,
+    sqlServerAuditConfig?: {
+      bucket?: string,
+      retentionInterval?: string,
+      kind?: string,
+      uploadInterval?: string
+    },
+    timeZone?: string,
+    replicationType?: SQL_REPLICATION_TYPE_UNSPECIFIED | SYNCHRONOUS | ASYNCHRONOUS,
+    replicationLagMaxSeconds?: number,
+    dataApiAccess?: DATA_API_ACCESS_UNSPECIFIED | DISALLOW_DATA_API | ALLOW_DATA_API,
+    tier?: string,
+    backupConfiguration?: {
+      enabled?: boolean,
+      backupRetentionSettings?: {
+        retainedBackups?: number,
+        retentionUnit?: RETENTION_UNIT_UNSPECIFIED | COUNT
+      },
+      kind?: string,
+      transactionLogRetentionDays?: number,
+      location?: string,
+      startTime?: string,
+      pointInTimeRecoveryEnabled?: boolean,
+      replicationLogArchivingEnabled?: boolean,
+      binaryLogEnabled?: boolean
+    },
+    userLabels?: Record<string, string>,
+    autoUpgradeEnabled?: boolean,
+    pricingPlan?: SQL_PRICING_PLAN_UNSPECIFIED | PACKAGE | PER_USE,
+    kind?: string,
+    dataCacheConfig?: {
+      dataCacheEnabled?: boolean
+    },
+    readPoolAutoScaleConfig?: {
+      disableScaleIn?: boolean,
+      targetMetrics?: {
+        targetValue?: number,
+        metric?: string
+      }[],
+      scaleInCooldownSeconds?: number,
+      maxNodeCount?: number,
+      scaleOutCooldownSeconds?: number,
+      minNodeCount?: number,
+      enabled?: boolean
+    },
+    collation?: string,
+    activeDirectoryConfig?: {
+      mode?: ACTIVE_DIRECTORY_MODE_UNSPECIFIED | MANAGED_ACTIVE_DIRECTORY | SELF_MANAGED_ACTIVE_DIRECTORY | CUSTOMER_MANAGED_ACTIVE_DIRECTORY,
+      dnsServers?: string[],
+      domain?: string,
+      kind?: string,
+      organizationalUnit?: string,
+      adminCredentialSecretName?: string
+    },
+    edition?: EDITION_UNSPECIFIED | ENTERPRISE | ENTERPRISE_PLUS | DEVELOPER,
+    crashSafeReplicationEnabled?: boolean,
+    locationPreference?: {
+      zone?: string,
+      followGaeApplication?: string,
+      kind?: string,
+      secondaryZone?: string
+    },
+    insightsConfig?: {
+      queryPlansPerMinute?: number,
+      queryInsightsEnabled?: boolean,
+      recordApplicationTags?: boolean,
+      queryStringLength?: number,
+      recordClientAddress?: boolean,
+      enhancedQueryInsightsEnabled?: boolean
+    },
+    maintenanceWindow?: {
+      kind?: string,
+      updateTrack?: SQL_UPDATE_TRACK_UNSPECIFIED | canary | stable | week5,
+      day?: number,
+      hour?: number
+    },
+    denyMaintenancePeriods?: {
+      startDate?: string,
+      endDate?: string,
+      time?: string
+    }[],
+    databaseFlags?: {
+      value?: string,
+      name?: string
+    }[],
+    databaseReplicationEnabled?: boolean,
+    authorizedGaeApplications?: string[],
+    storageAutoResizeLimit?: string | number,
+    connectorEnforcement?: CONNECTOR_ENFORCEMENT_UNSPECIFIED | NOT_REQUIRED | REQUIRED,
+    ipConfiguration?: {
+      ipv4Enabled?: boolean,
+      requireSsl?: boolean,
+      pscConfig?: {
+        pscWriteEndpointDnsEnabled?: boolean,
+        pscAutoConnectionPolicyEnabled?: boolean,
+        pscAutoConnections?: {
+          consumerNetworkStatus?: string,
+          status?: string,
+          ipAddress?: string,
+          consumerProject?: string,
+          consumerNetwork?: string
+        }[],
+        allowedConsumerProjects?: string[],
+        networkAttachmentUri?: string,
+        pscEnabled?: boolean,
+        pscAutoDnsEnabled?: boolean
+      },
+      serverCaMode?: CA_MODE_UNSPECIFIED | GOOGLE_MANAGED_INTERNAL_CA | GOOGLE_MANAGED_CAS_CA | CUSTOMER_MANAGED_CAS_CA,
+      enablePrivatePathForGoogleCloudServices?: boolean,
+      customSubjectAlternativeNames?: string[],
+      privateNetwork?: string,
+      sslMode?: SSL_MODE_UNSPECIFIED | ALLOW_UNENCRYPTED_AND_ENCRYPTED | ENCRYPTED_ONLY | TRUSTED_CLIENT_CERTIFICATE_REQUIRED,
+      serverCertificateRotationMode?: SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED | NO_AUTOMATIC_ROTATION | AUTOMATIC_ROTATION_DURING_MAINTENANCE,
+      authorizedNetworks?: {
+        kind?: string,
+        value?: string,
+        expirationTime?: string,
+        name?: string
+      }[],
+      allocatedIpRange?: string,
+      serverCaPool?: string
+    },
+    entraidConfig?: {
+      tenantId?: string,
+      applicationId?: string
+    },
+    passwordValidationPolicy?: {
+      minLength?: number,
+      enablePasswordPolicy?: boolean,
+      disallowUsernameSubstring?: boolean,
+      passwordChangeInterval?: string,
+      disallowCompromisedCredentials?: boolean,
+      reuseInterval?: number,
+      complexity?: COMPLEXITY_UNSPECIFIED | COMPLEXITY_DEFAULT
+    },
+    finalBackupConfig?: {
+      enabled?: boolean,
+      retentionDays?: number
+    },
+    dataDiskProvisionedThroughput?: string | number,
+    advancedMachineFeatures?: {
+      threadsPerCore?: number
+    },
+    storageAutoResize?: boolean,
+    activationPolicy?: SQL_ACTIVATION_POLICY_UNSPECIFIED | ALWAYS | NEVER | ON_DEMAND,
+    settingsVersion?: string | number,
+    acceleratedReplicaMode?: boolean,
+    deletionProtectionEnabled?: boolean,
+    connectionPoolConfig?: {
+      connectionPoolingEnabled?: boolean,
+      flags?: {
+        value?: string,
+        name?: string
+      }[]
+    }
+  },
+  satisfiesPzs?: boolean,
+  selfLink?: string,
+  databaseCenterIntegrationEnabled?: boolean,
+  diskEncryptionStatus?: {
+    kmsKeyVersionName?: string,
+    kind?: string
+  },
+  serverCaCert?: {
+    kind?: string,
+    cert?: string,
+    commonName?: string,
+    createTime?: string,
+    expirationTime?: string,
+    instance?: string,
+    certSerialNumber?: string,
+    selfLink?: string,
+    sha1Fingerprint?: string
+  },
+  replicationCluster?: {
+    failoverDrReplicaName?: string
+  },
+  etag?: string,
+  geminiConfig?: {
+  },
+  maintenanceVersion?: string,
+  maxDiskSize?: string | number,
+  failoverReplica?: {
+    name?: string,
+    available?: boolean
+  },
+  skipPrecheck?: boolean,
+  databaseVersion?: SQL_DATABASE_VERSION_UNSPECIFIED | MYSQL_5_1 | MYSQL_5_5 | MYSQL_5_6 | MYSQL_5_7 | MYSQL_8_0 | MYSQL_8_0_18 | MYSQL_8_0_26 | MYSQL_8_0_27 | MYSQL_8_0_28 | MYSQL_8_0_29 | MYSQL_8_0_30 | MYSQL_8_0_31 | MYSQL_8_0_32 | MYSQL_8_0_33 | MYSQL_8_0_34 | MYSQL_8_0_35 | MYSQL_8_0_36 | MYSQL_8_0_37 | MYSQL_8_0_39 | MYSQL_8_0_40 | MYSQL_8_0_41 | MYSQL_8_0_42 | MYSQL_8_0_43 | MYSQL_8_0_44 | MYSQL_8_0_45 | MYSQL_8_0_46 | MYSQL_8_4 | MYSQL_9_7 | SQLSERVER_2017_STANDARD | SQLSERVER_2017_ENTERPRISE | SQLSERVER_2017_EXPRESS | SQLSERVER_2017_WEB | POSTGRES_9_6 | POSTGRES_10 | POSTGRES_11 | POSTGRES_12 | POSTGRES_13 | POSTGRES_14 | POSTGRES_15 | POSTGRES_16 | POSTGRES_17 | POSTGRES_18 | POSTGRES_19 | POSTGRES_20 | SQLSERVER_2019_STANDARD | SQLSERVER_2019_ENTERPRISE | SQLSERVER_2019_EXPRESS | SQLSERVER_2019_WEB | SQLSERVER_2022_STANDARD | SQLSERVER_2022_ENTERPRISE | SQLSERVER_2022_EXPRESS | SQLSERVER_2022_WEB | SQLSERVER_2025_STANDARD | SQLSERVER_2025_ENTERPRISE | SQLSERVER_2025_EXPRESS,
+  suspensionReason?: (SQL_SUSPENSION_REASON_UNSPECIFIED | BILLING_ISSUE | LEGAL_ISSUE | OPERATIONAL_ISSUE | KMS_KEY_ISSUE | PROJECT_ABUSE)[],
+  region?: string,
+  tags?: Record<string, string>,
+  scheduledMaintenance?: {
+    canDefer?: boolean,
+    scheduleDeadlineTime?: string,
+    startTime?: string,
+    canReschedule?: boolean
+  },
+  outOfDiskReport?: {
+    sqlOutOfDiskState?: SQL_OUT_OF_DISK_STATE_UNSPECIFIED | NORMAL | SOFT_SHUTDOWN,
+    sqlMinRecommendedIncreaseSizeGb?: number
+  },
+  replicaNames?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="restoreBackupContext full type">
+
+```text
+{
+  project?: string,
+  backupRunId?: string | number,
+  instanceId?: string,
+  kind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.rotateEntraIdCertificate
+
+`sql.instances.rotateEntraIdCertificate`
+
+Rotates the server certificate version to one previously added with the addEntraIdCertificate method
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.rotateEntraIdCertificate({
+	project: 'demo-project',
+	instance: 'app-db',
+	rotateEntraIdCertificateContext: { nextVersion: 'abc123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. Project ID of the project that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `instance` | `string` | Yes | Required. Cloud SQL instance ID. This does not include the project ID. |
+| `rotateEntraIdCertificateContext` | `object` | No | Instance rotate Entra ID certificate context. |
+
+<AccordionGroup>
+<Accordion title="rotateEntraIdCertificateContext full type">
+
+```text
+{
+  nextVersion?: string,
+  kind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.rotateServerCa
+
+`sql.instances.rotateServerCa`
+
+Rotates the server certificate to one signed by the Certificate Authority (CA) version previously added with the addServerCA method. For instances that have enabled Certificate Authority Service (CAS) based server CA, use RotateServerCertificate to rotate the server certificate
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.rotateServerCa({
+	instance: 'app-db',
+	project: 'demo-project',
+	rotateServerCaContext: { nextVersion: 'abc123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `rotateServerCaContext` | `object` | No | Instance rotate server CA context. |
+
+<AccordionGroup>
+<Accordion title="rotateServerCaContext full type">
+
+```text
+{
+  kind?: string,
+  nextVersion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.rotateServerCertificate
+
+`sql.instances.rotateServerCertificate`
+
+Rotates the server certificate version to one previously added with the addServerCertificate method. For instances not using Certificate Authority Service (CAS) server CA, use RotateServerCa instead
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.rotateServerCertificate({
+	project: 'demo-project',
+	instance: 'app-db',
+	rotateServerCertificateContext: { nextVersion: 'abc123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. Project ID of the project that contains the instance. |
+| `instance` | `string` | Yes | Required. Cloud SQL instance ID. This does not include the project ID. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `rotateServerCertificateContext` | `object` | No | Instance rotate server certificate context. |
+
+<AccordionGroup>
+<Accordion title="rotateServerCertificateContext full type">
+
+```text
+{
+  nextVersion?: string,
+  kind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.startExternalSync
+
+`sql.instances.startExternalSync`
+
+Start External primary instance migration
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.startExternalSync({ project: 'demo-project', instance: 'app-db', syncMode: 'ONLINE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | ID of the project that contains the instance. |
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `skipVerification` | `boolean` | No | Whether to skip the verification step (VESS). |
+| `syncParallelLevel` | `EXTERNAL_SYNC_PARALLEL_LEVEL_UNSPECIFIED \| MIN \| OPTIMAL \| MAX` | No | Optional. Parallel level for initial data sync. Currently only applicable for MySQL. |
+| `replicaOverwriteEnabled` | `boolean` | No | Optional. MySQL only. True if end-user has confirmed that this SES call will wipe replica databases overlapping with the proposed selected_objects. If this field is not set and there are both overlapping and additional databases proposed, an error will be returned. |
+| `mysqlSyncConfig` | `object` | No | MySQL-specific external server sync settings. |
+| `syncMode` | `EXTERNAL_SYNC_MODE_UNSPECIFIED \| ONLINE \| OFFLINE` | No | External sync mode. |
+| `migrationType` | `MIGRATION_TYPE_UNSPECIFIED \| LOGICAL \| PHYSICAL` | No | Optional. MigrationType configures the migration to use physical files or logical dump files. If not set, then the logical dump file configuration is used. Valid values are `LOGICAL` or `PHYSICAL`. Only applicable to MySQL. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+
+<AccordionGroup>
+<Accordion title="mysqlSyncConfig full type">
+
+```text
+{
+  initialSyncFlags?: {
+    value?: string,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.startReplica
+
+`sql.instances.startReplica`
+
+Starts the replication in the read replica instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.startReplica({ instance: 'app-db', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL read replica instance name. |
+| `project` | `string` | Yes | ID of the project that contains the read replica. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.stopReplica
+
+`sql.instances.stopReplica`
+
+Stops the replication in the read replica instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.stopReplica({ instance: 'app-db', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL read replica instance name. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `project` | `string` | Yes | ID of the project that contains the read replica. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.switchover
+
+`sql.instances.switchover`
+
+Switches over from the primary instance to the DR replica instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.sql.instances.switchover({ instance: 'app-db', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL read replica instance name. |
+| `dbTimeout` | `string` | No | Optional. (MySQL and PostgreSQL only) Cloud SQL instance operations timeout, which is a sum of all database operations. Default value is 10 minutes and can be modified to a maximum value of 24 hours. |
+| `project` | `string` | Yes | ID of the project that contains the replica. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.truncateLog
+
+`sql.instances.truncateLog`
+
+Truncate MySQL general and slow query log tables MySQL only
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.sql.instances.truncateLog({
+	project: 'demo-project',
+	instance: 'app-db',
+	truncateLogContext: { logType: 'MYSQL_GENERAL_TABLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `project` | `string` | Yes | Project ID of the Cloud SQL project. |
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `truncateLogContext` | `object` | No | Database Instance truncate log context. |
+
+<AccordionGroup>
+<Accordion title="truncateLogContext full type">
+
+```text
+{
+  logType?: string,
+  kind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.update
+
+`sql.instances.update`
+
+Updates settings of a Cloud SQL instance. Using this operation might cause your instance to restart
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.update({
+	project: 'demo-project',
+	instance: 'app-db',
+	databaseVersion: 'POSTGRES_17',
+	region: 'us-central1',
+	settings: { tier: 'db-g1-small', edition: 'ENTERPRISE', settingsVersion: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `secondaryGceZone` | `string` | No | The Compute Engine zone that the failover instance is currently serving from for a regional instance. This value could be different from the zone that was specified when the instance was created if the instance has failed over to its secondary/failover zone. |
+| `currentDiskSize` | `string \| number` | No | The current disk usage of the instance in bytes. This property has been deprecated. Use the "cloudsql.googleapis.com/database/disk/bytes_used" metric in Cloud Monitoring API instead. Please see [this announcement](https://groups.google.com/d/msg/google-cloud-sql-announce/I_7-F9EBhT0/BtvFtdFeAgAJ) for details. |
+| `ipAddresses` | `object[]` | No | The assigned IP addresses for the instance. |
+| `instanceType` | `SQL_INSTANCE_TYPE_UNSPECIFIED \| CLOUD_SQL_INSTANCE \| ON_PREMISES_INSTANCE \| READ_REPLICA_INSTANCE \| READ_POOL_INSTANCE \| GREEN_INSTANCE` | No | The instance type. |
+| `sqlNetworkArchitecture` | `SQL_NETWORK_ARCHITECTURE_UNSPECIFIED \| NEW_NETWORK_ARCHITECTURE \| OLD_NETWORK_ARCHITECTURE` | No | — |
+| `kind` | `string` | No | This is always `sql#instance`. |
+| `connectionName` | `string` | No | Connection name of the Cloud SQL instance used in connection strings. |
+| `masterInstanceName` | `string` | No | The name of the instance which will act as primary in the replication setup. |
+| `nodeCount` | `number` | No | The number of read pool nodes in a read pool. |
+| `state` | `SQL_INSTANCE_STATE_UNSPECIFIED \| RUNNABLE \| SUSPENDED \| PENDING_DELETE \| PENDING_CREATE \| MAINTENANCE \| FAILED \| ONLINE_MAINTENANCE \| REPAIRING` | No | The current serving state of the Cloud SQL instance. |
+| `switchTransactionLogsToCloudStorageEnabled` | `boolean` | No | Input only. Whether Cloud SQL is enabled to switch storing point-in-time recovery log files from a data disk to Cloud Storage. |
+| `serviceAccountEmailAddress` | `string` | No | The service account email address assigned to the instance.\\This property is read-only. |
+| `onPremisesConfiguration` | `object` | No | On-premises instance configuration. |
+| `rootPassword` | `string` | No | Initial root password. Use only on creation. You must set root passwords before you can connect to PostgreSQL instances. |
+| `replicaConfiguration` | `object` | No | Read-replica configuration for connecting to the primary instance. |
+| `gceZone` | `string` | No | The Compute Engine zone that the instance is currently serving from. This value could be different from the zone that was specified when the instance was created if the instance has failed over to its secondary zone. WARNING: Changing this might restart the instance. |
+| `ipv6Address` | `string` | No | The IPv6 address assigned to the instance. (Deprecated) This property was applicable only to First Generation instances. |
+| `diskEncryptionConfiguration` | `object` | No | Disk encryption configuration for an instance. |
+| `includeReplicasForMajorVersionUpgrade` | `boolean` | No | Input only. Determines whether an in-place major version upgrade of replicas happens when an in-place major version upgrade of a primary instance is initiated. |
+| `name` | `string` | No | Name of the Cloud SQL instance. This does not include the project ID. |
+| `backendType` | `SQL_BACKEND_TYPE_UNSPECIFIED \| FIRST_GEN \| SECOND_GEN \| EXTERNAL` | No | The backend type. `SECOND_GEN`: Cloud SQL database instance. `EXTERNAL`: A database server that is not managed by Google. This property is read-only; use the `tier` property in the `settings` object to determine the database type. |
+| `body_project` | `string` | No | The project ID of the project containing the Cloud SQL instance. The Google apps domain is prefixed if applicable. |
+| `databaseCenterIntegration` | `DATABASE_CENTER_INTEGRATION_UNSPECIFIED \| ENABLED \| DISABLED` | No | Optional. State of the Database Center integration for this instance. When unspecified, Database Center integration is enabled by default. |
+| `settings` | `object` | No | Database instance settings. |
+| `satisfiesPzs` | `boolean` | No | This status indicates whether the instance satisfies PZS. The status is reserved for future use. |
+| `selfLink` | `string` | No | The URI of this resource. |
+| `databaseCenterIntegrationEnabled` | `boolean` | No | Optional. If true, instance metadata is sent to the Database Center. If false, instance metadata is not sent to the Database Center. |
+| `diskEncryptionStatus` | `object` | No | Disk encryption status for an instance. |
+| `serverCaCert` | `object` | No | SslCerts Resource |
+| `replicationCluster` | `object` | No | A primary instance and disaster recovery (DR) replica pair. A DR replica is a cross-region replica that you designate for failover in the event that the primary instance experiences regional failure. Applicable to MySQL and PostgreSQL. |
+| `etag` | `string` | No | This field is deprecated and will be removed from a future version of the API. Use the `settings.settingsVersion` field instead. |
+| `geminiConfig` | `object` | No | Gemini instance configuration. |
+| `maintenanceVersion` | `string` | No | The current software version on the instance. |
+| `maxDiskSize` | `string \| number` | No | The maximum disk size of the instance in bytes. |
+| `failoverReplica` | `object` | No | The name and status of the failover replica. |
+| `skipPrecheck` | `boolean` | No | Optional. Input only. Determines whether the precheck step is skipped during a major version upgrade. |
+| `databaseVersion` | `SQL_DATABASE_VERSION_UNSPECIFIED \| MYSQL_5_1 \| MYSQL_5_5 \| MYSQL_5_6 \| MYSQL_5_7 \| MYSQL_8_0 \| MYSQL_8_0_18 \| MYSQL_8_0_26 \| MYSQL_8_0_27 \| MYSQL_8_0_28 \| MYSQL_8_0_29 \| MYSQL_8_0_30 \| MYSQL_8_0_31 \| MYSQL_8_0_32 \| MYSQL_8_0_33 \| MYSQL_8_0_34 \| MYSQL_8_0_35 \| MYSQL_8_0_36 \| MYSQL_8_0_37 \| MYSQL_8_0_39 \| MYSQL_8_0_40 \| MYSQL_8_0_41 \| MYSQL_8_0_42 \| MYSQL_8_0_43 \| MYSQL_8_0_44 \| MYSQL_8_0_45 \| MYSQL_8_0_46 \| MYSQL_8_4 \| MYSQL_9_7 \| SQLSERVER_2017_STANDARD \| SQLSERVER_2017_ENTERPRISE \| SQLSERVER_2017_EXPRESS \| SQLSERVER_2017_WEB \| POSTGRES_9_6 \| POSTGRES_10 \| POSTGRES_11 \| POSTGRES_12 \| POSTGRES_13 \| POSTGRES_14 \| POSTGRES_15 \| POSTGRES_16 \| POSTGRES_17 \| POSTGRES_18 \| POSTGRES_19 \| POSTGRES_20 \| SQLSERVER_2019_STANDARD \| SQLSERVER_2019_ENTERPRISE \| SQLSERVER_2019_EXPRESS \| SQLSERVER_2019_WEB \| SQLSERVER_2022_STANDARD \| SQLSERVER_2022_ENTERPRISE \| SQLSERVER_2022_EXPRESS \| SQLSERVER_2022_WEB \| SQLSERVER_2025_STANDARD \| SQLSERVER_2025_ENTERPRISE \| SQLSERVER_2025_EXPRESS` | No | The database engine type and version. The `databaseVersion` field cannot be changed after instance creation. |
+| `suspensionReason` | `(SQL_SUSPENSION_REASON_UNSPECIFIED \| BILLING_ISSUE \| LEGAL_ISSUE \| OPERATIONAL_ISSUE \| KMS_KEY_ISSUE \| PROJECT_ABUSE)[]` | No | If the instance state is SUSPENDED, the reason for the suspension. |
+| `region` | `string` | No | The geographical region of the Cloud SQL instance. It can be one of the [regions](https://cloud.google.com/sql/docs/mysql/locations#location-r) where Cloud SQL operates: For example, `asia-east1`, `europe-west1`, and `us-central1`. The default value is `us-central1`. |
+| `tags` | `Record<string, string>` | No | Optional. Input only. Immutable. Tag keys and tag values that are bound to this instance. You must represent each item in the map as: `"" : ""`. For example, a single resource can have the following tags: ``` "123/environment": "production", "123/costCenter": "marketing", ``` For more information on tag creation and management, see https://cloud.google.com/resource-manager/docs/tags/tags-overview. |
+| `scheduledMaintenance` | `object` | No | Any scheduled maintenance for this instance. |
+| `outOfDiskReport` | `object` | No | This message wraps up the information written by out-of-disk detection job. |
+| `replicaNames` | `string[]` | No | The replicas of the instance. |
+
+<AccordionGroup>
+<Accordion title="ipAddresses full type">
+
+```text
+{
+  ipAddress?: string,
+  timeToRetire?: string,
+  type?: SQL_IP_ADDRESS_TYPE_UNSPECIFIED | PRIMARY | OUTGOING | PRIVATE | MIGRATED_1ST_GEN
+}[]
+```
+</Accordion>
+
+<Accordion title="onPremisesConfiguration full type">
+
+```text
+{
+  dumpFilePath?: string,
+  sslOption?: SSL_OPTION_UNSPECIFIED | DISABLE | REQUIRE | VERIFY_CA,
+  password?: string,
+  kind?: string,
+  selectedObjects?: {
+    database?: string
+  }[],
+  sourceInstance?: {
+    region?: string,
+    name?: string,
+    project?: string
+  },
+  caCertificate?: string,
+  hostPort?: string,
+  username?: string,
+  clientKey?: string,
+  clientCertificate?: string
+}
+```
+</Accordion>
+
+<Accordion title="replicaConfiguration full type">
+
+```text
+{
+  mysqlReplicaConfiguration?: {
+    sslCipher?: string,
+    username?: string,
+    clientCertificate?: string,
+    masterHeartbeatPeriod?: string | number,
+    clientKey?: string,
+    password?: string,
+    connectRetryInterval?: number,
+    kind?: string,
+    verifyServerCertificate?: boolean,
+    dumpFilePath?: string,
+    caCertificate?: string
+  },
+  failoverTarget?: boolean,
+  kind?: string,
+  cascadableReplica?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryptionConfiguration full type">
+
+```text
+{
+  kmsKeyName?: string,
+  kind?: string,
+  confidentialMode?: boolean,
+  cmekSourceLogEncryptionEnforced?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  dataDiskType?: SQL_DATA_DISK_TYPE_UNSPECIFIED | PD_SSD | PD_HDD | OBSOLETE_LOCAL_SSD | HYPERDISK_BALANCED,
+  availabilityType?: SQL_AVAILABILITY_TYPE_UNSPECIFIED | ZONAL | REGIONAL,
+  enableGoogleMlIntegration?: boolean,
+  dataDiskSizeGb?: string | number,
+  enableDataplexIntegration?: boolean,
+  dataDiskProvisionedIops?: string | number,
+  performanceCaptureConfig?: {
+    transactionKillExcludedUserHosts?: string[],
+    probeThreshold?: number,
+    historyListLengthThresholdCount?: number,
+    transactionKillType?: TRANSACTION_KILL_TYPE_UNSPECIFIED | READ_ONLY_TRANSACTIONS | ALL_TRANSACTIONS,
+    secondsBehindSourceThreshold?: number,
+    memoryUsageThresholdPercent?: number,
+    transactionLockWaitThresholdCount?: number,
+    transactionDurationThreshold?: number,
+    probingIntervalSeconds?: number,
+    enabled?: boolean,
+    runningThreadsThreshold?: number,
+    cpuUtilizationThresholdPercent?: number,
+    semaphoreWaitThresholdCount?: number,
+    transactionKillThresholdSeconds?: number
+  },
+  retainBackupsOnDelete?: boolean,
+  sqlServerAuditConfig?: {
+    bucket?: string,
+    retentionInterval?: string,
+    kind?: string,
+    uploadInterval?: string
+  },
+  timeZone?: string,
+  replicationType?: SQL_REPLICATION_TYPE_UNSPECIFIED | SYNCHRONOUS | ASYNCHRONOUS,
+  replicationLagMaxSeconds?: number,
+  dataApiAccess?: DATA_API_ACCESS_UNSPECIFIED | DISALLOW_DATA_API | ALLOW_DATA_API,
+  tier?: string,
+  backupConfiguration?: {
+    enabled?: boolean,
+    backupRetentionSettings?: {
+      retainedBackups?: number,
+      retentionUnit?: RETENTION_UNIT_UNSPECIFIED | COUNT
+    },
+    kind?: string,
+    transactionLogRetentionDays?: number,
+    location?: string,
+    startTime?: string,
+    pointInTimeRecoveryEnabled?: boolean,
+    replicationLogArchivingEnabled?: boolean,
+    binaryLogEnabled?: boolean
+  },
+  userLabels?: Record<string, string>,
+  autoUpgradeEnabled?: boolean,
+  pricingPlan?: SQL_PRICING_PLAN_UNSPECIFIED | PACKAGE | PER_USE,
+  kind?: string,
+  dataCacheConfig?: {
+    dataCacheEnabled?: boolean
+  },
+  readPoolAutoScaleConfig?: {
+    disableScaleIn?: boolean,
+    targetMetrics?: {
+      targetValue?: number,
+      metric?: string
+    }[],
+    scaleInCooldownSeconds?: number,
+    maxNodeCount?: number,
+    scaleOutCooldownSeconds?: number,
+    minNodeCount?: number,
+    enabled?: boolean
+  },
+  collation?: string,
+  activeDirectoryConfig?: {
+    mode?: ACTIVE_DIRECTORY_MODE_UNSPECIFIED | MANAGED_ACTIVE_DIRECTORY | SELF_MANAGED_ACTIVE_DIRECTORY | CUSTOMER_MANAGED_ACTIVE_DIRECTORY,
+    dnsServers?: string[],
+    domain?: string,
+    kind?: string,
+    organizationalUnit?: string,
+    adminCredentialSecretName?: string
+  },
+  edition?: EDITION_UNSPECIFIED | ENTERPRISE | ENTERPRISE_PLUS | DEVELOPER,
+  crashSafeReplicationEnabled?: boolean,
+  locationPreference?: {
+    zone?: string,
+    followGaeApplication?: string,
+    kind?: string,
+    secondaryZone?: string
+  },
+  insightsConfig?: {
+    queryPlansPerMinute?: number,
+    queryInsightsEnabled?: boolean,
+    recordApplicationTags?: boolean,
+    queryStringLength?: number,
+    recordClientAddress?: boolean,
+    enhancedQueryInsightsEnabled?: boolean
+  },
+  maintenanceWindow?: {
+    kind?: string,
+    updateTrack?: SQL_UPDATE_TRACK_UNSPECIFIED | canary | stable | week5,
+    day?: number,
+    hour?: number
+  },
+  denyMaintenancePeriods?: {
+    startDate?: string,
+    endDate?: string,
+    time?: string
+  }[],
+  databaseFlags?: {
+    value?: string,
+    name?: string
+  }[],
+  databaseReplicationEnabled?: boolean,
+  authorizedGaeApplications?: string[],
+  storageAutoResizeLimit?: string | number,
+  connectorEnforcement?: CONNECTOR_ENFORCEMENT_UNSPECIFIED | NOT_REQUIRED | REQUIRED,
+  ipConfiguration?: {
+    ipv4Enabled?: boolean,
+    requireSsl?: boolean,
+    pscConfig?: {
+      pscWriteEndpointDnsEnabled?: boolean,
+      pscAutoConnectionPolicyEnabled?: boolean,
+      pscAutoConnections?: {
+        consumerNetworkStatus?: string,
+        status?: string,
+        ipAddress?: string,
+        consumerProject?: string,
+        consumerNetwork?: string
+      }[],
+      allowedConsumerProjects?: string[],
+      networkAttachmentUri?: string,
+      pscEnabled?: boolean,
+      pscAutoDnsEnabled?: boolean
+    },
+    serverCaMode?: CA_MODE_UNSPECIFIED | GOOGLE_MANAGED_INTERNAL_CA | GOOGLE_MANAGED_CAS_CA | CUSTOMER_MANAGED_CAS_CA,
+    enablePrivatePathForGoogleCloudServices?: boolean,
+    customSubjectAlternativeNames?: string[],
+    privateNetwork?: string,
+    sslMode?: SSL_MODE_UNSPECIFIED | ALLOW_UNENCRYPTED_AND_ENCRYPTED | ENCRYPTED_ONLY | TRUSTED_CLIENT_CERTIFICATE_REQUIRED,
+    serverCertificateRotationMode?: SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED | NO_AUTOMATIC_ROTATION | AUTOMATIC_ROTATION_DURING_MAINTENANCE,
+    authorizedNetworks?: {
+      kind?: string,
+      value?: string,
+      expirationTime?: string,
+      name?: string
+    }[],
+    allocatedIpRange?: string,
+    serverCaPool?: string
+  },
+  entraidConfig?: {
+    tenantId?: string,
+    applicationId?: string
+  },
+  passwordValidationPolicy?: {
+    minLength?: number,
+    enablePasswordPolicy?: boolean,
+    disallowUsernameSubstring?: boolean,
+    passwordChangeInterval?: string,
+    disallowCompromisedCredentials?: boolean,
+    reuseInterval?: number,
+    complexity?: COMPLEXITY_UNSPECIFIED | COMPLEXITY_DEFAULT
+  },
+  finalBackupConfig?: {
+    enabled?: boolean,
+    retentionDays?: number
+  },
+  dataDiskProvisionedThroughput?: string | number,
+  advancedMachineFeatures?: {
+    threadsPerCore?: number
+  },
+  storageAutoResize?: boolean,
+  activationPolicy?: SQL_ACTIVATION_POLICY_UNSPECIFIED | ALWAYS | NEVER | ON_DEMAND,
+  settingsVersion?: string | number,
+  acceleratedReplicaMode?: boolean,
+  deletionProtectionEnabled?: boolean,
+  connectionPoolConfig?: {
+    connectionPoolingEnabled?: boolean,
+    flags?: {
+      value?: string,
+      name?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryptionStatus full type">
+
+```text
+{
+  kmsKeyVersionName?: string,
+  kind?: string
+}
+```
+</Accordion>
+
+<Accordion title="serverCaCert full type">
+
+```text
+{
+  kind?: string,
+  cert?: string,
+  commonName?: string,
+  createTime?: string,
+  expirationTime?: string,
+  instance?: string,
+  certSerialNumber?: string,
+  selfLink?: string,
+  sha1Fingerprint?: string
+}
+```
+</Accordion>
+
+<Accordion title="replicationCluster full type">
+
+```text
+{
+  failoverDrReplicaName?: string
+}
+```
+</Accordion>
+
+<Accordion title="geminiConfig full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="failoverReplica full type">
+
+```text
+{
+  name?: string,
+  available?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="scheduledMaintenance full type">
+
+```text
+{
+  canDefer?: boolean,
+  scheduleDeadlineTime?: string,
+  startTime?: string,
+  canReschedule?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="outOfDiskReport full type">
+
+```text
+{
+  sqlOutOfDiskState?: SQL_OUT_OF_DISK_STATE_UNSPECIFIED | NORMAL | SOFT_SHUTDOWN,
+  sqlMinRecommendedIncreaseSizeGb?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.verifyExternalSyncSettings
+
+`sql.instances.verifyExternalSyncSettings`
+
+Verify External primary instance external sync settings
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.instances.verifyExternalSyncSettings({
+	instance: 'app-db',
+	project: 'demo-project',
+	syncMode: 'ONLINE',
+	verifyConnectionOnly: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `selectedObjects` | `object[]` | No | Optional. Migrate only the specified objects from the source instance. If this field is empty, then migrate all objects. |
+| `migrationType` | `MIGRATION_TYPE_UNSPECIFIED \| LOGICAL \| PHYSICAL` | No | Optional. MigrationType configures the migration to use physical files or logical dump files. If not set, then the logical dump file configuration is used. Valid values are `LOGICAL` or `PHYSICAL`. Only applicable to MySQL. |
+| `verifyConnectionOnly` | `boolean` | No | Flag to enable verifying connection only |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `syncParallelLevel` | `EXTERNAL_SYNC_PARALLEL_LEVEL_UNSPECIFIED \| MIN \| OPTIMAL \| MAX` | No | Optional. Parallel level for initial data sync. Only applicable for PostgreSQL. |
+| `mysqlSyncConfig` | `object` | No | MySQL-specific external server sync settings. |
+| `syncMode` | `EXTERNAL_SYNC_MODE_UNSPECIFIED \| ONLINE \| OFFLINE` | No | External sync mode |
+| `verifyReplicationOnly` | `boolean` | No | Optional. Flag to verify settings required by replication setup only |
+
+<AccordionGroup>
+<Accordion title="selectedObjects full type">
+
+```text
+{
+  database?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="mysqlSyncConfig full type">
+
+```text
+{
+  initialSyncFlags?: {
+    value?: string,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | This is always `sql#migrationSettingErrorList`. |
+| `errors` | `object[] \| null` | No | List of migration violations. |
+| `warnings` | `object[] \| null` | No | List of migration warnings. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  detail?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type?: string | null,
+  detail?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.cancel
+
+`sql.operations.cancel`
+
+Cancels an instance operation that has been performed on an instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.operations.cancel({ operation: 'operation-123', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string` | Yes | Instance operation ID. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## operations.get
+
+`sql.operations.get`
+
+Retrieves an instance operation that has been performed on an instance
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.sql.operations.get({ project: 'demo-project', operation: 'operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. Project ID of the project that contains the instance. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `operation` | `string` | Yes | Required. Instance operation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiWarning` | `object \| null` | No | An Admin API warning message. |
+| `importContext` | `object \| null` | No | Database instance import context. |
+| `operationType` | `string \| null` | No | The type of the operation. Valid values are: * `CREATE` * `DELETE` * `UPDATE` * `RESTART` * `IMPORT` * `EXPORT` * `BACKUP_VOLUME` * `RESTORE_VOLUME` * `CREATE_USER` * `DELETE_USER` * `CREATE_DATABASE` * `DELETE_DATABASE` |
+| `startWorkloadCaptureContext` | `object \| null` | No | The context for the `StartWorkloadCapture` operation, which contains details to start recording the workload (SQL queries) on a Cloud SQL instance. |
+| `backupContext` | `object \| null` | No | Backup context. |
+| `stopWorkloadCaptureContext` | `object \| null` | No | The context for the `StopWorkloadCapture` operation, which contains details to stop recording the workload (SQL queries) on a Cloud SQL instance. |
+| `stopWorkloadReplayContext` | `object \| null` | No | The context for the `StopWorkloadReplay` operation, which represents an operation that stops an active workload replay on a target Cloud SQL replay instance. |
+| `startTime` | `string \| null` | No | The time this operation actually started in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `preCheckMajorVersionUpgradeContext` | `object \| null` | No | Pre-check major version upgrade context. |
+| `targetId` | `string \| null` | No | Name of the resource on which this operation runs. |
+| `targetProject` | `string \| null` | No | The project ID of the target instance related to this operation. |
+| `insertTime` | `string \| null` | No | The time this operation was enqueued in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `name` | `string \| null` | No | An identifier that uniquely identifies the operation. You can use this identifier to retrieve the Operations resource that has information about the operation. |
+| `subOperationType` | `object \| null` | No | The sub operation type based on the operation type. |
+| `error` | `object \| null` | No | Database instance operation errors list wrapper. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `status` | `string \| null` | No | The status of an operation. |
+| `endTime` | `string \| null` | No | The time this operation finished in UTC timezone in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `kind` | `string \| null` | No | This is always `sql#operation`. |
+| `user` | `string \| null` | No | The email address of the user who initiated this operation. |
+| `startWorkloadReplayContext` | `object \| null` | No | The context for the `StartWorkloadReplay` operation, which contains details about starting the execution of a captured workload (recorded read and write SQL queries) on a replay instance (the Cloud SQL instance where the recorded SQL queries are executed). |
+| `targetLink` | `string \| null` | No | — |
+| `acquireSsrsLeaseContext` | `object \| null` | No | Acquire SSRS lease context. |
+| `exportContext` | `object \| null` | No | Database instance export context. |
+
+<AccordionGroup>
+<Accordion title="apiWarning full type">
+
+```text
+{
+  code?: string | null,
+  region?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="importContext full type">
+
+```text
+{
+  importUser?: string | null,
+  fileType?: string | null,
+  bakImportOptions?: {
+    stopAt?: string | null,
+    bakType?: string | null,
+    encryptionOptions?: {
+      keepEncrypted?: boolean | null,
+      pvkPath?: string | null,
+      certPath?: string | null,
+      pvkPassword?: string | null
+    } | null,
+    noRecovery?: boolean | null,
+    stopAtMark?: string | null,
+    striped?: boolean | null,
+    recoveryOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  sqlImportOptions?: {
+    threads?: number | null,
+    postgresImportOptions?: {
+      ifExists?: boolean | null,
+      clean?: boolean | null
+    } | null,
+    parallel?: boolean | null
+  } | null,
+  tdeImportOptions?: {
+    name?: string | null,
+    privateKeyPassword?: string | null,
+    certificatePath?: string | null,
+    privateKeyPath?: string | null
+  } | null,
+  csvImportOptions?: {
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null,
+    columns?: string[] | null,
+    table?: string | null,
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null
+  } | null,
+  database?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadCaptureContext full type">
+
+```text
+{
+  enableLiveReplay?: boolean | null,
+  replayInstance?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupContext full type">
+
+```text
+{
+  kind?: string | null,
+  backupId?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadCaptureContext full type">
+
+```text
+{
+  abortLiveReplay?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stopWorkloadReplayContext full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="preCheckMajorVersionUpgradeContext full type">
+
+```text
+{
+  targetDatabaseVersion?: string | null,
+  kind?: string | null,
+  preCheckResponse?: {
+    actionsRequired?: string[] | null,
+    message?: string | null,
+    messageType?: string | null
+  }[] | null,
+  maxRuntime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subOperationType full type">
+
+```text
+{
+  maintenanceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    kind?: string | null,
+    message?: string | null,
+    code?: string | null
+  }[] | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startWorkloadReplayContext full type">
+
+```text
+{
+  replayInstance?: string | null,
+  workloadId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquireSsrsLeaseContext full type">
+
+```text
+{
+  serviceLogin?: string | null,
+  reportDatabase?: string | null,
+  setupLogin?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exportContext full type">
+
+```text
+{
+  bakExportOptions?: {
+    exportLogStartTime?: string | null,
+    striped?: boolean | null,
+    differentialBase?: boolean | null,
+    exportLogEndTime?: string | null,
+    bakType?: string | null,
+    stripeCount?: number | null,
+    copyOnly?: boolean | null
+  } | null,
+  kind?: string | null,
+  uri?: string | null,
+  fileType?: string | null,
+  csvExportOptions?: {
+    linesTerminatedBy?: string | null,
+    fieldsTerminatedBy?: string | null,
+    selectQuery?: string | null,
+    quoteCharacter?: string | null,
+    escapeCharacter?: string | null
+  } | null,
+  sqlExportOptions?: {
+    schemaOnly?: boolean | null,
+    threads?: number | null,
+    parallel?: boolean | null,
+    tables?: string[] | null,
+    mysqlExportOptions?: {
+      masterData?: number | null
+    } | null,
+    postgresExportOptions?: {
+      clean?: boolean | null,
+      ifExists?: boolean | null
+    } | null
+  } | null,
+  tdeExportOptions?: {
+    privateKeyPassword?: string | null,
+    privateKeyPath?: string | null,
+    name?: string | null,
+    certificatePath?: string | null
+  } | null,
+  databases?: string[] | null,
+  offload?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operations.list
+
+`sql.operations.list`
+
+Lists all instance operations that have been performed on the given Cloud SQL instance in the reverse chronological order of the start time (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.sql.operations.list({ project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID of the project that contains the instance. |
+| `maxResults` | `number` | No | Maximum number of operations per response. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `pageToken` | `string` | No | A previously-returned page token representing part of the larger set of results to view. |
+| `instance` | `string` | No | Cloud SQL instance ID. This does not include the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | This is always `sql#operationsList`. |
+| `items` | `object[] \| null` | No | List of operation resources. |
+| `nextPageToken` | `string \| null` | No | The continuation token, used to page through large result sets. Provide this value in a subsequent request to return the next page of results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  apiWarning?: {
+    code?: string | null,
+    region?: string | null,
+    message?: string | null
+  } | null,
+  importContext?: {
+    importUser?: string | null,
+    fileType?: string | null,
+    bakImportOptions?: {
+      stopAt?: string | null,
+      bakType?: string | null,
+      encryptionOptions?: {
+        keepEncrypted?: boolean | null,
+        pvkPath?: string | null,
+        certPath?: string | null,
+        pvkPassword?: string | null
+      } | null,
+      noRecovery?: boolean | null,
+      stopAtMark?: string | null,
+      striped?: boolean | null,
+      recoveryOnly?: boolean | null
+    } | null,
+    kind?: string | null,
+    sqlImportOptions?: {
+      threads?: number | null,
+      postgresImportOptions?: {
+        ifExists?: boolean | null,
+        clean?: boolean | null
+      } | null,
+      parallel?: boolean | null
+    } | null,
+    tdeImportOptions?: {
+      name?: string | null,
+      privateKeyPassword?: string | null,
+      certificatePath?: string | null,
+      privateKeyPath?: string | null
+    } | null,
+    csvImportOptions?: {
+      quoteCharacter?: string | null,
+      escapeCharacter?: string | null,
+      columns?: string[] | null,
+      table?: string | null,
+      linesTerminatedBy?: string | null,
+      fieldsTerminatedBy?: string | null
+    } | null,
+    database?: string | null,
+    uri?: string | null
+  } | null,
+  operationType?: string | null,
+  startWorkloadCaptureContext?: {
+    enableLiveReplay?: boolean | null,
+    replayInstance?: string | null
+  } | null,
+  backupContext?: {
+    kind?: string | null,
+    backupId?: string | number | null,
+    name?: string | null
+  } | null,
+  stopWorkloadCaptureContext?: {
+    abortLiveReplay?: boolean | null
+  } | null,
+  stopWorkloadReplayContext?: {
+  } | null,
+  startTime?: string | null,
+  preCheckMajorVersionUpgradeContext?: {
+    targetDatabaseVersion?: string | null,
+    kind?: string | null,
+    preCheckResponse?: {
+      actionsRequired?: string[] | null,
+      message?: string | null,
+      messageType?: string | null
+    }[] | null,
+    maxRuntime?: string | null
+  } | null,
+  targetId?: string | null,
+  targetProject?: string | null,
+  insertTime?: string | null,
+  name?: string | null,
+  subOperationType?: {
+    maintenanceType?: string | null
+  } | null,
+  error?: {
+    errors?: {
+      kind?: string | null,
+      message?: string | null,
+      code?: string | null
+    }[] | null,
+    kind?: string | null
+  } | null,
+  selfLink?: string | null,
+  status?: string | null,
+  endTime?: string | null,
+  kind?: string | null,
+  user?: string | null,
+  startWorkloadReplayContext?: {
+    replayInstance?: string | null,
+    workloadId?: string | null
+  } | null,
+  targetLink?: string | null,
+  acquireSsrsLeaseContext?: {
+    serviceLogin?: string | null,
+    reportDatabase?: string | null,
+    setupLogin?: string | null,
+    duration?: string | null
+  } | null,
+  exportContext?: {
+    bakExportOptions?: {
+      exportLogStartTime?: string | null,
+      striped?: boolean | null,
+      differentialBase?: boolean | null,
+      exportLogEndTime?: string | null,
+      bakType?: string | null,
+      stripeCount?: number | null,
+      copyOnly?: boolean | null
+    } | null,
+    kind?: string | null,
+    uri?: string | null,
+    fileType?: string | null,
+    csvExportOptions?: {
+      linesTerminatedBy?: string | null,
+      fieldsTerminatedBy?: string | null,
+      selectQuery?: string | null,
+      quoteCharacter?: string | null,
+      escapeCharacter?: string | null
+    } | null,
+    sqlExportOptions?: {
+      schemaOnly?: boolean | null,
+      threads?: number | null,
+      parallel?: boolean | null,
+      tables?: string[] | null,
+      mysqlExportOptions?: {
+        masterData?: number | null
+      } | null,
+      postgresExportOptions?: {
+        clean?: boolean | null,
+        ifExists?: boolean | null
+      } | null
+    } | null,
+    tdeExportOptions?: {
+      privateKeyPassword?: string | null,
+      privateKeyPath?: string | null,
+      name?: string | null,
+      certificatePath?: string | null
+    } | null,
+    databases?: string[] | null,
+    offload?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sslCerts.createEphemeral
+
+`sql.sslCerts.createEphemeral`
+
+Generates a short-lived X509 certificate containing the provided public key and signed by a private key specific to the target instance. Users may use the certificate to authenticate as themselves when connecting to the database
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.sql.sslCerts.createEphemeral({ instance: 'app-db', project: 'demo-project', public_key: 'the client public key in PEM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Cloud SQL instance ID. This does not include the project ID. |
+| `project` | `string` | Yes | Project ID of the Cloud SQL project. |
+| `location` | `string` | No | Optional. Region of the Cloud SQL instance. |
+| `public_key` | `string` | No | PEM encoded public key to include in the signed certificate. |
+| `access_token` | `string` | No | Access token to include in the signed certificate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | This is always `sql#sslCert`. |
+| `cert` | `string \| null` | No | PEM representation. |
+| `commonName` | `string \| null` | No | User supplied name. Constrained to [a-zA-Z.-_ ]+. |
+| `createTime` | `string \| null` | No | The time when the certificate was created in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z` |
+| `expirationTime` | `string \| null` | No | The time when the certificate expires in [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example `2012-11-15T16:19:00.094Z`. |
+| `instance` | `string \| null` | No | Name of the database instance. |
+| `certSerialNumber` | `string \| null` | No | Serial number, as extracted from the certificate. |
+| `selfLink` | `string \| null` | No | The URI of this resource. |
+| `sha1Fingerprint` | `string \| null` | No | Sha1 Fingerprint. |
+
+
+
+---
+

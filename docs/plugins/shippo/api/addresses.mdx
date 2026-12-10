@@ -1,0 +1,313 @@
+---
+title: "Shippo API: Addresses"
+sidebarTitle: "Addresses"
+description: "Shippo API reference for Addresses: 4 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`addresses.create`
+
+Create a reusable address. Only `country` is required, but buying a label needs a name and a street line
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.addresses.create({ name: 'Shawn Ippotle', street1: '215 Clayton St.', city: 'San Francisco', state: 'CA', zip: '94117', country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Required to buy a label, not to create the address. |
+| `company` | `string` | No | — |
+| `street1` | `string` | No | Required to buy a label. |
+| `street2` | `string` | No | — |
+| `street3` | `string` | No | USPS international, UPS domestic and UPS international only. |
+| `street_no` | `string` | No | Separate street number, for DHL Germany only. |
+| `city` | `string` | No | — |
+| `state` | `string` | No | State or province code or name. |
+| `zip` | `string` | No | — |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 code. |
+| `phone` | `string` | No | — |
+| `email` | `string` | No | — |
+| `is_residential` | `boolean` | No | — |
+| `metadata` | `string` | No | — |
+| `validate` | `boolean` | No | Validate the address as part of the create call. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Only `country` is required by the API, but buying a label needs `name` and a street line. An address with `is_complete: false` still gets rates.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `street_no` | `string \| null` | No | — |
+| `street1` | `string \| null` | No | — |
+| `street2` | `string \| null` | No | — |
+| `street3` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 code, e.g. `US`. |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `is_residential` | `boolean \| null` | No | — |
+| `is_complete` | `boolean \| null` | No | False when a required value failed validation. Such an address still gets rates but cannot buy a label. |
+| `metadata` | `string \| null` | No | — |
+| `latitude` | `number \| string \| null` | No | — |
+| `longitude` | `number \| string \| null` | No | — |
+| `validation_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="validation_results full type">
+
+```text
+{
+  is_valid?: boolean | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Read one saved address by `object_id`
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.addresses.get({ address_id: 'd799c2679e644279b59fe661ac8fa488' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_id` | `string` | Yes | The address `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `street_no` | `string \| null` | No | — |
+| `street1` | `string \| null` | No | — |
+| `street2` | `string \| null` | No | — |
+| `street3` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 code, e.g. `US`. |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `is_residential` | `boolean \| null` | No | — |
+| `is_complete` | `boolean \| null` | No | False when a required value failed validation. Such an address still gets rates but cannot buy a label. |
+| `metadata` | `string \| null` | No | — |
+| `latitude` | `number \| string \| null` | No | — |
+| `longitude` | `number \| string \| null` | No | — |
+| `validation_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="validation_results full type">
+
+```text
+{
+  is_valid?: boolean | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`addresses.list`
+
+List the account’s saved addresses, most recent first
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.addresses.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`addresses.validate`
+
+Re-run validation on a saved address and read `validation_results`: whether it is valid, and what was corrected or could not be matched
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.addresses.validate({ address_id: 'd799c2679e644279b59fe661ac8fa488' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_id` | `string` | Yes | The address `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Reads `validation_results`: `is_valid` plus the corrections Shippo applied or the parts it could not match.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `street_no` | `string \| null` | No | — |
+| `street1` | `string \| null` | No | — |
+| `street2` | `string \| null` | No | — |
+| `street3` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 code, e.g. `US`. |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `is_residential` | `boolean \| null` | No | — |
+| `is_complete` | `boolean \| null` | No | False when a required value failed validation. Such an address still gets rates but cannot buy a label. |
+| `metadata` | `string \| null` | No | — |
+| `latitude` | `number \| string \| null` | No | — |
+| `longitude` | `number \| string \| null` | No | — |
+| `validation_results` | `object \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="validation_results full type">
+
+```text
+{
+  is_valid?: boolean | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

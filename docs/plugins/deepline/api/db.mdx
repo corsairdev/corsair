@@ -1,0 +1,80 @@
+---
+title: "Deepline API: Db"
+sidebarTitle: "Db"
+description: "Deepline API reference for Db: 1 `deepline.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`db.query`
+
+Run SQL on the workspace customer database; writes can change storage tables
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.db.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string` | Yes | One SQL statement for the workspace customer database. SELECT, EXPLAIN and read-only WITH read permitted schemas; CREATE TABLE, INSERT, UPDATE, DELETE, ALTER, DROP, TRUNCATE and CREATE INDEX change schema-qualified storage tables such as storage.agent_notes. |
+| `maxRows` | `number` | No | Maximum rows to return, 1 to 1000. The server also bounds results. |
+| `operationKey` | `string` | No | Recovery key for a write. Resend the same SQL, options and key to recover an uncertain result; a new key starts a new operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | — |
+| `row_count` | `number \| null` | Yes | — |
+| `row_count_returned` | `number` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+| `columns` | `object[]` | Yes | — |
+| `rows` | `any[]` | Yes | — |
+| `operation` | `object` | No | — |
+| `scope` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  operation_key: string,
+  completed_at_ms: number,
+  source: string
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  kind: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

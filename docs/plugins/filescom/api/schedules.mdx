@@ -1,0 +1,229 @@
+---
+title: "Files.com API: Schedules"
+sidebarTitle: "Schedules"
+description: "Files.com API reference for Schedules: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Create Schedule (POST /api/rest/v1/schedules).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.schedules.create({
+	name: 'Project Alpha',
+	schedule_days_of_week: [1],
+	schedule_times_of_day: ['01:00'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Schedule name. |
+| `schedule_days_of_week` | `number[]` | Yes | 0-based weekdays used by the Schedule. 0 is Sunday. |
+| `schedule_times_of_day` | `string[]` | Yes | Times of day in HH:MM format (24-hour). |
+| `schedule_time_zone` | `string` | No | Time zone for scheduled times. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string` | No | Optional holiday region on which linked resources do not run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Schedule ID. |
+| `name` | `string \| null` | No | Schedule name. |
+| `schedule_days_of_week` | `number[] \| null` | No | 0-based weekdays used by the Schedule. 0 is Sunday. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format (24-hour). |
+| `schedule_time_zone` | `string \| null` | No | Time zone for scheduled times. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Optional holiday region on which linked resources do not run. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable Schedule description. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Delete Schedule (DELETE /api/rest/v1/schedules/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.schedules.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`schedules.get`
+
+Show Schedule (GET /api/rest/v1/schedules/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.schedules.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Schedule ID. |
+| `name` | `string \| null` | No | Schedule name. |
+| `schedule_days_of_week` | `number[] \| null` | No | 0-based weekdays used by the Schedule. 0 is Sunday. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format (24-hour). |
+| `schedule_time_zone` | `string \| null` | No | Time zone for scheduled times. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Optional holiday region on which linked resources do not run. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable Schedule description. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List Schedules (GET /api/rest/v1/schedules).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `name`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  holiday_region?: string | null,
+  human_readable_schedule?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`schedules.update`
+
+Update Schedule (PATCH /api/rest/v1/schedules/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.schedules.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Schedule ID. |
+| `name` | `string` | No | Schedule name. |
+| `schedule_days_of_week` | `number[]` | No | 0-based weekdays used by the Schedule. 0 is Sunday. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format (24-hour). |
+| `schedule_time_zone` | `string` | No | Time zone for scheduled times. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string` | No | Optional holiday region on which linked resources do not run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Schedule ID. |
+| `name` | `string \| null` | No | Schedule name. |
+| `schedule_days_of_week` | `number[] \| null` | No | 0-based weekdays used by the Schedule. 0 is Sunday. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format (24-hour). |
+| `schedule_time_zone` | `string \| null` | No | Time zone for scheduled times. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Optional holiday region on which linked resources do not run. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable Schedule description. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+

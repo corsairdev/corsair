@@ -1,0 +1,182 @@
+---
+title: "Bland AI API: Translation Sessions"
+sidebarTitle: "Translation Sessions"
+description: "Bland AI API reference for Translation Sessions: 3 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`translationSessions.create`
+
+Create a real-time translation session and receive a WebSocket URL for streaming audio. Creates a translation session and returns a single-use WebSocket URL. Stream audio in your source language and receive translated speech back in real time — along with transcript events for every translated utterance. See the Live Translation API tutorial (https://docs.bland.ai/tutorials/translation) for the full streaming protocol, audio formats, and integration walkthrough. Billed per connected minute; returns a WebSocket URL with its token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.translationSessions.create({ source_language: 'en', target_language: 'es' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_language` | `string` | Yes | Language the inbound audio is spoken in. Supported codes: `en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `sv`, `fi`, `da`, `cs`, `el`, `ro`, `ru`, `tr`, `ar`, `hi`, `id`, `tl`, `zh`, `ja`, `ko` |
+| `target_language` | `string` | Yes | Language to translate into. Same supported codes as `source_language`. |
+| `voice_id` | `string` | No | UUID of a Bland voice to use for the translated speech. Must belong to your organization. Defaults to a standard voice for the target language. |
+| `audio_protocol` | `string` | No | Wire format for audio on the WebSocket. One of: `pcm16` — raw PCM-16 little-endian binary frames `twilio_ulaw` — Twilio Media Streams JSON envelopes carrying 8kHz μ-law audio, for direct interop with Twilio ` ` Default: pcm16. |
+| `sample_rate` | `number` | No | Sample rate of the audio you will send, in Hz. `pcm16` mode only — integer between `8000` and `48000`. `16000` is recommended. Do not set this for `twilio_ulaw` (Twilio audio is always 8kHz). Default: 16000. |
+| `max_duration_seconds` | `number` | No | Maximum session length in seconds, between `30` and `1800`. The session ends automatically when this limit is reached. Default: 1800. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | Array of error objects if the request failed |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  ws_url?: string | null,
+  token?: string | null,
+  expires_at?: string | null,
+  max_duration_seconds?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## end
+
+`translationSessions.end`
+
+Terminate a translation session from the server side. Ends a translation session. If the WebSocket is connected, it receives a final `session_ended` control message and is closed. Pending sessions (created but never connected) are also cleaned up — useful for releasing a concurrency slot you no longer need. Terminating an already-ended session is a no-op and returns the session's final state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.translationSessions.end({ session_id: '9592342c-0ed2-4c5e-8ceb-16aa55c804a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The session UUID returned by `POST /v1/translation/sessions` |
+| `reason` | `string` | No | Optional context (max 200 characters) recorded with the session's `end_reason` as `api_terminated:<reason>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  status?: string | null,
+  source_language?: string | null,
+  target_language?: string | null,
+  voice_id?: any | null | null,
+  audio_protocol?: string | null,
+  sample_rate?: number | null,
+  max_duration_seconds?: number | null,
+  end_reason?: string | null,
+  session_seconds?: any | null | null,
+  billable_minutes?: any | null | null,
+  created_at?: string | null,
+  started_at?: any | null | null,
+  ended_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`translationSessions.get`
+
+Retrieve the status, duration, and billing details of a translation session. Returns the current state of a translation session — useful for checking whether a session connected, how long it ran, and how many minutes were billed.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.translationSessions.get({ session_id: '9592342c-0ed2-4c5e-8ceb-16aa55c804a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The session UUID returned by `POST /v1/translation/sessions` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | Array of error objects if the request failed |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  status?: string | null,
+  source_language?: string | null,
+  target_language?: string | null,
+  voice_id?: string | null | null,
+  audio_protocol?: string | null,
+  sample_rate?: number | null,
+  max_duration_seconds?: number | null,
+  end_reason?: string | null,
+  session_seconds?: number | null,
+  billable_minutes?: number | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

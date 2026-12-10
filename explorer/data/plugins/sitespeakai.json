@@ -1,0 +1,1524 @@
+{
+  "id": "sitespeakai",
+  "displayName": "SiteSpeakAI",
+  "description": "Manage SiteSpeakAI chatbots, client workspaces, conversations, leads, training sources, and agency webhooks.",
+  "npmPackageName": "@corsair-dev/sitespeakai",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 28,
+    "webhooks": 4,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "tenant_external_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "sitespeakai.api.agency.clients.addTopupCredits",
+      "shortPath": "agency.clients.addTopupCredits",
+      "description": "Add top-up message credits to a client workspace (the credits cannot be taken back and never expire)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.create",
+      "shortPath": "agency.clients.create",
+      "description": "Create a client workspace with optional agent and portal invitation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "chatbot_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "response_token_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "byok_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enabled_integrations",
+            "optional": true,
+            "type": "(whatsapp | hubspot | slack | google_chat | telegram | discord | actions)[] | null"
+          },
+          {
+            "key": "enabled_features",
+            "optional": true,
+            "type": "(auto_sitemaps | remove_powered_by | voice | inbox_translation | inbox_email_drafts | custom_domain | pii_redaction | audit_log | api_access | advanced_xai_models)[] | null"
+          },
+          {
+            "key": "chatbot",
+            "optional": true,
+            "type": "{ name: string, website_url?: string, accent_color?: string }"
+          },
+          {
+            "key": "invite_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "invite_role",
+            "optional": true,
+            "type": "admin | editor | member"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "chatbot",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, enabled?: boolean | null, accent_color?: string | null, created_at?: string | null, updated_at?: string | null, messages_remaining?: number | null, team_id?: string | null, type?: string | null, header_icon?: string | null, launcher_icon?: string | null, open_count?: number | null, unread_count?: number | null } | null"
+          },
+          {
+            "key": "invitation",
+            "optional": true,
+            "type": "{ accept_url?: string | null, email?: string | null, role?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.createChatbot",
+      "shortPath": "agency.clients.createChatbot",
+      "description": "Create an AI agent in a client workspace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "website_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accent_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, enabled?: boolean | null, accent_color?: string | null, created_at?: string | null, updated_at?: string | null, messages_remaining?: number | null, team_id?: string | null, type?: string | null, header_icon?: string | null, launcher_icon?: string | null, open_count?: number | null, unread_count?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.get",
+      "shortPath": "agency.clients.get",
+      "description": "Retrieve an agency client workspace and its current usage",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.list",
+      "shortPath": "agency.clients.list",
+      "description": "List agency client workspaces, optionally filtered by external reference",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.listChatbots",
+      "shortPath": "agency.clients.listChatbots",
+      "description": "List AI agents in a client workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbots",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, enabled?: boolean | null, accent_color?: string | null, created_at?: string | null, updated_at?: string | null, messages_remaining?: number | null, team_id?: string | null, type?: string | null, header_icon?: string | null, launcher_icon?: string | null, open_count?: number | null, unread_count?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.pause",
+      "shortPath": "agency.clients.pause",
+      "description": "Pause a client workspace with a hard or soft stop",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "soft | hard"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.resume",
+      "shortPath": "agency.clients.resume",
+      "description": "Resume a paused or suspended client workspace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.suspend",
+      "shortPath": "agency.clients.suspend",
+      "description": "Suspend a client workspace while retaining its data",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.clients.update",
+      "shortPath": "agency.clients.update",
+      "description": "Update client workspace limits, access, or credit reset settings",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "chatbot_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "response_token_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "byok_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enabled_integrations",
+            "optional": true,
+            "type": "(whatsapp | hubspot | slack | google_chat | telegram | discord | actions)[] | null"
+          },
+          {
+            "key": "enabled_features",
+            "optional": true,
+            "type": "(auto_sitemaps | remove_powered_by | voice | inbox_translation | inbox_email_drafts | custom_domain | pii_redaction | audit_log | api_access | advanced_xai_models)[] | null"
+          },
+          {
+            "key": "reset_credits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, external_reference?: string | null, status?: string | null, pause_mode?: string | null, paused_at?: string | null, byok_enabled?: boolean | null, enabled_integrations?: string[] | null, enabled_features?: string[] | null, limits?: { chatbots?: number | null, sources?: number | null, messages?: number | null, response_tokens?: number | null } | null, usage?: { chatbots?: number | null, sources?: number | null, messages?: number | null } | null, messages_remaining?: number | null, topup_credits_remaining?: number | null, credits_exhausted_at?: string | null, credits_reset_at?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.create",
+      "shortPath": "agency.webhooks.create",
+      "description": "Create an outbound webhook endpoint and receive its signing secret",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Events to subscribe to. Omit or null to receive every event, including ones added later."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: string, team_id?: string | null, url?: string | null, events?: string[] | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.delete",
+      "shortPath": "agency.webhooks.delete",
+      "description": "Delete an outbound webhook and its delivery history",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.list",
+      "shortPath": "agency.webhooks.list",
+      "description": "List configured outbound webhook endpoints and event types",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id: string, team_id?: string | null, url?: string | null, events?: string[] | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.listDeliveries",
+      "shortPath": "agency.webhooks.listDeliveries",
+      "description": "List paginated delivery attempts for a webhook endpoint",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, agency_webhook_id?: string | null, event?: string | null, payload?: Record<string, any> | null, response_status?: number | null, attempts?: number | null, last_error?: string | null, delivered_at?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_page_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.test",
+      "shortPath": "agency.webhooks.test",
+      "description": "Send a signed ping event to test a webhook endpoint",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.agency.webhooks.update",
+      "shortPath": "agency.webhooks.update",
+      "description": "Update an outbound webhook URL, events, or active state",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Events to subscribe to, or null for every event"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: string, team_id?: string | null, url?: string | null, events?: string[] | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.analytics.get",
+      "shortPath": "analytics.get",
+      "description": "Retrieve chatbot analytics for a date range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD). Defaults to 30 days ago."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD). Defaults to today; the range is capped at 366 days."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "toDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalConversations",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "averageConversationsPerDay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "answeredQuestionsPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "negativeSentimentPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "messagesPerConversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "positiveFeedback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "negativeFeedback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "uniqueLinkClicks",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodConversations",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodAnsweredQuestionsPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodNegativeSentimentPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodMessagesPerConversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodPositiveFeedback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "previousPeriodNegativeFeedback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "conversationsPerDay",
+            "optional": true,
+            "type": "Record<string, number | null> | null"
+          },
+          {
+            "key": "popular",
+            "optional": true,
+            "type": "{ popularLinks?: { id?: string | null, url?: string | null, title?: string | null, conversations_count?: number | null }[] | null, popularCategories?: { name?: string | null, conversations_count?: number | null }[] | null, popularEvents?: { value?: string | null, click_count?: number | null }[] | null, topCountries?: { country?: string | null, country_code?: string | null, visitors_count?: number | null }[] | null } | null"
+          },
+          {
+            "key": "insights",
+            "optional": true,
+            "type": "{ period_type?: string | null, answered_questions?: { insight_data?: { summary_question?: string | null, theme?: string | null, frequency?: number | null, examples?: string[] | null }[] | null } | null, unanswered_questions?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.chatbot.get",
+      "shortPath": "chatbot.get",
+      "description": "Retrieve chatbot settings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "welcome_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accent_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "launcher_icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "launcher_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "header_icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "share_icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "font_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "header_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sources_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enable_sources",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "hide_powered_by",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "enable_hide_chatbot",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain_verified",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "goals_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_answer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "history_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "gpt_model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "topK",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "enable_escalations",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "enable_escalations_notification",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "escalations_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "escalate_message_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "enable_chatgpt_fallback",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "fallback_excluded_topics",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "Retrieve visitor conversation history for a chatbot",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only return messages of this conversation (visitor)"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_sources",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum entries to return. Defaults to 10."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, chatbot_id?: string | null, visitor_id?: string | null, thread_id?: string | null, entry?: string | null, speaker?: string | null, avatar?: string | null, status?: string | null, feedback?: any | null, category_id?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, sources?: any[] | null }[]"
+      }
+    },
+    {
+      "path": "sitespeakai.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "List leads captured by a chatbot",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, chatbot_id?: string | null, visitor_id?: string | null, name?: string | null, email?: string | null, phone?: string | null, status?: string | null, last_entry_at?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sitespeakai.api.prompts.list",
+      "shortPath": "prompts.list",
+      "description": "List suggested messages for a chatbot",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, chatbot_id?: string | null, name?: string | null, prompt?: string | null, type?: string | null, action?: any | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sitespeakai.api.query.ask",
+      "shortPath": "query.ask",
+      "description": "Ask a chatbot a question and return its answer and source URLs (uses one message credit and records a conversation)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string",
+            "description": "Groups questions and answers into one conversation"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Answer format. Defaults to markdown."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.sources.list",
+      "shortPath": "sources.list",
+      "description": "List chatbot training sources and their statuses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, chatbot_id?: string | null, type?: string | null, indexer?: string | null, indexer_id?: string | null, url?: string | null, path?: string | null, title?: string | null, status?: string | null, sync_frequency?: string | null, trained_at?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sitespeakai.api.updatedAnswers.create",
+      "shortPath": "updatedAnswers.create",
+      "description": "Create or update a custom answer for a chatbot",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          },
+          {
+            "key": "question",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "suggested_answer",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finetune",
+            "optional": true,
+            "type": "{ id: string, chatbot_id?: string | null, question?: string | null, suggested_answer?: string | null, vector_id?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.updatedAnswers.delete",
+      "shortPath": "updatedAnswers.delete",
+      "description": "Delete a custom answer from a chatbot",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          },
+          {
+            "key": "finetune_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the updated answer to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.updatedAnswers.list",
+      "shortPath": "updatedAnswers.list",
+      "description": "List custom updated answers for a chatbot",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatbot_id",
+            "optional": false,
+            "type": "string",
+            "description": "The chatbot ID, shown on the chatbot settings page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, chatbot_id?: string | null, question?: string | null, suggested_answer?: string | null, vector_id?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sitespeakai.api.user.get",
+      "shortPath": "user.get",
+      "description": "Retrieve the authenticated user account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, email?: string | null, social_id?: string | null, social_type?: string | null, current_team_id?: string | null, profile_photo_path?: string | null, created_at?: string | null, updated_at?: string | null, avatar?: string | null, profile_photo_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sitespeakai.api.user.listChatbots",
+      "shortPath": "user.listChatbots",
+      "description": "List chatbots in the authenticated account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name?: string | null, enabled?: boolean | null, accent_color?: string | null, created_at?: string | null, updated_at?: string | null, messages_remaining?: number | null, team_id?: string | null, type?: string | null, header_icon?: string | null, launcher_icon?: string | null, open_count?: number | null, unread_count?: number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sitespeakai.webhooks.clients.creditsExhausted",
+      "shortPath": "clients.creditsExhausted",
+      "description": "A client workspace ran out of its own message credits (client.credits_exhausted)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatbot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "client.credits_exhausted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ message_limit?: number | null, messages_used?: number | null, topup_credits_remaining?: number | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp?: string | null, team_id?: string | null, external_reference?: string | null, chatbot_id?: string | null, event: client.credits_exhausted, data: { message_limit?: number | null, messages_used?: number | null, topup_credits_remaining?: number | null } }",
+      "usageExample": "sitespeakai({\n    webhookHooks: {\n        clients: {\n            creditsExhausted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sitespeakai.webhooks.escalations.created",
+      "shortPath": "escalations.created",
+      "description": "A visitor asked to talk to a human; carries the last message and inbox URL (escalation.created)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatbot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "escalation.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ visitor?: { id?: string | null, visitor_id?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, phone?: string | null, custom_data?: Record<string, any> | null } | null, chatbot_name?: string | null, last_message?: string | null, inbox_url?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp?: string | null, team_id?: string | null, external_reference?: string | null, chatbot_id?: string | null, event: escalation.created, data: { visitor?: { id?: string | null, visitor_id?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, phone?: string | null, custom_data?: Record<string, any> | null } | null, chatbot_name?: string | null, last_message?: string | null, inbox_url?: string | null } }",
+      "usageExample": "sitespeakai({\n    webhookHooks: {\n        escalations: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sitespeakai.webhooks.leads.captured",
+      "shortPath": "leads.captured",
+      "description": "A visitor left contact details in a client workspace agent for the first time (lead.captured)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatbot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "lead.captured"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ visitor?: { id?: string | null, visitor_id?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, phone?: string | null, custom_data?: Record<string, any> | null } | null, chatbot_name?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp?: string | null, team_id?: string | null, external_reference?: string | null, chatbot_id?: string | null, event: lead.captured, data: { visitor?: { id?: string | null, visitor_id?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, phone?: string | null, custom_data?: Record<string, any> | null } | null, chatbot_name?: string | null } }",
+      "usageExample": "sitespeakai({\n    webhookHooks: {\n        leads: {\n            captured: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sitespeakai.webhooks.ping.received",
+      "shortPath": "ping.received",
+      "description": "A test delivery sent from the dashboard or agency.webhooks.test (ping)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatbot_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ping"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp?: string | null, team_id?: string | null, external_reference?: string | null, chatbot_id?: string | null, event: ping, data?: Record<string, any> | null }",
+      "usageExample": "sitespeakai({\n    webhookHooks: {\n        ping: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "ai"
+}

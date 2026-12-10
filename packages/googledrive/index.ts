@@ -2,6 +2,7 @@ import type {
 	BindEndpoints,
 	BindWebhooks,
 	CorsairEndpoint,
+	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
 	CorsairWebhook,
@@ -13,6 +14,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type {
 	GoogleDriveEndpointInputs,
 	GoogleDriveEndpointOutputs,
@@ -28,6 +30,7 @@ import {
 	GoogleDriveEndpointInputSchemas,
 	GoogleDriveEndpointOutputSchemas,
 } from './endpoints/types';
+import { errorHandlers } from './error-handlers';
 import { GoogleDriveSchema } from './schema';
 import { googledriveSubscribe } from './subscribe';
 import type {
@@ -66,7 +69,9 @@ export type GoogleDriveEndpoints = {
 	filesCopy: GoogleDriveEndpoint<'filesCopy'>;
 	filesMove: GoogleDriveEndpoint<'filesMove'>;
 	filesDownload: GoogleDriveEndpoint<'filesDownload'>;
+	filesExport: GoogleDriveEndpoint<'filesExport'>;
 	filesShare: GoogleDriveEndpoint<'filesShare'>;
+	filesExportText: GoogleDriveEndpoint<'filesExportText'>;
 	foldersCreate: GoogleDriveEndpoint<'foldersCreate'>;
 	foldersGet: GoogleDriveEndpoint<'foldersGet'>;
 	foldersList: GoogleDriveEndpoint<'foldersList'>;
@@ -113,7 +118,9 @@ const googleDriveEndpointsNested = {
 		copy: FilesEndpoints.copy,
 		move: FilesEndpoints.move,
 		download: FilesEndpoints.download,
+		export: FilesEndpoints.export,
 		share: FilesEndpoints.share,
+		exportText: FilesEndpoints.exportText,
 	},
 	folders: {
 		create: FoldersEndpoints.create,
@@ -174,9 +181,17 @@ export const googledriveEndpointSchemas = {
 		input: GoogleDriveEndpointInputSchemas.filesDownload,
 		output: GoogleDriveEndpointOutputSchemas.filesDownload,
 	},
+	'files.export': {
+		input: GoogleDriveEndpointInputSchemas.filesExport,
+		output: GoogleDriveEndpointOutputSchemas.filesExport,
+	},
 	'files.share': {
 		input: GoogleDriveEndpointInputSchemas.filesShare,
 		output: GoogleDriveEndpointOutputSchemas.filesShare,
+	},
+	'files.exportText': {
+		input: GoogleDriveEndpointInputSchemas.filesExportText,
+		output: GoogleDriveEndpointOutputSchemas.filesExportText,
 	},
 	'folders.create': {
 		input: GoogleDriveEndpointInputSchemas.foldersCreate,
@@ -233,7 +248,7 @@ const googleDriveWebhooksNested = {
 } as const;
 
 export type GoogleDrivePluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalGoogleDrivePlugin['hooks'];
 	webhookHooks?: InternalGoogleDrivePlugin['webhookHooks'];
@@ -243,6 +258,7 @@ export type GoogleDrivePluginOptions = {
 	 * Overrides use dot-notation paths from the Google Drive endpoint tree — invalid paths are type errors.
 	 */
 	permissions?: PluginPermissionsConfig<typeof googleDriveEndpointsNested>;
+	errorHandlers?: CorsairErrorHandler;
 };
 
 export type GoogleDriveKeyBuilderContext =
@@ -266,11 +282,13 @@ const defaultAuthType = 'oauth_2' as const;
 const googleDriveEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
-		description: 'List files in Google Drive',
+		description:
+			'Lists files, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has "trashed = false". Page with nextPageToken.',
 	},
 	'files.get': {
 		riskLevel: 'read',
-		description: 'Get metadata for a specific file',
+		description:
+			'Metadata of one file; set fields to choose which, e.g. "id,name,modifiedTime,owners,webViewLink,size". For content use files.download, files.export or files.exportText.',
 	},
 	'files.createFromText': {
 		riskLevel: 'write',
@@ -299,11 +317,22 @@ const googleDriveEndpointMeta = {
 	},
 	'files.download': {
 		riskLevel: 'read',
-		description: 'Download the content of a file',
+		description:
+			"Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back with fileId, where the host saved it (on Corsair, a Files id to pass to another app or read with files.read_text), or with contentOmitted when the host keeps no files. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
+	},
+	'files.export': {
+		riskLevel: 'read',
+		description:
+			'Export a Google Docs, Sheets, Slides or Drawings file to a regular format: Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings unless mimeType names another, such as docx, xlsx or pptx. Drive exports up to 10 MB. The result comes back like files.download: inline up to about 700 KB, otherwise as fileId where the host saved it, or with contentOmitted.',
 	},
 	'files.share': {
 		riskLevel: 'write',
 		description: 'Share a file by granting permissions to users',
+	},
+	'files.exportText': {
+		riskLevel: 'read',
+		description:
+			'Google Docs only; returns the plain text of all tabs, cut at 500,000 characters. For other files use files.export or files.download.',
 	},
 	'folders.create': { riskLevel: 'write', description: 'Create a new folder' },
 	'folders.get': {
@@ -312,7 +341,8 @@ const googleDriveEndpointMeta = {
 	},
 	'folders.list': {
 		riskLevel: 'read',
-		description: 'List folders in Google Drive',
+		description:
+			'Lists folders only. For what is inside a folder use files.list with q "\'FOLDER_ID\' in parents and trashed = false".',
 	},
 	'folders.delete': {
 		riskLevel: 'destructive',
@@ -345,7 +375,8 @@ const googleDriveEndpointMeta = {
 	},
 	'search.filesAndFolders': {
 		riskLevel: 'read',
-		description: 'Search for files and folders in Google Drive',
+		description:
+			'Files and folders matching a Drive q, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has "trashed = false".',
 	},
 	'storage.getQuota': {
 		riskLevel: 'read',
@@ -355,6 +386,9 @@ const googleDriveEndpointMeta = {
 
 export const googledriveAuthConfig = {
 	oauth_2: {
+		account: ['channel_id', 'changes_page_token'] as const,
+	},
+	managed: {
 		account: ['channel_id', 'changes_page_token'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -402,6 +436,10 @@ export function googledrive<const T extends GoogleDrivePluginOptions>(
 		endpointMeta: googleDriveEndpointMeta,
 		endpointSchemas: googledriveEndpointSchemas,
 		webhookSchemas: googledriveWebhookSchemas,
+		errorHandlers: {
+			...errorHandlers,
+			...options.errorHandlers,
+		},
 		keyBuilder: async (ctx: GoogleDriveKeyBuilderContext) => {
 			const authType = ctx.authType;
 
@@ -414,6 +452,25 @@ export function googledrive<const T extends GoogleDrivePluginOptions>(
 					plugin: 'googledrive',
 					tokenUrl: 'https://oauth2.googleapis.com/token',
 				});
+			}
+
+			// Corsair's own Google app: Hub holds the client secret, so the token
+			// comes from (and refreshes through) Hub rather than Google directly.
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:googledrive:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'googledrive',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
 			}
 
 			throw new AuthMissingError('googledrive', 'oauth_2');

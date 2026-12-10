@@ -1,0 +1,88 @@
+---
+title: "Lightspeed Retail API: Loyalty"
+sidebarTitle: "Loyalty"
+description: "Lightspeed Retail API reference for Loyalty: 1 `lightspeedretail.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAdjustmentsBulk
+
+`loyalty.createAdjustmentsBulk`
+
+Perform a Loyalty Adjustment bulk operation. Lightspeed Retail POST /api/2026-10/loyalty/adjustments/bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.loyalty.createAdjustmentsBulk({
+	adjustments: [{ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', reason: 'northwind-reason', credit: '1.00' }],
+	session_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjustments` | `object[]` | Yes | — |
+| `session_id` | `string` | Yes | An unique ID that prevents double adjustment (same request sent twice will be only applied once) Must be an uuidv4 |
+
+<AccordionGroup>
+<Accordion title="adjustments full type">
+
+```text
+(
+  {
+    customer_id: string,
+    reason: string,
+    credit: number | string,
+    debit?: number | null
+  } | {
+    customer_id: string,
+    reason: string,
+    debit: number | string,
+    credit?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied` | `object[] \| null` | No | adjustments that were successful |
+| `errors` | `object[] \| null` | No | adjustments that failed |
+
+<AccordionGroup>
+<Accordion title="applied full type">
+
+```text
+{
+  balance?: string | null,
+  customer_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  customer_id?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1086 @@
+---
+title: "MaintainX API: Parts"
+sidebarTitle: "Parts"
+description: "MaintainX API reference for Parts: 11 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`parts.create`
+
+Create new part
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.parts.create({
+	body: { name: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  locations?: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null
+  }[],
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  vendorIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the part |
+
+
+
+---
+
+## delete
+
+`parts.delete`
+
+Delete part
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.parts.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteByExternalId
+
+`parts.deleteByExternalId`
+
+Delete part by external ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.parts.deleteByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`parts.get`
+
+Get part
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.parts.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `part` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="part full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  inStockQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  locations?: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null,
+    name?: string | null,
+    reservedQuantity?: number | null,
+    committedQuantities?: {
+      kitted?: number,
+      reserved?: number,
+      staged?: number
+    },
+    assignedQuantity?: number
+  }[],
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  orderedQuantity?: number,
+  reservedQuantity?: number,
+  committedQuantities?: {
+    kitted?: number,
+    reserved?: number,
+    staged?: number
+  },
+  assignedQuantity?: number,
+  maximumQuantity?: number | null,
+  vendorIds?: number[],
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  createdAt: string,
+  updatedAt: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByExternalId
+
+`parts.getByExternalId`
+
+Get part by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.parts.getByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `part` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="part full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  inStockQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  locations?: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null,
+    name?: string | null,
+    reservedQuantity?: number | null,
+    committedQuantities?: {
+      kitted?: number,
+      reserved?: number,
+      staged?: number
+    },
+    assignedQuantity?: number
+  }[],
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  orderedQuantity?: number,
+  reservedQuantity?: number,
+  committedQuantities?: {
+    kitted?: number,
+    reserved?: number,
+    staged?: number
+  },
+  assignedQuantity?: number,
+  maximumQuantity?: number | null,
+  vendorIds?: number[],
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  createdAt: string,
+  updatedAt: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`parts.list`
+
+List parts
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.parts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  partNumber?: string[],
+  updatedAt[
+    gte
+  ]?: string,
+  updatedAt[
+    lte
+  ]?: string,
+  createdAt[
+    gte
+  ]?: string,
+  createdAt[
+    lte
+  ]?: string,
+  customFields?: Record<string, (string | number)[]>,
+  sort?: id | createdAt | updatedAt | -id | -createdAt | -updatedAt,
+  expand?: (extra_fields | vendors | asset_ids)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parts` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Parts. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Parts. |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description: string | null,
+  barcode: string | null,
+  locationId: number | null,
+  locations: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null,
+    name?: string | null,
+    reservedQuantity?: number | null,
+    committedQuantities?: {
+      kitted?: number,
+      reserved?: number,
+      staged?: number
+    },
+    assignedQuantity?: number
+  }[],
+  area: string | null,
+  unitCost: number | null,
+  availableQuantity: number,
+  minimumQuantity: number,
+  orderedQuantity: number,
+  reservedQuantity: number,
+  partTypes: string[],
+  createdAt: string,
+  updatedAt: string,
+  inStockQuantity?: number,
+  committedQuantities?: {
+    kitted?: number,
+    reserved?: number,
+    staged?: number
+  },
+  assignedQuantity?: number,
+  maximumQuantity?: number | null,
+  externalId?: string | null,
+  organizationId?: number,
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  assetIds?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAttachment
+
+`parts.removeAttachment`
+
+Remove part attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.parts.removeAttachment({
+	path: { id: 1, filename: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`parts.update`
+
+Update part
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.parts.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  locations?: {
+    addedUpdated?: {
+      locationId: number,
+      availableQuantity?: number,
+      minimumQuantity?: number | null,
+      maximumQuantity?: number | null,
+      area?: string | null
+    }[],
+    removedLocationIds?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `part` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="part full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  inStockQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  locations?: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null,
+    name?: string | null,
+    reservedQuantity?: number | null,
+    committedQuantities?: {
+      kitted?: number,
+      reserved?: number,
+      staged?: number
+    },
+    assignedQuantity?: number
+  }[],
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  orderedQuantity?: number,
+  reservedQuantity?: number,
+  committedQuantities?: {
+    kitted?: number,
+    reserved?: number,
+    staged?: number
+  },
+  assignedQuantity?: number,
+  maximumQuantity?: number | null,
+  vendorIds?: number[],
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachment
+
+`parts.updateAttachment`
+
+Update part attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.parts.updateAttachment({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updateThumbnail
+
+`parts.updateThumbnail`
+
+Update part's thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.parts.updateThumbnail({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## upsertByExternalId
+
+`parts.upsertByExternalId`
+
+Create or update part by external ID
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.parts.upsertByExternalId({
+	path: { externalId: 'x' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  vendorIds?: number[],
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  locations?: {
+    addedUpdated?: {
+      locationId: number,
+      availableQuantity?: number,
+      minimumQuantity?: number | null,
+      maximumQuantity?: number | null,
+      area?: string | null
+    }[],
+    removedLocationIds?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `part` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="part full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null,
+  area?: string | null,
+  unitCost?: number | null,
+  availableQuantity?: number,
+  inStockQuantity?: number,
+  minimumQuantity?: number,
+  barcode?: string | null,
+  locationId?: number | null,
+  locations?: {
+    locationId: number,
+    availableQuantity?: number,
+    minimumQuantity?: number | null,
+    maximumQuantity?: number | null,
+    area?: string | null,
+    name?: string | null,
+    reservedQuantity?: number | null,
+    committedQuantities?: {
+      kitted?: number,
+      reserved?: number,
+      staged?: number
+    },
+    assignedQuantity?: number
+  }[],
+  partTypes?: string[],
+  assetIds?: number[],
+  teamIds?: number[],
+  extraFields?: Record<string, string>,
+  vendors?: {
+    vendorId?: number,
+    partNumber?: string
+  }[],
+  externalId?: string | null,
+  orderedQuantity?: number,
+  reservedQuantity?: number,
+  committedQuantities?: {
+    kitted?: number,
+    reserved?: number,
+    staged?: number
+  },
+  assignedQuantity?: number,
+  maximumQuantity?: number | null,
+  vendorIds?: number[],
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  createdAt: string,
+  updatedAt: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

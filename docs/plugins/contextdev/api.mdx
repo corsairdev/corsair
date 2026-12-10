@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for ContextDev: every `contextdev.api.*` operation with input and output types."
+title: "Context.dev API reference"
+sidebarTitle: "API"
+description: "API reference for the Context.dev plugin in Corsair: every `contextdev.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `contextdev.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -31,8 +30,8 @@ await corsair.contextdev.api.account.usage({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `credits_remaining` | `number` | Yes | — |
-| `period` | `object` | No | — |
-| `next_refill` | `object` | No | — |
+| `period` | `object \| null` | Yes | — |
+| `next_refill` | `object \| null` | Yes | — |
 | `auto_topup` | `object` | Yes | — |
 | `key_metadata` | `object` | No | — |
 | `request_id` | `string` | Yes | — |
@@ -40,38 +39,38 @@ await corsair.contextdev.api.account.usage({});
 <AccordionGroup>
 <Accordion title="period full type">
 
-```ts
+```text
 {
   start: string,
   credits_used: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="next_refill full type">
 
-```ts
+```text
 {
   at: string,
   credits: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="auto_topup full type">
 
-```ts
+```text
 {
   enabled: boolean,
   credits_used_this_period: number,
-  monthly_budget_credits?: number | null
+  monthly_budget_credits: number | null
 }
 ```
 </Accordion>
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -104,14 +103,14 @@ await corsair.contextdev.api.brand.fonts({});
 |------|------|----------|-------------|
 | `domain` | `string` | No | — |
 | `directUrl` | `string` | No | — |
-| `maxAgeMs` | `number` | No | — |
+| `maxAgeMs` | `number \| null` | No | — |
 | `timeoutOpts` | `object` | No | — |
 | `tags` | `string[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -139,7 +138,7 @@ await corsair.contextdev.api.brand.fonts({});
 <AccordionGroup>
 <Accordion title="fonts full type">
 
-```ts
+```text
 {
   font: string,
   uses: string[],
@@ -154,15 +153,19 @@ await corsair.contextdev.api.brand.fonts({});
 
 <Accordion title="fontLinks full type">
 
-```ts
-{
-}
+```text
+Record<string, {
+  type: google | custom,
+  files: Record<string, string>,
+  category?: string,
+  displayName?: string
+}>
 ```
 </Accordion>
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -172,7 +175,7 @@ await corsair.contextdev.api.brand.fonts({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -211,7 +214,7 @@ await corsair.contextdev.api.brand.naics({});
 <AccordionGroup>
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -237,7 +240,7 @@ await corsair.contextdev.api.brand.naics({});
 <AccordionGroup>
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -247,7 +250,7 @@ await corsair.contextdev.api.brand.naics({});
 
 <Accordion title="codes full type">
 
-```ts
+```text
 {
   code: string,
   name: string,
@@ -285,7 +288,7 @@ await corsair.contextdev.api.brand.prefetch({});
 <AccordionGroup>
 <Accordion title="identifier full type">
 
-```ts
+```text
 {
   domain: string
 } | {
@@ -296,7 +299,7 @@ await corsair.contextdev.api.brand.prefetch({});
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail
@@ -321,7 +324,7 @@ await corsair.contextdev.api.brand.prefetch({});
 <AccordionGroup>
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -351,7 +354,7 @@ await corsair.contextdev.api.brand.retrieve({});
 <AccordionGroup>
 <Accordion title="Input full type">
 
-```ts
+```text
 {
   type: by_domain,
   domain: string,
@@ -443,7 +446,7 @@ await corsair.contextdev.api.brand.retrieve({});
 <AccordionGroup>
 <Accordion title="brand full type">
 
-```ts
+```text
 {
   domain?: string,
   title?: string,
@@ -525,7 +528,7 @@ await corsair.contextdev.api.brand.retrieve({});
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -535,7 +538,7 @@ await corsair.contextdev.api.brand.retrieve({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -566,7 +569,7 @@ await corsair.contextdev.api.brand.search({});
 |------|------|----------|-------------|
 | `query` | `string` | Yes | — |
 | `autocomplete` | `boolean` | No | — |
-| `queryBy` | `name \| domain[]` | No | — |
+| `queryBy` | `(name \| domain)[]` | No | — |
 | `typoTolerance` | `number` | No | — |
 | `tags` | `string[]` | No | — |
 
@@ -583,7 +586,7 @@ await corsair.contextdev.api.brand.search({});
 <AccordionGroup>
 <Accordion title="results full type">
 
-```ts
+```text
 {
   domain: string,
   name: string,
@@ -594,7 +597,7 @@ await corsair.contextdev.api.brand.search({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -634,7 +637,7 @@ await corsair.contextdev.api.brand.sic({});
 <AccordionGroup>
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -661,7 +664,7 @@ await corsair.contextdev.api.brand.sic({});
 <AccordionGroup>
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -671,7 +674,7 @@ await corsair.contextdev.api.brand.sic({});
 
 <Accordion title="codes full type">
 
-```ts
+```text
 {
   code: string,
   name: string,
@@ -706,7 +709,7 @@ await corsair.contextdev.api.brand.styleguide({});
 |------|------|----------|-------------|
 | `domain` | `string` | No | — |
 | `directUrl` | `string` | No | — |
-| `maxAgeMs` | `number` | No | — |
+| `maxAgeMs` | `number \| null` | No | — |
 | `timeoutOpts` | `object` | No | — |
 | `colorScheme` | `light \| dark` | No | — |
 | `zdr` | `enabled \| disabled` | No | — |
@@ -715,7 +718,7 @@ await corsair.contextdev.api.brand.styleguide({});
 <AccordionGroup>
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -742,7 +745,7 @@ await corsair.contextdev.api.brand.styleguide({});
 <AccordionGroup>
 <Accordion title="styleguide full type">
 
-```ts
+```text
 {
   mode: light | dark,
   colors: {
@@ -808,8 +811,12 @@ await corsair.contextdev.api.brand.styleguide({});
     xl: string,
     inner: string
   },
-  fontLinks: {
-  },
+  fontLinks: Record<string, {
+    type: google | custom,
+    files: Record<string, string>,
+    category?: string,
+    displayName?: string
+  }>,
   components: {
     button: {
       primary?: {
@@ -888,7 +895,7 @@ await corsair.contextdev.api.brand.styleguide({});
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -898,7 +905,7 @@ await corsair.contextdev.api.brand.styleguide({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -933,13 +940,13 @@ await corsair.contextdev.api.news.search({});
 | `filterBy` | `object` | No | — |
 | `sortBy` | `object` | No | — |
 | `limit` | `number` | No | — |
-| `cursor` | `string` | No | — |
+| `cursor` | `string \| null` | No | — |
 | `tags` | `string[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="searchBy full type">
 
-```ts
+```text
 {
   type: entity,
   entity: {
@@ -962,12 +969,12 @@ await corsair.contextdev.api.news.search({});
 
 <Accordion title="filterBy full type">
 
-```ts
+```text
 {
   sourceDomain?: string[],
   sourceCountry?: string[],
   articleLanguage?: string[],
-  articleType?: editorial | press_release | regulatory_filing | advisory[],
+  articleType?: (editorial | press_release | regulatory_filing | advisory)[],
   date?: {
     from?: number,
     to?: number
@@ -978,7 +985,7 @@ await corsair.contextdev.api.news.search({});
 
 <Accordion title="sortBy full type">
 
-```ts
+```text
 {
   type: relevance | newest
 }
@@ -994,7 +1001,7 @@ await corsair.contextdev.api.news.search({});
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
 | `has_more` | `boolean` | Yes | — |
-| `next_cursor` | `string` | No | — |
+| `next_cursor` | `string \| null` | Yes | — |
 | `meta` | `object` | Yes | — |
 | `key_metadata` | `object` | No | — |
 | `request_id` | `string` | Yes | — |
@@ -1002,17 +1009,17 @@ await corsair.contextdev.api.news.search({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   story_id: string,
   url: string,
   title: string,
-  description?: string | null,
-  language?: string | null,
+  description: string | null,
+  language: string | null,
   authors: string[],
-  image_url?: string | null,
-  published_at?: string | null,
+  image_url: string | null,
+  published_at: string | null,
   type: editorial | press_release | regulatory_filing | advisory,
   source: {
     name: string,
@@ -1021,7 +1028,7 @@ await corsair.contextdev.api.news.search({});
   },
   match: {
     level: primary | secondary,
-    confidence?: number | null
+    confidence: number | null
   }
 }[]
 ```
@@ -1029,7 +1036,7 @@ await corsair.contextdev.api.news.search({});
 
 <Accordion title="meta full type">
 
-```ts
+```text
 {
   count: number
 }
@@ -1038,7 +1045,7 @@ await corsair.contextdev.api.news.search({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -1082,7 +1089,7 @@ await corsair.contextdev.api.people.enrich({});
 <AccordionGroup>
 <Accordion title="name full type">
 
-```ts
+```text
 {
   first?: string,
   last?: string
@@ -1092,7 +1099,7 @@ await corsair.contextdev.api.people.enrich({});
 
 <Accordion title="company full type">
 
-```ts
+```text
 {
   name?: string,
   domain?: string
@@ -1102,7 +1109,7 @@ await corsair.contextdev.api.people.enrich({});
 
 <Accordion title="education full type">
 
-```ts
+```text
 {
   institution?: {
     name?: string,
@@ -1117,7 +1124,7 @@ await corsair.contextdev.api.people.enrich({});
 
 <Accordion title="location full type">
 
-```ts
+```text
 {
   city?: string,
   region?: string,
@@ -1128,7 +1135,7 @@ await corsair.contextdev.api.people.enrich({});
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -1151,7 +1158,7 @@ await corsair.contextdev.api.people.enrich({});
 <AccordionGroup>
 <Accordion title="match full type">
 
-```ts
+```text
 {
   status: candidate,
   score: number,
@@ -1247,7 +1254,7 @@ await corsair.contextdev.api.people.enrich({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -1280,23 +1287,15 @@ await corsair.contextdev.api.web.answers({});
 |------|------|----------|-------------|
 | `task` | `string` | Yes | — |
 | `mode` | `fast \| ultra` | No | — |
-| `json_format` | `object` | No | — |
+| `json_format` | `Record<string, any>` | No | — |
 | `timeoutOpts` | `object` | No | — |
 | `zdr` | `enabled \| disabled` | No | — |
 | `tags` | `string[]` | No | — |
 
 <AccordionGroup>
-<Accordion title="json_format full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -1312,23 +1311,15 @@ await corsair.contextdev.api.web.answers({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `partial` | `boolean` | No | — |
-| `json_content` | `object` | Yes | — |
+| `json_content` | `Record<string, any>` | Yes | — |
 | `sources` | `string[]` | Yes | — |
 | `key_metadata` | `object` | No | — |
 | `request_id` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="json_content full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -1365,14 +1356,14 @@ await corsair.contextdev.api.web.crawl({});
 | `shortenBase64Images` | `boolean` | No | — |
 | `useMainContentOnly` | `boolean` | No | — |
 | `pdf` | `object` | No | — |
-| `includeSelectors` | `string[]` | No | — |
-| `excludeSelectors` | `string[]` | No | — |
+| `includeSelectors` | `string[] \| null` | No | — |
+| `excludeSelectors` | `string[] \| null` | No | — |
 | `country` | `string` | No | — |
 | `maxDepth` | `number` | No | — |
 | `followSubdomains` | `boolean` | No | — |
 | `includeFrames` | `boolean` | No | — |
-| `maxAgeMs` | `number` | No | — |
-| `waitForMs` | `number` | No | — |
+| `maxAgeMs` | `number \| null` | No | — |
+| `waitForMs` | `number \| null` | No | — |
 | `settleAnimations` | `boolean` | No | — |
 | `stopAfterMs` | `number` | No | — |
 | `timeoutOpts` | `object` | No | — |
@@ -1382,7 +1373,7 @@ await corsair.contextdev.api.web.crawl({});
 <AccordionGroup>
 <Accordion title="pdf full type">
 
-```ts
+```text
 {
   shouldParse?: boolean,
   start?: number,
@@ -1394,7 +1385,7 @@ await corsair.contextdev.api.web.crawl({});
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -1419,7 +1410,7 @@ await corsair.contextdev.api.web.crawl({});
 <AccordionGroup>
 <Accordion title="results full type">
 
-```ts
+```text
 {
   markdown: string,
   metadata: {
@@ -1435,10 +1426,8 @@ await corsair.contextdev.api.web.crawl({});
     publishedTime?: string,
     modifiedTime?: string,
     robots?: string,
-    openGraph?: {
-    },
-    twitter?: {
-    },
+    openGraph?: Record<string, string | string[]>,
+    twitter?: Record<string, string | string[]>,
     alternates?: {
       href: string,
       hreflang?: string,
@@ -1449,10 +1438,8 @@ await corsair.contextdev.api.web.crawl({});
       level: number,
       text: string
     }[],
-    jsonLd?: {
-    }[],
-    additionalMeta?: {
-    },
+    jsonLd?: Record<string, any>[],
+    additionalMeta?: Record<string, string | string[]>,
     sourceUrl: string,
     finalUrl: string,
     url: string,
@@ -1466,7 +1453,7 @@ await corsair.contextdev.api.web.crawl({});
 
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   numUrls: number,
   maxCrawlDepth: number,
@@ -1479,7 +1466,7 @@ await corsair.contextdev.api.web.crawl({});
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -1489,7 +1476,7 @@ await corsair.contextdev.api.web.crawl({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -1519,17 +1506,17 @@ await corsair.contextdev.api.web.extract({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | — |
-| `schema` | `object` | Yes | — |
+| `schema` | `Record<string, any>` | Yes | — |
 | `instructions` | `string` | No | — |
 | `factCheck` | `boolean` | No | — |
 | `maxPages` | `number` | No | — |
 | `pdf` | `object` | No | — |
-| `actions` | `object[]` | No | — |
+| `actions` | `object[] \| null` | No | — |
 | `maxDepth` | `number` | No | — |
 | `followSubdomains` | `boolean` | No | — |
 | `includeFrames` | `boolean` | No | — |
-| `maxAgeMs` | `number` | No | — |
-| `waitForMs` | `number` | No | — |
+| `maxAgeMs` | `number \| null` | No | — |
+| `waitForMs` | `number \| null` | No | — |
 | `settleAnimations` | `boolean` | No | — |
 | `stopAfterMs` | `number` | No | — |
 | `timeoutOpts` | `object` | No | — |
@@ -1537,17 +1524,9 @@ await corsair.contextdev.api.web.extract({});
 | `tags` | `string[]` | No | — |
 
 <AccordionGroup>
-<Accordion title="schema full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="pdf full type">
 
-```ts
+```text
 {
   shouldParse?: boolean,
   start?: number,
@@ -1558,7 +1537,7 @@ await corsair.contextdev.api.web.extract({});
 
 <Accordion title="actions full type">
 
-```ts
+```text
 (
   {
     do: wait,
@@ -1573,13 +1552,13 @@ await corsair.contextdev.api.web.extract({});
     container?: string,
     maxScrolls?: number
   }
-)[]
+)[] | null
 ```
 </Accordion>
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -1598,24 +1577,16 @@ await corsair.contextdev.api.web.extract({});
 | `status` | `string` | Yes | — |
 | `url` | `string` | Yes | — |
 | `urls_analyzed` | `string[]` | Yes | — |
-| `data` | `object` | Yes | — |
+| `data` | `Record<string, any>` | Yes | — |
 | `metadata` | `object` | Yes | — |
 | `cache_metadata` | `object` | Yes | — |
 | `key_metadata` | `object` | No | — |
 | `request_id` | `string` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   numUrls: number,
   maxCrawlDepth: number,
@@ -1638,7 +1609,7 @@ await corsair.contextdev.api.web.extract({});
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -1648,7 +1619,7 @@ await corsair.contextdev.api.web.extract({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -1695,7 +1666,7 @@ await corsair.contextdev.api.web.scrape({});
 <AccordionGroup>
 <Accordion title="formats full type">
 
-```ts
+```text
 {
   html?: boolean,
   markdown?: boolean,
@@ -1712,7 +1683,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="markdownParams full type">
 
-```ts
+```text
 {
   includeLinks?: boolean,
   includeImages?: boolean,
@@ -1723,7 +1694,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="screenshotParams full type">
 
-```ts
+```text
 {
   area?: viewport | fullPage | {
     selector: string
@@ -1740,9 +1711,9 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="imageParams full type">
 
-```ts
+```text
 {
-  enrich?: dimensions | classification | file[],
+  enrich?: (dimensions | classification | file)[],
   dedupe?: none | visual
 }
 ```
@@ -1750,7 +1721,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="highlightsParams full type">
 
-```ts
+```text
 {
   query: string,
   maxCharacters?: number
@@ -1760,10 +1731,9 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="jsonParams full type">
 
-```ts
+```text
 {
-  schema: {
-  },
+  schema: Record<string, any>,
   instructions?: string
 }
 ```
@@ -1771,10 +1741,14 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="parseParams full type">
 
-```ts
+```text
 {
   type?: custom,
-  rules: lazy
+  rules: Record<string, string | {
+    selector: string,
+    type?: item | list,
+    output?: string | (recursive)
+  }>
 } | {
   type: prebuilt,
   parser: google-maps | google-play | google-play-reviews | app-store | app-store-reviews | emails | phone-numbers | links
@@ -1784,7 +1758,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="productParams full type">
 
-```ts
+```text
 {
   dedupeImages?: boolean
 }
@@ -1793,11 +1767,10 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="sharedParams full type">
 
-```ts
+```text
 {
   country?: string,
-  headers?: {
-  },
+  headers?: Record<string, string>,
   viewport?: {
     width?: number,
     height?: number
@@ -1850,7 +1823,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -1875,7 +1848,7 @@ await corsair.contextdev.api.web.scrape({});
 | `highlights` | `object` | Yes | — |
 | `json` | `object` | Yes | — |
 | `product` | `object` | Yes | — |
-| `profile` | `object` | No | — |
+| `profile` | `object \| null` | Yes | — |
 | `isPartial` | `true` | No | — |
 | `metadata` | `object` | Yes | — |
 | `cache_metadata` | `object` | Yes | — |
@@ -1885,11 +1858,11 @@ await corsair.contextdev.api.web.scrape({});
 <AccordionGroup>
 <Accordion title="html full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: string | null,
+  success: boolean | null,
+  data: string | null,
   error_code?: string,
   message?: string
 }
@@ -1898,11 +1871,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="markdown full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: string | null,
+  success: boolean | null,
+  data: string | null,
   error_code?: string,
   message?: string
 }
@@ -1911,11 +1884,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="screenshot full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: string | null,
+  success: boolean | null,
+  data: string | null,
   error_code?: string,
   message?: string
 }
@@ -1924,13 +1897,13 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="images full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: {
+  success: boolean | null,
+  data: {
     url: string,
-    alt?: string | null,
+    alt: string | null,
     width?: number,
     height?: number,
     classification?: photography | illustration | logo | wordmark | icon | pattern | graphic | other,
@@ -1944,11 +1917,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="bytes full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: {
+  success: boolean | null,
+  data: {
     contentType: string,
     base64: string
   } | null,
@@ -1960,12 +1933,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="parsed full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: {
-  } | null,
+  success: boolean | null,
+  data: Record<string, any> | null,
   error_code?: string,
   message?: string,
   type: google-maps | google-play | google-play-reviews | app-store | app-store-reviews | emails | phone-numbers | links | custom
@@ -1975,11 +1947,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="highlights full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: string[] | null,
+  success: boolean | null,
+  data: string[] | null,
   error_code?: string,
   message?: string
 }
@@ -1988,12 +1960,11 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="json full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: {
-  } | null,
+  success: boolean | null,
+  data: Record<string, any> | null,
   error_code?: string,
   message?: string,
   isTruncated?: true
@@ -2003,33 +1974,32 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="product full type">
 
-```ts
+```text
 {
   requested: boolean,
-  success?: boolean | null,
-  data?: {
+  success: boolean | null,
+  data: {
     isProductPage: boolean,
-    product?: {
+    product: {
       name: string,
-      description?: string | null,
-      brand?: string | null,
-      sku?: string | null,
-      price?: number | null,
-      regularPrice?: number | null,
-      currency?: string | null,
-      availability?: in_stock | out_of_stock | limited_availability | preorder | backorder | made_to_order | discontinued | null,
-      category?: string | null,
-      imageUrl?: string | null,
+      description: string | null,
+      brand: string | null,
+      sku: string | null,
+      price: number | null,
+      regularPrice: number | null,
+      currency: string | null,
+      availability: in_stock | out_of_stock | limited_availability | preorder | backorder | made_to_order | discontinued | null,
+      category: string | null,
+      imageUrl: string | null,
       images: string[],
       dimensions: string[],
       features: string[],
       targetAudience: string[],
       tags: string[],
       variants: {
-        sku?: string | null,
-        attributes: {
-        },
-        url?: string | null,
+        sku: string | null,
+        attributes: Record<string, string>,
+        url: string | null,
         images: string[]
       }[]
     } | null
@@ -2042,16 +2012,16 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="profile full type">
 
-```ts
+```text
 {
   id: string
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   title?: string,
   description?: string,
@@ -2065,10 +2035,8 @@ await corsair.contextdev.api.web.scrape({});
   publishedTime?: string,
   modifiedTime?: string,
   robots?: string,
-  openGraph?: {
-  },
-  twitter?: {
-  },
+  openGraph?: Record<string, string | string[]>,
+  twitter?: Record<string, string | string[]>,
   alternates?: {
     href: string,
     hreflang?: string,
@@ -2079,17 +2047,15 @@ await corsair.contextdev.api.web.scrape({});
     level: number,
     text: string
   }[],
-  jsonLd?: {
-  }[],
-  additionalMeta?: {
-  }
+  jsonLd?: Record<string, any>[],
+  additionalMeta?: Record<string, string | string[]>
 }
 ```
 </Accordion>
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -2099,7 +2065,7 @@ await corsair.contextdev.api.web.scrape({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -2135,9 +2101,9 @@ await corsair.contextdev.api.web.search({});
 | `freshness` | `last_24_hours \| last_week \| last_month \| last_year` | No | — |
 | `country` | `string` | No | — |
 | `queryFanout` | `boolean` | No | — |
-| `markdownOptions` | `object` | No | — |
-| `highlightsOptions` | `object` | No | — |
-| `descriptionMaxCharacters` | `number` | No | — |
+| `markdownOptions` | `object \| null` | No | — |
+| `highlightsOptions` | `object \| null` | No | — |
+| `descriptionMaxCharacters` | `number \| null` | No | — |
 | `timeoutOpts` | `object` | No | — |
 | `zdr` | `enabled \| disabled` | No | — |
 | `tags` | `string[]` | No | — |
@@ -2145,7 +2111,7 @@ await corsair.contextdev.api.web.search({});
 <AccordionGroup>
 <Accordion title="markdownOptions full type">
 
-```ts
+```text
 {
   enabled?: boolean,
   includeLinks?: boolean,
@@ -2164,23 +2130,23 @@ await corsair.contextdev.api.web.search({});
     milliseconds: number,
     behavior?: fail | return-partial
   }
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="highlightsOptions full type">
 
-```ts
+```text
 {
   enabled?: boolean,
   maxCharacters?: number
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -2205,7 +2171,7 @@ await corsair.contextdev.api.web.search({});
 <AccordionGroup>
 <Accordion title="results full type">
 
-```ts
+```text
 {
   url: string,
   title: string,
@@ -2213,11 +2179,11 @@ await corsair.contextdev.api.web.search({});
   relevance: high | medium | low,
   markdown: {
     finalDOMState?: loaded | still-loading,
-    markdown?: string | null,
+    markdown: string | null,
     code: SUCCESS | NOT_REQUESTED | TIMEOUT | CONTENT_TOO_LARGE | WEBSITE_ACCESS_ERROR | WEBSITE_BLOCKED | ERROR
   },
   highlights: {
-    highlights?: string[] | null,
+    highlights: string[] | null,
     code: SUCCESS | NOT_REQUESTED | TIMEOUT | CONTENT_TOO_LARGE | WEBSITE_ACCESS_ERROR | WEBSITE_BLOCKED | ERROR
   }
 }[]
@@ -2226,7 +2192,7 @@ await corsair.contextdev.api.web.search({});
 
 <Accordion title="cache_metadata full type">
 
-```ts
+```text
 {
   status: hit | miss | zdr,
   age_ms: number
@@ -2236,7 +2202,7 @@ await corsair.contextdev.api.web.search({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number
@@ -2266,7 +2232,7 @@ await corsair.contextdev.api.web.urls({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | — |
-| `headers` | `object` | No | — |
+| `headers` | `Record<string, string>` | No | — |
 | `includeSubdomains` | `boolean` | No | — |
 | `maxLinks` | `number` | No | — |
 | `sitemapUrl` | `string` | No | — |
@@ -2277,17 +2243,9 @@ await corsair.contextdev.api.web.urls({});
 | `tags` | `string[]` | No | — |
 
 <AccordionGroup>
-<Accordion title="headers full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="timeoutOpts full type">
 
-```ts
+```text
 {
   milliseconds: number,
   behavior?: fail | return-partial
@@ -2312,7 +2270,7 @@ await corsair.contextdev.api.web.urls({});
 <AccordionGroup>
 <Accordion title="urls full type">
 
-```ts
+```text
 {
   url: string,
   title?: string,
@@ -2325,7 +2283,7 @@ await corsair.contextdev.api.web.urls({});
 
 <Accordion title="key_metadata full type">
 
-```ts
+```text
 {
   credits_consumed: number,
   credits_remaining: number

@@ -1,0 +1,83 @@
+---
+title: "Discourse API: Search"
+sidebarTitle: "Search"
+description: "Discourse API reference for Search: 1 `discourse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`search.query`
+
+Search for a term. (GET /search.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.search.query({ q: 'release notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | The query string needs to be url encoded and is made up of the following options: - Search term. This is just a string. Usually it would be the first item in the query. - `@<username>`: Use the `@` followed by the username to specify posts by this user. - `#<category>`: Use the `#` followed by the category slug to search within this category. - `tags:`: `api,solved` or for posts that have all the specified tags `api+solved`. - `before:`: `yyyy-mm-dd` - `after:`: `yyyy-mm-dd` - `order:`: `latest`, `likes`, `views`, `latest_topic` - `assigned:`: username (without `@`) - `in:`: `title`, `likes`, `personal`, `messages`, `seen`, `unseen`, `posted`, `created`, `watching`, `tracking`, `bookmarks`, `assigned`, `unassigned`, `first`, `pinned`, `wiki` - `with:`: `images` - `status:`: `open`, `closed`, `public`, `archived`, `noreplies`, `single_user`, `solved`, `unsolved` - `group:`: group_name or group_id - `group_messages:`: group_name or group_id - `min_posts:`: 1 - `max_posts:`: 10 - `min_views:`: 1 - `max_views:`: 10 If you are using cURL you can use the `-G` and the `--data-urlencode` flags to encode the query: ``` curl -i -sS -X GET -G "http://localhost:3000/search.json" \\ --data-urlencode 'q=wordpress @scossar #fun after:2020-01-01' ``` |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `any[] \| null` | No | — |
+| `users` | `any[] \| null` | No | — |
+| `categories` | `any[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `grouped_search_result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grouped_search_result full type">
+
+```text
+{
+  more_posts?: string | null | null,
+  more_users?: string | null | null,
+  more_categories?: string | null | null,
+  term?: string | null,
+  search_log_id?: number | null,
+  more_full_page_results?: string | null | null,
+  can_create_topic?: boolean | null,
+  error?: string | null | null,
+  extra?: {
+    categories?: any[] | null | null
+  } | null,
+  post_ids?: any[] | null,
+  user_ids?: any[] | null,
+  category_ids?: any[] | null,
+  tag_ids?: any[] | null,
+  group_ids?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

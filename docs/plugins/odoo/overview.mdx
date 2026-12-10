@@ -1,0 +1,141 @@
+---
+title: "Odoo plugin"
+sidebarTitle: "Overview"
+description: "Search, read, create, update and delete Odoo records over the JSON-2 API: contacts, CRM, sales, purchase, invoices, products, projects, employees, calendar and any other model (79 operations)."
+---
+
+Use **Odoo** through Corsair: one client, typed API calls.
+
+Odoo 19 or later (Odoo Online, Odoo.sh or on-premise), over the [External JSON-2 API](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html). Odoo's note there: "Access to data via the external API is only available on _Custom_ Odoo pricing plans. Access to the external API is not available on _One App Free_ or _Standard_ plans."
+
+Set `url` to your Odoo address (for example `https://mycompany.odoo.com`) and, when that server hosts several databases, `database` (sent as `X-Odoo-Database`); other tenants store both on the account. The key is an API key from **Preferences &gt; Account Security &gt; New API Key** (at most three months), sent as `Authorization: bearer`. Calls run as that user, with their access rights.
+
+Every operation is one ORM method on one model. Filters use Odoo search domains, such as `[["is_company", "=", true], ["country_id.code", "=", "BE"]]`. The typed list and getMany operations ask for `fields`, since Odoo otherwise returns every field (over 300 per employee). `models.list` and `models.getFields` show which models and fields this database has; `records.*` reach any of them.
+
+Each call is its own transaction. Odoo documents no rate limit; Odoo Online answers 429 when a client sends too many requests, and core retries a 429 three times (Retry-After, else 1, 2 and 4 seconds).
+
+**What you get:**
+
+- 79 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/odoo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/odoo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/odoo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/odoo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { odoo } from '@corsair-dev/odoo';
+
+export const corsair = createCorsair({
+	plugins: [
+		odoo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Odoo API key before the first call: `pnpm corsair setup --plugin=odoo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+odoo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'odoo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find companies by name**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.odoo.api.contacts.list({
+	domain: [['name', 'ilike', '%deco%'], ['is_company', '=', true]],
+	fields: ['name'],
+	context: { lang: 'en_US' },
+});
+```
+
+
+**Add a lead**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.odoo.api.leads.createMany({
+	vals_list: [{ name: 'Office chairs for 40 desks', partner_id: 10, expected_revenue: 12000 }],
+});
+```
+
+
+See the full list on the [API](/plugins/odoo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/odoo/api">
+    Every `odoo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

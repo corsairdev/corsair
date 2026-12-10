@@ -1,0 +1,145 @@
+---
+title: "Crustdata API: Account"
+sidebarTitle: "Account"
+description: "Crustdata API reference for Account: 2 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCredits
+
+`account.getCredits`
+
+Get account credit balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | Credit balance and recurring-grant details for the account. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  credits?: number | null,
+  recurring_credits?: number | null,
+  recurring_credits_frequency?: string | null | null,
+  recurring_credits_refresh_date?: string | null | null,
+  wallets?: {
+    type?: string | null,
+    credits?: number | null,
+    next_refresh_date?: string | null | null,
+    expires_at?: string | null | null
+  }[] | null,
+  credit_topups?: {
+    type?: string | null,
+    granted_credits?: number | null,
+    remaining_credits?: number | null,
+    granted_at?: string | null,
+    expires_at?: string | null | null
+  }[] | null,
+  api_key_budget?: {
+    monthly_credit_limit?: number | null,
+    used_credits?: number | null,
+    remaining_credits?: number | null,
+    next_refresh_date?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEndpoints
+
+`account.listEndpoints`
+
+List endpoint permissions and rate limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.account.listEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | No | Return only the endpoint at this exact path, for example `/company/enrich`. The match is exact and case-sensitive: the leading slash is required, a trailing slash does not match, and a prefix such as `/company` matches nothing. Any path that does not match returns an empty `endpoints` array rather than `404`. |
+| `category` | `string` | No | Return only endpoints in this product category. Matching is case-insensitive, so `Company`, `company`, and `COMPANY` all return the same 8 entries. On the `2025-11-01` version the categories are `Company`, `Person`, `Jobs`, `Web`, `Social`, and `Other`. An unknown category returns an empty `endpoints` array. |
+| `status` | `enabled \| disabled` | No | Return only endpoints with this access status. The value is case-sensitive and must be lowercase. Any other value, including `Enabled`, returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | API version the field permissions were resolved against. |
+| `token_limit_rpm` | `number \| null \| null` | No | Your account's own overall rate limit in requests per minute, shared by every API key on the account. `null` when your account has no limit of its own, which is the usual case and what the examples on this endpoint show. The default of 200 then applies. A call must also fit the per-endpoint limit in `effective_rate_limit_rpm`. |
+| `endpoints` | `object[] \| null` | No | One entry per Crustdata API endpoint, sorted by `path` and narrowed by any `path`, `category`, or `status` filters. Empty when the filters match nothing. |
+| `watch_rates` | `object \| null` | No | What one delivered watch notification costs this account, keyed by dataset: `person`, `company`, `job`, or `social_post`. A dataset your account has no watch price for is left out, and the object is empty when no prices can be read. Each dataset lists every `kind` and `freshness` pair, including pairs that dataset's watcher does not offer, so check [Watcher pricing](/general/pricing#watcher-endpoints) for what you can create. No `path`, `category`, or `status` filter narrows it. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  path?: string | null,
+  category?: string | null,
+  status?: string | null,
+  effective_rate_limit_rpm?: number | null | null,
+  fields?: {
+    enabled?: string[] | null,
+    disabled?: string[] | null
+  } | null,
+  base_credits?: number | null,
+  premium_modes?: {
+    mode?: string | null,
+    credits?: number | null
+  }[] | null,
+  premium_filters?: {
+    field?: string | null,
+    credits?: number | null
+  }[] | null,
+  premium_fields?: {
+    field?: string | null,
+    credits?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="watch_rates full type">
+
+```text
+Record<string, {
+  kind?: string | null,
+  freshness?: number | null,
+  credits?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

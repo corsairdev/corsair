@@ -1,0 +1,62 @@
+---
+title: "MailerSend API: Sms"
+sidebarTitle: "Sms"
+description: "MailerSend API reference for Sms: 1 `mailersend.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`sms.send`
+
+This endpoint allows you to send an asynchronous SMS. It returns the status of the SMS sent with a `X-SMS-Message-Id` that can be used to continuously query for the status using the SMS API. Send an SMS.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.sms.send({
+	from: '+18335550100',
+	to: ['+12025550123'],
+	text: 'corsair-plugin-test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Number belonging to your account in E164 format |
+| `to` | `string[]` | Yes | Must not contain duplicate numbers. Limits: `min:1`,`max:50` |
+| `text` | `string` | Yes | The contents of the text message. Must be 2048 characters or less. The characters `(`, `)`, `[`, `]`, `<` and `>` are not allowed. &lt;br /&gt;If the body of your message is more than 160 GSM-7 characters or 70 UCS-2 characters, MailerSend will split the message into a segmented SMS and add a special header (User Data Header). Please note you are billed by segment.&lt;br /&gt;The User Data Header (UDH) takes up 6 bytes and instructs the receiving device how to reassemble the segments so that your whole message will be shown as one SMS on the receiving handset. The maximum number of characters per concatenated (long) message is slightly reduced due to the inclusion of concatenation headers (UDH).&lt;br /&gt;You can see the difference between GSM-7 and UCS-2 and how they're segmented here. Limits: `Max lenght:2048` |
+| `personalization` | `object[]` | No | Allows using personalization in `{{ var }}` syntax. Can be used in the `text` fields. Read more about advanced personalization. |
+
+<AccordionGroup>
+<Accordion title="personalization full type">
+
+```text
+{
+  phone_number: string,
+  data: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend queued the SMS. |
+| `sms_message_id` | `string` | No | The `X-SMS-Message-Id` header: pass it to smsMessages.get to follow the SMS. |
+| `send_paused` | `true` | No | The `X-SMS-Send-Paused` header: the number's sending is paused. |
+
+
+
+---
+

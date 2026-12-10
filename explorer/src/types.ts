@@ -22,6 +22,19 @@ export type DocSchemaShape =
 
 export type EndpointRiskLevel = 'read' | 'write' | 'destructive';
 
+/** Mirrors `EndpointJob` in `corsair/core`: how to follow the job an operation starts. */
+export type DocsEndpointJob = {
+	idPath: string;
+	status: {
+		op: string;
+		idArg: string;
+		statusPath: string;
+		done: readonly string[];
+		failed: readonly string[];
+	};
+	cancel?: { op: string; idArg: string };
+};
+
 export type DocsApiEndpoint = {
 	path: string;
 	/** Dot path after `plugin.api.` (e.g. `messages.post`). */
@@ -29,6 +42,8 @@ export type DocsApiEndpoint = {
 	description?: string;
 	riskLevel?: EndpointRiskLevel;
 	irreversible?: boolean;
+	/** Present only on operations that start a long job. */
+	job?: DocsEndpointJob;
 	input: DocSchemaShape;
 	output: DocSchemaShape;
 };
@@ -83,7 +98,22 @@ export type PluginSummary = {
 	authTypes: PluginAuthType[];
 	defaultAuthType?: PluginAuthType;
 	counts: PluginCounts;
+	/** The vendor's developer docs (plugin-docs.yaml `docsUrl`, else scripts/plugin-docs-urls.ts). */
+	docsUrl?: string;
+	/**
+	 * Set when plugin-docs.yaml says `deprecated: true`. The package stays
+	 * published and existing connections keep working, but lists and search
+	 * should offer `replacedBy` instead.
+	 */
+	deprecated?: true;
+	/** The plugin id to use instead of a deprecated one. */
+	replacedBy?: string;
+	/** One of {@link PluginCatalogIndex.categories}, from scripts/plugin-categories.json ("other" when it has none). */
+	category?: string;
 };
+
+/** A catalog category, in the order lists show them. */
+export type PluginCategory = { id: string; label: string };
 
 export type PluginEntry = PluginSummary & {
 	/** Auth field metadata — one entry per supported auth type. */
@@ -110,6 +140,8 @@ export type PluginCatalogIndex = {
 	corsairVersion: string;
 	/** Schema version for consumers that want to guard against breaking changes. */
 	catalogVersion: 2;
+	/** Every category a plugin can have, in display order (scripts/plugin-categories.json). */
+	categories?: PluginCategory[];
 	plugins: PluginSummary[];
 	search: CatalogSearchEntry[];
 };

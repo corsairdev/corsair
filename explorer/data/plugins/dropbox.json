@@ -10,6 +10,7 @@
     "webhooks": 1,
     "db": 2
   },
+  "docsUrl": "https://www.dropbox.com/developers",
   "auth": [
     {
       "authType": "oauth_2",
@@ -101,7 +102,7 @@
     {
       "path": "dropbox.api.files.download",
       "shortPath": "files.download",
-      "description": "Download a file",
+      "description": "Download a file. A text file comes back as text, any other file as base64, up to about 700 KB; size and type are always returned.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -117,24 +118,46 @@
         "kind": "object",
         "fields": [
           {
-            "key": "content",
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
           },
           {
-            "key": "name",
-            "optional": true,
-            "type": "string"
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
           },
           {
-            "key": "size",
+            "key": "filename",
             "optional": true,
-            "type": "number"
+            "type": "string",
+            "description": "The file name, when known."
           },
           {
-            "key": "path_lower",
+            "key": "contentOmitted",
             "optional": true,
-            "type": "string"
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
           }
         ]
       }
@@ -558,7 +581,7 @@
           {
             "key": "matches",
             "optional": false,
-            "type": "{ metadata?: { metadata: { .tag: file, id: string, name: string, path_lower?: string, path_display?: string, size?: number, is_downloadable?: boolean, server_modified?: string, client_modified?: string, rev?: string, content_hash?: string } | { .tag: folder, id: string, name: string, path_lower?: string, path_display?: string } | { .tag: deleted, name: string, path_lower?: string, path_display?: string } }, match_type?: {} }[]"
+            "type": "{ metadata?: { metadata: { .tag: file, id: string, name: string, path_lower?: string, path_display?: string, size?: number, is_downloadable?: boolean, server_modified?: string, client_modified?: string, rev?: string, content_hash?: string } | { .tag: folder, id: string, name: string, path_lower?: string, path_display?: string } | { .tag: deleted, name: string, path_lower?: string, path_display?: string } }, match_type?: Record<string, any> }[]"
           },
           {
             "key": "has_more",
@@ -691,5 +714,6 @@
         }
       ]
     }
-  ]
+  ],
+  "category": "files"
 }

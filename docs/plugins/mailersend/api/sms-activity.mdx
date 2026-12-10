@@ -1,0 +1,88 @@
+---
+title: "MailerSend API: Sms Activity"
+sidebarTitle: "Sms Activity"
+description: "MailerSend API reference for Sms Activity: 1 `mailersend.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`smsActivity.list`
+
+With this endpoint, you can retrieve every single data point of the activity that happened for a specific phone number. Get a list of activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.smsActivity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_number_id` | `string` | No | — |
+| `date_from` | `number \| string` | No | Unix timestamp (`1443651141`), ISO 8601 (`2015-09-30T22:12:21Z`) or `Y-m-d H:i:s` (`2015-09-30 22:12:21`) Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to` |
+| `date_to` | `number \| string` | No | Unix timestamp (`1443651141`), ISO 8601 (`2015-09-30T22:12:21Z`) or `Y-m-d H:i:s` (`2015-09-30 22:12:21`) Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from` |
+| `status` | `string[]` | No | Limits: Possible types: `processed`,`queued`,`sent`,`delivered`, `failed` |
+| `page` | `number` | No | To reach older activity beyond the last page, narrow `date_from` and `date_to` Limits: Min: `1`, Max: `1000` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  sms_message_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

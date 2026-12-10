@@ -1,0 +1,1609 @@
+{
+  "id": "shipday",
+  "displayName": "Shipday",
+  "description": "Shipday delivery management API integration covering active delivery orders, takeout pickup orders, carriers, on-demand third-party dispatch, partner reporting, and real-time status and driver location webhooks.",
+  "npmPackageName": "@corsair-dev/shipday",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 27,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "company_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "shipday.api.carriers.create",
+      "shortPath": "carriers.create",
+      "description": "Add a new carrier (driver) to the Shipday company",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "carrierId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.carriers.delete",
+      "shortPath": "carriers.delete",
+      "description": "Remove a driver from the company",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "carrierId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.carriers.list",
+      "shortPath": "carriers.list",
+      "description": "Retrieve all carriers (drivers) configured in the company",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, personalId?: string | number | null, name?: string | null, codeName?: string | null, phoneNumber?: string | null, companyId?: number | null, areaId?: number | null, isOnShift?: boolean | null, email?: string | null, carrierPhoto?: string | null, isActive?: boolean | null, carrrierLocationLat?: number | null, carrrierLocationLng?: number | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.assign",
+      "shortPath": "onDemand.assign",
+      "description": "Assign an order to a specific 3rd-party on-demand delivery service provider",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "estimateReference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactlessDelivery",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "podType",
+            "optional": true,
+            "type": "PHOTO | SIGNATURE | PIN | NONE"
+          },
+          {
+            "key": "podTypes",
+            "optional": true,
+            "type": "(PHOTO | SIGNATURE | PIN | NONE)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "adminId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thirdPartyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referenceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referenceTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thirdPartyFee",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shipdayCharge",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalBillableAmount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "charged",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "insertedAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trackingUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "driverName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "driverPhone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "driverLat",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "driverLng",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "driverImageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "driverVehicleDescription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tip",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processingFee",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.availability",
+      "shortPath": "onDemand.availability",
+      "description": "Check availability and delivery fee estimates from 3rd-party on-demand delivery providers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pickupAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pickUpTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, fee?: number | null, pickupTime?: string | null, deliveryTime?: string | null, pickupDuration?: number | null, deliveryDuration?: number | null, error?: boolean | null, errorCode?: string | null, errorMessage?: string | null, errorDescription?: string | null, isProd?: boolean | null, isInternal?: boolean | null, probableAssignment?: boolean | null, minBillableFee?: number | null, regulatoryFee?: number | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.cancel",
+      "shortPath": "onDemand.cancel",
+      "description": "Cancel a third-party delivery assignment",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.estimate",
+      "shortPath": "onDemand.estimate",
+      "description": "Get an on-demand delivery fee estimate for an order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, fee?: number | null, pickupTime?: string | null, deliveryTime?: string | null, pickupDuration?: number | null, deliveryDuration?: number | null, error?: boolean | null, errorCode?: string | null, errorMessage?: string | null, errorDescription?: string | null, isProd?: boolean | null, isInternal?: boolean | null, probableAssignment?: boolean | null, minBillableFee?: number | null, regulatoryFee?: number | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.getDetails",
+      "shortPath": "onDemand.getDetails",
+      "description": "Retrieve the on-demand delivery details for an order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "unknown"
+      }
+    },
+    {
+      "path": "shipday.api.onDemand.listServices",
+      "shortPath": "onDemand.listServices",
+      "description": "List on-demand delivery services",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ prod?: boolean | null, name?: string | null, status?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.orders.assign",
+      "shortPath": "orders.assign",
+      "description": "Assign a delivery order to a driver",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "carrierId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Insert a new delivery order in Shipday",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customerPhoneNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantPhoneNumber",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedDeliveryDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedDeliveryTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deliveryWindowInMinutes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickupLatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickupLongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryLatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryLongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderItem",
+            "optional": true,
+            "type": "{ name: string, quantity: number, unitPrice: number, addOns?: string[] | null, detail?: string }[]"
+          },
+          {
+            "key": "tips",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "discountAmount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryFee",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalOrderCost",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickupInstruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deliveryInstruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderSource",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "additionalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clientRestaurantId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "paymentMethod",
+            "optional": true,
+            "type": "cash | credit_card"
+          },
+          {
+            "key": "creditCardType",
+            "optional": true,
+            "type": "VISA | MASTER_CARD | AMEX | OTHER | visa | master_card | other"
+          },
+          {
+            "key": "creditCardId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickup",
+            "optional": true,
+            "type": "{ address?: { unit?: string, street?: string, city?: string, state?: string, zip?: string, country?: string } }"
+          },
+          {
+            "key": "dropoff",
+            "optional": true,
+            "type": "{ address?: { unit?: string, street?: string, city?: string, state?: string, zip?: string, country?: string } }"
+          },
+          {
+            "key": "isCatering",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.delete",
+      "shortPath": "orders.delete",
+      "description": "Permanently delete a delivery order",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Retrieve delivery orders matching a merchant order number",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderNumber",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orderId?: number | null, orderNumber?: string | null, companyId?: number | null, areaId?: number | null, customer?: { name?: string | null, address?: string | null, phoneNumber?: string | null, emailAddress?: string | null, latitude?: number | null, longitude?: number | null } | null, restaurant?: { id?: number | null, name?: string | null, address?: string | null, phoneNumber?: string | null, latitude?: number | null, longitude?: number | null } | null, assignedCarrier?: { id?: number | null, personalId?: number | string | null, name?: string | null, codeName?: string | null, phoneNumber?: string | null, companyId?: number | null, areaId?: number | null, isOnShift?: boolean | null, email?: string | null, carrierPhoto?: string | null, isActive?: boolean | null } | null, distance?: number | null, activityLog?: { placementTime?: string | null, expectedPickupTime?: string | null, expectedDeliveryDate?: string | null, expectedDeliveryTime?: string | null, assignedTime?: string | null, startTime?: string | null, pickedUpTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null } | null, costing?: { totalCost?: number | null, deliveryFee?: number | null, tip?: number | null, discountAmount?: number | null, tax?: number | null, cashTip?: number | null } | null, paymentMethod?: string | null, orderItems?: { name?: string | null, quantity?: number | null, unitPrice?: number | null, addOns?: string[] | null, detail?: string | null }[] | null, assignedCarrierId?: number | null, orderStatus?: { incomplete?: boolean | null, accepted?: boolean | null, orderState?: string | null } | null, trackingLink?: string | null, feedback?: string | number | null, schedule?: boolean | null, parentId?: number | null, etaTime?: string | null, pickupInstruction?: string | null, deliveryInstruction?: string | null, deliveryWindowInMinutes?: number | null, proofOfDelivery?: { signaturePath?: string | null, latitude?: number | null, longitude?: number | null, imageUrls?: string[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Retrieve all active delivery orders that are not delivered, failed, or incomplete",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orderId?: number | null, orderNumber?: string | null, companyId?: number | null, areaId?: number | null, customer?: { name?: string | null, address?: string | null, phoneNumber?: string | null, emailAddress?: string | null, latitude?: number | null, longitude?: number | null } | null, restaurant?: { id?: number | null, name?: string | null, address?: string | null, phoneNumber?: string | null, latitude?: number | null, longitude?: number | null } | null, assignedCarrier?: { id?: number | null, personalId?: number | string | null, name?: string | null, codeName?: string | null, phoneNumber?: string | null, companyId?: number | null, areaId?: number | null, isOnShift?: boolean | null, email?: string | null, carrierPhoto?: string | null, isActive?: boolean | null } | null, distance?: number | null, activityLog?: { placementTime?: string | null, expectedPickupTime?: string | null, expectedDeliveryDate?: string | null, expectedDeliveryTime?: string | null, assignedTime?: string | null, startTime?: string | null, pickedUpTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null } | null, costing?: { totalCost?: number | null, deliveryFee?: number | null, tip?: number | null, discountAmount?: number | null, tax?: number | null, cashTip?: number | null } | null, paymentMethod?: string | null, orderItems?: { name?: string | null, quantity?: number | null, unitPrice?: number | null, addOns?: string[] | null, detail?: string | null }[] | null, assignedCarrierId?: number | null, orderStatus?: { incomplete?: boolean | null, accepted?: boolean | null, orderState?: string | null } | null, trackingLink?: string | null, feedback?: string | number | null, schedule?: boolean | null, parentId?: number | null, etaTime?: string | null, pickupInstruction?: string | null, deliveryInstruction?: string | null, deliveryWindowInMinutes?: number | null, proofOfDelivery?: { signaturePath?: string | null, latitude?: number | null, longitude?: number | null, imageUrls?: string[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.orders.progress",
+      "shortPath": "orders.progress",
+      "description": "Retrieve real-time delivery progress and ETA by tracking ID (rate-limited to 3 req/min per trackingId)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trackingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isStaticDataRequired",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fixedData",
+            "optional": true,
+            "type": "{ order?: { orderNumber?: string | null } | null, customer?: { name?: string | null, address?: string | null, latitude?: number | null, longitude?: number | null } | null, restaurant?: { name?: string | null, address?: string | null, latitude?: number | null, longitude?: number | null } | null, carrier?: { id?: number | null, name?: string | null, phoneNumber?: string | null, imagePath?: string | null } | null, isExpired?: boolean | null } | null"
+          },
+          {
+            "key": "dynamicData",
+            "optional": true,
+            "type": "{ orderStatus?: { startTime?: string | null, pickedTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null, failedDeliveryTime?: string | null, status?: string | null } | null, carrierLocation?: { latitude?: number | null, longitude?: number | null } | null, estimatedTimeInMinutes?: string | null, detailEta?: { estimatedTimeInMinutes?: number | null, pickUpTime?: number | null, travelDistance?: number | null, travelDistanceTime?: number | null, deliveryTime?: number | null, orderPosition?: number | null, startedOrder?: number | null, calprog?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.query",
+      "shortPath": "orders.query",
+      "description": "Query delivery orders by placement time, status, and row range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startCursor",
+            "optional": true,
+            "type": "number",
+            "description": "First row to return, inclusive. Defaults to 1."
+          },
+          {
+            "key": "endCursor",
+            "optional": true,
+            "type": "number",
+            "description": "Last row to return, inclusive. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orderId?: number | null, orderNumber?: string | null, companyId?: number | null, orderItem?: string | null, accepted?: boolean | null, placementTime?: string | null, requestedPickupTime?: string | null, requestedDeliveryTime?: string | null, deliveryWindowInMinutes?: number | null, assignedTime?: string | null, startTime?: string | null, pickedupTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null, failedDeliveryTime?: string | null, deliveryNote?: string | null, deliveryInstruction?: string | null, dispatcherNote?: string | null, paymentMethod?: string | null, orderSource?: string | null, additionalId?: string | null, incomplete?: boolean | null, orderTotal?: number | null, deliveryFee?: number | null, tip?: number | null, discount?: number | null, tax?: number | null, driverPayment?: number | null, distance?: number | null, carrier?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, status?: string | null, vehiclePlateNumber?: string | null, vehicleDescription?: string | null, note?: string | null, imageUrl?: string | null, partner?: string | null } | null, pickup?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, delivery?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.orders.setReadyToPickup",
+      "shortPath": "orders.setReadyToPickup",
+      "description": "Set whether a delivery order is ready for pickup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "readyToPickup",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "shipday.api.orders.setStatus",
+      "shortPath": "orders.setStatus",
+      "description": "Change a delivery order status",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "STARTED | PICKED_UP | READY_TO_DELIVER | ALREADY_DELIVERED | INCOMPLETE | FAILED_DELIVERY"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.unassign",
+      "shortPath": "orders.unassign",
+      "description": "Unassign a delivery order from its currently assigned driver",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.orders.update",
+      "shortPath": "orders.update",
+      "description": "Edit an existing delivery order by order ID",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "orderNo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerEmail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerPhoneNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "restaurantPhoneNumber",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedDeliveryDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedDeliveryTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deliveryWindowInMinutes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickupLatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickupLongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryLatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryLongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderItems",
+            "optional": true,
+            "type": "{ name: string, quantity: number, unitPrice: number, addOns?: string[] | null, detail?: string }[]"
+          },
+          {
+            "key": "tip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "discountAmount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliveryFee",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "deliveryInstruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderSource",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "additionalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clientRestaurantId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "paymentMethod",
+            "optional": true,
+            "type": "cash | credit_card"
+          },
+          {
+            "key": "creditCardType",
+            "optional": true,
+            "type": "VISA | MASTER_CARD | AMEX | OTHER | visa | master_card | other"
+          },
+          {
+            "key": "creditCardId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pickup",
+            "optional": true,
+            "type": "{ address?: { unit?: string, street?: string, city?: string, state?: string, zip?: string, country?: string } }"
+          },
+          {
+            "key": "dropoff",
+            "optional": true,
+            "type": "{ address?: { unit?: string, street?: string, city?: string, state?: string, zip?: string, country?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.partners.listMemberOrders",
+      "shortPath": "partners.listMemberOrders",
+      "description": "List completed orders for a Shipday partner member company",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orderId?: number | null, orderNumber?: string | null, companyId?: number | null, orderItem?: string | null, accepted?: boolean | null, placementTime?: string | null, requestedPickupTime?: string | null, requestedDeliveryTime?: string | null, deliveryWindowInMinutes?: number | null, assignedTime?: string | null, startTime?: string | null, pickedupTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null, failedDeliveryTime?: string | null, deliveryNote?: string | null, deliveryInstruction?: string | null, dispatcherNote?: string | null, paymentMethod?: string | null, orderSource?: string | null, additionalId?: string | null, incomplete?: boolean | null, orderTotal?: number | null, deliveryFee?: number | null, tip?: number | null, discount?: number | null, tax?: number | null, driverPayment?: number | null, distance?: number | null, carrier?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, status?: string | null, vehiclePlateNumber?: string | null, vehicleDescription?: string | null, note?: string | null, imageUrl?: string | null, partner?: string | null } | null, pickup?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, delivery?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.partners.listMembers",
+      "shortPath": "partners.listMembers",
+      "description": "List the companies registered under a Shipday partner account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ dispatcherId?: number | null, dispatcherName?: string | null, companyId?: number | null, companyName?: string | null, companyAddress?: string | null, phone?: string | null, email?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.partners.queryOrders",
+      "shortPath": "partners.queryOrders",
+      "description": "Query orders for one or more partner member companies",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startCursor",
+            "optional": true,
+            "type": "number",
+            "description": "First row to return, inclusive. Defaults to 1."
+          },
+          {
+            "key": "endCursor",
+            "optional": true,
+            "type": "number",
+            "description": "Last row to return, inclusive. Defaults to 100."
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number | string | string"
+          },
+          {
+            "key": "carrierId",
+            "optional": true,
+            "type": "number | string | string"
+          },
+          {
+            "key": "pickupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ orderId?: number | null, orderNumber?: string | null, companyId?: number | null, orderItem?: string | null, accepted?: boolean | null, placementTime?: string | null, requestedPickupTime?: string | null, requestedDeliveryTime?: string | null, deliveryWindowInMinutes?: number | null, assignedTime?: string | null, startTime?: string | null, pickedupTime?: string | null, arrivedTime?: string | null, deliveryTime?: string | null, failedDeliveryTime?: string | null, deliveryNote?: string | null, deliveryInstruction?: string | null, dispatcherNote?: string | null, paymentMethod?: string | null, orderSource?: string | null, additionalId?: string | null, incomplete?: boolean | null, orderTotal?: number | null, deliveryFee?: number | null, tip?: number | null, discount?: number | null, tax?: number | null, driverPayment?: number | null, distance?: number | null, carrier?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, status?: string | null, vehiclePlateNumber?: string | null, vehicleDescription?: string | null, note?: string | null, imageUrl?: string | null, partner?: string | null } | null, pickup?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, delivery?: { id?: number | null, name?: string | null, phone?: string | null, email?: string | null, address?: string | null, formattedAddress?: string | null, lat?: number | null, lng?: number | null } | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipday.api.pickupOrders.create",
+      "shortPath": "pickupOrders.create",
+      "description": "Insert a new pickup (takeout) order in Shipday",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "additionalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "restaurant",
+            "optional": false,
+            "type": "{ name: string, address: string, phone?: string }"
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ name: string, phone: string, email?: string }"
+          },
+          {
+            "key": "tips",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "discountAmount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalOrderCost",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderItem",
+            "optional": true,
+            "type": "{ name: string, quantity: number, unitPrice: number, addOns?: string[] | null, detail?: string }[]"
+          },
+          {
+            "key": "paymentMethod",
+            "optional": true,
+            "type": "CARD | CASH | ONLINE"
+          },
+          {
+            "key": "pickupInstruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderSource",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.pickupOrders.delete",
+      "shortPath": "pickupOrders.delete",
+      "description": "Permanently delete a pickup (takeout) order by order ID",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.pickupOrders.get",
+      "shortPath": "pickupOrders.get",
+      "description": "Retrieve pickup (takeout) order details by order ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "orderNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "additionalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "restaurant",
+            "optional": true,
+            "type": "{ name?: string | null, address?: string | null, phone?: string | null, latitude?: number | null, longitude?: number | null } | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ name?: string | null, phone?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "tips",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "discountAmount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalOrderCost",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "orderItem",
+            "optional": true,
+            "type": "{ name?: string | null, quantity?: number | null, unitPrice?: number | null, addOns?: string[] | null, detail?: string | null }[] | null"
+          },
+          {
+            "key": "paymentMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pickupInstruction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expectedPickupDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expectedPickupTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderSource",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipday.api.pickupOrders.update",
+      "shortPath": "pickupOrders.update",
+      "description": "Edit an existing pickup (takeout) order by order ID",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "orderNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "additionalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "restaurant",
+            "optional": false,
+            "type": "{ name: string, address: string, phone?: string, latitude?: number, longitude?: number }"
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ name: string, phone: string, email?: string }"
+          },
+          {
+            "key": "tips",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "discountAmount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalOrderCost",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderItem",
+            "optional": true,
+            "type": "{ name: string, quantity: number, unitPrice: number, addOns?: string[] | null, detail?: string }[]"
+          },
+          {
+            "key": "paymentMethod",
+            "optional": true,
+            "type": "CARD | CASH | ONLINE"
+          },
+          {
+            "key": "pickupInstruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expectedPickupTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderSource",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "IN_PROGRESS | READY | DONE | CANCEL"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "shipday.webhooks.carriers.locationUpdated",
+      "shortPath": "carriers.locationUpdated",
+      "description": "Shipday real-time driver location update webhook (Beta) carrying latitude and longitude coordinates",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "LOCATION_UPDATE"
+          },
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "currentTimeStamp",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "responseType": "{ event: LOCATION_UPDATE, orderId: number, companyId: number, latitude: number, longitude: number, currentTimeStamp: number }",
+      "usageExample": "shipday({\n    webhookHooks: {\n        carriers: {\n            locationUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "shipday.webhooks.orders.statusUpdated",
+      "shortPath": "orders.statusUpdated",
+      "description": "Shipday order lifecycle status update webhook (assigned, started, picked up, delivered, failed, POD upload)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDER_ASSIGNED | ORDER_ACCEPTED_AND_STARTED | ORDER_ONTHEWAY | ORDER_COMPLETED | ORDER_FAILED | ORDER_INCOMPLETE | ORDER_DELETE | ORDER_INSERTED | ORDER_PIKEDUP | ORDER_UNASSIGNED | ORDER_PIKEDUP_REMOVED | ORDER_ONTHEWAY_REMOVED | ORDER_POD_UPLOAD"
+          },
+          {
+            "key": "order_status",
+            "optional": false,
+            "type": "NOT_ASSIGNED | NOT_ACCEPTED | NOT_STARTED_YET | STARTED | PICKED_UP | READY_TO_DELIVER | ALREADY_DELIVERED | INCOMPLETE | FAILED_DELIVERY"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id: number, order_number: string, provider?: string | null, order_item?: string | any[], delivery_note?: string | null, order_source?: string | null, auto_assignment_status?: NOT_ASSIGNED | ASSIGNED | NO_AVAILABLE_CARRIER | NO_VALID_CARRIER | null, parent_id?: number | null, order_sequence_number?: number | null, payment_method?: CASH | CARD | ONLINE | CREDIT_CARD | CARD_PHONE | null, total_cost?: number | null, delivery_fee?: number | null, predefined_tip?: number | null, cash_tip?: number | null, discount_amount?: number | null, tax?: number | null, driving_duration?: number | null, eta?: string | number | null, driving_distance?: number | null, placement_time?: number | null, expected_pickup_time?: number | null, expected_delivery_time?: number | null, assigned_time?: number | null, start_time?: number | null, pickedup_time?: number | null, arrived_time?: number | null, delivery_time?: number | null, podUrls?: string[] | null }"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ id: number, name: string, description?: string | null, address?: string | null, principal_area_id?: number | null, order_acceptance_timeout?: number | null, average_speed_mps?: number | null, fixed_driver_fee?: number | null, order_activation_time_mins?: number | null, currency_code?: number | null, schedule_order_lead_time_sec?: number | null, max_assigned_order?: number | null, routing?: number | null, country?: number | null, admin_area?: string | null, routing_cost?: TRAVEL_TIME | DISTANCE | null }"
+          },
+          {
+            "key": "delivery_details",
+            "optional": true,
+            "type": "{ id?: number, name: string, phone?: string | null, email?: string | null, address: string, formatted_address?: string | null, location?: { lat: number, lng: number } | null }"
+          },
+          {
+            "key": "pickup_details",
+            "optional": true,
+            "type": "{ id?: number, name: string, phone?: string | null, email?: string | null, address: string, formatted_address?: string | null, location?: { lat: number, lng: number } | null }"
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "{ id: number, name: string, phone?: string | null, email?: string | null, status?: ONLINE | OFFLINE | null, current_order?: number | null, plate_number?: string | null, vehicle_description?: string | null } | null"
+          },
+          {
+            "key": "thirdPartyDeliveryOrder",
+            "optional": true,
+            "type": "{ orderId: number, thirdPartyName?: string | null, referenceId?: string | null, status?: REQUESTED | STARTED | PICKEDUP | DELIVERED | CANCELLED | FAILED | null, insertedAt?: number | null, thirdPartyFee?: number | null, driverName?: string | null, driverPhone?: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ timestamp: number, event: ORDER_ASSIGNED | ORDER_ACCEPTED_AND_STARTED | ORDER_ONTHEWAY | ORDER_COMPLETED | ORDER_FAILED | ORDER_INCOMPLETE | ORDER_DELETE | ORDER_INSERTED | ORDER_PIKEDUP | ORDER_UNASSIGNED | ORDER_PIKEDUP_REMOVED | ORDER_ONTHEWAY_REMOVED | ORDER_POD_UPLOAD, order_status: NOT_ASSIGNED | NOT_ACCEPTED | NOT_STARTED_YET | STARTED | PICKED_UP | READY_TO_DELIVER | ALREADY_DELIVERED | INCOMPLETE | FAILED_DELIVERY, order: { id: number, order_number: string, provider?: string | null, order_item?: string | any[], delivery_note?: string | null, order_source?: string | null, auto_assignment_status?: NOT_ASSIGNED | ASSIGNED | NO_AVAILABLE_CARRIER | NO_VALID_CARRIER | null, parent_id?: number | null, order_sequence_number?: number | null, payment_method?: CASH | CARD | ONLINE | CREDIT_CARD | CARD_PHONE | null, total_cost?: number | null, delivery_fee?: number | null, predefined_tip?: number | null, cash_tip?: number | null, discount_amount?: number | null, tax?: number | null, driving_duration?: number | null, eta?: string | number | null, driving_distance?: number | null, placement_time?: number | null, expected_pickup_time?: number | null, expected_delivery_time?: number | null, assigned_time?: number | null, start_time?: number | null, pickedup_time?: number | null, arrived_time?: number | null, delivery_time?: number | null, podUrls?: string[] | null }, company?: { id: number, name: string, description?: string | null, address?: string | null, principal_area_id?: number | null, order_acceptance_timeout?: number | null, average_speed_mps?: number | null, fixed_driver_fee?: number | null, order_activation_time_mins?: number | null, currency_code?: number | null, schedule_order_lead_time_sec?: number | null, max_assigned_order?: number | null, routing?: number | null, country?: number | null, admin_area?: string | null, routing_cost?: TRAVEL_TIME | DISTANCE | null }, delivery_details?: { id?: number, name: string, phone?: string | null, email?: string | null, address: string, formatted_address?: string | null, location?: { lat: number, lng: number } | null }, pickup_details?: { id?: number, name: string, phone?: string | null, email?: string | null, address: string, formatted_address?: string | null, location?: { lat: number, lng: number } | null }, carrier?: { id: number, name: string, phone?: string | null, email?: string | null, status?: ONLINE | OFFLINE | null, current_order?: number | null, plate_number?: string | null, vehicle_description?: string | null } | null, thirdPartyDeliveryOrder?: { orderId: number, thirdPartyName?: string | null, referenceId?: string | null, status?: REQUESTED | STARTED | PICKEDUP | DELIVERED | CANCELLED | FAILED | null, insertedAt?: number | null, thirdPartyFee?: number | null, driverName?: string | null, driverPhone?: string | null } | null }",
+      "usageExample": "shipday({\n    webhookHooks: {\n        orders: {\n            statusUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "commerce"
+}

@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "Dodo Payments incoming webhooks: event paths, payloads, and response data."
+title: "Dodo Payments webhooks"
+sidebarTitle: "Webhooks"
+description: "Dodo Payments incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The Dodo Payments plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/dodopayments/overview) for setup context and the exact URL shape).
@@ -28,9 +29,23 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -55,7 +70,7 @@ A Dodo payment failed
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   amount: number,
@@ -63,8 +78,7 @@ A Dodo payment failed
   status: string,
   customer_id?: string | null,
   subscription_id?: string | null,
-  billing?: {
-  } | null,
+  billing?: Record<string, any> | null,
   payment_link?: string | null,
   created_at?: string
 }
@@ -77,7 +91,7 @@ A Dodo payment failed
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event: payment.failed,
   created_at?: string,
@@ -88,8 +102,7 @@ A Dodo payment failed
     status: string,
     customer_id?: string | null,
     subscription_id?: string | null,
-    billing?: {
-    } | null,
+    billing?: Record<string, any> | null,
     payment_link?: string | null,
     created_at?: string
   }
@@ -135,7 +148,7 @@ A Dodo payment succeeded
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   amount: number,
@@ -143,8 +156,7 @@ A Dodo payment succeeded
   status: string,
   customer_id?: string | null,
   subscription_id?: string | null,
-  billing?: {
-  } | null,
+  billing?: Record<string, any> | null,
   payment_link?: string | null,
   created_at?: string
 }
@@ -157,7 +169,7 @@ A Dodo payment succeeded
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event: payment.succeeded,
   created_at?: string,
@@ -168,8 +180,7 @@ A Dodo payment succeeded
     status: string,
     customer_id?: string | null,
     subscription_id?: string | null,
-    billing?: {
-    } | null,
+    billing?: Record<string, any> | null,
     payment_link?: string | null,
     created_at?: string
   }
@@ -217,7 +228,7 @@ A Dodo refund succeeded
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   payment_id: string,
@@ -235,7 +246,7 @@ A Dodo refund succeeded
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event: refund.succeeded,
   created_at?: string,
@@ -291,14 +302,13 @@ A Dodo subscription became active
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   customer_id: string,
   plan_id?: string | null,
   status: string,
-  billing_cycle?: {
-  } | null,
+  billing_cycle?: Record<string, any> | null,
   created_at?: string
 }
 ```
@@ -310,7 +320,7 @@ A Dodo subscription became active
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event: subscription.active,
   created_at?: string,
@@ -319,8 +329,7 @@ A Dodo subscription became active
     customer_id: string,
     plan_id?: string | null,
     status: string,
-    billing_cycle?: {
-    } | null,
+    billing_cycle?: Record<string, any> | null,
     created_at?: string
   }
 }
@@ -365,14 +374,13 @@ A Dodo subscription was cancelled
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   customer_id: string,
   plan_id?: string | null,
   status: string,
-  billing_cycle?: {
-  } | null,
+  billing_cycle?: Record<string, any> | null,
   created_at?: string
 }
 ```
@@ -384,7 +392,7 @@ A Dodo subscription was cancelled
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   event: subscription.cancelled,
   created_at?: string,
@@ -393,8 +401,7 @@ A Dodo subscription was cancelled
     customer_id: string,
     plan_id?: string | null,
     status: string,
-    billing_cycle?: {
-    } | null,
+    billing_cycle?: Record<string, any> | null,
     created_at?: string
   }
 }

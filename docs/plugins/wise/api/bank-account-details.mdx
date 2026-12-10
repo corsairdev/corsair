@@ -1,0 +1,104 @@
+---
+title: "Wise API: Bank Account Details"
+sidebarTitle: "Bank Account Details"
+description: "Wise API reference for Bank Account Details: 2 `wise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wise API reference](/plugins/wise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrder
+
+`bankAccountDetails.createOrder`
+
+Create bank account details order. Wise POST /profiles/&#123;profileId&#125;/account-details-orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wise.api.bankAccountDetails.createOrder({ profileId: 1, currency: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile to create the bank account details order for. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `currency` | `string` | Yes | Balance currency (ISO 4217 Alphabetic Code) for the requested bank account details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Order status. |
+| `currency` | `string \| null` | No | Currency code (ISO 4217 Alphabetic Code). |
+| `requirements` | `object[] \| null` | No | List of requirements to fulfill the order. |
+
+<AccordionGroup>
+<Accordion title="requirements full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`bankAccountDetails.listOrders`
+
+List bank account detail orders. Wise GET /profiles/&#123;profileId&#125;/account-details-orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.bankAccountDetails.listOrders({ profileId: 1, currency: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The ID of the profile to list bank account detail orders for. |
+| `currency` | `string` | Yes | Currency code (ISO 4217 Alphabetic Code). |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  balanceId?: number | null | null,
+  requirements?: {
+    type?: string | null,
+    status?: string | null
+  }[] | null,
+  accountDetailsId?: number | null,
+  modificationTime?: string | null,
+  creationTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

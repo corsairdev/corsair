@@ -1,6 +1,7 @@
 ---
-title: Webhooks
-description: "HubSpot incoming webhooks: event paths, payloads, and response data."
+title: "HubSpot webhooks"
+sidebarTitle: "Webhooks"
+description: "HubSpot incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
 ---
 
 The HubSpot plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hubspot/overview) for setup context and the exact URL shape).
@@ -32,9 +33,23 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -68,7 +83,7 @@ A new company was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -122,7 +137,7 @@ A company was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -176,7 +191,7 @@ A company property was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -230,7 +245,7 @@ A new contact was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -284,7 +299,7 @@ A contact was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -338,7 +353,7 @@ A contact property was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -392,7 +407,7 @@ A new deal was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -446,7 +461,7 @@ A deal was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -500,7 +515,7 @@ A deal property was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -554,7 +569,7 @@ A new support ticket was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -608,7 +623,7 @@ A support ticket was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }
@@ -662,7 +677,7 @@ A support ticket property was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   success: boolean
 }

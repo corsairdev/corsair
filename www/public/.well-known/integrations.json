@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "summary": "Corsair is an MCP gateway: one remote MCP server that reaches Gmail, Slack, GitHub, Notion and 1,000+ more apps. Add it to any MCP client, sign in to Corsair, and connect your apps from the agent.",
+  "credentials": {
+    "corsair_oauth": {
+      "type": "oauth2",
+      "label": "Corsair account (OAuth sign-in)",
+      "generateUrl": "https://corsair.dev/start",
+      "setup": "Create a free account at https://corsair.dev/start. Add https://mcp.corsair.dev/mcp to your MCP client as a remote (streamable HTTP) server; the client finds Corsair's OAuth metadata at https://mcp.corsair.dev/.well-known/oauth-protected-resource, registers itself and opens Corsair's sign-in. Then ask the agent to \"Set up Corsair for me\": it gives you a sign-in link for each app you want to connect."
+    }
+  },
+  "surfaces": [
+    {
+      "slug": "corsair-mcp-server",
+      "name": "Corsair MCP server",
+      "type": "mcp",
+      "docs": "https://docs.corsair.dev/cloud/mcp",
+      "url": "https://mcp.corsair.dev/mcp",
+      "transports": ["streamable-http"],
+      "basis": {
+        "via": "declared",
+        "source": "https://corsair.dev/.well-known/integrations.json"
+      },
+      "auth": {
+        "status": "required",
+        "entries": [
+          {
+            "use": [
+              {
+                "id": "corsair_oauth",
+                "mechanics": { "source": "well-known" }
+              }
+            ],
+            "basis": {
+              "via": "declared",
+              "source": "https://corsair.dev/.well-known/integrations.json"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

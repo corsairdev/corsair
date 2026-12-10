@@ -4,11 +4,15 @@ import type {
 	ErrorHandler,
 	RetryStrategy,
 } from './index';
+import { errorMessageForLog, summarizeForLog } from './log-summary';
 
+// Logs where the call failed and why, and a summary of its input: the full
+// input (an issue body, an email's text) is the customer's and stays out of
+// logs. See summarizeForLog for what is kept.
 const defaultErrorHandler: ErrorHandler = async (error, context) => {
 	console.error(`[corsair:${context.pluginId}:${context.operation}]`, {
-		error: error.message,
-		input: context.input,
+		error: errorMessageForLog(String(error?.message ?? error)),
+		input: summarizeForLog(context.input),
 	});
 	return {
 		maxRetries: 0,
@@ -37,9 +41,13 @@ export async function handleCorsairError(
 		originalError: error,
 	} satisfies ErrorContext;
 
-	// Find the first matching error handler
-	const matchingHandlerName = Object.keys(errorHandlers).find((errorName) =>
-		errorHandlers[errorName]?.match(error, context),
+	// Find the first matching named handler. DEFAULT is the fallback, never a
+	// candidate: most plugins' DEFAULT matches everything, so checking it in
+	// key order would hide every named handler that comes after it.
+	const matchingHandlerName = Object.keys(errorHandlers).find(
+		(errorName) =>
+			errorName !== 'DEFAULT' &&
+			errorHandlers[errorName]?.match(error, context),
 	);
 
 	const pluginSpecificErrorHandler =

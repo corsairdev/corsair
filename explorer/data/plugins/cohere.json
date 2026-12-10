@@ -1,0 +1,133 @@
+{
+  "id": "cohere",
+  "displayName": "Cohere",
+  "description": "Embed text and rerank documents with Cohere, billed per call.",
+  "npmPackageName": "@corsair-dev/cohere",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "cohere.api.embed.create",
+      "shortPath": "embed.create",
+      "description": "Embed texts and return float vectors",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Embedding model id"
+          },
+          {
+            "key": "input_type",
+            "optional": false,
+            "type": "search_document | search_query | classification | clustering",
+            "description": "How the text will be used"
+          },
+          {
+            "key": "texts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Texts to embed"
+          },
+          {
+            "key": "output_dimension",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Input tokens Cohere billed"
+          },
+          {
+            "key": "embeddings",
+            "optional": false,
+            "type": "number[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cohere.api.rerank.create",
+      "shortPath": "rerank.create",
+      "description": "Score documents against a query and return the order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Rerank model id"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_units",
+            "optional": true,
+            "type": "number",
+            "description": "Search units Cohere billed (one query with up to 100 documents)"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index: number, score: number }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "ai"
+}

@@ -1,0 +1,160 @@
+---
+title: "eBay API: Custom Policy"
+sidebarTitle: "Custom Policy"
+description: "eBay API reference for Custom Policy: 4 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customPolicy.create`
+
+customPolicy.create. eBay POST /sell/account/v1/custom_policy/.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.customPolicy.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Contains the seller's policy and policy terms.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 15,000 |
+| `label` | `string` | No | Customer-facing label shown on View Item pages for items to which the policy applies. This seller-defined string is displayed as a system-generated hyperlink pointing to the seller's policy information.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+| `name` | `string` | No | The seller-defined name for the custom policy. Names must be unique for policies assigned to the same seller and policy type.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; This field is visible only to the seller. &lt;/span&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+| `policyType` | `string` | No | Specifies the type of custom policy being created. &lt;br&gt;&lt;br&gt;Two Custom Policy types are supported: &lt;ul&gt;&lt;li&gt;Product Compliance (PRODUCT_COMPLIANCE)&lt;/li&gt; &lt;li&gt;Takeback (TAKE_BACK)&lt;/li&gt;&lt;/ul&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:CustomPolicyTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+
+
+---
+
+## get
+
+`customPolicy.get`
+
+customPolicy.get. eBay GET /sell/account/v1/custom_policy/&#123;custom_policy_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.customPolicy.get({ custom_policy_id: '3f747543-7a72-53f9-89aa-b075eb54c77d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_policy_id` | `string` | Yes | This path parameter is the unique identifier of the custom policy to retrieve.&lt;br&gt;&lt;br&gt; This ID can be retrieved for a custom policy by using the &lt;a href="/api-docs/sell/account/resources/custom_policy/methods/getCustomPolicies" target="_blank "&gt;getCustomPolicies&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPolicyId` | `string \| null` | No | The unique custom policy identifier for a policy. |
+| `description` | `string \| null` | No | Contains the seller's policy and policy terms. Buyers access this information from the View Item page for items to which the policy has been applied.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 15,000 |
+| `label` | `string \| null` | No | Customer-facing label shown on View Item pages for items to which the policy applies. This seller-defined string is displayed as a system-generated hyperlink pointing to the seller's policy information.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+| `name` | `string \| null` | No | The seller-defined name for the custom policy. Names must be unique for policies assigned to the same seller and policy type.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; This field is visible only to the seller. &lt;/span&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+| `policyType` | `string \| null` | No | Specifies the type of Custom Policy being returned. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/account/types/api:CustomPolicyTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+
+
+---
+
+## list
+
+`customPolicy.list`
+
+customPolicy.list. eBay GET /sell/account/v1/custom_policy/.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.customPolicy.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_types` | `string` | No | This query parameter specifies the type of custom policies to be returned.&lt;br&gt;&lt;br&gt;Multiple policy types may be requested in a single call by providing a comma-delimited set of all policy types to be returned.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Omitting this query parameter from a request will also return policies of all policy types.&lt;/span&gt;&lt;br&gt; See the &lt;a href="/api-docs/sell/account/types/api:CustomPolicyTypeEnum" target="_blank "&gt;CustomPolicyTypeEnum&lt;/a&gt; type for a list of supported values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPolicies` | `object[] \| null` | No | This array contains the custom policies that match the input criteria. |
+| `href` | `string \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+| `limit` | `number \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+| `next` | `string \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+| `offset` | `number \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+| `prev` | `string \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+| `total` | `number \| null` | No | &lt;i&gt;This field is for future use.&lt;/i&gt; |
+
+<AccordionGroup>
+<Accordion title="customPolicies full type">
+
+```text
+{
+  customPolicyId?: string | null,
+  label?: string | null,
+  name?: string | null,
+  policyType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customPolicy.update`
+
+customPolicy.update. eBay PUT /sell/account/v1/custom_policy/&#123;custom_policy_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.customPolicy.update({ custom_policy_id: '3f747543-7a72-53f9-89aa-b075eb54c77d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_policy_id` | `string` | Yes | This path parameter is the unique identifier of the custom policy to update.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; A list of custom policies defined for a seller's account that includes this ID can be retrieved by calling the &lt;a href="/api-docs/sell/account/resources/custom_policy/methods/getCustomPolicies" target="_blank "&gt;getCustomPolicies&lt;/a&gt; method.&lt;/span&gt; |
+| `description` | `string` | No | Contains the seller specified policy and policy terms.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Always supply this field. If this field is not specified, any previous value is removed. Call the &lt;a href="/api-docs/sell/account/resources/custom_policy/methods/getCustomPolicy"&gt;getCustomPolicy&lt;/a&gt; method to return the present field value for this policy.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 15,000 |
+| `label` | `string` | No | Customer-facing label shown on View Item pages for items to which the policy applies. This seller-defined string is displayed as a system-generated hyperlink pointing to seller specified policy information.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Always supply this field. If this field is not specified, any previous value is removed. Call the &lt;a href="/api-docs/sell/account/resources/custom_policy/methods/getCustomPolicy"&gt;getCustomPolicy&lt;/a&gt; method to return the present field value for this policy.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+| `name` | `string` | No | The seller-defined name for the custom policy. Names must be unique for policies assigned to the same seller and policy type.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; This field is visible only to the seller. &lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;strong&gt;Note:&lt;/strong&gt; Always supply this field. If this field is not specified, any previous value is removed. Call the &lt;a href="/api-docs/sell/account/resources/custom_policy/methods/getCustomPolicy"&gt;getCustomPolicy&lt;/a&gt; method to return the present field value for this policy.&lt;/span&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 65 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
