@@ -1,0 +1,986 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Keap's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Keap
+domain: keap.com
+category: crm
+description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (480 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Keap takes a Personal Access Token, a Service Account Key or an OAuth 2.0 access token, each sent as a Bearer token to `https://api.infusionsoft.com`. A Personal Access Token belongs to one user (Settings, API in the Keap app, or the developer portal); a Service Account Key is the app's own key, made by an admin. An app that connects other people's Keap accounts uses OAuth: register it on Keap's developer portal; the only scope is `full`. Access tokens last 24 hours; each refresh returns a new refresh token and invalidates the old one, and a refresh token stops working 45 days after it was issued, so core stores the newest pair after every refresh.
+
+  The operations cover the REST API v2 (`/crm/rest/v2`), the v1 routes v2 has no match for (REST hooks, appointments, inviting users, UTMs, contact upsert, order payment plans) and the Services API for deal pipelines, deals and forms (`/services/v2`). v2 lists page with `page_size` and `page_token` (the answer's `next_page_token`), filter with `filter` (`field==value` terms joined by `;`) and sort with `order_by`. Fields Keap sends only on request are named in `fields`; updates name the fields they change in `update_mask`.
+
+  Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. A 429 is retried after its `Retry-After` when that is at most a minute away. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag (it starts automations), submitting a form, billing a subscription and charging an order each need approval.
+
+  Webhooks: Keap REST hooks carry no signature. Store a webhook secret for the tenant (`webhook_signature`); `hooks.create` and `hooks.update` add it to the hook URL as `?secret=`, and Corsair checks it on every delivery, so the secret never passes through the agent and answers never hand it back. When a subscription is created or verified, Keap posts an empty body with an `X-Hook-Secret` header; the plugin answers with the same header, which verifies the subscription. A delivery names its event in `event_key` and lists the changed records' ids in `object_keys` (up to 1,000), so read the records with the matching `get` operation. Give each tenant's hook URL its own `?tenantId=<tenant>`.
+examples:
+  read:
+    path: contacts.list
+    title: List contacts by email address
+    args: {"filter": "email==pat.johnson@acme.example", "page_size": 25}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args: {"given_name": "Pat", "family_name": "Johnson", "email_addresses": [{"email": "pat.johnson@acme.example", "field": "EMAIL1"}]}
+apiExamples:
+  affiliates.assignProductCommissionProgram:
+    args: {"commission_program_id": "3", "percentage": "10", "payout_type": "PAYMENT_RECEIVED", "level_1": {"sale_percent": "10", "sale_amount": "0", "lead_percent": "0", "lead_amount": "0"}, "product_id": "12"}
+  affiliates.assignSubscriptionCommissionProgram:
+    args: {"commission_program_id": "3", "percentage": "10", "payout_type": "PAYMENT_RECEIVED", "level_1": {"sale_percent": "10", "sale_amount": "0", "lead_percent": "0", "lead_amount": "0"}, "subscription_id": "7"}
+  affiliates.assignToProgram:
+    args: {"id": "5", "affiliate_program_id": "3"}
+  affiliates.create:
+    args: {"code": "M123", "contact_id": "1"}
+  affiliates.createCommissionProgram:
+    args: {"name": "Webinar attendees", "priority": 1}
+  affiliates.createCommissionProgramResource:
+    args: {"commission_program_ids": ["123", "456"], "title": "Spring webinar", "type": "BANNER"}
+  affiliates.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  affiliates.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  affiliates.createCustomFieldTab:
+    args: {"name": "Billing"}
+  affiliates.createDefaultCommissionProgram:
+    args: {"commission_program_id": "3", "percentage": "10", "payout_type": "PAYMENT_RECEIVED", "level_1": {"sale_percent": "10", "sale_amount": "0", "lead_percent": "0", "lead_amount": "0"}}
+  affiliates.createRedirectLink:
+    args: {"code": "fP100", "name": "Webinar attendees", "website_address": "https://thryv.com/promo"}
+  affiliates.delete:
+    args: {"id": "1"}
+  affiliates.deleteCommissionProgram:
+    args: {"commission_program_id": "3"}
+  affiliates.deleteCommissionProgramResource:
+    args: {"resource_id": "4"}
+  affiliates.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  affiliates.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  affiliates.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  affiliates.deleteRedirectLink:
+    args: {"redirect_id": "2"}
+  affiliates.get:
+    args: {"id": "1"}
+  affiliates.getCommissionProgram:
+    args: {"commission_program_id": "3"}
+  affiliates.getCommissionTotal:
+    args: {"affiliate_id": "5"}
+  affiliates.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  affiliates.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  affiliates.getModel:
+    args: {}
+  affiliates.getRedirectLink:
+    args: {"redirect_id": "2"}
+  affiliates.list:
+    args: {}
+  affiliates.listClawbacks:
+    args: {"affiliateId": "5"}
+  affiliates.listCommissionProgramResources:
+    args: {"commission_program_id": "3"}
+  affiliates.listCommissionPrograms:
+    args: {}
+  affiliates.listCommissions:
+    args: {"affiliate_id": "5"}
+  affiliates.listCustomFieldGroups:
+    args: {}
+  affiliates.listCustomFieldTabs:
+    args: {}
+  affiliates.listPayments:
+    args: {"affiliate_id": "5"}
+  affiliates.listRedirectLinks:
+    args: {}
+  affiliates.listReferrals:
+    args: {"affiliate_id": "5"}
+  affiliates.listSummaries:
+    args: {}
+  affiliates.removeFromProgram:
+    args: {"id": "5", "affiliate_program_id": "3"}
+  affiliates.removeProductCommission:
+    args: {"commission_id": "9", "product_id": "12"}
+  affiliates.removeSubscriptionCommission:
+    args: {"commission_id": "9", "product_id": "12", "subscription_plan_id": "7"}
+  affiliates.update:
+    args: {"id": "5", "update_mask": ["status"], "status": "INACTIVE"}
+  affiliates.updateCommissionProgram:
+    args: {"commission_program_id": "3", "update_mask": ["name", "priority"], "name": "Partner program", "priority": 1}
+  affiliates.updateCommissionProgramResource:
+    args: {"resource_id": "4", "update_mask": ["title", "url"], "title": "Partner banner", "url": "https://acme.example/partners"}
+  affiliates.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  affiliates.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  affiliates.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  affiliates.updateDefaultCommissionProgram:
+    args: {"commission_program_id": "3", "update_mask": ["percentage"], "percentage": "15"}
+  affiliates.updateProductCommissionProgram:
+    args: {"commission_program_id": "3", "product_id": "12"}
+  affiliates.updateRedirectLink:
+    args: {"redirect_id": "2", "code": "fP100", "name": "Webinar attendees", "website_address": "https://thryv.com/promo"}
+  affiliates.updateSubscriptionCommissionProgram:
+    args: {"commission_program_id": "3", "update_mask": ["percentage"], "percentage": "15"}
+  appointments.create:
+    args: {"end_date": "2024-01-15T10:00:00.000Z", "start_date": "2024-01-15T09:00:00.000Z", "title": "Spring webinar"}
+  appointments.createCustomField:
+    args: {"field_type": "Currency", "label": "Contract term"}
+  appointments.delete:
+    args: {"appointmentId": 1}
+  appointments.get:
+    args: {"appointmentId": 1}
+  appointments.getModel:
+    args: {}
+  appointments.list:
+    args: {}
+  appointments.replace:
+    args: {"appointmentId": 1, "end_date": "2024-01-15T10:00:00.000Z", "start_date": "2024-01-15T09:00:00.000Z", "title": "Spring webinar"}
+  appointments.update:
+    args: {"appointmentId": 1, "end_date": "2024-01-15T10:00:00.000Z", "start_date": "2024-01-15T09:00:00.000Z", "title": "Spring webinar"}
+  automationCategories.create:
+    args: {"name": "Webinar attendees"}
+  automationCategories.delete:
+    args: {"ids": [1]}
+  automationCategories.list:
+    args: {}
+  automationCategories.update:
+    args: {"id": "2", "name": "Onboarding"}
+  automations.achieveGoal:
+    args: {"contact_id": 1}
+  automations.addContactsToSequence:
+    args: {"automation_id": "14", "sequence_id": "2", "contact_ids": ["1", "2"]}
+  automations.assignCategories:
+    args: {"category_ids": ["2"], "automation_ids": ["14"], "apply_category": true}
+  automations.bulkUnpublish:
+    args: {"automation_ids": ["123", "456", "789"]}
+  automations.delete:
+    args: {"automation_ids": [1]}
+  automations.get:
+    args: {"automation_id": "14"}
+  automations.list:
+    args: {}
+  automations.listIds:
+    args: {}
+  automations.unpublish:
+    args: {"automation_id": "14", "unpublished_form_message": "This form is closed. Contact us at hello@acme.example."}
+  businessProfile.get:
+    args: {}
+  businessProfile.update:
+    args: {"update_mask": ["website", "phone"], "website": "https://acme.example", "phone": "+1 555-0100"}
+  campaigns.addContactsToSequence:
+    args: {"campaign_id": "3", "sequence_id": "2", "contact_ids": ["1", "2"]}
+  campaigns.get:
+    args: {"campaign_id": "3"}
+  campaigns.list:
+    args: {}
+  campaigns.listGoals:
+    args: {"campaign_id": "3"}
+  campaigns.listSequences:
+    args: {"campaign_id": "3"}
+  campaigns.removeContactsFromSequence:
+    args: {"campaign_id": "3", "sequence_id": "2", "contact_ids": ["1", "2"]}
+  companies.applyTag:
+    args: {"company_id": "1", "tag_id": "91"}
+  companies.create:
+    args: {"company_name": "Acme, Inc.", "website": "https://acme.example", "email_address": {"email": "hello@acme.example", "field": "EMAIL1"}}
+  companies.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  companies.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  companies.createCustomFieldTab:
+    args: {"name": "Billing"}
+  companies.delete:
+    args: {"company_id": "1"}
+  companies.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  companies.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  companies.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  companies.get:
+    args: {"company_id": "1"}
+  companies.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  companies.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  companies.getModel:
+    args: {}
+  companies.list:
+    args: {}
+  companies.listCustomFieldGroups:
+    args: {}
+  companies.listCustomFieldTabs:
+    args: {}
+  companies.listTags:
+    args: {"company_id": "1"}
+  companies.removeTag:
+    args: {"company_id": "1", "tag_id": "91"}
+  companies.update:
+    args: {"company_id": "1", "update_mask": ["website"], "website": "https://www.acme.example"}
+  companies.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  companies.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  companies.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  contacts.addUtm:
+    args: {"contactId": 1, "keapSourceId": "6088383224687662"}
+  contacts.create:
+    args: {"given_name": "Pat", "family_name": "Johnson", "email_addresses": [{"email": "pat.johnson@acme.example", "field": "EMAIL1"}], "job_title": "Head of Sales"}
+  contacts.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  contacts.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  contacts.createCustomFieldTab:
+    args: {"name": "Billing"}
+  contacts.createLinkType:
+    args: {"name": "Assistant", "max_links": 1}
+  contacts.createNote:
+    args: {"contact_id": "1", "user_id": "7"}
+  contacts.deactivatePaymentMethod:
+    args: {"contact_id": "1", "payment_method_id": "3"}
+  contacts.delete:
+    args: {"contact_id": "1"}
+  contacts.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  contacts.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  contacts.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  contacts.deleteLinkType:
+    args: {"link_type_id": "2"}
+  contacts.deleteNote:
+    args: {"contact_id": "1", "note_id": "15"}
+  contacts.deletePaymentMethod:
+    args: {"contact_id": "1", "payment_method_id": "3"}
+  contacts.get:
+    args: {"contact_id": "1"}
+  contacts.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  contacts.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  contacts.getLeadScore:
+    args: {"contact_id": "1"}
+  contacts.getModel:
+    args: {}
+  contacts.getNote:
+    args: {"contact_id": "1", "note_id": "15"}
+  contacts.link:
+    args: {"contact1_id": "1", "link_type_id": "2", "contact2_id": "3"}
+  contacts.list:
+    args: {}
+  contacts.listCustomFieldGroups:
+    args: {}
+  contacts.listCustomFieldTabs:
+    args: {}
+  contacts.listLinkTypes:
+    args: {}
+  contacts.listLinks:
+    args: {"contact_id": "1"}
+  contacts.listNotes:
+    args: {"contact_id": "1"}
+  contacts.listPaymentMethods:
+    args: {"contact_id": "1"}
+  contacts.listTagAssociations:
+    args: {}
+  contacts.listTags:
+    args: {"contact_id": "1"}
+  contacts.merge:
+    args: {"contact_id": "1", "duplicate_contact_id": "1002"}
+  contacts.unlink:
+    args: {"contact1_id": "1", "link_type_id": "2", "contact2_id": "3"}
+  contacts.update:
+    args: {"contact_id": "1", "update_mask": ["job_title"], "job_title": "VP of Sales"}
+  contacts.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  contacts.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  contacts.updateLinkType:
+    args: {"link_type_id": "2", "update_mask": ["name"]}
+  contacts.updateNote:
+    args: {"contact_id": "1", "note_id": "15", "user_id": "7", "update_mask": ["user_id"]}
+  contacts.upsert:
+    args: {"given_name": "Pat", "family_name": "Johnson", "email_addresses": [{"email": "pat.johnson@acme.example", "field": "EMAIL1"}]}
+  dateExpressions.query:
+    args: {}
+  dealCustomFields.create:
+    args: {"name": "contract_term", "label": "Contract term", "helper_text": "Months, e.g. 12"}
+  dealCustomFields.delete:
+    args: {"id": "1"}
+  dealCustomFields.list:
+    args: {}
+  dealCustomFields.update:
+    args: {"id": "f1c7a2", "label": "Contract term", "helper_text": "Months, e.g. 12"}
+  deals.bulkCreate:
+    args: {"create_deal_requests": [{"name": "Acme renewal", "value": {"amount": 12000, "currency": "USD"}, "contacts": [{"id": "1", "primary_contact": true}], "stage_id": "s-qualified", "owners": [{"id": "7"}], "task_ids": [], "status": "OPEN", "external_system_id": "crm-4821"}]}
+  deals.bulkCreateNotes:
+    args: {"create_note_requests": [{"body": "Asked for the annual pricing.", "created_by": "Pat Johnson", "deal_id": "d-1042"}]}
+  deals.bulkDelete:
+    args: {"id": ["d-1042", "d-1043"]}
+  deals.count:
+    args: {"id": "1"}
+  deals.create:
+    args: {"contacts": [{"id": "1", "primary_contact": true}], "name": "Acme renewal", "owners": [{"id": "7"}], "stage_id": "s-qualified", "status": "OPEN", "task_ids": [], "value": {"amount": 12000, "currency": "USD"}}
+  deals.createNote:
+    args: {"id": "1", "body": "Asked for the annual pricing.", "created_by": "Pat Johnson"}
+  deals.delete:
+    args: {"id": "1"}
+  deals.deleteNote:
+    args: {"note_id": "15"}
+  deals.get:
+    args: {"id": "1"}
+  deals.getNote:
+    args: {"note_id": "15"}
+  deals.list:
+    args: {}
+  deals.listByIds:
+    args: {"id": ["d-1042", "d-1043"]}
+  deals.listForContact:
+    args: {"contact_id": "1"}
+  deals.listNotes:
+    args: {"id": "1"}
+  deals.move:
+    args: {"id": "d-1042", "stage_id": "s-proposal"}
+  deals.moveForContacts:
+    args: {"contact_ids": ["1", "2"], "from_stage": "s-qualified", "to_stage": "s-proposal"}
+  deals.update:
+    args: {"id": "1", "update_mask": ["stage_id", "status"], "stage_id": "s-qualified", "status": "OPEN"}
+  deals.updateNote:
+    args: {"note_id": "15", "body": "Asked for the annual pricing."}
+  deals.validateCustomFields:
+    args: {"id": "d-1042", "custom_fields": {"f1c7a2": "12"}}
+  discounts.createCategory:
+    args: {"apply_to_commissions": false, "discount_percent": 15, "name": "Webinar attendees", "product_category_ids": ["10", "11", "12"]}
+  discounts.createCategoryCriteria:
+    args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
+  discounts.createFreeTrial:
+    args: {"name": "Webinar attendees", "subscription_plan_id": "7"}
+  discounts.createFreeTrialCriteria:
+    args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
+  discounts.createOrderTotal:
+    args: {"discount_type": "AMOUNT", "discount_value": 50, "name": "Webinar attendees"}
+  discounts.createOrderTotalCriteria:
+    args: {"discount_id": "6", "type": "ORDER_TOTAL", "total_amount": 100, "operator": "GREATER_THAN"}
+  discounts.createProduct:
+    args: {"discount_type": "PERCENT", "discount_value": 20, "name": "Webinar attendees", "product_id": "12"}
+  discounts.createProductCriteria:
+    args: {"discount_id": "6", "type": "PRODUCT", "product_id": "12", "product_quantity_min": 2}
+  discounts.createShipping:
+    args: {"discount_type": "PERCENT", "discount_value": 100, "name": "Webinar attendees"}
+  discounts.createShippingCriteria:
+    args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
+  discounts.deleteCategory:
+    args: {"discount_id": "6"}
+  discounts.deleteCategoryCriteria:
+    args: {"discount_id": "6", "criteria_id": "2"}
+  discounts.deleteFreeTrial:
+    args: {"discount_id": "6"}
+  discounts.deleteFreeTrialCriteria:
+    args: {"discount_id": "6", "criteria_id": "2"}
+  discounts.deleteOrderTotal:
+    args: {"discount_id": "6"}
+  discounts.deleteOrderTotalCriteria:
+    args: {"discount_id": "6", "criteria_id": "2"}
+  discounts.deleteProduct:
+    args: {"discount_id": "6"}
+  discounts.deleteProductCriteria:
+    args: {"discount_id": "6", "criteria_id": "2"}
+  discounts.deleteShipping:
+    args: {"discount_id": "6"}
+  discounts.deleteShippingCriteria:
+    args: {"discount_id": "6", "criteria_id": "2"}
+  discounts.getCategory:
+    args: {"discount_id": "6"}
+  discounts.getFreeTrial:
+    args: {"discount_id": "6"}
+  discounts.getOrderTotal:
+    args: {"discount_id": "6"}
+  discounts.getProduct:
+    args: {"discount_id": "6"}
+  discounts.getShipping:
+    args: {"discount_id": "6"}
+  discounts.listCategories:
+    args: {}
+  discounts.listFreeTrials:
+    args: {}
+  discounts.listOrderTotals:
+    args: {}
+  discounts.listProducts:
+    args: {}
+  discounts.listShipping:
+    args: {}
+  discounts.updateCategory:
+    args: {"discount_id": "6", "update_mask": ["discount_percent"], "discount_percent": 20}
+  discounts.updateFreeTrial:
+    args: {"discount_id": "6", "update_mask": ["free_trial_days"], "free_trial_days": 30}
+  discounts.updateOrderTotal:
+    args: {"discount_id": "6", "update_mask": ["discount_value"], "discount_value": 25}
+  discounts.updateProduct:
+    args: {"discount_id": "6", "update_mask": ["discount_value"], "discount_value": 25}
+  discounts.updateShipping:
+    args: {"discount_id": "6", "update_mask": ["discount_value"], "discount_value": 25}
+  emailAddresses.getStatus:
+    args: {"email": "jane.doe@acme.com"}
+  emailAddresses.listStatuses:
+    args: {}
+  emailAddresses.updateStatus:
+    args: {"email": "jane.doe@acme.com", "opted_in": true, "reason": "Customer requested to receive marketing emails"}
+  emails.batchCreate:
+    args: {"emails": [{"sent_to_address": "john@acme.com"}]}
+  emails.batchDelete:
+    args: {"email_ids": ["123", "456", "789"]}
+  emails.create:
+    args: {"sent_to_address": "john@acme.com"}
+  emails.delete:
+    args: {"id": "1"}
+  emails.get:
+    args: {"id": "1"}
+  emails.getTemplate:
+    args: {"email_template_id": "jane.doe@acme.com"}
+  emails.list:
+    args: {}
+  emails.listTemplates:
+    args: {}
+  emails.send:
+    args: {"contacts": ["1", "2", "3"], "subject": "Welcome to our newsletter"}
+  emails.sendTemplate:
+    args: {"contact_ids": ["1", "2"], "template_id": "123", "user_id": "7"}
+  files.create:
+    args: {"file": {"base64": "JVBERi0xLjQK", "filename": "price-list.pdf", "contentType": "application/pdf"}, "file_association": "CONTACT", "file_name": "price-list.pdf"}
+  files.delete:
+    args: {"file_id": "21"}
+  files.get:
+    args: {"file_id": "21"}
+  files.getData:
+    args: {"file_id": "21"}
+  files.list:
+    args: {}
+  files.update:
+    args: {"file_id": "21", "update_mask": ["is_public"], "is_public": false}
+  formFieldTemplates.get:
+    args: {"form_field_template_id": "t-12"}
+  formFieldTemplates.list:
+    args: {}
+  forms.create:
+    args: {"form_type": "INTERNAL"}
+  forms.delete:
+    args: {"form_id": "f-301"}
+  forms.get:
+    args: {"form_id": "f-301"}
+  forms.getStyle:
+    args: {"form_id": "f-301"}
+  forms.list:
+    args: {}
+  forms.submit:
+    args: {"form_id": "f-301", "data": {"email": "pat.johnson@acme.example", "first_name": "Pat"}, "source_url": "https://acme.example/demo", "source_display_type": "EMBEDDED"}
+  forms.update:
+    args: {"form_id": "f-301", "update_mask": "name"}
+  forms.updateStyle:
+    args: {"form_id": "f-301", "update_mask": "name"}
+  hooks.create:
+    args: {"eventKey": "contact.add", "hookUrl": "https://hooks.acme.example/corsair/webhooks?tenantId=acme"}
+  hooks.delete:
+    args: {"key": "4"}
+  hooks.get:
+    args: {"key": "4"}
+  hooks.list:
+    args: {}
+  hooks.listEventKeys:
+    args: {}
+  hooks.update:
+    args: {"key": "4", "eventKey": "contact.edit", "hookUrl": "https://hooks.acme.example/corsair/webhooks?tenantId=acme"}
+  hooks.verify:
+    args: {"key": "4"}
+  hooks.verifyDelayed:
+    args: {"key": "4", "hook_secret": "6c1f4b9e2d7a4e0f8b3c5a1d9e7f2b4c"}
+  integrations.achieveWordPressOptInGoal:
+    args: {"option_key": "newsletter", "contact_id": "1"}
+  integrations.createWordPressOptIn:
+    args: {"key": "newsletter", "name": "Newsletter sign-up"}
+  integrations.deleteWordPressOptIn:
+    args: {"option_key": "newsletter"}
+  integrations.listWordPressOptIns:
+    args: {}
+  leadSourceCategories.create:
+    args: {"name": "Events", "description": "Trade shows and webinars"}
+  leadSourceCategories.delete:
+    args: {"lead_source_category_id": "2"}
+  leadSourceCategories.get:
+    args: {"lead_source_category_id": "2"}
+  leadSourceCategories.list:
+    args: {}
+  leadSourceCategories.update:
+    args: {"lead_source_category_id": "2", "update_mask": ["name"], "name": "Events and webinars"}
+  leadSources.create:
+    args: {"name": "Spring webinar", "medium": "Webinar", "status": "ACTIVE", "lead_source_category_id": "2"}
+  leadSources.createExpense:
+    args: {"lead_source_id": "8", "amount": 22550}
+  leadSources.createRecurringExpense:
+    args: {"lead_source_id": "8", "amount": 22550}
+  leadSources.delete:
+    args: {"lead_source_id": "8"}
+  leadSources.deleteExpense:
+    args: {"lead_source_expense_id": "3", "lead_source_id": "8"}
+  leadSources.deleteRecurringExpense:
+    args: {"lead_source_id": "8", "lead_source_recurring_expense_id": "2"}
+  leadSources.get:
+    args: {"lead_source_id": "8"}
+  leadSources.getExpense:
+    args: {"lead_source_expense_id": "3", "lead_source_id": "8"}
+  leadSources.getRecurringExpense:
+    args: {"lead_source_id": "8", "lead_source_recurring_expense_id": "2"}
+  leadSources.list:
+    args: {}
+  leadSources.listExpenses:
+    args: {"lead_source_id": "8"}
+  leadSources.listExpensesOfRecurringExpense:
+    args: {"lead_source_id": "8", "lead_source_recurring_expense_id": "2"}
+  leadSources.listRecurringExpenses:
+    args: {"lead_source_id": "8"}
+  leadSources.update:
+    args: {"lead_source_id": "8", "update_mask": ["message"], "message": "Registered for the spring webinar"}
+  leadSources.updateExpense:
+    args: {"lead_source_expense_id": "3", "lead_source_id": "8", "update_mask": ["amount"], "amount": 450}
+  leadSources.updateRecurringExpense:
+    args: {"lead_source_id": "8", "lead_source_recurring_expense_id": "2", "update_mask": ["amount"], "amount": 99}
+  locales.getCountry:
+    args: {"country_code": "US"}
+  locales.getDefaultOptions:
+    args: {}
+  locales.getProvince:
+    args: {"country_code": "US", "province_code": "US-GA"}
+  locales.listCountries:
+    args: {}
+  locales.listProvinces:
+    args: {"country_code": "US"}
+  merchants.list:
+    args: {}
+  notes.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  notes.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  notes.createCustomFieldTab:
+    args: {"name": "Billing"}
+  notes.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  notes.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  notes.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  notes.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  notes.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  notes.getModel:
+    args: {}
+  notes.list:
+    args: {}
+  notes.listCustomFieldGroups:
+    args: {}
+  notes.listCustomFieldTabs:
+    args: {}
+  notes.listTemplates:
+    args: {}
+  notes.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  notes.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  notes.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  oauth.getUserInfo:
+    args: {}
+  opportunities.create:
+    args: {"contact_id": "1", "opportunity_title": "New Business Deal", "stage_id": "s-qualified"}
+  opportunities.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  opportunities.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  opportunities.createCustomFieldTab:
+    args: {"name": "Billing"}
+  opportunities.createStage:
+    args: {"name": "Webinar attendees", "order": 5, "probability": 42, "target_number_days": 10}
+  opportunities.delete:
+    args: {"opportunity_id": "11"}
+  opportunities.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  opportunities.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  opportunities.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  opportunities.deleteStage:
+    args: {"stage_id": "s-qualified"}
+  opportunities.get:
+    args: {"opportunity_id": "11"}
+  opportunities.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  opportunities.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  opportunities.getModel:
+    args: {}
+  opportunities.getStage:
+    args: {"stage_id": "s-qualified"}
+  opportunities.getStageMove:
+    args: {"stage_move_id": "6"}
+  opportunities.list:
+    args: {}
+  opportunities.listCustomFieldGroups:
+    args: {}
+  opportunities.listCustomFieldTabs:
+    args: {}
+  opportunities.listStageMoves:
+    args: {}
+  opportunities.listStages:
+    args: {}
+  opportunities.update:
+    args: {"opportunity_id": "11", "update_mask": ["next_action_notes"], "next_action_notes": "Send the pricing sheet"}
+  opportunities.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  opportunities.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  opportunities.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  opportunities.updateStage:
+    args: {"stage_id": "4", "update_mask": ["probability"], "probability": 60}
+  orders.applyItemCommission:
+    args: {"order_id": "31", "order_item_id": "2", "affiliate_id": "5", "payout_type": "UPFRONT"}
+  orders.applyTax:
+    args: {"order_id": "31"}
+  orders.attachFile:
+    args: {"order_id": "31", "file_id": "21"}
+  orders.create:
+    args: {"contact_id": "1", "order_time": "2024-05-21T14:30:00Z", "order_title": "Online Purchase", "order_type": "ONLINE"}
+  orders.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  orders.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  orders.createCustomFieldTab:
+    args: {"name": "Billing"}
+  orders.createItem:
+    args: {"order_id": "31", "quantity": 2}
+  orders.createPayment:
+    args: {"order_id": "31", "apply_to_commissions": true, "payment_amount": 1}
+  orders.delete:
+    args: {"order_id": "31"}
+  orders.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  orders.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  orders.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  orders.deleteItem:
+    args: {"order_id": "31", "order_item_id": "2"}
+  orders.detachFile:
+    args: {"order_id": "31", "file_id": "21"}
+  orders.get:
+    args: {"order_id": "31"}
+  orders.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  orders.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  orders.getItem:
+    args: {"order_id": "31", "order_item_id": "2"}
+  orders.getModel:
+    args: {}
+  orders.list:
+    args: {}
+  orders.listCustomFieldGroups:
+    args: {}
+  orders.listCustomFieldTabs:
+    args: {}
+  orders.listPayments:
+    args: {"order_id": "31"}
+  orders.replacePaymentPlan:
+    args: {"orderId": 1, "days_between_payments": 1, "number_of_payments": 1, "plan_start_date": "2026-04-09"}
+  orders.update:
+    args: {"order_id": "31", "update_mask": ["order_title"], "order_title": "Acme annual plan"}
+  orders.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  orders.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  orders.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  orders.updateItem:
+    args: {"order_id": "31", "order_item_id": "2", "update_mask": ["quantity"], "quantity": 3}
+  orders.updatePayment:
+    args: {"order_id": "31", "payment_id": "5", "update_mask": ["notes"], "notes": "Paid by wire"}
+  paymentMethodConfigs.create:
+    args: {"contact_id": "1"}
+  paymentMethods.list:
+    args: {}
+  pipelineStages.countDeals:
+    args: {"id": "1"}
+  pipelineStages.create:
+    args: {"name": "Webinar attendees", "pipeline_id": "p-1"}
+  pipelineStages.delete:
+    args: {"id": "s-lost", "new_stage_id": "s-closed"}
+  pipelineStages.get:
+    args: {"id": "1"}
+  pipelineStages.list:
+    args: {}
+  pipelineStages.listDeals:
+    args: {"id": "1"}
+  pipelineStages.update:
+    args: {"id": "1", "update_mask": ["name", "next_stage_id", "pipeline_id", "previous_stage_id"], "name": "Webinar attendees", "next_stage_id": "s-proposal", "pipeline_id": "p-1", "previous_stage_id": "s-new"}
+  pipelines.bulkUpdateDeals:
+    args: {"id": "p-3", "bulk_deal_update_type": "STAGE", "exclude_deal_ids_specified": false, "filters": [{"key": "status", "operator": "EQUALS", "value": "OPEN"}], "new_value": "s-proposal", "deal_ids": ["d-1042", "d-1043"]}
+  pipelines.countDeals:
+    args: {"id": "1"}
+  pipelines.create:
+    args: {"name": "Webinar attendees", "stages": ["New", "Qualified", "Proposal", "Won"]}
+  pipelines.delete:
+    args: {"id": "p-2", "new_stage_id": "s-closed"}
+  pipelines.get:
+    args: {"id": "1"}
+  pipelines.getDisplayForm:
+    args: {"id": "1"}
+  pipelines.getOutcomeLabels:
+    args: {"id": "1"}
+  pipelines.list:
+    args: {}
+  pipelines.listDeals:
+    args: {"id": "1"}
+  pipelines.listStages:
+    args: {"id": "1"}
+  pipelines.listSummaries:
+    args: {}
+  pipelines.setOutcomeLabels:
+    args: {"id": "p-3", "outcome_labels": [{"value": "WON", "label": "Closed won"}]}
+  pipelines.update:
+    args: {"id": "1", "update_mask": ["name"], "name": "Webinar attendees"}
+  pipelines.updateDisplayForm:
+    args: {"id": "1", "groups": [{"properties": [{"source": "SYSTEM"}], "title": "Spring webinar"}]}
+  productCategories.assignProducts:
+    args: {"category_id": "3", "product_ids": ["12", "13"]}
+  productCategories.create:
+    args: {"name": "Webinar attendees"}
+  productCategories.createImage:
+    args: {"category_id": "3", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "filename": "banner.png", "contentType": "image/png"}}
+  productCategories.delete:
+    args: {"category_id": "3"}
+  productCategories.deleteImage:
+    args: {"category_id": "3"}
+  productCategories.get:
+    args: {"category_id": "3"}
+  productCategories.list:
+    args: {}
+  productCategories.listAssignedProducts:
+    args: {}
+  productCategories.update:
+    args: {"category_id": "3", "update_mask": ["name"], "name": "Plans"}
+  productInterestBundles.create:
+    args: {"description": "Bundle of premium products", "name": "Webinar attendees"}
+  productInterestBundles.createInterest:
+    args: {"id": "1", "entity_id": "123", "price": 10000, "type": "PRODUCT"}
+  productInterestBundles.delete:
+    args: {"id": "1"}
+  productInterestBundles.deleteInterest:
+    args: {"id": "1", "interest_id": "6"}
+  productInterestBundles.get:
+    args: {"id": "1"}
+  productInterestBundles.list:
+    args: {}
+  productInterestBundles.update:
+    args: {"id": "2", "update_mask": ["name"], "name": "Starter bundle"}
+  productInterestBundles.updateInterest:
+    args: {"id": "2", "interest_id": "6", "update_mask": ["quantity"], "quantity": 2}
+  products.adjustInventory:
+    args: {"product_id": "12", "type": "INCREASE", "quantity": 25}
+  products.create:
+    args: {"name": "Webinar attendees", "price": 1250, "short_description": "Premium widget"}
+  products.createImage:
+    args: {"product_id": "9", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "filename": "banner.png", "contentType": "image/png"}}
+  products.createOption:
+    args: {"product_id": "12", "option_type": "LIST"}
+  products.createOptionListItem:
+    args: {"product_id": "12", "product_option_id": "4", "items": [{"item_label": "Large", "item_code": "L", "item_display_order": 3, "price_adjustment": 5}]}
+  products.createSubscriptionPlan:
+    args: {"product_id": "12", "cycle_type": "MONTHLY", "plan_price": 10000}
+  products.delete:
+    args: {"product_id": "12"}
+  products.deleteImage:
+    args: {"product_id": "12"}
+  products.deleteOption:
+    args: {"product_id": "12", "product_option_id": "4"}
+  products.deleteOptionListItem:
+    args: {"product_id": "12", "product_option_id": "4", "item_id": "9"}
+  products.deleteSubscriptionPlan:
+    args: {"product_id": "12", "subscription_plan_id": "7"}
+  products.get:
+    args: {"product_id": "12"}
+  products.getLegacyImageData:
+    args: {"product_id": "12"}
+  products.getOption:
+    args: {"product_id": "12", "product_option_id": "4"}
+  products.getSubscriptionPlan:
+    args: {"product_id": "12", "subscription_plan_id": "7"}
+  products.list:
+    args: {}
+  products.listOptions:
+    args: {"product_id": "12"}
+  products.listSubscriptionPlans:
+    args: {"product_id": "12"}
+  products.update:
+    args: {"product_id": "12", "update_mask": ["price"], "price": 49}
+  products.updateOption:
+    args: {"product_id": "12", "product_option_id": "4", "update_mask": ["option_label"], "option_label": "Size"}
+  products.updateOptionListItem:
+    args: {"product_id": "12", "product_option_id": "4", "item_id": "9", "update_mask": ["price_adjustment"], "price_adjustment": 7.5}
+  products.updateSubscriptionPlan:
+    args: {"product_id": "12", "subscription_plan_id": "7", "cycle_type": "MONTHLY", "plan_price": 10000, "update_mask": ["cycle_type", "plan_price"]}
+  referrals.create:
+    args: {"contact_id": "1"}
+  referrals.list:
+    args: {}
+  reports.get:
+    args: {"report_id": "123"}
+  reports.getModel:
+    args: {"report_id": "123"}
+  reports.list:
+    args: {}
+  reports.run:
+    args: {"report_id": "5", "page_size": 50}
+  sales.listPayments:
+    args: {}
+  sales.listTransactions:
+    args: {}
+  sales.setDefaultMerchant:
+    args: {"id": "1"}
+  settings.getApplicationConfiguration:
+    args: {}
+  settings.getContactOptionTypes:
+    args: {}
+  settings.isApplicationEnabled:
+    args: {}
+  shipping.listMethods:
+    args: {}
+  subscriptions.cancel:
+    args: {"subscription_id": "7", "reason": "Customer asked to cancel"}
+  subscriptions.create:
+    args: {"contact_id": "1", "subscription_plan_id": "7"}
+  subscriptions.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  subscriptions.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  subscriptions.createCustomFieldTab:
+    args: {"name": "Billing"}
+  subscriptions.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  subscriptions.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  subscriptions.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  subscriptions.get:
+    args: {"subscription_id": "7"}
+  subscriptions.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  subscriptions.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  subscriptions.getModel:
+    args: {}
+  subscriptions.invoice:
+    args: {"subscription_id": "7"}
+  subscriptions.list:
+    args: {}
+  subscriptions.listCustomFieldGroups:
+    args: {}
+  subscriptions.listCustomFieldTabs:
+    args: {}
+  subscriptions.update:
+    args: {"subscription_id": "7", "update_mask": ["quantity"], "quantity": 2}
+  subscriptions.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  subscriptions.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  subscriptions.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  tags.applyToContacts:
+    args: {"tag_id": "91", "contact_ids": ["1", "2"]}
+  tags.countContacts:
+    args: {"tag_id": "91"}
+  tags.create:
+    args: {"name": "Webinar attendee", "description": "Attended the spring webinar"}
+  tags.createCategory:
+    args: {"name": "Events", "description": "Tags for event attendance"}
+  tags.delete:
+    args: {"tag_id": "91"}
+  tags.deleteCategory:
+    args: {"tag_category_id": "4"}
+  tags.get:
+    args: {"tag_id": "91"}
+  tags.getCategory:
+    args: {"tag_category_id": "4"}
+  tags.list:
+    args: {}
+  tags.listCategories:
+    args: {}
+  tags.listCompanies:
+    args: {"tag_id": "91"}
+  tags.listContactAssociations:
+    args: {}
+  tags.listContacts:
+    args: {"tag_id": "91"}
+  tags.removeFromContacts:
+    args: {"tag_id": "91", "contact_ids": ["1", "2"]}
+  tags.update:
+    args: {"tag_id": "91", "update_mask": ["description"], "description": "Attended a 2026 webinar"}
+  tags.updateCategory:
+    args: {"tag_category_id": "4", "update_mask": ["name"], "name": "Events and webinars"}
+  taskAppointments.list:
+    args: {}
+  tasks.create:
+    args: {"assigned_to_user_id": "456"}
+  tasks.createCustomField:
+    args: {"field_type": "CURRENCY", "label": "Contract term"}
+  tasks.createCustomFieldGroup:
+    args: {"name": "Billing details", "tab_id": "1"}
+  tasks.createCustomFieldTab:
+    args: {"name": "Billing"}
+  tasks.delete:
+    args: {"task_id": "17"}
+  tasks.deleteCustomField:
+    args: {"custom_field_id": "10"}
+  tasks.deleteCustomFieldGroup:
+    args: {"group_id": "4"}
+  tasks.deleteCustomFieldTab:
+    args: {"tab_id": "1"}
+  tasks.get:
+    args: {"task_id": "17"}
+  tasks.getCustomFieldGroup:
+    args: {"group_id": "4"}
+  tasks.getCustomFieldTab:
+    args: {"tab_id": "1"}
+  tasks.getModel:
+    args: {}
+  tasks.list:
+    args: {}
+  tasks.listCustomFieldGroups:
+    args: {}
+  tasks.listCustomFieldTabs:
+    args: {}
+  tasks.update:
+    args: {"task_id": "17", "update_mask": ["completed"], "completed": true}
+  tasks.updateCustomField:
+    args: {"custom_field_id": "10", "group_id": "4", "update_mask": ["group_id"]}
+  tasks.updateCustomFieldGroup:
+    args: {"group_id": "4", "update_mask": ["name"]}
+  tasks.updateCustomFieldTab:
+    args: {"tab_id": "1", "update_mask": ["name"]}
+  userGroups.get:
+    args: {"user_group_id": "2"}
+  userGroups.list:
+    args: {}
+  users.create:
+    args: {"email": "jane.doe@acme.com", "given_name": "Pat"}
+  users.get:
+    args: {"user_id": "7"}
+  users.getSignature:
+    args: {"user_id": "7"}
+  users.list:
+    args: {}
+  users.update:
+    args: {"user_id": "7", "update_mask": ["job_title"], "title": "Sales manager"}
+  webforms.getHtml:
+    args: {"webform_id": "w-88"}
+  webforms.list:
+    args: {}

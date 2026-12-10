@@ -1,0 +1,107 @@
+---
+title: "Keap API: Referrals"
+sidebarTitle: "Referrals"
+description: "Keap API reference for Referrals: 2 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`referrals.create`
+
+Creates a new referral partner referral on the provided contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.referrals.create({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The referral description. |
+| `source` | `string` | No | The source for the referral. |
+| `contact_id` | `string` | Yes | The referral's contact ID. |
+| `referral_partner_id` | `string` | No | The referring affiliate ID. |
+| `referral_time` | `string` | No | The time of the referral. |
+| `expiration_time` | `string` | No | When the referral expires. |
+| `ip_address` | `string` | No | The IP address of the referral. |
+| `referral_type` | `COOKIE \| MANUAL \| PERMANENT` | No | The referral type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this referral. |
+| `description` | `string \| null` | No | The referral description. |
+| `source` | `string \| null` | No | The source for the referral. |
+| `contact_id` | `string \| null` | No | The referral's contact_id. |
+| `referral_partner_id` | `string \| null` | No | The referring affiliate ID. |
+| `referral_time` | `string \| null` | No | The time of the referral. |
+| `expiration_time` | `string \| null` | No | The time when the referral expires. |
+| `ip_address` | `string \| null` | No | The IP address of the referral. |
+| `referral_type` | `string \| null` | No | The referral type. |
+
+
+
+---
+
+## list
+
+`referrals.list`
+
+Retrieves a list of all referrals with optional filtering and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.referrals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `referral_partner_id` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `contact_id` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `source` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `type` (Allowed values: `COOKIE`, `PERMANENT`, `MANUAL`) You will need to apply the `==` operator (or other supported operators) to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=referral_partner_id%3D%3D123` - `filter=referral_partner_id%3E10` (referral_partner_id &gt; 10) - `filter=contact_id%3D%3D456` - `filter=contact_id%3C%3D100` (contact_id &lt;= 100) - `filter=source%3D%3DEmail Marketing` - `filter=source%3D%3DEmail*` (starts with "Email") - `filter=description%3D%3DReferred*` (starts with "Referred") - `filter=type%3D%3DCOOKIE` - `filter=referral_partner_id%3D%3D123%3Bcontact_id%3D%3D456` For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `referral_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrals` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="referrals full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  source?: string | null,
+  contact_id?: string | null,
+  referral_partner_id?: string | null,
+  referral_time?: string | null,
+  expiration_time?: string | null,
+  ip_address?: string | null,
+  referral_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

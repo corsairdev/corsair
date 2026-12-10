@@ -1,0 +1,663 @@
+---
+title: "Keap API: Forms"
+sidebarTitle: "Forms"
+description: "Keap API reference for Forms: 8 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Creates a form (internal, lead, checkout or landing page) with its fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.forms.create({ form_type: 'INTERNAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_field_input_details` | `boolean \| null` | No | Whether to include the form field input details in the response |
+| `form_type` | `INTERNAL \| LEAD \| CHECKOUT \| LANDING_PAGE` | Yes | The kind of form being created. Determines how the form may be used. |
+| `slug` | `string \| null` | No | URL-safe identifier used in the form's hosted address. Generated when omitted. |
+| `title` | `string \| null` | No | The title of the form |
+| `description` | `string \| null` | No | Internal description of the form's purpose. Not shown to form visitors. |
+| `headline` | `string \| null` | No | Heading displayed to visitors above the form's fields. |
+| `button_label` | `string \| null` | No | Text displayed on the form's submit button. |
+| `status` | `NOT_PUBLISHED \| PUBLISHED \| null` | No | Publication state of the form. Defaults to NOT_PUBLISHED when omitted. |
+| `redirect` | `object \| null` | No | Where a visitor is sent after successfully submitting the form. |
+| `fields` | `object[] \| null` | No | The form's fields, in the order they are displayed to visitors. Each entry's type determines which additional properties apply. |
+
+<AccordionGroup>
+<Accordion title="redirect full type">
+
+```text
+{
+  type: APPOINTMENT_BOOKING_PAGE | CHECKOUT_FORM | CUSTOM_URL | LANDING_PAGE | PUBLIC_FORM,
+  url: string
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  type: CONTACT_STANDARD | CONTACT_CUSTOM | CONTACT_PHONE_GROUP | CONTACT_ADDRESS_GROUP | STANDARD_CONTACT_RELATED | FORM_ONLY | ADDITIONAL_CONTENT,
+  label?: string | null,
+  helper_text?: {
+    text?: string | null,
+    always_visible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The ID of the form |
+| `slug` | `string \| null \| null` | No | The slug of the form |
+| `tenant_id` | `string \| null \| null` | No | The ID of the account that owns the form |
+| `form_type` | `string \| null \| null` | No | The type of form |
+| `title` | `string \| null \| null` | No | The title of the form |
+| `description` | `string \| null \| null` | No | The description of the form |
+| `headline` | `string \| null \| null` | No | The headline of the form |
+| `fields` | `object[] \| null` | No | The fields of the form |
+| `button_label` | `string \| null \| null` | No | The button label of a form |
+| `status` | `string \| null \| null` | No | The status of the form |
+| `ever_published` | `boolean \| null \| null` | No | Whether the form has ever been published before |
+| `last_status_change_time` | `string \| null \| null` | No | The time when the status of the form was last changed |
+| `redirect` | `object \| null` | No | The destination to show after submitting the form; if null the default thank-you page is shown |
+| `create_time` | `string \| null \| null` | No | When the form was created |
+| `created_by` | `string \| null \| null` | No | The ID of the user who created the form |
+| `update_time` | `string \| null \| null` | No | When the form was last updated |
+| `updated_by` | `string \| null \| null` | No | The ID of the user who last updated the form |
+| `embed_code` | `string \| null \| null` | No | HTML embed snippet for embedding this form on external websites. Only present for published Lead forms with a slug. |
+| `hosted_url` | `string \| null \| null` | No | Direct URL to the publicly hosted form. Only present for published Lead forms with a slug. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  label?: string | null | null,
+  helper_text?: {
+    text?: string | null | null,
+    always_visible?: boolean | null | null
+  } | null | null,
+  input_type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Deletes a form from the Keap app.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.forms.delete({ form_id: 'f-301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | the identifier of the form to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Retrieves a form by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.forms.get({ form_id: 'f-301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | the ID of the form |
+| `include_field_input_details` | `boolean \| null` | No | Whether to include the form field input details in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The ID of the form |
+| `slug` | `string \| null \| null` | No | The slug of the form |
+| `tenant_id` | `string \| null \| null` | No | The ID of the account that owns the form |
+| `form_type` | `string \| null \| null` | No | The type of form |
+| `title` | `string \| null \| null` | No | The title of the form |
+| `description` | `string \| null \| null` | No | The description of the form |
+| `headline` | `string \| null \| null` | No | The headline of the form |
+| `fields` | `object[] \| null` | No | The fields of the form |
+| `button_label` | `string \| null \| null` | No | The button label of a form |
+| `status` | `string \| null \| null` | No | The status of the form |
+| `ever_published` | `boolean \| null \| null` | No | Whether the form has ever been published before |
+| `last_status_change_time` | `string \| null \| null` | No | The time when the status of the form was last changed |
+| `redirect` | `object \| null` | No | The destination to show after submitting the form; if null the default thank-you page is shown |
+| `create_time` | `string \| null \| null` | No | When the form was created |
+| `created_by` | `string \| null \| null` | No | The ID of the user who created the form |
+| `update_time` | `string \| null \| null` | No | When the form was last updated |
+| `updated_by` | `string \| null \| null` | No | The ID of the user who last updated the form |
+| `embed_code` | `string \| null \| null` | No | HTML embed snippet for embedding this form on external websites. Only present for published Lead forms with a slug. |
+| `hosted_url` | `string \| null \| null` | No | Direct URL to the publicly hosted form. Only present for published Lead forms with a slug. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  label?: string | null | null,
+  helper_text?: {
+    text?: string | null | null,
+    always_visible?: boolean | null | null
+  } | null | null,
+  input_type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStyle
+
+`forms.getStyle`
+
+Retrieves the style applied to a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.forms.getStyle({ form_id: 'f-301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | The ID of the form whose style is retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string \| null \| null` | No | The tenant that owns the form style |
+| `properties` | `object \| null` | No | Form style properties |
+| `options` | `object \| null` | No | Form style options |
+| `create_time` | `string \| null \| null` | No | When the form style was created |
+| `created_by_id` | `string \| null \| null` | No | The ID of the user who created the form style |
+| `update_time` | `string \| null \| null` | No | When the form style was last updated |
+| `updated_by_id` | `string \| null \| null` | No | The ID of the user who last updated the form style |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  submit_button?: {
+    alignment?: string | null | null,
+    background_color?: string | null | null,
+    text_color?: string | null | null
+  } | null | null,
+  form_page?: {
+    background_color?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  hide_logo?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+Retrieves a list of forms for the given tenant with optional filtering, sorting, and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Filter to apply, allowed fields are: - (String) `form_type` - (String) `status` - (String) `title` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=status%3D%3DPUBLISHED` - `filter=status%3D%3DPUBLISHED%3Bform_type%3D%3DLEAD` |
+| `order_by` | `string \| null` | No | Attribute and direction to order items. One of the following fields: - `title` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number \| null` | No | Number of items per page (1–1000, default 1000) |
+| `page_token` | `string \| null` | No | Pagination cursor token from a previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[] \| null` | No | List of forms |
+| `next_page_token` | `string \| null` | No | The next pagination token. An empty value means no more results. |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | null | null,
+  slug?: string | null | null,
+  tenant_id?: string | null | null,
+  form_type?: string | null | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  headline?: string | null | null,
+  fields?: {
+    id?: string | null | null,
+    type?: string | null,
+    label?: string | null | null,
+    helper_text?: {
+      text?: string | null | null,
+      always_visible?: boolean | null | null
+    } | null | null,
+    input_type?: string | null | null
+  }[] | null | null,
+  button_label?: string | null | null,
+  status?: string | null | null,
+  ever_published?: boolean | null | null,
+  last_status_change_time?: string | null | null,
+  redirect?: {
+    type?: string | null,
+    url?: string | null
+  } | null | null,
+  create_time?: string | null | null,
+  created_by?: string | null | null,
+  update_time?: string | null | null,
+  updated_by?: string | null | null,
+  embed_code?: string | null | null,
+  hosted_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`forms.submit`
+
+Submits a form by creating a new form submission. A submission creates or updates the contact and runs the automations the form starts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.forms.submit({
+	form_id: 'f-301',
+	data: { email: 'pat.johnson@acme.example', first_name: 'Pat' },
+	source_url: 'https://acme.example/demo',
+	source_display_type: 'EMBEDDED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | the ID of the form to submit |
+| `data` | `object` | Yes | The data of the form submission |
+| `target_id` | `string \| null` | No | The ID of the entity being updated with this form submission. For example, this is the contactId when formType is 'LEAD'. If omitted, a new entity will be created. |
+| `source_id` | `string \| null` | No | The ID of the submission source. For example if the submission is coming from a lead page, this would be the ID of the lead page. |
+| `source_url` | `string \| null` | No | The URL of the page where the form is being submitted from |
+| `source_display_type` | `HOSTED \| IFRAME \| IN_APP \| EMBEDDED \| null` | No | The type of the submission source display |
+| `site_id` | `string \| null` | No | ID of the site containing the form that was submitted |
+| `page_id` | `string \| null` | No | ID of the page containing the form that was submitted |
+| `visitor_id` | `string \| null` | No | ID of the visitor that submitted the form |
+| `visit_id` | `string \| null` | No | ID of the visit that included the form submission |
+| `utm_source` | `string \| null` | No | UTM source info that included the form submission |
+| `utm_medium` | `string \| null` | No | UTM medium info that included the form submission |
+| `utm_term` | `string \| null` | No | UTM term info that included the form submission |
+| `utm_campaign` | `string \| null` | No | UTM campaign info that included the form submission |
+| `utm_content` | `string \| null` | No | UTM content info that included the form submission |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The ID of the submission |
+| `form_id` | `string \| null \| null` | No | The ID of the form that was submitted |
+| `form_type` | `string \| null \| null` | No | The type of form that was submitted |
+| `tenant_id` | `string \| null \| null` | No | The tenant ID of the form that was submitted |
+| `target_id` | `string \| null \| null` | No | The ID of the target object (contact) associated with the form submission |
+| `data` | `object \| null` | No | Data of the submitted form |
+| `target_response` | `string \| null \| null` | No | Data returned by the target after submitting the form |
+| `new_contact_created` | `boolean \| null \| null` | No | Whether a new contact was created from this submission |
+| `status` | `string \| null \| null` | No | Status of the submission |
+| `create_time` | `string \| null \| null` | No | Date of the submission |
+| `created_by` | `string \| null \| null` | No | The ID of the user who created the form submission |
+| `source_id` | `string \| null \| null` | No | The ID of the submission source. For example if the submission is coming from a lead page, this would be the ID of the lead page. |
+| `source_type` | `string \| null \| null` | No | The type of the submission source, valid values are INTERNAL, LEAD, CHECKOUT, LANDING_PAGE |
+| `source_url` | `string \| null \| null` | No | The URL of the page where the form is being submitted from |
+| `source_display_type` | `string \| null \| null` | No | The type of the submission source display |
+| `site_id` | `string \| null \| null` | No | ID of the site containing the form that was submitted |
+| `page_id` | `string \| null \| null` | No | ID of the page containing the form that was submitted |
+| `visitor_id` | `string \| null \| null` | No | ID of the visitor that submitted the form |
+| `visit_id` | `string \| null \| null` | No | ID of the visit that included the form submission |
+| `utm_source` | `string \| null \| null` | No | UTM source info that included the form submission |
+| `utm_medium` | `string \| null \| null` | No | UTM medium info that included the form submission |
+| `utm_term` | `string \| null \| null` | No | UTM term info that included the form submission |
+| `utm_campaign` | `string \| null \| null` | No | UTM campaign info that included the form submission |
+| `utm_content` | `string \| null \| null` | No | UTM content info that included the form submission |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forms.update`
+
+Updates an existing form by ID. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.forms.update({ form_id: 'f-301', update_mask: 'name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | the ID of the form to update |
+| `update_mask` | `string` | Yes | comma-separated list of field paths to update (optional) |
+| `include_field_input_details` | `boolean \| null` | No | Whether to include the form field input details in the response |
+| `slug` | `string \| null` | No | The slug of the form |
+| `form_type` | `INTERNAL \| LEAD \| CHECKOUT \| LANDING_PAGE \| null` | No | The type of form |
+| `title` | `string \| null` | No | The title of the form |
+| `description` | `string \| null` | No | The description of the form |
+| `headline` | `string \| null` | No | The headline of the form |
+| `fields` | `object[] \| null` | No | The fields of the form |
+| `button_label` | `string \| null` | No | The button label of a form |
+| `status` | `NOT_PUBLISHED \| PUBLISHED \| null` | No | The status of the form |
+| `redirect` | `object \| null` | No | The destination to show after submitting the form; if null the default thank-you page is shown |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  type: CONTACT_STANDARD | CONTACT_CUSTOM | CONTACT_PHONE_GROUP | CONTACT_ADDRESS_GROUP | STANDARD_CONTACT_RELATED | FORM_ONLY | ADDITIONAL_CONTENT,
+  label?: string | null,
+  helper_text?: {
+    text?: string | null,
+    always_visible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  type: APPOINTMENT_BOOKING_PAGE | CHECKOUT_FORM | CUSTOM_URL | LANDING_PAGE | PUBLIC_FORM,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The ID of the form |
+| `slug` | `string \| null \| null` | No | The slug of the form |
+| `tenant_id` | `string \| null \| null` | No | The ID of the account that owns the form |
+| `form_type` | `string \| null \| null` | No | The type of form |
+| `title` | `string \| null \| null` | No | The title of the form |
+| `description` | `string \| null \| null` | No | The description of the form |
+| `headline` | `string \| null \| null` | No | The headline of the form |
+| `fields` | `object[] \| null` | No | The fields of the form |
+| `button_label` | `string \| null \| null` | No | The button label of a form |
+| `status` | `string \| null \| null` | No | The status of the form |
+| `ever_published` | `boolean \| null \| null` | No | Whether the form has ever been published before |
+| `last_status_change_time` | `string \| null \| null` | No | The time when the status of the form was last changed |
+| `redirect` | `object \| null` | No | The destination to show after submitting the form; if null the default thank-you page is shown |
+| `create_time` | `string \| null \| null` | No | When the form was created |
+| `created_by` | `string \| null \| null` | No | The ID of the user who created the form |
+| `update_time` | `string \| null \| null` | No | When the form was last updated |
+| `updated_by` | `string \| null \| null` | No | The ID of the user who last updated the form |
+| `embed_code` | `string \| null \| null` | No | HTML embed snippet for embedding this form on external websites. Only present for published Lead forms with a slug. |
+| `hosted_url` | `string \| null \| null` | No | Direct URL to the publicly hosted form. Only present for published Lead forms with a slug. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  label?: string | null | null,
+  helper_text?: {
+    text?: string | null | null,
+    always_visible?: boolean | null | null
+  } | null | null,
+  input_type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStyle
+
+`forms.updateStyle`
+
+Updates a form's style. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.forms.updateStyle({ form_id: 'f-301', update_mask: 'name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | The ID of the form whose style is updated |
+| `update_mask` | `string` | Yes | comma-separated list of field paths to update |
+| `properties` | `object \| null` | No | Form style properties to update |
+| `options` | `object \| null` | No | Form style options to update |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  submit_button?: {
+    alignment?: LEFT | RIGHT | CENTER | FULL_WIDTH | null,
+    background_color?: string | null,
+    text_color?: string | null
+  } | null,
+  form_page?: {
+    background_color?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  hide_logo?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string \| null \| null` | No | The tenant that owns the form style |
+| `properties` | `object \| null` | No | Form style properties |
+| `options` | `object \| null` | No | Form style options |
+| `create_time` | `string \| null \| null` | No | When the form style was created |
+| `created_by_id` | `string \| null \| null` | No | The ID of the user who created the form style |
+| `update_time` | `string \| null \| null` | No | When the form style was last updated |
+| `updated_by_id` | `string \| null \| null` | No | The ID of the user who last updated the form style |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  submit_button?: {
+    alignment?: string | null | null,
+    background_color?: string | null | null,
+    text_color?: string | null | null
+  } | null | null,
+  form_page?: {
+    background_color?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  hide_logo?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

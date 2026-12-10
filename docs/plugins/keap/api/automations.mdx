@@ -1,0 +1,385 @@
+---
+title: "Keap API: Automations"
+sidebarTitle: "Automations"
+description: "Keap API reference for Automations: 9 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## achieveGoal
+
+`automations.achieveGoal`
+
+Achieves a goal in an automation for a contact. The contact moves on to the sequences after the goal, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.automations.achieveGoal({ contact_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | No | The integration name of the goal. Required when using integration/call_name approach. Use together with 'call_name'. Mutually exclusive with automation_id/goal_id. |
+| `call_name` | `string` | No | The call name of the goal. Required when using integration/call_name approach. Use together with 'integration'. Mutually exclusive with automation_id/goal_id. |
+| `automation_id` | `number` | No | The automation ID. Required when using automation_id/goal_id approach. Use together with 'goal_id'. Mutually exclusive with integration/call_name. |
+| `goal_id` | `number` | No | The goal ID within the automation. Required when using automation_id/goal_id approach. Use together with 'automation_id'. Mutually exclusive with integration/call_name. |
+| `contact_id` | `number` | Yes | The contact ID for whom to achieve the goal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | List of results for each goal that was achieved. Contains information about flows started and stopped as a result. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  automation_id?: number | null,
+  goal_id?: number | null,
+  flow_start_results?: {
+    success?: boolean | null,
+    message?: string | null,
+    flow_id?: number | null
+  }[] | null,
+  flow_stop_results?: {
+    success?: boolean | null,
+    message?: string | null,
+    flow_id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addContactsToSequence
+
+`automations.addContactsToSequence`
+
+Adds a list of contacts to an automation sequence Response contains a map of the provided list of Contact Ids and their individual result. Each contact starts the sequence, which runs its automated emails and steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.automations.addContactsToSequence({
+	automation_id: '14',
+	sequence_id: '2',
+	contact_ids: ['1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | — |
+| `sequence_id` | `string` | Yes | — |
+| `contact_ids` | `string[]` | Yes | List of contact IDs to add to the automation sequence |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `add_to_automation_sequence_results` | `Record<string, string> \| null` | No | A map containing the contact ID as key and the result of adding them to the sequence as value |
+
+
+
+---
+
+## assignCategories
+
+`automations.assignCategories`
+
+Bulk updates the categories of one or more automations.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.automations.assignCategories({
+	category_ids: ['2'],
+	automation_ids: ['14'],
+	apply_category: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_ids` | `string[]` | No | List of category IDs to assign to the automations |
+| `automation_ids` | `string[]` | No | List of automation IDs to update. Use '0' as a wildcard to select all automations. |
+| `apply_category` | `boolean` | No | If true, the categories will be applied to the automations. If false, the categories will be removed from the automations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## bulkUnpublish
+
+`automations.bulkUnpublish`
+
+Bulk unpublish one or more automations. The automations stop running for every contact; the API cannot publish them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.automations.bulkUnpublish({
+	automation_ids: ['123', '456', '789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_ids` | `string[]` | Yes | List of automation IDs to unpublish |
+| `unpublished_form_message` | `string` | No | Custom message to display on forms when the automation is unpublished |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Deletes the automations named in `automation_ids`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.automations.delete({
+	automation_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Retrieves a single automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.automations.get({ automation_id: '14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the automation |
+| `title` | `string \| null` | No | The title of the automation |
+| `categories` | `string[] \| null` | No | List of category IDs associated with this automation |
+| `status` | `string \| null` | No | The publication status of the automation |
+| `locked` | `boolean \| null` | No | Whether the automation is locked for editing |
+| `active_contacts` | `number \| null` | No | Number of contacts currently active in this automation |
+| `error_message` | `string \| null` | No | Error message if the automation has issues |
+| `published_date` | `string \| null` | No | The date and time when the automation was published. In ISO-8601 format |
+| `published_by` | `string \| null` | No | The user ID who published the automation |
+| `published_timezone` | `string \| null` | No | The timezone used when publishing |
+| `current_edit_lock_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current_edit_lock_status full type">
+
+```text
+{
+  locked?: boolean | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_firstname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+Retrieves a list of automations.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - `name` (String): Filter by automation name. Supports the `==` operator with optional prefix wildcard (`foo*`). Without a wildcard, the search matches automations whose name contains the given text. With a prefix wildcard, it matches automations whose name starts with the given text. - `filter=name%3D%3DSpring Automation` — names containing "Spring Automation" - `filter=name%3D%3DSpring*` — names starting with "Spring" - `id` (Long): Filter by automation ID. Supports comparison operators: `==` `!=` `>` `<` `>=` `<=` - `filter=id%3E5` — id &gt; 5 - `filter=id%3E%3D10` — id &gt;= 10 - `status` (String): Filter by automation status. Accepted values: `published`, `draft`. - `filter=status%3D%3Dpublished` — published automations only - `filter=status%3D%3Ddraft` — draft automations only - `categories` (String): Filter by category ID (comma-separated list of IDs). - `filter=categories%3D%3D1` — automations in category 1 - `filter=categories%3D%3D1,2,3` — automations in categories 1, 2, or 3 Multiple filters can be combined with `;` (AND logic): - `filter=name%3D%3DSpring*%3Bautomation_id%3E5` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `category` - `activeContacts` - `publishedDate` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automations` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `automation_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automations full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  categories?: string[] | null,
+  status?: string | null,
+  locked?: boolean | null,
+  active_contacts?: number | null,
+  error_message?: string | null,
+  published_date?: string | null,
+  published_by?: string | null,
+  published_timezone?: string | null,
+  current_edit_lock_status?: {
+    locked?: boolean | null,
+    user_id?: string | null,
+    user_name?: string | null,
+    user_firstname?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`automations.listIds`
+
+Retrieves a list of automations IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.automations.listIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - `name` (String): Filter by automation name. Supports the `==` operator with optional prefix wildcard (`foo*`). Without a wildcard, the search matches automations whose name contains the given text. With a prefix wildcard, it matches automations whose name starts with the given text. - `filter=name%3D%3DSpring Automation` — names containing "Spring Automation" - `filter=name%3D%3DSpring*` — names starting with "Spring" - `id` (Long): Filter by automation ID. Supports comparison operators: `==` `!=` `>` `<` `>=` `<=` - `filter=id%3E5` — id &gt; 5 - `filter=id%3E%3D10` — id &gt;= 10 - `status` (String): Filter by automation status. Accepted values: `published`, `draft`. - `filter=status%3D%3Dpublished` — published automations only - `filter=status%3D%3Ddraft` — draft automations only - `categories` (String): Filter by category ID (comma-separated list of IDs). - `filter=categories%3D%3D1` — automations in category 1 - `filter=categories%3D%3D1,2,3` — automations in categories 1, 2, or 3 Multiple filters can be combined with `;` (AND logic): - `filter=name%3D%3DSpring*%3Bautomation_id%3E5` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `category` - `activeContacts` - `publishedDate` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_ids` | `string[] \| null` | No | List of automation IDs |
+| `next_page_token` | `string \| null` | No | — |
+| `locked_automation_ids` | `string[] \| null` | No | List of automation IDs that are currently locked for editing |
+
+
+
+---
+
+## unpublish
+
+`automations.unpublish`
+
+Unpublishes a single automation. The automation stops running for every contact; the API cannot publish it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.automations.unpublish({ automation_id: '14', unpublished_form_message: 'This form is closed. Contact us at hello@acme.example.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | — |
+| `unpublished_form_message` | `string` | No | Custom message to display on forms when the automation is unpublished |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---

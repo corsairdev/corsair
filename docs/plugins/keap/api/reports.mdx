@@ -1,0 +1,183 @@
+---
+title: "Keap API: Reports"
+sidebarTitle: "Reports"
+description: "Keap API reference for Reports: 4 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reports.get`
+
+Retrieves information about a Report as defined in the application (identified as Saved Search) Keap marks this route deprecated.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.reports.get({ report_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The unique identifier of the report (Saved Search) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the report (Saved Search) |
+| `name` | `string \| null` | No | The name of the report |
+| `updated_time` | `string \| null` | No | The last update timestamp |
+| `created_time` | `string \| null` | No | The creation timestamp |
+| `user_ids` | `string[] \| null` | No | A list of Users who have access to this Saved Search, or ALL_USERS if visible to all |
+
+
+
+---
+
+## getModel
+
+`reports.getModel`
+
+Retrieves the list of fields available for a Report (Saved Search). The returned field `name` values can be used in the `fields` parameter when running the report.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.reports.getModel({ report_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The unique identifier of the report (Saved Search) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | The list of fields available for this Report (Saved Search) |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Retrieves a list of Reports as defined in the application (identified as Saved Search) Keap marks this route deprecated.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (DateTime) `since_created_time` - (DateTime) `until_created_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DMonthly%20Sales` - `filter=since_created_time%3D%3D2024-01-01` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `created_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  updated_time?: string | null,
+  created_time?: string | null,
+  user_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`reports.run`
+
+Runs a report as defined in the application (identified as Saved Search) Keap marks this route deprecated.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.reports.run({ report_id: '5', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The unique identifier of the report (Saved Search) to execute |
+| `page_token` | `string` | No | `page_token` of the runReportRequest. |
+| `order_by` | `string` | No | `order_by` of the runReportRequest. |
+| `page_size` | `number` | No | `page_size` of the runReportRequest. |
+| `fields` | `string` | No | `fields` of the runReportRequest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of report result records |
+| `page_token` | `string \| null` | No | Token for retrieving the next page of results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  columns?: {
+    field_name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

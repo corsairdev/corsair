@@ -1,0 +1,481 @@
+---
+title: "Keap API: Product Interest Bundles"
+sidebarTitle: "Product Interest Bundles"
+description: "Keap API reference for Product Interest Bundles: 8 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productInterestBundles.create`
+
+Creates a new Product Interest Bundle.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productInterestBundles.create({ description: 'Bundle of premium products', name: 'Webinar attendees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product interest bundle name |
+| `description` | `string` | Yes | Product interest bundle description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product interest bundle ID |
+| `name` | `string \| null` | No | Product interest bundle name |
+| `description` | `string \| null` | No | Product interest bundle description |
+| `product_interests` | `object[] \| null` | No | Product interests |
+| `subscription_plan_interests` | `object[] \| null` | No | Subscription plan interests |
+
+<AccordionGroup>
+<Accordion title="product_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plan_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInterest
+
+`productInterestBundles.createInterest`
+
+Creates a new Product Interest in an existing Bundle.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productInterestBundles.createInterest({
+	id: '1',
+	entity_id: '123',
+	price: 10000,
+	type: 'PRODUCT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `PRODUCT \| SUBSCRIPTION_PLAN` | Yes | The product interest type. |
+| `entity_id` | `string` | Yes | The `product_id` (when the `type` is set to `PRODUCT`) or the `subscription_plan_id` (when the `type` is set to `SUBSCRIPTION_PLAN`). |
+| `price` | `number` | Yes | The price per unit of the product. |
+| `quantity` | `number` | No | Defaults to `1`. |
+| `discount_percent` | `number` | No | Defaults to `0`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product interest ID |
+| `type` | `string \| null` | No | The product interest type |
+| `quantity` | `number \| null` | No | The quantity of product. |
+| `price` | `object \| null` | No | — |
+| `interest_id` | `string \| null` | No | The interest ID |
+| `discount_percent` | `number \| null` | No | The percent to discount the product. Percent represented in a whole number, for example 10 is 10% |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`productInterestBundles.delete`
+
+Deletes an existing Product Interest Bundle.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.productInterestBundles.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteInterest
+
+`productInterestBundles.deleteInterest`
+
+Deletes an existing Product Interest from an existing Bundle.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.productInterestBundles.deleteInterest({ id: '1', interest_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `interest_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`productInterestBundles.get`
+
+Gets a single Product Interest Bundle.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.productInterestBundles.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product interest bundle ID |
+| `name` | `string \| null` | No | Product interest bundle name |
+| `description` | `string \| null` | No | Product interest bundle description |
+| `product_interests` | `object[] \| null` | No | Product interests |
+| `subscription_plan_interests` | `object[] \| null` | No | Subscription plan interests |
+
+<AccordionGroup>
+<Accordion title="product_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plan_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`productInterestBundles.list`
+
+Retrieves a list of Product Interest Bundles.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.productInterestBundles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_interest_bundles` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_interest_bundles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  product_interests?: {
+    id?: string | null,
+    type?: string | null,
+    quantity?: number | null,
+    price?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null,
+    interest_id?: string | null,
+    discount_percent?: number | null
+  }[] | null,
+  subscription_plan_interests?: {
+    id?: string | null,
+    type?: string | null,
+    quantity?: number | null,
+    price?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null,
+    interest_id?: string | null,
+    discount_percent?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`productInterestBundles.update`
+
+Updates an existing Product Interest Bundle. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productInterestBundles.update({
+	id: '2',
+	update_mask: ['name'],
+	name: 'Starter bundle',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `update_mask` | `(name \| description)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `name` | `string` | No | Product interest bundle name |
+| `description` | `string` | No | Product interest bundle description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product interest bundle ID |
+| `name` | `string \| null` | No | Product interest bundle name |
+| `description` | `string \| null` | No | Product interest bundle description |
+| `product_interests` | `object[] \| null` | No | Product interests |
+| `subscription_plan_interests` | `object[] \| null` | No | Subscription plan interests |
+
+<AccordionGroup>
+<Accordion title="product_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plan_interests full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quantity?: number | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  interest_id?: string | null,
+  discount_percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInterest
+
+`productInterestBundles.updateInterest`
+
+Updates an existing Product Interest in an existing Bundle. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productInterestBundles.updateInterest({
+	id: '2',
+	interest_id: '6',
+	update_mask: ['quantity'],
+	quantity: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `interest_id` | `string` | Yes | — |
+| `update_mask` | `(quantity \| price \| discount_percent)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `price` | `number` | No | The price per unit of the product. |
+| `quantity` | `number` | No | The quantity of product. |
+| `discount_percent` | `number` | No | The percent to discount the product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product interest ID |
+| `type` | `string \| null` | No | The product interest type |
+| `quantity` | `number \| null` | No | The quantity of product. |
+| `price` | `object \| null` | No | — |
+| `interest_id` | `string \| null` | No | The interest ID |
+| `discount_percent` | `number \| null` | No | The percent to discount the product. Percent represented in a whole number, for example 10 is 10% |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,385 @@
+---
+title: "Keap API: Appointments"
+sidebarTitle: "Appointments"
+description: "Keap API reference for Appointments: 8 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Creates a new appointment as the authenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.appointments.create({ end_date: '2024-01-15T10:00:00.000Z', start_date: '2024-01-15T09:00:00.000Z', title: 'Spring webinar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `user` | `number` | No | Required only for pop-up reminders |
+| `location` | `string` | No | — |
+| `contact_id` | `number` | No | Required for pop-up reminders |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `remind_time` | `5 \| 10 \| 15 \| 30 \| 60 \| 120 \| 240 \| 480 \| 1440 \| 2880` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `user` | `number \| null` | No | Required only for pop-up reminders |
+| `location` | `string \| null` | No | — |
+| `contact_id` | `number \| null` | No | Required for pop-up reminders |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `remind_time` | `number \| null` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+---
+
+## createCustomField
+
+`appointments.createCustomField`
+
+Adds a custom field of the specified type and options to the Appointment object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.appointments.createCustomField({ field_type: 'Currency', label: 'Contract term' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `options` | `object[]` | No | — |
+| `field_type` | `Currency \| Date \| DateTime \| DayOfWeek \| Drilldown \| Email \| Month \| ListBox \| Name \| WholeNumber \| DecimalNumber \| Percent \| PhoneNumber \| Radio \| Dropdown \| SocialSecurityNumber \| State \| Text \| TextArea \| User \| UserListBox \| Website \| Year \| YesNo` | Yes | — |
+| `group_id` | `number` | No | An optional tab group to place the field under in the interface. If not specified, will default to the 'Custom Fields' tab. |
+| `user_group_id` | `number` | No | An optional user group to choose from when selecting values for User or UserListBox fields. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+| `field_type` | `string \| null` | No | — |
+| `field_name` | `string \| null` | No | — |
+| `default_value` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`appointments.delete`
+
+Deletes the specified appointment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.appointments.delete({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Retrieves a specific appointment with respect to user permissions. The authenticated user will need the "can view all records" permission for Task/Appt/Notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.appointments.get({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `user` | `number \| null` | No | Required only for pop-up reminders |
+| `location` | `string \| null` | No | — |
+| `contact_id` | `number \| null` | No | Required for pop-up reminders |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `remind_time` | `number \| null` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+---
+
+## getModel
+
+`appointments.getModel`
+
+Get the custom fields for the Appointment object.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.appointments.getModel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+| `optional_properties` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  options?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  record_type?: string | null,
+  field_type?: string | null,
+  field_name?: string | null,
+  default_value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+Retrieves all appointments for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `contact_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointments full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  user?: number | null,
+  location?: string | null,
+  contact_id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  remind_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`appointments.replace`
+
+Replaces all values of a given appointment. Fields left out are cleared.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.appointments.replace({
+	appointmentId: 1,
+	end_date: '2024-01-15T10:00:00.000Z',
+	start_date: '2024-01-15T09:00:00.000Z',
+	title: 'Spring webinar',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `user` | `number` | No | Required only for pop-up reminders |
+| `location` | `string` | No | — |
+| `contact_id` | `number` | No | Required for pop-up reminders |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `remind_time` | `5 \| 10 \| 15 \| 30 \| 60 \| 120 \| 240 \| 480 \| 1440 \| 2880` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `user` | `number \| null` | No | Required only for pop-up reminders |
+| `location` | `string \| null` | No | — |
+| `contact_id` | `number \| null` | No | Required for pop-up reminders |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `remind_time` | `number \| null` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Updates the provided values of a given appointment.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.appointments.update({
+	appointmentId: 1,
+	end_date: '2024-01-15T10:00:00.000Z',
+	start_date: '2024-01-15T09:00:00.000Z',
+	title: 'Spring webinar',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `user` | `number` | No | Required only for pop-up reminders |
+| `location` | `string` | No | — |
+| `contact_id` | `number` | No | Required for pop-up reminders |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `remind_time` | `5 \| 10 \| 15 \| 30 \| 60 \| 120 \| 240 \| 480 \| 1440 \| 2880` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `user` | `number \| null` | No | Required only for pop-up reminders |
+| `location` | `string \| null` | No | — |
+| `contact_id` | `number \| null` | No | Required for pop-up reminders |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `remind_time` | `number \| null` | No | Value in minutes before start_date to show pop-up reminder. |
+
+
+
+---

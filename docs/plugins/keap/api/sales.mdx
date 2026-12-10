@@ -1,0 +1,200 @@
+---
+title: "Keap API: Sales"
+sidebarTitle: "Sales"
+description: "Keap API reference for Sales: 3 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listPayments
+
+`sales.listPayments`
+
+Retrieves a list of payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.sales.listPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","&gt;","&gt;=","&lt;","&lt;=" - (List[String]) `ids` - (String) `amount` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `order_id` - (List[String]) `order_ids` - (String) `contact_id` - (String) `since_time` - (String) `until_time` - (String) `merchant_account_id` - (String) `merchant_account_type` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=id%3D%3D123` - `filter=ids%3D%3D1,10,4,24` - `filter=order_id%3D%3D123%3Bcontact_id%3D%3D567` - `filter=order_ids%3D%3D1,2,3` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `amount` - `payment_time` - `contact_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  note?: string | null,
+  status?: string | null,
+  commissioned?: boolean | null,
+  synced?: boolean | null,
+  payment_time?: string | null,
+  refund_payment_id?: string | null,
+  contact_id?: string | null,
+  order_ids?: string[] | null,
+  update_time?: string | null,
+  external_transaction_id?: string | null,
+  merchant_account_id?: string | null,
+  merchant_account_type?: string | null,
+  payment_method?: {
+    contact_id?: string | null,
+    payment_method_id?: string | null,
+    credit_card_id?: string | null,
+    merchant_account_type?: string | null,
+    merchant_account_id?: string | null,
+    payment_method_type?: string | null,
+    created_time?: string | null,
+    card_info?: {
+      brand?: string | null,
+      fingerprint?: string | null,
+      card_type?: string | null,
+      last_four?: string | null,
+      expiration_year?: string | null,
+      expiration_month?: string | null
+    } | null,
+    status?: string | null,
+    status_message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`sales.listTransactions`
+
+Retrieves a list of sales transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.sales.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `amount` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `order_id` - (String) `contact_id` - (String) `since_time` - (String) `until_time` - (String) `merchant_account_id` - (String) `merchant_account_type` - (String) `status` - (String) `transaction_method` - (String) `is_successful` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=order_id%3D%3D123` - `filter=order_id%3D%3D123%3Bcontact_id%3D%3D567` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `amount` - `transaction_time` - `contact_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount?: number | null,
+  status?: string | null,
+  description?: string | null,
+  contact?: {
+    id?: string | null,
+    email?: string | null,
+    given_name?: string | null,
+    family_name?: string | null
+  } | null,
+  order_ids?: string[] | null,
+  contact_id?: string | null,
+  transaction_method?: string | null,
+  transaction_time?: string | null,
+  external_reference_id?: string | null,
+  external_response_code?: string | null,
+  error_details?: string | null,
+  payment_id?: string | null,
+  is_successful?: boolean | null,
+  merchant_account_id?: string | null,
+  merchant_account_type?: string | null,
+  payment_method?: {
+    contact_id?: string | null,
+    payment_method_id?: string | null,
+    credit_card_id?: string | null,
+    merchant_account_type?: string | null,
+    merchant_account_id?: string | null,
+    payment_method_type?: string | null,
+    created_time?: string | null,
+    card_info?: {
+      brand?: string | null,
+      fingerprint?: string | null,
+      card_type?: string | null,
+      last_four?: string | null,
+      expiration_year?: string | null,
+      expiration_month?: string | null
+    } | null,
+    status?: string | null,
+    status_message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefaultMerchant
+
+`sales.setDefaultMerchant`
+
+Sets the specified Merchant Account as the default Merchant Account. Sets which merchant account takes the app's card payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.sales.setDefaultMerchant({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---

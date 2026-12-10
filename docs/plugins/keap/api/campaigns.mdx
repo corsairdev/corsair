@@ -1,0 +1,289 @@
+---
+title: "Keap API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Keap API reference for Campaigns: 6 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContactsToSequence
+
+`campaigns.addContactsToSequence`
+
+Adds a list of contacts to a campaign sequence Response contains a map of the provided list of Contact Ids related to their individual result. Each contact starts the sequence, which runs its automated emails and steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.campaigns.addContactsToSequence({
+	campaign_id: '3',
+	sequence_id: '2',
+	contact_ids: ['1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `sequence_id` | `string` | Yes | — |
+| `contact_ids` | `string[]` | Yes | List of contact IDs to add to the sequence |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `add_to_sequence_results` | `Record<string, string> \| null` | No | A map containing the contact ID as key and the result of adding them to the sequence as value |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieves a single campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.campaigns.get({ campaign_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the campaign |
+| `name` | `string \| null` | No | The name of the campaign |
+| `locked` | `boolean \| null` | No | Whether the campaign is locked for editing |
+| `date_created` | `string \| null` | No | The date and time when the campaign was created. In ISO-8601 format |
+| `published_date` | `string \| null` | No | The date and time when the campaign was published. In ISO-8601 format |
+| `published_status` | `boolean \| null` | No | Whether the campaign is published |
+| `error_message` | `string \| null` | No | Error message if the campaign has issues |
+| `time_zone` | `string \| null` | No | The timezone of the campaign |
+| `published_time_zone` | `string \| null` | No | The timezone used when the campaign was published |
+| `created_by_global_id` | `string \| null` | No | The global ID of the user who created the campaign |
+| `active_contact_count` | `number \| null` | No | Number of contacts currently active in this campaign |
+| `completed_contact_count` | `number \| null` | No | Number of contacts who have completed this campaign |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieves a list of campaigns for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` You will need to apply the `==` operator to check the equality of the filter with your searched text, in the encoded form `%3D%3D`. The search will look for the text anywhere in the campaign name. - `filter=name%3D%3DSpring Campaign` - `filter=name%3D%3DTag New Contacts` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `publisheddate` - `id` - `completedContactCount` - `activeContacts` - `datecreated` - `lastupdated` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locked?: boolean | null,
+  date_created?: string | null,
+  published_date?: string | null,
+  published_status?: boolean | null,
+  error_message?: string | null,
+  time_zone?: string | null,
+  published_time_zone?: string | null,
+  created_by_global_id?: string | null,
+  active_contact_count?: number | null,
+  completed_contact_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGoals
+
+`campaigns.listGoals`
+
+Retrieves a list of Goals (published) for a Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.campaigns.listGoals({ campaign_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goals` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  historical_contact_counts?: {
+    24_hours?: number | null,
+    30_days?: number | null
+  } | null,
+  next_sequence_ids?: string[] | null,
+  previous_sequence_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSequences
+
+`campaigns.listSequences`
+
+Retrieves a list of Sequences (published) for a Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.campaigns.listSequences({ campaign_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequences` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  paths?: {
+    id?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      next_item_id?: string | null,
+      previous_item_id?: string | null
+    }[] | null
+  }[] | null,
+  active_contact_count?: number | null,
+  active_contact_count_completed?: number | null,
+  historical_contact_count?: {
+    24_hours?: number | null,
+    30_days?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContactsFromSequence
+
+`campaigns.removeContactsFromSequence`
+
+Removes a list of contacts from a campaign sequence Response contains a map of the provided list of Contact Ids related to their individual result.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.campaigns.removeContactsFromSequence({
+	campaign_id: '3',
+	sequence_id: '2',
+	contact_ids: ['1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `sequence_id` | `string` | Yes | — |
+| `contact_ids` | `string[]` | Yes | List of contact IDs to remove from the sequence |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remove_from_sequence_results` | `Record<string, string> \| null` | No | A map containing the contact ID as key and the result of removing them from the sequence as value |
+
+
+
+---

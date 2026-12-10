@@ -1,0 +1,2936 @@
+---
+title: "Keap API: Contacts"
+sidebarTitle: "Contacts"
+description: "Keap API reference for Contacts: 39 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUtm
+
+`contacts.addUtm`
+
+Inserts UTMs for the contact specified by the contactId. The authenticated user must have permission to modify the contact utm info.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.addUtm({ contactId: 1, keapSourceId: '6088383224687662' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | ID of the contact to insert UTMs for |
+| `keapSourceId` | `string` | Yes | The formId |
+| `utmSource` | `string` | No | UTM source information |
+| `utmMedium` | `string` | No | UTM medium information |
+| `utmTerm` | `string` | No | UTM term information |
+| `utmCampaign` | `string` | No | UTM campaign information |
+| `utmContent` | `string` | No | UTM content information |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactUtmId` | `number \| null` | No | The contactUtmId identifier |
+| `keapSourceId` | `string \| null` | No | The formId |
+| `utmSource` | `string \| null` | No | UTM source information |
+| `utmMedium` | `string \| null` | No | UTM medium information |
+| `utmTerm` | `string \| null` | No | UTM term information |
+| `utmCampaign` | `string \| null` | No | UTM campaign information |
+| `utmContent` | `string \| null` | No | UTM content information |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Creates a new Contact. *Note:* Contact must contain at least one item in `email_addresses`, `phone_numbers`, or `addresses` and `country_code` is required if `region` is specified. Optionally accepts a `duplicate_option` query parameter which performs duplicate checking by one of the following options: `Email`, `EmailAndName`, `EmailAndNameAndCompany`. If a match is found using the option provided, the existing contact will be updated. If an existing contact was not found using the `duplicate_option` provided, a new contact record will be created. When `duplicate_option` is not specified, a new contact is always created. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.contacts.create({
+	given_name: 'Pat',
+	family_name: 'Johnson',
+	email_addresses: [{ email: 'pat.johnson@acme.example', field: 'EMAIL1' }],
+	job_title: 'Head of Sales',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id, links,middle_name,notes,origin,owner_id,phone_numbers,preferred_locale,preferred_name,prefix, referral_code,score_value,social_accounts,source_type,spouse_name,suffix,tag_ids,time_zone, update_time,utm_parameters,website,account_id,assistant_name,assistant_phone, billing_information,created_by,groups,last_updated_by) |
+| `duplicate_option` | `Email \| EmailAndName \| EmailAndNameAndCompany` | No | Duplicate check strategy. If provided, performs duplicate checking and updates the existing contact if a match is found. |
+| `addresses` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `company` | `object` | No | — |
+| `origin` | `object` | No | — |
+| `prefix` | `string` | No | Name prefix |
+| `suffix` | `string` | No | Name suffix |
+| `website` | `string` | No | Personal website URL |
+| `anniversary_date` | `string` | No | The anniversary date |
+| `birth_date` | `string` | No | The birth date |
+| `contact_type` | `string` | No | Type of contact |
+| `custom_fields` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `email_addresses` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `family_name` | `string` | No | Last name / surname |
+| `fax_numbers` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `given_name` | `string` | No | First name |
+| `job_title` | `string` | No | Job title |
+| `leadsource_id` | `string` | No | Lead source identifier |
+| `middle_name` | `string` | No | Middle name |
+| `owner_id` | `string` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `preferred_locale` | `string` | No | Preferred locale |
+| `preferred_name` | `string` | No | Preferred name or nickname |
+| `referral_code` | `string` | No | Referral code |
+| `social_accounts` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `source_type` | `SOURCE_TYPE_UNSPECIFIED \| API \| APPOINTMENT \| FORM_API_HOSTED \| FORM_API_INTERNAL \| IMPORT \| INTERNAL_FORM \| LANDING_PAGE \| MANUAL \| OTHER \| UNKNOWN \| WEBFORM` | No | — |
+| `spouse_name` | `string` | No | Spouse's name |
+| `time_zone` | `string` | No | Contact's timezone |
+| `utm_parameters` | `object` | No | — |
+| `assistant_name` | `string` | No | Assistant's name |
+| `assistant_phone` | `string` | No | Assistant's phone number |
+| `billing_information` | `string` | No | Billing information |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string,
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  region?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string,
+  zip_code?: string,
+  zip_four?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string,
+  company_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  ip_address?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string,
+  field?: EMAIL_FIELD_UNSPECIFIED | EMAIL1 | EMAIL2 | EMAIL3,
+  opt_in_reason?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string,
+  type?: string,
+  field?: FAX_NUMBER_FIELD_UNSPECIFIED | FAX1 | FAX2
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string,
+  number?: string,
+  type?: string,
+  field?: PHONE_NUMBER_FIELD_UNSPECIFIED | PHONE1 | PHONE2 | PHONE3 | PHONE4 | PHONE5,
+  number_e164?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string,
+  type: SOCIAL_ACCOUNT_TYPE_UNSPECIFIED | FACEBOOK | LINKED_IN | TWITTER | INSTAGRAM | SNAPCHAT | YOUTUBE | PINTEREST
+}[]
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  keap_source_id: string,
+  utm_source?: string,
+  utm_medium?: string,
+  utm_term?: string,
+  utm_campaign?: string,
+  utm_content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `links` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `prefix` | `string \| null` | No | Name prefix |
+| `suffix` | `string \| null` | No | Name suffix |
+| `website` | `string \| null` | No | Personal website URL |
+| `groups` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `score_value` | `string \| null` | No | Contact score value |
+| `tag_ids` | `string[] \| null` | No | — |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `family_name` | `string \| null` | No | Last name / surname |
+| `fax_numbers` | `object[] \| null` | No | — |
+| `given_name` | `string \| null` | No | First name |
+| `job_title` | `string \| null` | No | Job title |
+| `leadsource_id` | `string \| null` | No | Lead source identifier |
+| `middle_name` | `string \| null` | No | Middle name |
+| `owner_id` | `string \| null` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `preferred_locale` | `string \| null` | No | Preferred locale |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname |
+| `referral_code` | `string \| null` | No | Referral code |
+| `social_accounts` | `object[] \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `time_zone` | `string \| null` | No | Contact's timezone |
+| `utm_parameters` | `object[] \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `assistant_name` | `string \| null` | No | — |
+| `assistant_phone` | `string \| null` | No | — |
+| `billing_information` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  linked_contact_id?: string | null,
+  link_type_id?: string | null,
+  link_type_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  date?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  id?: number | null,
+  keapSourceId?: string | null,
+  utmSource?: string | null,
+  utmMedium?: string | null,
+  utmTerm?: string | null,
+  utmCampaign?: string | null,
+  utmContent?: string | null,
+  firstTouch?: boolean | null,
+  lastTouch?: boolean | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomField
+
+`contacts.createCustomField`
+
+Creates a custom field of the specified type and options to the Contact object.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.createCustomField({ field_type: 'CURRENCY', label: 'Contract term' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `options` | `object[]` | No | — |
+| `field_type` | `CURRENCY \| DATE \| DATE_TIME \| DAY_OF_WEEK \| DECIMAL_NUMBER \| DRILLDOWN \| DROPDOWN \| EMAIL \| LIST_BOX \| MONTH \| NAME \| PERCENT \| PHONE_NUMBER \| RADIO \| SOCIAL_SECURITY_NUMBER \| STATE \| TEXT \| TEXT_AREA \| USER \| USER_LIST_BOX \| WEBSITE \| WHOLE_NUMBER \| YEAR \| YES_NO` | Yes | — |
+| `group_id` | `string` | No | An optional tab group to place the field under in the interface. If not specified, will default to the 'Custom Fields' tab. |
+| `user_group_id` | `string` | No | An optional user group to choose from when selecting values for User or UserListBox fields. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field |
+| `label` | `string \| null` | No | The display label of the custom field |
+| `options` | `object[] \| null` | No | The list of available options for select/radio/multiselect/drilldown field types |
+| `record_type` | `string \| null` | No | The entity type this custom field belongs to (e.g. CONTACT, COMPANY) |
+| `field_type` | `string \| null` | No | The data type of the custom field (e.g. Text, Number, Date, Select) |
+| `default_value` | `string \| null` | No | The default value for this custom field, if any |
+| `group_id` | `string \| null` | No | The ID of the group this custom field belongs to |
+| `group_name` | `string \| null` | No | The name of the group this custom field belongs to |
+| `field_name` | `string \| null` | No | The database column name for this custom field. Use this value when filtering contacts (e.g. for field_name 'firstName1', filter with 'firstName1==John'). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomFieldGroup
+
+`contacts.createCustomFieldGroup`
+
+Creates a new custom field group for the Contact record type. If `tab_id` is omitted, the group is added to the default 'Custom Fields' tab.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.createCustomFieldGroup({ name: 'Billing details', tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## createCustomFieldTab
+
+`contacts.createCustomFieldTab`
+
+Creates a new custom field tab for the Contact record type.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.createCustomFieldTab({ name: 'Billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## createLinkType
+
+`contacts.createLinkType`
+
+Creates a new type of Contact Link.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.createLinkType({ name: 'Assistant', max_links: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Link type name |
+| `max_links` | `number` | No | Maximum number of links allowed (must be &gt; 0) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link type ID |
+| `name` | `string \| null` | No | Link type name |
+| `max_links` | `number \| null` | No | Maximum number of links allowed |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+
+
+
+---
+
+## createNote
+
+`contacts.createNote`
+
+Creates a note on a contact, with a title or type and its text.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.createNote({ contact_id: '1', user_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
+| `title` | `string` | No | A value for either `title` or `type` is required. |
+| `text` | `string` | No | Note content |
+| `type` | `string` | No | A value for either `title` or `type` is required. The value may be one of `Appointment`, `Call`, `Email`, `Fax`, `Letter` or `Other` in Keap Max/Pro, or an admin-configured value in Classic. |
+| `user_id` | `string` | Yes | ID of user creating the note |
+| `is_pinned` | `boolean` | No | Whether to pin this note |
+| `custom_fields` | `object[]` | No | Custom field values for the note. An empty array resets all custom fields to their defaults. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Note ID |
+| `text` | `string \| null` | No | Note content |
+| `title` | `string \| null` | No | Note title |
+| `type` | `string \| null` | No | Note type |
+| `contact_id` | `string \| null` | No | Associated contact ID |
+| `assigned_to_user` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `last_updated_by_user_id` | `string \| null` | No | ID of user who last updated |
+| `pinned_at` | `string \| null` | No | Pin timestamp (ISO-8601), null if not pinned |
+| `created_by_user_id` | `string \| null` | No | ID of user who created |
+| `custom_fields` | `object[] \| null` | No | Custom field values for the note |
+
+<AccordionGroup>
+<Accordion title="assigned_to_user full type">
+
+```text
+{
+  id?: string | null,
+  given_name?: string | null,
+  family_name?: string | null,
+  email_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivatePaymentMethod
+
+`contacts.deactivatePaymentMethod`
+
+Deactivate the specified payment method. The contact's saved card can no longer be charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.contacts.deactivatePaymentMethod({ contact_id: '1', payment_method_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | ID of the contact to which the payment method belongs. |
+| `payment_method_id` | `string` | Yes | ID of the payment method to be deactivated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes the specified Contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.delete({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomField
+
+`contacts.deleteCustomField`
+
+Deletes a custom field from the Contacts model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deleteCustomField({ custom_field_id: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldGroup
+
+`contacts.deleteCustomFieldGroup`
+
+Deletes a custom field group. Returns 409 Conflict if the group still contains custom fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deleteCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomFieldTab
+
+`contacts.deleteCustomFieldTab`
+
+Deletes a custom field tab. Returns 409 Conflict if the tab still contains groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deleteCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLinkType
+
+`contacts.deleteLinkType`
+
+Deletes the specified Contact Link type. The Link type cannot be deleted if it is currently applied to any Linked Contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deleteLinkType({ link_type_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_type_id` | `string` | Yes | Contact Link type identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteNote
+
+`contacts.deleteNote`
+
+Deletes the specified Note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deleteNote({ contact_id: '1', note_id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePaymentMethod
+
+`contacts.deletePaymentMethod`
+
+Deletes the specified payment method.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.deletePaymentMethod({ contact_id: '1', payment_method_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | ID of the contact to which the payment method belongs. |
+| `payment_method_id` | `string` | Yes | ID of the payment method to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieves a single Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.get({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id, links,middle_name,notes,origin,owner_id,phone_numbers,preferred_locale,preferred_name,prefix, referral_code,score_value,social_accounts,source_type,spouse_name,suffix,tag_ids,time_zone, update_time,utm_parameters,website,account_id,assistant_name,assistant_phone, billing_information,created_by,groups,last_updated_by) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `links` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `prefix` | `string \| null` | No | Name prefix |
+| `suffix` | `string \| null` | No | Name suffix |
+| `website` | `string \| null` | No | Personal website URL |
+| `groups` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `score_value` | `string \| null` | No | Contact score value |
+| `tag_ids` | `string[] \| null` | No | — |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `family_name` | `string \| null` | No | Last name / surname |
+| `fax_numbers` | `object[] \| null` | No | — |
+| `given_name` | `string \| null` | No | First name |
+| `job_title` | `string \| null` | No | Job title |
+| `leadsource_id` | `string \| null` | No | Lead source identifier |
+| `middle_name` | `string \| null` | No | Middle name |
+| `owner_id` | `string \| null` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `preferred_locale` | `string \| null` | No | Preferred locale |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname |
+| `referral_code` | `string \| null` | No | Referral code |
+| `social_accounts` | `object[] \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `time_zone` | `string \| null` | No | Contact's timezone |
+| `utm_parameters` | `object[] \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `assistant_name` | `string \| null` | No | — |
+| `assistant_phone` | `string \| null` | No | — |
+| `billing_information` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  linked_contact_id?: string | null,
+  link_type_id?: string | null,
+  link_type_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  date?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  id?: number | null,
+  keapSourceId?: string | null,
+  utmSource?: string | null,
+  utmMedium?: string | null,
+  utmTerm?: string | null,
+  utmCampaign?: string | null,
+  utmContent?: string | null,
+  firstTouch?: boolean | null,
+  lastTouch?: boolean | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFieldGroup
+
+`contacts.getCustomFieldGroup`
+
+Retrieves a single custom field group by id for the Contact record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.getCustomFieldGroup({ group_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getCustomFieldTab
+
+`contacts.getCustomFieldTab`
+
+Retrieves a single custom field tab by id for the Contact record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.getCustomFieldTab({ tab_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## getLeadScore
+
+`contacts.getLeadScore`
+
+Retrieves information about the Lead Score of a Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.getLeadScore({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `score` | `string \| null` | No | Lead score value (flame count) |
+| `last_updated` | `string \| null` | No | Last updated timestamp (ISO-8601) |
+
+
+
+---
+
+## getModel
+
+`contacts.getModel`
+
+Get the custom fields and optional properties for the Contact object.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.getModel({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+| `optional_properties` | `string[] \| null` | No | These fields are not transmitted by default on this model, but can be requested by specifying them in a comma-separated list in the optional_properties query parameter. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  options?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  record_type?: string | null,
+  field_type?: string | null,
+  default_value?: string | null,
+  group_id?: string | null,
+  group_name?: string | null,
+  field_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNote
+
+`contacts.getNote`
+
+Retrieves the specified Note.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.getNote({ contact_id: '1', note_id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Note ID |
+| `text` | `string \| null` | No | Note content |
+| `title` | `string \| null` | No | Note title |
+| `type` | `string \| null` | No | Note type |
+| `contact_id` | `string \| null` | No | Associated contact ID |
+| `assigned_to_user` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `last_updated_by_user_id` | `string \| null` | No | ID of user who last updated |
+| `pinned_at` | `string \| null` | No | Pin timestamp (ISO-8601), null if not pinned |
+| `created_by_user_id` | `string \| null` | No | ID of user who created |
+| `custom_fields` | `object[] \| null` | No | Custom field values for the note |
+
+<AccordionGroup>
+<Accordion title="assigned_to_user full type">
+
+```text
+{
+  id?: string | null,
+  given_name?: string | null,
+  family_name?: string | null,
+  email_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## link
+
+`contacts.link`
+
+Links two Contacts together using the provided Link type.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.link({ contact1_id: '1', link_type_id: '2', contact2_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact1_id` | `string` | No | First contact ID to link |
+| `link_type_id` | `string` | No | Link type ID |
+| `contact2_id` | `string` | No | Second contact ID to link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact1_id` | `string \| null` | No | First contact ID in the link |
+| `contact2_id` | `string \| null` | No | Second contact ID in the link |
+| `link_type_id` | `string \| null` | No | Link type ID |
+| `link_type_name` | `string \| null` | No | Link type name |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Retrieves a list of Contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id, links,middle_name,notes,origin,owner_id,phone_numbers,preferred_locale,preferred_name,prefix, referral_code,score_value,social_accounts,source_type,spouse_name,suffix,tag_ids,time_zone, update_time,utm_parameters,website,account_id,assistant_name,assistant_phone, billing_information,created_by,groups,last_updated_by) |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `email` — supports wildcard (e.g. `email==john*`) - (String) `given_name` — supports wildcard (e.g. `given_name==Mar*`) - (String) `family_name` — supports wildcard (e.g. `family_name==Smi*`) - (String) `middle_name` — supports wildcard (e.g. `middle_name==J*`) - (String) `company_id` - (Set[String]) `contact_ids` - (Set[String]) `ids` — accepts a list of contact IDs (e.g. `ids==1,2,3`) - (String) `start_update_time` - (String) `end_update_time` - (String) `phone_number` — the phone number to search for; supports prefix wildcard (e.g. `phone_number==555*`, "starts with"). Wildcard prefix must be at least 3 characters (e.g. `phone_number==55*` is rejected). Requires `phone_fields` to be specified; only the specified phone fields are searched. - (Set[String]) `phone_fields` — restricts which phone fields to search (e.g. PHONE1, PHONE2, or comma-separated list PHONE1,PHONE2,PHONE3,PHONE4,PHONE5). Required when `phone_number` is supplied. - (String) `billing_address_line1` - (String) `billing_address_locality` - (String) `billing_address_region` (long-form region/state name, e.g. "Arizona") - (String) `billing_address_postal_code` - (String) `billing_address_country_code` (ISO 3166-1 alpha-3, e.g. "USA") - (String) `shipping_address_line1` - (String) `shipping_address_locality` - (String) `shipping_address_region` - (String) `shipping_address_postal_code` - (String) `shipping_address_country_code` - (String) `other_address_line1` - (String) `other_address_locality` - (String) `other_address_region` - (String) `other_address_postal_code` - (String) `other_address_country_code` - (String) `city` — primary-address city (Contact.City); supports prefix wildcard (e.g. `city==Chan*`, "starts with") - (String) `state` — primary-address state/region (Contact.State); supports prefix wildcard (e.g. `state==Ar*`, "starts with") - (String) `website` — supports wildcard (e.g. `website==https://example*`) - (String) `lead_source_name` — supports wildcard (e.g. `lead_source_name==Google*`) - (String) `contact_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `contact_id>5` encoded as `contact_id%3E5`) Custom fields can be filtered by their field_name (case-insensitive, as returned by GET /v2/contacts/model). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `firstName1%3D%3DValue%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=`; the value must be a full ISO-8601 date-time with milliseconds and a timezone offset (e.g. `2026-01-01T00:00:00.000Z`), the same format as `start_update_time`/`end_update_time`. Date-only values such as `2026-01-01` are rejected - Multi-select fields: `==` matches records that contain the given option Custom field filtering on non-indexed fields is supported but may be slower. You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For wildcard filtering, use `*` at the end of the value (prefix matching), encoded as `%2A`. For the filters listed above, here are some examples: - `filter=given_name%3D%3DMary` - `filter=given_name%3D%3DMar%2A` (wildcard: starts with "Mar") - `filter=company_id%3D%3D123` - `filter=company_id%3D%3D123%3Bfamily_name%3D%3DSmith` - `filter=billing_address_locality%3D%3DChandler` - `filter=city%3D%3DChandler` (city exact match) - `filter=city%3D%3DChan%2A` (city prefix wildcard: starts with "Chan") - `filter=city%3D%3DChandler%3Bstate%3D%3DArizona` (combined city + state filter) - `filter=shipping_address_country_code%3D%3DUSA%3Bshipping_address_region%3D%3DArizona` - `filter=contact_id%3E5` (contact_id &gt; 5) - `filter=ids%3D%3D1,2,3` (contacts with IDs 1, 2, or 3) Custom field examples (for custom fields with field_name `firstName1` and `Score0`): - `filter=firstName1%3D%3DJohn` (custom field exact match) - `filter=firstName1%3D%3DJo%2A` (custom field prefix wildcard) - `filter=Score0%3E100` (custom field numeric comparison) - `filter=given_name%3D%3DJohn%3BStatus0%3D%3DActive` (combined standard + custom field filter) |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `email` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  links?: {
+    id?: string | null,
+    linked_contact_id?: string | null,
+    link_type_id?: string | null,
+    link_type_name?: string | null
+  }[] | null,
+  addresses?: {
+    country?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    field?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    region_code?: string | null,
+    zip_code?: string | null,
+    zip_four?: string | null
+  }[] | null,
+  company?: {
+    id?: string | null,
+    company_name?: string | null
+  } | null,
+  origin?: {
+    date?: string | null,
+    ip_address?: string | null
+  } | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  website?: string | null,
+  groups?: string | null,
+  update_time?: string | null,
+  create_time?: string | null,
+  score_value?: string | null,
+  tag_ids?: string[] | null,
+  anniversary_date?: string | null,
+  birth_date?: string | null,
+  contact_type?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    content?: any | null
+  }[] | null,
+  email_addresses?: {
+    email?: string | null,
+    field?: string | null,
+    opt_in_reason?: string | null,
+    is_opt_in?: boolean | null,
+    email_opt_status?: string | null
+  }[] | null,
+  family_name?: string | null,
+  fax_numbers?: {
+    number?: string | null,
+    type?: string | null,
+    field?: string | null
+  }[] | null,
+  given_name?: string | null,
+  job_title?: string | null,
+  leadsource_id?: string | null,
+  middle_name?: string | null,
+  owner_id?: string | null,
+  phone_numbers?: {
+    extension?: string | null,
+    number?: string | null,
+    type?: string | null,
+    field?: string | null,
+    number_e164?: string | null
+  }[] | null,
+  preferred_locale?: string | null,
+  preferred_name?: string | null,
+  referral_code?: string | null,
+  social_accounts?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  source_type?: string | null,
+  spouse_name?: string | null,
+  time_zone?: string | null,
+  utm_parameters?: {
+    id?: number | null,
+    keapSourceId?: string | null,
+    utmSource?: string | null,
+    utmMedium?: string | null,
+    utmTerm?: string | null,
+    utmCampaign?: string | null,
+    utmContent?: string | null,
+    firstTouch?: boolean | null,
+    lastTouch?: boolean | null,
+    dateCreated?: string | null
+  }[] | null,
+  account_id?: string | null,
+  assistant_name?: string | null,
+  assistant_phone?: string | null,
+  billing_information?: string | null,
+  created_by?: string | null,
+  last_updated_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldGroups
+
+`contacts.listCustomFieldGroups`
+
+Retrieves a list of custom field groups for the Contact record type. Optionally filter by tab_id to scope to a specific tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listCustomFieldGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | No | Optional tab id to scope groups to a single tab |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  tab_id?: string | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldTabs
+
+`contacts.listCustomFieldTabs`
+
+Retrieves a list of custom field tabs for the Contact record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listCustomFieldTabs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tabs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  order?: number | null,
+  record_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`contacts.listLinks`
+
+Retrieves a list of Linked Contacts for a given Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listLinks({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  contact1_id?: string | null,
+  contact2_id?: string | null,
+  link_type_id?: string | null,
+  link_type_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinkTypes
+
+`contacts.listLinkTypes`
+
+Retrieves a list of Contact Link types.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listLinkTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DexpectedValue` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `max_links` - `create_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_link_types` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact_link_types full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  max_links?: number | null,
+  create_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`contacts.listNotes`
+
+Retrieves a list of Notes for a given contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listNotes({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `filter` | `string` | No | Filter to apply. Allowed fields and operators: - (String) `id` — supports `==`, `!=`, `>`, `<`, `>=`, `<=` - (String list) `ids` — comma-separated note ids, supports `==` only (e.g. `ids==1,2,3`) - (String) `title` — supports `==`. Bare value matches anywhere in the title (contains). Wildcard prefix match also supported (e.g. `title==Follow*`) - (String) `contact_id` - (String) `assigned_to_user_id` - (String) `since_time` — ISO-8601 date/time - (String) `until_time` — ISO-8601 date/time Operators must be URL-encoded. Common encodings: `==` → `%3D%3D`, `!=` → `!%3D`, `>` → `%3E`, `<` → `%3C`, `>=` → `%3E%3D`, `<=` → `%3C%3D`, `*` → `%2A`. Multiple filters are combined with AND using `;`. Examples: - `filter=contact_id%3D%3D1001` - `filter=id%3E5` - `filter=ids%3D%3D1,2,3` - `filter=title%3D%3DFollow%2A` - `filter=since_time%3D%3D2025-04-16T20:33:02.321Z` - `filter=until_time%3D%3D2025-08-16T20:33:02.321Z` Custom fields (when enabled) can be filtered by their field name (case-insensitive). A standard field above takes precedence over a custom field with the same name. Supported operators depend on the custom field's type: - Text-like fields and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `Priority%3D%3DHigh%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (including user, month, day of week): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 - Multi-select fields: `==` matches records that contain the given option Example (for a custom field named `Priority`): `filter=Priority%3D%3DHigh` Notes: - `id` and `ids` cannot be combined in the same request. - Wildcard `*` may only appear at the end of the value (prefix match). Leading wildcards (`*foo`, `*foo*`) are rejected for performance reasons. |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+| `fields` | `string[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  title?: string | null,
+  type?: string | null,
+  contact_id?: string | null,
+  assigned_to_user?: {
+    id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null
+  } | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  last_updated_by_user_id?: string | null,
+  pinned_at?: string | null,
+  created_by_user_id?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    content?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`contacts.listPaymentMethods`
+
+Retrieves a list of Contact Payment Methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listPaymentMethods({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | ID of the contact to which the payment method belongs. |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `merchant_account_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. - `filter=merchant_account_id%3D%3D123` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `created_time` One of the following directions: - `desc` - `asc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  contact_id?: string | null,
+  payment_method_id?: string | null,
+  credit_card_id?: string | null,
+  merchant_account_type?: string | null,
+  merchant_account_id?: string | null,
+  payment_method_type?: string | null,
+  created_time?: string | null,
+  card_info?: {
+    brand?: string | null,
+    fingerprint?: string | null,
+    card_type?: string | null,
+    last_four?: string | null,
+    expiration_year?: string | null,
+    expiration_month?: string | null
+  } | null,
+  status?: string | null,
+  status_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagAssociations
+
+`contacts.listTagAssociations`
+
+Bulk-retrieves tag-contact associations across multiple contacts in a single request. Use the `-` wildcard in place of a single contact id and pass the contact IDs in the `filter`. Returns lightweight association tuples (`contact_id`, `tag_id`, `applied_at`) — not full contact or tag entities. Results are cursor-paginated via `page_token`. **Filters** (`filter=key==value`, semicolon-separated; `contact_ids` is required): - `contact_ids` — **required**; comma-separated contact IDs, max 100 (e.g. `contact_ids==1,2,3`) - `since_applied_time` — optional; ISO-8601 datetime; associations applied at/after this time - `until_applied_time` — optional; ISO-8601 datetime; associations applied at/before this time Results are scoped to the contacts the caller is permitted to see. Example: `GET /rest/v2/contacts/-/tags?filter=contact_ids==1,2,3;since_applied_time==2024-06-01T00:00:00Z`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listTagAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply (at least one is required). Allowed fields: - (List[String]) `contact_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `applied_time` One of the following directions: - `asc` - `desc` Field and direction are space-separated, e.g. `applied_time desc`. |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  contact_id?: string | null,
+  tag_id?: string | null,
+  applied_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`contacts.listTags`
+
+Retrieves a list of tags applied to the specified Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.contacts.listTags({ contact_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Contact identifier |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` (use `category_id==NONE` to filter tags not assigned to any category) - (String) `since_applied_time` - (String) `until_applied_time` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DCustomer` - `filter=category_id%3D%3D123` - `filter=category_id%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    category?: {
+      id?: string | null
+    } | null,
+    create_time?: string | null,
+    update_time?: string | null
+  } | null,
+  applied_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merges two Contacts together. The duplicate contact will be merged into the primary contact. The duplicate contact is merged into the primary one and cannot be split again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.contacts.merge({ contact_id: '1', duplicate_contact_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id, links,middle_name,notes,origin,owner_id,phone_numbers,preferred_locale,preferred_name,prefix, referral_code,score_value,social_accounts,source_type,spouse_name,suffix,tag_ids,time_zone, update_time,utm_parameters,website,account_id,assistant_name,assistant_phone, billing_information,created_by,groups,last_updated_by) |
+| `contact_id` | `string` | Yes | Primary contact ID to merge into |
+| `duplicate_contact_id` | `string` | Yes | Duplicate contact ID to merge from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `links` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `prefix` | `string \| null` | No | Name prefix |
+| `suffix` | `string \| null` | No | Name suffix |
+| `website` | `string \| null` | No | Personal website URL |
+| `groups` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `score_value` | `string \| null` | No | Contact score value |
+| `tag_ids` | `string[] \| null` | No | — |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `family_name` | `string \| null` | No | Last name / surname |
+| `fax_numbers` | `object[] \| null` | No | — |
+| `given_name` | `string \| null` | No | First name |
+| `job_title` | `string \| null` | No | Job title |
+| `leadsource_id` | `string \| null` | No | Lead source identifier |
+| `middle_name` | `string \| null` | No | Middle name |
+| `owner_id` | `string \| null` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `preferred_locale` | `string \| null` | No | Preferred locale |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname |
+| `referral_code` | `string \| null` | No | Referral code |
+| `social_accounts` | `object[] \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `time_zone` | `string \| null` | No | Contact's timezone |
+| `utm_parameters` | `object[] \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `assistant_name` | `string \| null` | No | — |
+| `assistant_phone` | `string \| null` | No | — |
+| `billing_information` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  linked_contact_id?: string | null,
+  link_type_id?: string | null,
+  link_type_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  date?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  id?: number | null,
+  keapSourceId?: string | null,
+  utmSource?: string | null,
+  utmMedium?: string | null,
+  utmTerm?: string | null,
+  utmCampaign?: string | null,
+  utmContent?: string | null,
+  firstTouch?: boolean | null,
+  lastTouch?: boolean | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`contacts.unlink`
+
+Deletes Link between two Contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.unlink({ contact1_id: '1', link_type_id: '2', contact2_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact1_id` | `string` | No | First contact ID to link |
+| `link_type_id` | `string` | No | Link type ID |
+| `contact2_id` | `string` | No | Second contact ID to link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates a Contact. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.contacts.update({
+	contact_id: '1',
+	update_mask: ['job_title'],
+	job_title: 'VP of Sales',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `update_mask` | `(addresses \| anniversary_date \| birth_date \| company \| contact_type \| create_time \| custom_fields \| email_addresses \| family_name \| fax_numbers \| given_name \| id \| job_title \| leadsource_id \| links \| middle_name \| notes \| origin \| owner_id \| phone_numbers \| preferred_locale \| preferred_name \| prefix \| referral_code \| score_value \| social_accounts \| source_type \| spouse_name \| suffix \| time_zone \| update_time \| utm_parameters \| website \| account_id \| assistant_name \| assistant_phone \| billing_information \| created_by \| groups \| last_updated_by)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `fields` | `string[]` | No | Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id, links,middle_name,notes,origin,owner_id,phone_numbers,preferred_locale,preferred_name,prefix, referral_code,score_value,social_accounts,source_type,spouse_name,suffix,tag_ids,time_zone, update_time,utm_parameters,website,account_id,assistant_name,assistant_phone, billing_information,created_by,groups,last_updated_by) |
+| `addresses` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `company` | `object` | No | — |
+| `origin` | `object` | No | — |
+| `prefix` | `string` | No | Name prefix |
+| `suffix` | `string` | No | Name suffix |
+| `website` | `string` | No | Personal website URL |
+| `anniversary_date` | `string` | No | The anniversary date |
+| `birth_date` | `string` | No | The birth date |
+| `contact_type` | `string` | No | Type of contact |
+| `custom_fields` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `email_addresses` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `family_name` | `string` | No | Last name / surname |
+| `fax_numbers` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `given_name` | `string` | No | First name |
+| `job_title` | `string` | No | Job title |
+| `leadsource_id` | `string` | No | Lead source identifier |
+| `middle_name` | `string` | No | Middle name |
+| `owner_id` | `string` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `preferred_locale` | `string` | No | Preferred locale |
+| `preferred_name` | `string` | No | Preferred name or nickname |
+| `referral_code` | `string` | No | Referral code |
+| `social_accounts` | `object[]` | No | Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. |
+| `source_type` | `SOURCE_TYPE_UNSPECIFIED \| API \| APPOINTMENT \| FORM_API_HOSTED \| FORM_API_INTERNAL \| IMPORT \| INTERNAL_FORM \| LANDING_PAGE \| MANUAL \| OTHER \| UNKNOWN \| WEBFORM` | No | — |
+| `spouse_name` | `string` | No | Spouse's name |
+| `time_zone` | `string` | No | Contact's timezone |
+| `utm_parameters` | `object` | No | — |
+| `assistant_name` | `string` | No | Assistant's name |
+| `assistant_phone` | `string` | No | Assistant's phone number |
+| `billing_information` | `string` | No | Billing information |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string,
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  region?: string,
+  field?: ADDRESS_FIELD_UNSPECIFIED | BILLING | SHIPPING | OTHER,
+  country_code?: string,
+  postal_code?: string,
+  region_code?: string,
+  zip_code?: string,
+  zip_four?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string,
+  company_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  ip_address?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string,
+  field?: EMAIL_FIELD_UNSPECIFIED | EMAIL1 | EMAIL2 | EMAIL3,
+  opt_in_reason?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string,
+  type?: string,
+  field?: FAX_NUMBER_FIELD_UNSPECIFIED | FAX1 | FAX2
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string,
+  number?: string,
+  type?: string,
+  field?: PHONE_NUMBER_FIELD_UNSPECIFIED | PHONE1 | PHONE2 | PHONE3 | PHONE4 | PHONE5,
+  number_e164?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string,
+  type: SOCIAL_ACCOUNT_TYPE_UNSPECIFIED | FACEBOOK | LINKED_IN | TWITTER | INSTAGRAM | SNAPCHAT | YOUTUBE | PINTEREST
+}[]
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  keap_source_id: string,
+  utm_source?: string,
+  utm_medium?: string,
+  utm_term?: string,
+  utm_campaign?: string,
+  utm_content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `links` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `prefix` | `string \| null` | No | Name prefix |
+| `suffix` | `string \| null` | No | Name suffix |
+| `website` | `string \| null` | No | Personal website URL |
+| `groups` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `score_value` | `string \| null` | No | Contact score value |
+| `tag_ids` | `string[] \| null` | No | — |
+| `anniversary_date` | `string \| null` | No | The anniversary date |
+| `birth_date` | `string \| null` | No | The birth date |
+| `contact_type` | `string \| null` | No | Type of contact |
+| `custom_fields` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `family_name` | `string \| null` | No | Last name / surname |
+| `fax_numbers` | `object[] \| null` | No | — |
+| `given_name` | `string \| null` | No | First name |
+| `job_title` | `string \| null` | No | Job title |
+| `leadsource_id` | `string \| null` | No | Lead source identifier |
+| `middle_name` | `string \| null` | No | Middle name |
+| `owner_id` | `string \| null` | No | ID of the user who owns this contact |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `preferred_locale` | `string \| null` | No | Preferred locale |
+| `preferred_name` | `string \| null` | No | Preferred name or nickname |
+| `referral_code` | `string \| null` | No | Referral code |
+| `social_accounts` | `object[] \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `spouse_name` | `string \| null` | No | Spouse's name |
+| `time_zone` | `string \| null` | No | Contact's timezone |
+| `utm_parameters` | `object[] \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `assistant_name` | `string \| null` | No | — |
+| `assistant_phone` | `string \| null` | No | — |
+| `billing_information` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_by` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  linked_contact_id?: string | null,
+  link_type_id?: string | null,
+  link_type_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  region_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  date?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null,
+  opt_in_reason?: string | null,
+  is_opt_in?: boolean | null,
+  email_opt_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  extension?: string | null,
+  number?: string | null,
+  type?: string | null,
+  field?: string | null,
+  number_e164?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="utm_parameters full type">
+
+```text
+{
+  id?: number | null,
+  keapSourceId?: string | null,
+  utmSource?: string | null,
+  utmMedium?: string | null,
+  utmTerm?: string | null,
+  utmCampaign?: string | null,
+  utmContent?: string | null,
+  firstTouch?: boolean | null,
+  lastTouch?: boolean | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFieldGroup
+
+`contacts.updateCustomFieldGroup`
+
+Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.updateCustomFieldGroup({
+	group_id: '4',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+| `tab_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `tab_id` | `string \| null` | No | — |
+| `record_type` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCustomFieldTab
+
+`contacts.updateCustomFieldTab`
+
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.updateCustomFieldTab({
+	tab_id: '1',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tab_id` | `string` | Yes | — |
+| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `name` | `string` | No | — |
+| `order` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field tab |
+| `name` | `string \| null` | No | The name of the custom field tab |
+| `order` | `number \| null` | No | The display order of the tab |
+| `record_type` | `string \| null` | No | The record type this tab belongs to (e.g., CONTACT, COMPANY, OPPORTUNITY, REFERRAL_PARTNER, ORDER, SUBSCRIPTION, TASK_NOTE_APPOINTMENT) |
+
+
+
+---
+
+## updateLinkType
+
+`contacts.updateLinkType`
+
+Updates the specified Contact Link type. Only fields listed in `update_mask` are applied. Reducing `max_links` below the current number of Linked Contacts of this type returns 409 Conflict. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.updateLinkType({
+	link_type_id: '2',
+	update_mask: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_type_id` | `string` | Yes | Contact Link type identifier |
+| `update_mask` | `(name \| max_links)[]` | Yes | Comma-separated list of fields to update |
+| `name` | `string` | No | Link type name |
+| `max_links` | `number` | No | Maximum number of links allowed (must be &gt; 0) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link type ID |
+| `name` | `string \| null` | No | Link type name |
+| `max_links` | `number \| null` | No | Maximum number of links allowed |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+
+
+
+---
+
+## updateNote
+
+`contacts.updateNote`
+
+Updates a Note for a Contact. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.contacts.updateNote({
+	contact_id: '1',
+	note_id: '15',
+	user_id: '7',
+	update_mask: ['user_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+| `update_mask` | `(contact_id \| title \| text \| type \| user_id \| is_pinned \| custom_fields)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `fields` | `string[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
+| `title` | `string` | No | A value for either `title` or `type` is required. |
+| `text` | `string` | No | Note content |
+| `type` | `string` | No | A value for either `title` or `type` is required. The value may be one of `Appointment`, `Call`, `Email`, `Fax`, `Letter` or `Other` in Keap Max/Pro, or an admin-configured value in Classic. |
+| `user_id` | `string` | Yes | ID of user creating the note |
+| `is_pinned` | `boolean` | No | Whether to pin this note |
+| `custom_fields` | `object[]` | No | Custom field values for the note. An empty array resets all custom fields to their defaults. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  content?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Note ID |
+| `text` | `string \| null` | No | Note content |
+| `title` | `string \| null` | No | Note title |
+| `type` | `string \| null` | No | Note type |
+| `contact_id` | `string \| null` | No | Associated contact ID |
+| `assigned_to_user` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | Creation timestamp (ISO-8601) |
+| `update_time` | `string \| null` | No | Last update timestamp (ISO-8601) |
+| `last_updated_by_user_id` | `string \| null` | No | ID of user who last updated |
+| `pinned_at` | `string \| null` | No | Pin timestamp (ISO-8601), null if not pinned |
+| `created_by_user_id` | `string \| null` | No | ID of user who created |
+| `custom_fields` | `object[] \| null` | No | Custom field values for the note |
+
+<AccordionGroup>
+<Accordion title="assigned_to_user full type">
+
+```text
+{
+  id?: string | null,
+  given_name?: string | null,
+  family_name?: string | null,
+  email_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`contacts.upsert`
+
+Creates a new contact or updates a contact as the authenticated user. NB: New Contacts must contain at least one item in `email_addresses` or `phone_numbers` and `country_code` is required if `region` is specified. Existing Contacts are updated with only the values provided in the request. Accepts a `duplicate_option` which performs duplicate checking by one of the following options: `Email`, `EmailAndName`, if a match is found using the option provided, the existing contact will be updated. If an existing contact was not found using the `duplicate_option` provided, a new contact record will be created. You may opt-in or mark a Contact as _Marketable_ by including the following field in the request JSON with an opt-in reason. (This field is also shown in the complete request body sample.) The reason you provide here will help with compliance. Example reasons: "Customer opted-in through webform", "Contact gave explicit permission." ```json "opt_in_reason": "your reason for opt-in" ``` Note that the email address status will only be updated to unconfirmed (marketable) for email addresses that are currently in the following states: Unengaged Marketable Unengaged Non-Marketable Non-Marketable Opt-Out: Manual All other existing statuses e.g. List Unsubscribe, Opt-Out System etc will remain non-marketable and in their existing state. This API only supports a subset of valid timezones. A list of the supported timezones can be found [here](https://developer.infusionsoft.com/faqs/what-timezones-do-contact-calls-accept/). Matches an existing contact by `duplicate_option` (email, or email and name). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.contacts.upsert({
+	given_name: 'Pat',
+	family_name: 'Johnson',
+	email_addresses: [{ email: 'pat.johnson@acme.example', field: 'EMAIL1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | No | — |
+| `birthday` | `string` | No | — |
+| `prefix` | `string` | No | — |
+| `suffix` | `string` | No | — |
+| `website` | `string` | No | — |
+| `anniversary` | `string` | No | — |
+| `email_addresses` | `object[]` | No | — |
+| `phone_numbers` | `object[]` | No | — |
+| `fax_numbers` | `object[]` | No | — |
+| `social_accounts` | `object[]` | No | — |
+| `contact_type` | `string` | No | — |
+| `lead_source_id` | `number` | No | — |
+| `given_name` | `string` | No | — |
+| `family_name` | `string` | No | — |
+| `middle_name` | `string` | No | — |
+| `preferred_name` | `string` | No | — |
+| `time_zone` | `string` | No | — |
+| `owner_id` | `number` | No | — |
+| `job_title` | `string` | No | — |
+| `preferred_locale` | `string` | No | — |
+| `source_type` | `APPOINTMENT \| FORMAPIHOSTED \| FORMAPIINTERNAL \| WEBFORM \| INTERNALFORM \| LANDINGPAGE \| IMPORT \| MANUAL \| API \| OTHER \| UNKNOWN` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `spouse_name` | `string` | No | — |
+| `company` | `object` | No | — |
+| `origin` | `object` | No | — |
+| `opt_in_reason` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  locality?: string,
+  region?: string,
+  field: BILLING | SHIPPING | OTHER,
+  postal_code?: string,
+  zip_code?: string,
+  zip_four?: string,
+  country_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string,
+  field: EMAIL1 | EMAIL2 | EMAIL3
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  number?: string,
+  extension?: string,
+  field: PHONE1 | PHONE2 | PHONE3 | PHONE4 | PHONE5,
+  type?: string,
+  number_e164?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string,
+  field: FAX1 | FAX2,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string,
+  type?: Facebook | Twitter | LinkedIn | Instagram | Snapchat | YouTube | Pinterest
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number,
+  content?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  ip_address: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `suffix` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `anniversary` | `string \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `fax_numbers` | `object[] \| null` | No | — |
+| `social_accounts` | `object[] \| null` | No | — |
+| `contact_type` | `string \| null` | No | — |
+| `lead_source_id` | `number \| null` | No | — |
+| `given_name` | `string \| null` | No | — |
+| `family_name` | `string \| null` | No | — |
+| `middle_name` | `string \| null` | No | — |
+| `preferred_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `preferred_locale` | `string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `spouse_name` | `string \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `opt_in_reason` | `string \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  locality?: string | null,
+  region?: string | null,
+  field?: string | null,
+  postal_code?: string | null,
+  zip_code?: string | null,
+  zip_four?: string | null,
+  country_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  number?: string | null,
+  extension?: string | null,
+  field?: string | null,
+  type?: string | null,
+  number_e164?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fax_numbers full type">
+
+```text
+{
+  number?: string | null,
+  field?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_accounts full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  content?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  date?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: number | null,
+  linked_contact_id?: number | null,
+  relationship_type_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

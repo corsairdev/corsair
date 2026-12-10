@@ -1,0 +1,283 @@
+---
+title: "Keap API: Pipeline Stages"
+sidebarTitle: "Pipeline Stages"
+description: "Keap API reference for Pipeline Stages: 7 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countDeals
+
+`pipelineStages.countDeals`
+
+Counts the number of deals in a specific stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelineStages.countDeals({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the stage identifier |
+
+
+
+**Output:** `number`
+
+
+---
+
+## create
+
+`pipelineStages.create`
+
+Creates a stage in a deal pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelineStages.create({ name: 'Webinar attendees', pipeline_id: 'p-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the stage. |
+| `pipeline_id` | `string` | Yes | The ID of the pipeline to which the stage belongs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the stage. |
+| `pipeline_id` | `string \| null` | No | The ID of the pipeline. |
+
+
+
+---
+
+## delete
+
+`pipelineStages.delete`
+
+Deletes a stage by its identifier for a given tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.pipelineStages.delete({ id: 's-lost', new_stage_id: 's-closed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_stage_id` | `string \| null` | No | the new stage identifier, can be null |
+| `id` | `string` | Yes | the stage identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pipelineStages.get`
+
+Fetches a stage of a deal pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelineStages.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the stage. |
+| `pipeline_id` | `string \| null` | No | The ID of the pipeline. |
+
+
+
+---
+
+## list
+
+`pipelineStages.list`
+
+Lists entities based on the provided ListCommand.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelineStages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_token` | `string \| null` | No | Page token |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `stages` | `object[] \| null` | No | The list of stages. |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pipeline_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeals
+
+`pipelineStages.listDeals`
+
+Retrieves a list of deals for a specific stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.pipelineStages.listDeals({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Search filter to apply to results |
+| `page_size` | `number \| null` | No | Total number of items to return per page |
+| `page_token` | `string \| null` | No | Page token |
+| `id` | `string` | Yes | the stage identifier |
+| `order_by` | `string \| null` | No | Attribute and direction to order items by. E.g. `given_name desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | Token for the next page of results. |
+| `deals` | `object[] \| null` | No | The list of deals in a stage. |
+
+<AccordionGroup>
+<Accordion title="deals full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  contact_ids?: string[] | null,
+  stage_id?: string | null,
+  stage_assignment_time?: string | null,
+  owner_ids?: string[] | null,
+  task_ids?: string[] | null,
+  order_id?: string | null,
+  status?: string | null,
+  estimated_close_time?: string | null,
+  closed_time?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelineStages.update`
+
+Renames a pipeline stage or moves it between two other stages. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.pipelineStages.update({
+	id: '1',
+	update_mask: ['name', 'next_stage_id', 'pipeline_id', 'previous_stage_id'],
+	name: 'Webinar attendees',
+	next_stage_id: 's-proposal',
+	pipeline_id: 'p-1',
+	previous_stage_id: 's-new',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the entity identifier |
+| `update_mask` | `string[]` | Yes | the fields to update |
+| `name` | `string \| null` | Yes | The name of the stage. |
+| `previous_stage_id` | `string \| null` | Yes | The ID of the previous stage. |
+| `next_stage_id` | `string \| null` | Yes | The ID of the next stage. |
+| `pipeline_id` | `string \| null` | Yes | The ID of the pipeline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the model. |
+| `name` | `string \| null` | No | The name of the stage. |
+| `pipeline_id` | `string \| null` | No | The ID of the pipeline. |
+
+
+
+---

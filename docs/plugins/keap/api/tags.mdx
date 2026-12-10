@@ -1,0 +1,756 @@
+---
+title: "Keap API: Tags"
+sidebarTitle: "Tags"
+description: "Keap API reference for Tags: 16 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyToContacts
+
+`tags.applyToContacts`
+
+Applies a Tag to a list of Contacts. A tag can start automations and campaign goals for each contact, which can send automated emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.tags.applyToContacts({
+	tag_id: '91',
+	contact_ids: ['1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | — |
+| `contact_ids` | `string[]` | Yes | The IDs of the contacts to apply/remove the tag to/from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## countContacts
+
+`tags.countContacts`
+
+Returns the total number of contacts associated with the given tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.countContacts({ tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The ID of the tag whose contacts are counted |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `given_name` - (String) `family_name` - (String) `email` - (String) `since_applied_time` - (String) `until_applied_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is passed in for `email`, `given_name`, or `family_name`, it will check for the non-existence of that field. For the filters listed above, here are some examples: - `filter=given_name%3D%3DJohn` - `filter=family_name%3D%3DSmith` - `filter=email%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` Omit the filter to count every contact associated with the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of Contacts for the Tag matching the active filters. |
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Creates a tag with a name, description and category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.tags.create({ name: 'Webinar attendee', description: 'Attended the spring webinar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the tag, up to 255 characters will be saved |
+| `description` | `string` | No | Description of the tag |
+| `category` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag |
+| `name` | `string \| null` | No | The unique name of this tag |
+| `description` | `string \| null` | No | A description of this tag |
+| `category` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | The time this tag was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag was last updated, in ISO 8601 format |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategory
+
+`tags.createCategory`
+
+Creates a new Tag Category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.tags.createCategory({ name: 'Events', description: 'Tags for event attendance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the tag category, must be unique |
+| `description` | `string` | No | A description of the tag category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag category |
+| `name` | `string \| null` | No | The unique name of this tag category |
+| `description` | `string \| null` | No | A description of this tag category |
+| `create_time` | `string \| null` | No | The time this tag category was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag category was last updated, in ISO 8601 format |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag and takes it off every contact that has it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.tags.delete({ tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCategory
+
+`tags.deleteCategory`
+
+Deletes the specified Tag Category.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.tags.deleteCategory({ tag_category_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_category_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Retrieves information about the specified Tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.get({ tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag |
+| `name` | `string \| null` | No | The unique name of this tag |
+| `description` | `string \| null` | No | A description of this tag |
+| `category` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | The time this tag was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag was last updated, in ISO 8601 format |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategory
+
+`tags.getCategory`
+
+Returns information about the specified Tag Category.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.getCategory({ tag_category_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_category_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag category |
+| `name` | `string \| null` | No | The unique name of this tag category |
+| `description` | `string \| null` | No | A description of this tag category |
+| `create_time` | `string \| null` | No | The time this tag category was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag category was last updated, in ISO 8601 format |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Retrieves a list of Tags defined in the application To search for `null` or empty fields use `filter==NONE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` - (String) `tag_ids` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is passed in for `category_id` or `description`, it will check for the non-existence of that field. For the filters listed above, here are some examples: - `filter=name%3D%3Dmy-tag` - `filter=category_id%3D%3DNONE` - `filter=description%3D%3DNONE` - `filter=tag_ids%3D%3D1,2,3` - `filter=since_create_time%3D%3D2024-12-22T01:00:00.000Z;until_create_time%3D%3D2025-01-01T00:00:00.000Z;` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: {
+    id?: string | null
+  } | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`tags.listCategories`
+
+Retrieves a list of defined Tag Categories To search for `null` or empty fields use `filter==NONE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is passed in for `name` or `description`, it will check for the non-existence of that field. For the filters listed above, here are some examples: - `filter=name%3D%3Dmy-tag-category` - `filter=description%3D%3DNONE` - `filter=since_create_time%3D%3D2024-12-22T01:00:00.000Z;until_create_time%3D%3D2025-01-01T00:00:00.000Z;` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_categories` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag_categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanies
+
+`tags.listCompanies`
+
+Retrieves a list of Companies that have the given Tag applied. To search for `null` or empty fields use `filter==NONE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.listCompanies({ tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `company_name` - (String) `email` - (String) `since_applied_time` - (String) `until_applied_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is passed in for `email`, it will check for the non-existence of that field. For the filters listed above, here are some examples: - `filter=company_name%3D%3DCompany` - `filter=email%3D%3Dtest@gmail.com` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `company_name` - `email` - `applied_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagged_companies` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tagged_companies full type">
+
+```text
+{
+  company?: {
+    id?: string | null,
+    address?: {
+      country?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      field?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null,
+      region_code?: string | null,
+      zip_code?: string | null,
+      zip_four?: string | null
+    } | null,
+    notes?: string | null,
+    website?: string | null,
+    suffix?: string | null,
+    title?: string | null,
+    groups?: string | null,
+    company_name?: string | null,
+    custom_fields?: {
+      id?: string | null,
+      content?: any | null
+    }[] | null,
+    email_address?: {
+      email?: string | null,
+      field?: string | null,
+      opt_in_reason?: string | null,
+      is_opt_in?: boolean | null,
+      email_opt_status?: string | null
+    } | null,
+    fax_number?: {
+      number?: string | null,
+      type?: string | null,
+      field?: string | null
+    } | null,
+    phone_number?: {
+      extension?: string | null,
+      number?: string | null,
+      type?: string | null,
+      field?: string | null,
+      number_e164?: string | null
+    } | null,
+    update_time?: string | null,
+    create_time?: string | null,
+    anniversary_date?: string | null,
+    assistant_name?: string | null,
+    assistant_phone?: string | null,
+    billing_information?: string | null,
+    birth_date?: string | null,
+    contact_type?: string | null,
+    first_name?: string | null,
+    job_title?: string | null,
+    last_name?: string | null,
+    middle_name?: string | null,
+    preferred_name?: string | null,
+    owner_id?: string | null,
+    referral_code?: string | null,
+    spouse_name?: string | null,
+    account_id?: string | null,
+    created_by?: string | null,
+    last_updated_by?: string | null
+  } | null,
+  applied_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactAssociations
+
+`tags.listContactAssociations`
+
+Bulk-retrieves tag-contact associations across multiple tags in a single request. Use the `-` wildcard in place of a single tag id and pass the tag IDs in the `filter`. Returns lightweight association tuples (`contact_id`, `tag_id`, `applied_at`) — not full contact or tag entities. Results are cursor-paginated via `page_token`. **Filters** (`filter=key==value`, semicolon-separated; `tag_ids` is required): - `tag_ids` — **required**; comma-separated tag IDs, max 100 (e.g. `tag_ids==101,102,103`) - `since_applied_time` — optional; ISO-8601 datetime; associations applied at/after this time - `until_applied_time` — optional; ISO-8601 datetime; associations applied at/before this time Results are scoped to the contacts the caller is permitted to see. Example: `GET /rest/v2/tags/-/contacts?filter=tag_ids==101,102;since_applied_time==2024-06-01T00:00:00Z`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.listContactAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply (at least one is required). Allowed fields: - (List[String]) `tag_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `string` | No | Attribute and direction to order items (best-effort for cross-collection reads). Field: - `applied_time` Direction: - `asc` - `desc` Field and direction are space-separated, e.g. `applied_time desc`. |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact_id?: string | null,
+  tag_id?: string | null,
+  applied_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`tags.listContacts`
+
+Retrieves a list of Contacts with the specified Tag To search for `null` or empty fields use `filter==NONE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.tags.listContacts({ tag_id: '91' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `given_name` - (String) `family_name` - (String) `email` - (String) `since_applied_time` - (String) `until_applied_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is passed in for `email`, `given_name`, or `family_name`, it will check for the non-existence of that field. For the filters listed above, here are some examples: - `filter=given_name%3D%3DJohn` - `filter=family_name%3D%3DSmith` - `filter=email%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` |
+| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `given_name` - `family_name` - `email` - `applied_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  given_name?: string | null,
+  family_name?: string | null,
+  applied_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromContacts
+
+`tags.removeFromContacts`
+
+Removes a Tag from a list of Contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.tags.removeFromContacts({
+	tag_id: '91',
+	contact_ids: ['1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | — |
+| `contact_ids` | `string[]` | Yes | The IDs of the contacts to apply/remove the tag to/from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Updates a Tag with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.tags.update({
+	tag_id: '91',
+	update_mask: ['description'],
+	description: 'Attended a 2026 webinar',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| category)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `name` | `string` | No | Name of the tag, up to 255 characters will be saved |
+| `description` | `string` | No | Description of the tag |
+| `category` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag |
+| `name` | `string \| null` | No | The unique name of this tag |
+| `description` | `string \| null` | No | A description of this tag |
+| `category` | `object \| null` | No | — |
+| `create_time` | `string \| null` | No | The time this tag was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag was last updated, in ISO 8601 format |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`tags.updateCategory`
+
+Updates a Tag Category with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.tags.updateCategory({
+	tag_category_id: '4',
+	update_mask: ['name'],
+	name: 'Events and webinars',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_category_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `name` | `string` | No | The name of the tag category, must be unique |
+| `description` | `string` | No | A description of the tag category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this tag category |
+| `name` | `string \| null` | No | The unique name of this tag category |
+| `description` | `string \| null` | No | A description of this tag category |
+| `create_time` | `string \| null` | No | The time this tag category was created, in ISO 8601 format |
+| `update_time` | `string \| null` | No | The time this tag category was last updated, in ISO 8601 format |
+
+
+
+---
