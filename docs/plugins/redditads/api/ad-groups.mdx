@@ -12,7 +12,7 @@ Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists ever
 
 `adGroups.create`
 
-Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend.
+Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval. Amounts (`goal_value`, `bid_value`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time`, it spends up to `goal_value` a day until paused; a lifetime limit is the parent campaign's `spend_cap` (campaigns.update), which ad groups don't take.
 
 **Risk:** `destructive`
 
@@ -47,7 +47,7 @@ await corsair.redditads.api.adGroups.create({
 
 ```text
 {
-  type?: MANUAL | AUTOMATED,
+  type?: MANUAL,
   bid_type: CPC | CPM | CPV | CPV6 | CPV15 | null,
   bid_value?: number | null,
   campaign_id: string,
@@ -163,141 +163,146 @@ await corsair.redditads.api.adGroups.create({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  ad_account_id?: string | null,
-  bid_type?: string | null | null,
-  bid_value?: number | null | null,
-  campaign_id?: string | null,
-  campaign_objective_type?: string | null | null,
-  configured_status?: string | null | null,
-  created_at?: string | null,
-  delivery_status?: string[] | null | null,
-  effective_status?: string | null | null,
-  end_time?: string | null | null,
-  goal_type?: string | null | null,
-  goal_value?: number | null | null,
-  id?: string | null,
-  is_campaign_budget_optimization?: boolean | null | null,
-  modified_at?: string | null,
-  name?: string | null,
-  optimization_goal?: string | null | null | null,
-  start_time?: string | null | null,
-  targeting?: {
-    carriers?: string[] | null | null,
-    communities?: string[] | null,
-    custom_audience_ids?: string[] | null,
-    devices?: {
-      label_map?: Record<string, any[]> | null | null,
-      max_version?: string | null | null,
-      min_version?: string | null | null,
-      os?: string | null | null,
-      type?: string | null
-    }[] | null,
-    excluded_communities?: string[] | null,
-    excluded_custom_audience_ids?: string[] | null,
-    excluded_geolocations?: string[] | null,
-    excluded_interests?: string[] | null,
-    excluded_keywords?: string[] | null,
-    expand_targeting?: boolean | null | null,
-    gender?: string | null | null,
-    geolocations?: string[] | null,
-    interests?: string[] | null,
-    keywords?: string[] | null,
-    locations?: string[] | null,
-    platforms?: string[] | null,
-    suppression_event_types?: string[] | null,
-    view_modes?: string[] | null,
-    languages?: string[] | null | null
-  } | null,
-  view_through_conversion_type?: string | null | null,
-  conversion_pixel_id?: string | null,
-  app_id?: string | null | null,
-  bid_strategy?: string | null | null,
-  optimization_strategy_type?: string | null,
-  product_set_id?: string | null | null,
-  saved_audience_id?: string | null | null,
-  schedule?: {
-    end_day?: number | null,
-    end_hour?: number | null,
-    start_day?: number | null,
-    start_hour?: number | null
-  }[] | null | null,
-  shopping_targeting?: {
-    conversion_event_types?: string[] | null,
-    excluded_conversion_event_types?: string[] | null | null,
-    lookback_window_days?: number | null,
-    targeting_type?: string | null
-  } | null | null,
-  shopping_type?: string | null | null,
-  skadnetwork_metadata?: {
-    status?: string | null
-  } | null | null
+  data?: {
+    type?: string | null,
+    ad_account_id?: string | null,
+    bid_type?: string | null | null,
+    bid_value?: number | null | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    configured_status?: string | null | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    end_time?: string | null | null,
+    goal_type?: string | null | null,
+    goal_value?: number | null | null,
+    id?: string | null,
+    is_campaign_budget_optimization?: boolean | null | null,
+    modified_at?: string | null,
+    name?: string | null,
+    optimization_goal?: string | null | null | null,
+    start_time?: string | null | null,
+    targeting?: {
+      carriers?: string[] | null | null,
+      communities?: string[] | null,
+      custom_audience_ids?: string[] | null,
+      devices?: {
+        label_map?: Record<string, any[]> | null | null,
+        max_version?: string | null | null,
+        min_version?: string | null | null,
+        os?: string | null | null,
+        type?: string | null
+      }[] | null,
+      excluded_communities?: string[] | null,
+      excluded_custom_audience_ids?: string[] | null,
+      excluded_geolocations?: string[] | null,
+      excluded_interests?: string[] | null,
+      excluded_keywords?: string[] | null,
+      expand_targeting?: boolean | null | null,
+      gender?: string | null | null,
+      geolocations?: string[] | null,
+      interests?: string[] | null,
+      keywords?: string[] | null,
+      locations?: string[] | null,
+      platforms?: string[] | null,
+      suppression_event_types?: string[] | null,
+      view_modes?: string[] | null,
+      languages?: string[] | null | null
+    } | null,
+    view_through_conversion_type?: string | null | null,
+    conversion_pixel_id?: string | null,
+    app_id?: string | null | null,
+    bid_strategy?: string | null | null,
+    optimization_strategy_type?: string | null,
+    product_set_id?: string | null | null,
+    saved_audience_id?: string | null | null,
+    schedule?: {
+      end_day?: number | null,
+      end_hour?: number | null,
+      start_day?: number | null,
+      start_hour?: number | null
+    }[] | null | null,
+    shopping_targeting?: {
+      conversion_event_types?: string[] | null,
+      excluded_conversion_event_types?: string[] | null | null,
+      lookback_window_days?: number | null,
+      targeting_type?: string | null
+    } | null | null,
+    shopping_type?: string | null | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    ad_account_id?: string | null,
+    bid_value?: number | null | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    configured_status?: string | null | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    end_time?: string | null | null,
+    goal_value?: number | null | null,
+    id?: string | null,
+    is_campaign_budget_optimization?: boolean | null | null,
+    modified_at?: string | null,
+    name?: string | null,
+    start_time?: string | null | null,
+    view_through_conversion_type?: string | null | null,
+    conversion_pixel_id?: string | null,
+    targeting?: {
+      carriers?: string[] | null | null,
+      communities?: string[] | null,
+      custom_audience_ids?: string[] | null,
+      devices?: {
+        label_map?: Record<string, any[]> | null | null,
+        max_version?: string | null | null,
+        min_version?: string | null | null,
+        os?: string | null | null,
+        type?: string | null
+      }[] | null,
+      excluded_communities?: string[] | null,
+      excluded_custom_audience_ids?: string[] | null,
+      excluded_geolocations?: string[] | null,
+      excluded_interests?: string[] | null,
+      excluded_keywords?: string[] | null,
+      expand_targeting?: boolean | null | null,
+      gender?: string | null | null,
+      geolocations?: string[] | null,
+      interests?: string[] | null,
+      keywords?: string[] | null,
+      locations?: string[] | null,
+      platforms?: string[] | null,
+      suppression_event_types?: string[] | null,
+      view_modes?: string[] | null,
+      languages?: string[] | null | null
+    } | null,
+    bid_strategy?: string | null | null,
+    bid_type?: string | null | null,
+    goal_type?: string | null | null,
+    optimization_goal?: string | null | null | null
+  } | null
 } | {
-  type?: string | null,
-  ad_account_id?: string | null,
-  bid_value?: number | null | null,
-  campaign_id?: string | null,
-  campaign_objective_type?: string | null | null,
-  configured_status?: string | null | null,
-  created_at?: string | null,
-  delivery_status?: string[] | null | null,
-  effective_status?: string | null | null,
-  end_time?: string | null | null,
-  goal_value?: number | null | null,
-  id?: string | null,
-  is_campaign_budget_optimization?: boolean | null | null,
-  modified_at?: string | null,
-  name?: string | null,
-  start_time?: string | null | null,
-  view_through_conversion_type?: string | null | null,
-  conversion_pixel_id?: string | null,
-  targeting?: {
-    carriers?: string[] | null | null,
-    communities?: string[] | null,
-    custom_audience_ids?: string[] | null,
-    devices?: {
-      label_map?: Record<string, any[]> | null | null,
-      max_version?: string | null | null,
-      min_version?: string | null | null,
-      os?: string | null | null,
-      type?: string | null
-    }[] | null,
-    excluded_communities?: string[] | null,
-    excluded_custom_audience_ids?: string[] | null,
-    excluded_geolocations?: string[] | null,
-    excluded_interests?: string[] | null,
-    excluded_keywords?: string[] | null,
-    expand_targeting?: boolean | null | null,
-    gender?: string | null | null,
-    geolocations?: string[] | null,
-    interests?: string[] | null,
-    keywords?: string[] | null,
-    locations?: string[] | null,
-    platforms?: string[] | null,
-    suppression_event_types?: string[] | null,
-    view_modes?: string[] | null,
-    languages?: string[] | null | null
-  } | null,
-  bid_strategy?: string | null | null,
-  bid_type?: string | null | null,
-  goal_type?: string | null | null,
-  optimization_goal?: string | null | null | null
-} | null
+  success: true,
+  status: number,
+  body?: any
+} | {
+  status: number,
+  body: any,
+  schemaMismatch: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -642,7 +647,7 @@ await corsair.redditads.api.adGroups.list({ ad_account_id: 'a2_abcdefg' });
 
 `adGroups.update`
 
-Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend. `configured_status: DELETED` deletes the object.
+Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time`, it spends up to `goal_value` a day until paused; a lifetime limit is the parent campaign's `spend_cap` (campaigns.update), which ad groups don't take. `configured_status: DELETED` deletes the object.
 
 **Risk:** `destructive`
 
@@ -724,141 +729,146 @@ await corsair.redditads.api.adGroups.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  ad_account_id?: string | null,
-  bid_type?: string | null | null,
-  bid_value?: number | null | null,
-  campaign_id?: string | null,
-  campaign_objective_type?: string | null | null,
-  configured_status?: string | null | null,
-  created_at?: string | null,
-  delivery_status?: string[] | null | null,
-  effective_status?: string | null | null,
-  end_time?: string | null | null,
-  goal_type?: string | null | null,
-  goal_value?: number | null | null,
-  id?: string | null,
-  is_campaign_budget_optimization?: boolean | null | null,
-  modified_at?: string | null,
-  name?: string | null,
-  optimization_goal?: string | null | null | null,
-  start_time?: string | null | null,
-  targeting?: {
-    carriers?: string[] | null | null,
-    communities?: string[] | null,
-    custom_audience_ids?: string[] | null,
-    devices?: {
-      label_map?: Record<string, any[]> | null | null,
-      max_version?: string | null | null,
-      min_version?: string | null | null,
-      os?: string | null | null,
-      type?: string | null
-    }[] | null,
-    excluded_communities?: string[] | null,
-    excluded_custom_audience_ids?: string[] | null,
-    excluded_geolocations?: string[] | null,
-    excluded_interests?: string[] | null,
-    excluded_keywords?: string[] | null,
-    expand_targeting?: boolean | null | null,
-    gender?: string | null | null,
-    geolocations?: string[] | null,
-    interests?: string[] | null,
-    keywords?: string[] | null,
-    locations?: string[] | null,
-    platforms?: string[] | null,
-    suppression_event_types?: string[] | null,
-    view_modes?: string[] | null,
-    languages?: string[] | null | null
-  } | null,
-  view_through_conversion_type?: string | null | null,
-  conversion_pixel_id?: string | null,
-  app_id?: string | null | null,
-  bid_strategy?: string | null | null,
-  optimization_strategy_type?: string | null,
-  product_set_id?: string | null | null,
-  saved_audience_id?: string | null | null,
-  schedule?: {
-    end_day?: number | null,
-    end_hour?: number | null,
-    start_day?: number | null,
-    start_hour?: number | null
-  }[] | null | null,
-  shopping_targeting?: {
-    conversion_event_types?: string[] | null,
-    excluded_conversion_event_types?: string[] | null | null,
-    lookback_window_days?: number | null,
-    targeting_type?: string | null
-  } | null | null,
-  shopping_type?: string | null | null,
-  skadnetwork_metadata?: {
-    status?: string | null
-  } | null | null
+  data?: {
+    type?: string | null,
+    ad_account_id?: string | null,
+    bid_type?: string | null | null,
+    bid_value?: number | null | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    configured_status?: string | null | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    end_time?: string | null | null,
+    goal_type?: string | null | null,
+    goal_value?: number | null | null,
+    id?: string | null,
+    is_campaign_budget_optimization?: boolean | null | null,
+    modified_at?: string | null,
+    name?: string | null,
+    optimization_goal?: string | null | null | null,
+    start_time?: string | null | null,
+    targeting?: {
+      carriers?: string[] | null | null,
+      communities?: string[] | null,
+      custom_audience_ids?: string[] | null,
+      devices?: {
+        label_map?: Record<string, any[]> | null | null,
+        max_version?: string | null | null,
+        min_version?: string | null | null,
+        os?: string | null | null,
+        type?: string | null
+      }[] | null,
+      excluded_communities?: string[] | null,
+      excluded_custom_audience_ids?: string[] | null,
+      excluded_geolocations?: string[] | null,
+      excluded_interests?: string[] | null,
+      excluded_keywords?: string[] | null,
+      expand_targeting?: boolean | null | null,
+      gender?: string | null | null,
+      geolocations?: string[] | null,
+      interests?: string[] | null,
+      keywords?: string[] | null,
+      locations?: string[] | null,
+      platforms?: string[] | null,
+      suppression_event_types?: string[] | null,
+      view_modes?: string[] | null,
+      languages?: string[] | null | null
+    } | null,
+    view_through_conversion_type?: string | null | null,
+    conversion_pixel_id?: string | null,
+    app_id?: string | null | null,
+    bid_strategy?: string | null | null,
+    optimization_strategy_type?: string | null,
+    product_set_id?: string | null | null,
+    saved_audience_id?: string | null | null,
+    schedule?: {
+      end_day?: number | null,
+      end_hour?: number | null,
+      start_day?: number | null,
+      start_hour?: number | null
+    }[] | null | null,
+    shopping_targeting?: {
+      conversion_event_types?: string[] | null,
+      excluded_conversion_event_types?: string[] | null | null,
+      lookback_window_days?: number | null,
+      targeting_type?: string | null
+    } | null | null,
+    shopping_type?: string | null | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    ad_account_id?: string | null,
+    bid_value?: number | null | null,
+    campaign_id?: string | null,
+    campaign_objective_type?: string | null | null,
+    configured_status?: string | null | null,
+    created_at?: string | null,
+    delivery_status?: string[] | null | null,
+    effective_status?: string | null | null,
+    end_time?: string | null | null,
+    goal_value?: number | null | null,
+    id?: string | null,
+    is_campaign_budget_optimization?: boolean | null | null,
+    modified_at?: string | null,
+    name?: string | null,
+    start_time?: string | null | null,
+    view_through_conversion_type?: string | null | null,
+    conversion_pixel_id?: string | null,
+    targeting?: {
+      carriers?: string[] | null | null,
+      communities?: string[] | null,
+      custom_audience_ids?: string[] | null,
+      devices?: {
+        label_map?: Record<string, any[]> | null | null,
+        max_version?: string | null | null,
+        min_version?: string | null | null,
+        os?: string | null | null,
+        type?: string | null
+      }[] | null,
+      excluded_communities?: string[] | null,
+      excluded_custom_audience_ids?: string[] | null,
+      excluded_geolocations?: string[] | null,
+      excluded_interests?: string[] | null,
+      excluded_keywords?: string[] | null,
+      expand_targeting?: boolean | null | null,
+      gender?: string | null | null,
+      geolocations?: string[] | null,
+      interests?: string[] | null,
+      keywords?: string[] | null,
+      locations?: string[] | null,
+      platforms?: string[] | null,
+      suppression_event_types?: string[] | null,
+      view_modes?: string[] | null,
+      languages?: string[] | null | null
+    } | null,
+    bid_strategy?: string | null | null,
+    bid_type?: string | null | null,
+    goal_type?: string | null | null,
+    optimization_goal?: string | null | null | null
+  } | null
 } | {
-  type?: string | null,
-  ad_account_id?: string | null,
-  bid_value?: number | null | null,
-  campaign_id?: string | null,
-  campaign_objective_type?: string | null | null,
-  configured_status?: string | null | null,
-  created_at?: string | null,
-  delivery_status?: string[] | null | null,
-  effective_status?: string | null | null,
-  end_time?: string | null | null,
-  goal_value?: number | null | null,
-  id?: string | null,
-  is_campaign_budget_optimization?: boolean | null | null,
-  modified_at?: string | null,
-  name?: string | null,
-  start_time?: string | null | null,
-  view_through_conversion_type?: string | null | null,
-  conversion_pixel_id?: string | null,
-  targeting?: {
-    carriers?: string[] | null | null,
-    communities?: string[] | null,
-    custom_audience_ids?: string[] | null,
-    devices?: {
-      label_map?: Record<string, any[]> | null | null,
-      max_version?: string | null | null,
-      min_version?: string | null | null,
-      os?: string | null | null,
-      type?: string | null
-    }[] | null,
-    excluded_communities?: string[] | null,
-    excluded_custom_audience_ids?: string[] | null,
-    excluded_geolocations?: string[] | null,
-    excluded_interests?: string[] | null,
-    excluded_keywords?: string[] | null,
-    expand_targeting?: boolean | null | null,
-    gender?: string | null | null,
-    geolocations?: string[] | null,
-    interests?: string[] | null,
-    keywords?: string[] | null,
-    locations?: string[] | null,
-    platforms?: string[] | null,
-    suppression_event_types?: string[] | null,
-    view_modes?: string[] | null,
-    languages?: string[] | null | null
-  } | null,
-  bid_strategy?: string | null | null,
-  bid_type?: string | null | null,
-  goal_type?: string | null | null,
-  optimization_goal?: string | null | null | null
-} | null
+  success: true,
+  status: number,
+  body?: any
+} | {
+  status: number,
+  body: any,
+  schemaMismatch: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

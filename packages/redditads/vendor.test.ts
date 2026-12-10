@@ -4,7 +4,10 @@
 import type { ApiError } from 'corsair/http';
 import { retryAfterHeaderMs } from './client';
 import { createRedditAdsOperation } from './endpoints';
-import { redditAdsEndpointMeta } from './endpoints/catalog';
+import {
+	redditAdsEndpointMeta,
+	redditAdsEndpointSchemas,
+} from './endpoints/catalog';
 import type { RedditAdsLandedWrite } from './endpoints/operation-types';
 import type { RedditAdsContext } from './index';
 import { redditads } from './index';
@@ -902,5 +905,115 @@ describe('landed writes (Y90)', () => {
 			status: 200,
 			body: { data: { id: 'a2_abcdefg' } },
 		});
+	});
+});
+
+describe('review 5 CodeRabbit follow-ups', () => {
+	it("never lets fetch's own error carry the token, and says a write may have landed", async () => {
+		jest.mocked(globalThis.fetch).mockImplementationOnce(async () => {
+			throw new TypeError(
+				`Headers.append: "Bearer ${TOKEN}\r\n" is an invalid header value.`,
+			);
+		});
+		const error = (await createRedditAdsOperation('campaigns.update')(
+			context(),
+			{
+				campaign_id: '2179967543',
+				data: { configured_status: 'PAUSED' },
+			},
+		).catch((caught) => caught)) as Error;
+		expect(error.message).toBe(
+			'Reddit Ads campaigns.update could not be sent: Headers.append: "Bearer [REDACTED]\r\n" is an invalid header value.; the write may still have reached Reddit Ads, so check before repeating it',
+		);
+		expect(error.cause).toBeUndefined();
+	});
+
+	it('reports a write whose 2xx body broke off as done (Y90)', async () => {
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response(
+					new ReadableStream({
+						start(controller) {
+							controller.error(new Error('socket hang up'));
+						},
+					}),
+					{ status: 201, headers: { 'content-type': 'application/json' } },
+				),
+		);
+		const result = await createRedditAdsOperation('campaigns.create')(
+			context(),
+			{
+				ad_account_id: 'a2_abcdefg',
+				data: {
+					name: 'Spring sale',
+					configured_status: 'PAUSED',
+					objective: 'IMPRESSIONS',
+				},
+			} as never,
+		);
+		expect(result).toEqual({ success: true, status: 201 });
+	});
+
+	it("keeps a union member's fixed type: AUTOMATED needs targeting, MANUAL may omit type", async () => {
+		const manual = {
+			campaign_id: '2179967543',
+			name: 'Spring sale US',
+			bid_strategy: 'MAXIMIZE_VOLUME',
+			bid_type: 'CPC',
+		};
+		await expect(
+			createRedditAdsOperation('adGroups.create')(context(), {
+				ad_account_id: 'a2_abcdefg',
+				data: { ...manual, type: 'AUTOMATED' },
+			} as never),
+		).rejects.toThrow(/data\.targeting: /);
+		const sent = reply({ body: { data: { id: '142154364526', ...manual } } });
+		await createRedditAdsOperation('adGroups.create')(context(), {
+			ad_account_id: 'a2_abcdefg',
+			data: manual,
+		} as never);
+		expect(sent).toHaveLength(1);
+	});
+
+	it('publishes a result schema that takes the landed-write shapes', () => {
+		const output = redditAdsEndpointSchemas['customAudiences.delete'].output;
+		expect(output.safeParse({ success: true }).success).toBe(true);
+		expect(
+			output.safeParse({ success: true, status: 200, body: { data: {} } })
+				.success,
+		).toBe(true);
+		expect(
+			redditAdsEndpointSchemas['campaigns.update'].output.safeParse({
+				status: 200,
+				body: 'queued',
+				schemaMismatch: 'data: Invalid input',
+			}).success,
+		).toBe(true);
+	});
+
+	it('keeps a feed password scrubbed even when it equals an enum value', async () => {
+		reply({
+			status: 400,
+			body: {
+				error: {
+					code: 400,
+					message: 'Could not sign in to the feed with password REPLACE.',
+				},
+			},
+		});
+		const error = (await createRedditAdsOperation('productFeeds.create')(
+			context(),
+			{
+				catalog_id: '00000000-0000-0000-0000-000000000000',
+				data: {
+					url: 'https://feeds.example.com/products.csv',
+					mode: 'REPLACE',
+					password: 'REPLACE',
+				},
+			} as never,
+		).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Reddit Ads 400: Could not sign in to the feed with password [REDACTED]. (400)',
+		);
 	});
 });

@@ -139,9 +139,11 @@ export async function makeRedditAdsRequest(
 	request: RedditAdsRequest,
 ): Promise<RedditAdsAnswer> {
 	const target = await redditAdsTarget(ctx);
-	const url = redditAdsRequestUrl(target.base, request);
+	const base = target.base;
+	const url = redditAdsRequestUrl(base, request);
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
+		// The account's credentials come last, so no input can replace them.
 		...target.headers,
 	};
 	if (request.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -155,14 +157,35 @@ export async function makeRedditAdsRequest(
 	};
 	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
-		const response = await fetch(url, {
-			method: request.method,
-			headers,
-			body:
-				request.body === undefined ? undefined : JSON.stringify(request.body),
-			signal: AbortSignal.timeout(REDDIT_ADS_DEFAULT_TIMEOUT_MS),
-		});
-		const text = await response.text();
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method: request.method,
+				headers,
+				body:
+					request.body === undefined ? undefined : JSON.stringify(request.body),
+				signal: AbortSignal.timeout(REDDIT_ADS_DEFAULT_TIMEOUT_MS),
+			});
+		} catch (error) {
+			// fetch's own errors (a timeout, a refused connection, a header Node
+			// rejects) can quote the request headers: rebuilt with no cause and
+			// the credentials scrubbed (R8).
+			throw requestFailure(request, error, target.secrets);
+		}
+		let text = '';
+		try {
+			text = await response.text();
+		} catch {
+			// The answer's status arrived but its body broke off. A 2xx write has
+			// landed all the same, so it is reported with its status (Y90).
+			if (response.ok) {
+				return {
+					status: response.status,
+					body: undefined,
+					headers: response.headers,
+				};
+			}
+		}
 		// `unknown` because the body is untrusted provider JSON or text.
 		let body: unknown;
 		if (text.trim().length > 0) {
@@ -196,11 +219,40 @@ export async function makeRedditAdsRequest(
 			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}
-		throw withoutRequestData(error, target.secrets, target.base, request.plain);
+		throw withoutRequestData(error, target.secrets, base, request.plain);
 	}
 }
 
 const REDACTED = '[REDACTED]';
+
+/**
+ * A call that got no answer: a timeout, a connection that failed, or a
+ * request fetch refused to send. The message names the operation and says
+ * whether a write may still have happened; the credentials are replaced and
+ * the original error is not kept, since its text can quote request headers.
+ */
+// `unknown` because anything can be thrown by fetch.
+function requestFailure(
+	request: RedditAdsRequest,
+	error: unknown,
+	secrets: readonly string[],
+): Error {
+	const name =
+		error instanceof Error || error instanceof DOMException ? error.name : '';
+	const unsure = request.retrySafe
+		? ''
+		: '; the write may still have reached Reddit Ads, so check before repeating it';
+	if (name === 'TimeoutError' || name === 'AbortError') {
+		return new Error(`Reddit Ads ${request.id} got no answer in time${unsure}`);
+	}
+	let detail = error instanceof Error ? error.message : String(error);
+	for (const secret of secrets) {
+		if (secret) detail = detail.split(secret).join(REDACTED);
+	}
+	return new Error(
+		`Reddit Ads ${request.id} could not be sent: ${detail.slice(0, 200)}${unsure}`,
+	);
+}
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -226,7 +278,11 @@ export function withoutRequestData(
 		...secrets
 			.filter((secret) => secret.length > 0)
 			.map((text) => ({ text, wholeWord: false })),
-		...sentStrings(error.request).filter((item) => !plainValues.has(item.text)),
+		// A value sent in a credential field stays scrubbed even when it reads
+		// like an enum value or an alias.
+		...sentStrings(error.request).filter(
+			(item) => item.secret || !plainValues.has(item.text),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = redditAdsErrorMessage(
@@ -425,6 +481,13 @@ function isSecretKey(key: string): boolean {
 const REDDIT_ADS_PLAIN_VALUES: readonly string[] = [];
 
 /**
+ * Fields whose values are public or amounts, never a secret or a person's
+ * data (a ticker symbol, a quantity or price sent as a string): left in the
+ * vendor's reason (Y49, Y98).
+ */
+const REDDIT_ADS_PLAIN_KEYS: ReadonlySet<string> = new Set([]);
+
+/**
  * Reddit Ads's own support addresses and domains. Marked off before the scrub,
  * so a caller who sent the vendor's domain doesn't turn "write to support@…"
  * into "[REDACTED]" (Y97).
@@ -459,7 +522,7 @@ function isIdentifierKey(key: string): boolean {
 	);
 }
 
-type SentString = { text: string; wholeWord: boolean };
+type SentString = { text: string; wholeWord: boolean; secret?: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
@@ -470,6 +533,7 @@ type SentString = { text: string; wholeWord: boolean };
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
+	const secretTexts = new Set<string>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (
 		value: unknown,
@@ -486,6 +550,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (value.length >= floor && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
+			if (secret && value.length > 0) secretTexts.add(value);
 			return;
 		}
 		// A number is scrubbed only under a credential or identifier key (a phone
@@ -502,6 +567,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
+				if (REDDIT_ADS_PLAIN_KEYS.has(key)) continue;
 				visit(
 					inner,
 					depth + 1,
@@ -513,9 +579,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values are ids: scrubbed at any length, but not credentials, so an
+	// alias such as `me` can still be left in.
+	for (const inner of Object.values(request.path ?? {}))
+		visit(inner, 1, false, true);
 	return [...found]
-		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.map(([text, wholeWord]) => ({
+			text,
+			wholeWord,
+			secret: secretTexts.has(text),
+		}))
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
