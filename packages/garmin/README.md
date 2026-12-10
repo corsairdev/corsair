@@ -12,7 +12,7 @@ pnpm add @corsair-dev/garmin
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `activities.download` | `garmin.api.activities.download` | `read` | Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`; a file too large to return inline has `contentOmitted` set. |
+| `activities.download` | `garmin.api.activities.download` | `read` | Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`. A file too large to return inline comes back with `fileId` when the host stored it, or with `contentOmitted` when it could not; an answer that isn't a zip (an error page) is refused. |
 | `activities.get` | `garmin.api.activities.get` | `read` | Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out. |
 | `activities.listWorkouts` | `garmin.api.activities.listWorkouts` | `read` | Retrieves workouts performed during an activity. |
 | `activities.search` | `garmin.api.activities.search` | `read` | Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity. |

@@ -113,7 +113,7 @@ export const garminEndpointMeta = {
 	'activities.download': {
 		riskLevel: 'read',
 		description:
-			"Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`; a file too large to return inline has `contentOmitted` set.",
+			"Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`. A file too large to return inline comes back with `fileId` when the host stored it, or with `contentOmitted` when it could not; an answer that isn't a zip (an error page) is refused.",
 	},
 	'activities.get': {
 		riskLevel: 'read',

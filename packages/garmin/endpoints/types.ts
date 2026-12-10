@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { garminInputSchemas, garminOutputSchemas } from './openapi-schema';
+import { garminInputSchemas, garminResultSchemas } from './openapi-schema';
 import type {
 	GarminOperationInputs,
 	GarminOperationOutputs,
@@ -26,8 +26,9 @@ export const GarminEndpointInputSchemas =
 		Record<keyof GarminEndpointInputs, z.ZodType>
 	>;
 
+/** What each operation resolves with: the documented answer, no data, or (for a write) a landed write. */
 export const GarminEndpointOutputSchemas =
 	// `unknown` because TypeScript can't see the getters Object.defineProperty adds (see above).
-	garminOutputSchemas as unknown as Readonly<
+	garminResultSchemas as unknown as Readonly<
 		Record<keyof GarminEndpointOutputs, z.ZodType>
 	>;

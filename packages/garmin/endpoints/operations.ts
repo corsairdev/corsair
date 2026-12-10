@@ -209,8 +209,19 @@ export function createGarminOperation<Id extends GarminOperationId>(
 			const filename = named
 				? safeDecode(named).split(/[\\/]/).pop()
 				: undefined;
+			const bytes = answer.bytes ?? new Uint8Array();
+			if (
+				operation.magic &&
+				!Buffer.from(bytes.subarray(0, operation.magic.length)).equals(
+					Buffer.from(operation.magic),
+				)
+			) {
+				throw new Error(
+					`Garmin ${id} answered ${answer.status} with something other than the file (${answer.headers.get('content-type') ?? 'no content type'})`,
+				);
+			}
 			const file = toFileOutput(
-				answer.bytes ?? new Uint8Array(),
+				bytes,
 				answer.headers.get('content-type'),
 				filename ? { filename } : {},
 			);
@@ -222,8 +233,17 @@ export function createGarminOperation<Id extends GarminOperationId>(
 			);
 			return file as GarminOperationOutputs[Id];
 		}
-		if (answer.body === undefined && operation.noContent) {
-			response = { noData: true, reason: operation.noContent };
+		if (
+			answer.body === undefined &&
+			operation.noContent &&
+			!answer.unreadable
+		) {
+			// The documented 204 carries its reason; an empty 200 only its status.
+			response = {
+				noData: true,
+				status: answer.status,
+				...(answer.status === 204 ? { reason: operation.noContent } : {}),
+			};
 		} else {
 			if (answer.body === undefined || typeof answer.body === 'string') {
 				if (landed) {

@@ -66,12 +66,23 @@ const FORMATS: Record<
 		message: 'Invalid UUID: expected 8-4-4-4-12 hex digits',
 	},
 	date: {
-		// Specs often show a full ISO time in a `date` field; the day is what counts.
-		test: (text) =>
-			/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/i.test(
-				text,
-			) && !Number.isNaN(Date.parse(text.slice(0, 10))),
-		message: 'Invalid date: expected YYYY-MM-DD',
+		// A real calendar day: `2026-02-29` is refused, `2024-02-29` passes.
+		test: (text) => {
+			const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+			if (!match) return false;
+			const [year, month, day] = [
+				Number(match[1]),
+				Number(match[2]),
+				Number(match[3]),
+			];
+			const date = new Date(Date.UTC(year, month - 1, day));
+			return (
+				date.getUTCFullYear() === year &&
+				date.getUTCMonth() === month - 1 &&
+				date.getUTCDate() === day
+			);
+		},
+		message: 'Invalid date: expected a calendar day as YYYY-MM-DD',
 	},
 	'date-time': {
 		test: (text) =>
@@ -203,7 +214,10 @@ function resolve(value: unknown): unknown {
 	let current = value;
 	for (let depth = 0; depth < 20; depth++) {
 		if (!isRecord(current) || typeof current.$ref !== 'string') return current;
-		current = garminDefinitions[current.$ref];
+		// Own definitions only: a name like `constructor` must not resolve to Object's.
+		current = Object.hasOwn(garminDefinitions, current.$ref)
+			? garminDefinitions[current.$ref]
+			: undefined;
 	}
 	return current;
 }
@@ -360,7 +374,13 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(garminDefinitions[reference], mode, cache);
+				schema = schemaFromOpenApi(
+					Object.hasOwn(garminDefinitions, reference)
+						? garminDefinitions[reference]
+						: undefined,
+					mode,
+					cache,
+				);
 			} finally {
 				building.delete(cacheKey);
 			}
@@ -504,7 +524,9 @@ function schemaFromOpenApi(
 	} else if (type === 'integer' || type === 'number') {
 		let numberSchema = z.number();
 		// A cursor or count that comes back fractional would be refused when sent back.
-		if (type === 'integer') numberSchema = numberSchema.int();
+		// Only requests are held to whole numbers: an answer's 64-bit id half can
+		// pass JavaScript's safe integer range and must still parse.
+		if (type === 'integer' && strict) numberSchema = numberSchema.int();
 		// OpenAPI 3.0 writes an exclusive bound as `exclusiveMinimum: true` next to
 		// `minimum`; 3.1 writes the bound itself as `exclusiveMinimum: 0`. The spec
 		// uses both.
@@ -654,10 +676,14 @@ export const GarminNoContentSchema = z
 			.describe(
 				'Garmin answered 204 No Content: there is no data for this request.',
 			),
+		status: z
+			.number()
+			.optional()
+			.describe('The HTTP status of the empty answer.'),
 		reason: z
 			.string()
 			.optional()
-			.describe("The spec's description of the 204 answer."),
+			.describe("The spec's description of the 204 answer (on a 204 only)."),
 	})
 	.strict();
 
@@ -856,6 +882,10 @@ const FIELD_NAME_KEY =
  * leaves these, so the vendor's reason ("must be one of ...") survives (Y49).
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
+/** Field names as a field-name input sends them: `name`, `-updated_at`, `a.b,c`. */
+const FIELD_NAMES_VALUE =
+	/^[+-]?[A-Za-z_][A-Za-z0-9_.]*(\s*,\s*[+-]?[A-Za-z_][A-Za-z0-9_.]*)*(\s+(asc|desc))?$/i;
+
 export function plainSentValues(
 	schema: unknown,
 	value: unknown,
@@ -870,7 +900,11 @@ export function plainSentValues(
 				(Array.isArray(option.enum) && option.enum.includes(value)) ||
 				option.const === value,
 		);
-		return listed || fieldName ? [value] : [];
+		// A field-name input (`sortBy`, `updateMask`) is left in only when its
+		// value reads as field names, never free text a person typed.
+		return listed || (fieldName && FIELD_NAMES_VALUE.test(value))
+			? [value]
+			: [];
 	}
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
@@ -878,9 +912,10 @@ export function plainSentValues(
 			plainSentValues(items, item, depth + 1, fieldName),
 		);
 		// A list of plain values goes out as one joined query value.
+		const plain = new Set(found);
 		if (
 			value.length > 1 &&
-			value.every((item) => typeof item === 'string' && found.includes(item))
+			value.every((item) => typeof item === 'string' && plain.has(item))
 		) {
 			found.push(value.join(','));
 		}
@@ -889,18 +924,21 @@ export function plainSentValues(
 	if (typeof value !== 'object') return [];
 	const found: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (!declared || !isRecord(declared.properties)) continue;
-		found.push(
-			...plainSentValues(
-				declared.properties[key],
+		// Every union member that declares the field: an event's `type` is
+		// `message` in one member and `file` in another.
+		const values = new Set<string>();
+		for (const option of options) {
+			if (!isRecord(option.properties) || !(key in option.properties)) continue;
+			for (const plain of plainSentValues(
+				option.properties[key],
 				inner,
 				depth + 1,
 				FIELD_NAME_KEY.test(key),
-			),
-		);
+			)) {
+				values.add(plain);
+			}
+		}
+		found.push(...values);
 	}
 	return found;
 }

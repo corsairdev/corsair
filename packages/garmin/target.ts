@@ -46,6 +46,8 @@ type CachedToken = {
  * drops the oldest (X40).
  */
 const tokens = new Map<string, CachedToken>();
+/** Token exchanges in flight, by tenant, host and key. */
+const minting = new Map<string, Promise<CachedToken>>();
 const MAX_TOKENS = 1_000;
 const REFRESH_WINDOW_MS = 60 * 60 * 1000;
 
@@ -60,8 +62,13 @@ async function regionOf(ctx: GarminCallContext): Promise<GarminRegion> {
 	try {
 		const stored = await ctx.keys?.get_region?.();
 		return parseGarminRegion(stored) ?? 'global';
-	} catch {
-		return 'global';
+	} catch (error) {
+		// No region stored (an account without a data key yet) means global; any
+		// other storage failure is surfaced, since guessing `.com` for a China
+		// account would send its key to the wrong host.
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return 'global';
+		throw error;
 	}
 }
 
@@ -89,11 +96,36 @@ export class GarminTokenError extends Error {
 }
 
 async function mintToken(base: string, apiKey: string): Promise<CachedToken> {
-	const response = await fetch(`${base}${GARMIN_TOKEN_PATH}`, {
-		method: 'POST',
-		headers: { Accept: '*/*', Authorization: `ApiKey ${apiKey}` },
-		signal: AbortSignal.timeout(30_000),
-	});
+	let response: Response;
+	try {
+		response = await fetch(`${base}${GARMIN_TOKEN_PATH}`, {
+			method: 'POST',
+			headers: { Accept: '*/*', Authorization: `ApiKey ${apiKey}` },
+			signal: AbortSignal.timeout(30_000),
+		});
+	} catch (error) {
+		// fetch's own error can quote the header (a key with a line break): a new
+		// error, no cause, the key and its pieces scrubbed.
+		const name =
+			error instanceof Error || error instanceof DOMException ? error.name : '';
+		if (name === 'TimeoutError' || name === 'AbortError') {
+			throw new GarminTokenError(
+				'Garmin token exchange got no answer in 30 seconds',
+				0,
+			);
+		}
+		let detail = error instanceof Error ? error.message : String(error);
+		for (const piece of [apiKey, ...apiKey.split(/[\r\n]+/)].sort(
+			(a, b) => b.length - a.length,
+		)) {
+			if (piece.trim().length >= 4)
+				detail = detail.split(piece).join('[REDACTED]');
+		}
+		throw new GarminTokenError(
+			`Garmin token exchange could not be sent: ${detail.slice(0, 200)}`,
+			0,
+		);
+	}
 	const text = (await response.text()).trim();
 	if (!response.ok) {
 		// `unknown` because the error body is untrusted JSON or text.
@@ -139,7 +171,17 @@ export async function garminTarget(ctx: GarminCallContext): Promise<{
 		cached.base !== base ||
 		cached.expiresAt - Date.now() <= REFRESH_WINDOW_MS
 	) {
-		cached = await mintToken(base, ctx.key);
+		// Calls that start together for one tenant share one exchange; a failed
+		// one is dropped so the next call tries again.
+		const flightKey = `${tenant}\n${base}\n${ctx.key}`;
+		let flight = minting.get(flightKey);
+		if (!flight) {
+			flight = mintToken(base, ctx.key).finally(() =>
+				minting.delete(flightKey),
+			);
+			minting.set(flightKey, flight);
+		}
+		cached = await flight;
 		tokens.delete(tenant);
 		if (tokens.size >= MAX_TOKENS) {
 			const oldest = tokens.keys().next().value;
@@ -164,6 +206,7 @@ export function garminForgetToken(
 /** For tests: forget every cached token. */
 export function resetGarminTokens(): void {
 	tokens.clear();
+	minting.clear();
 }
 
 // `unknown` because an error body is untrusted provider JSON, narrowed below.

@@ -261,6 +261,7 @@ describe('wire', () => {
 		);
 		expect(result).toEqual({
 			noData: true,
+			status: 204,
 			reason: expect.stringMatching(/^no data/i),
 		});
 	});
@@ -464,7 +465,9 @@ describe('review 6', () => {
 				startDate: 'yesterday',
 				endDate: '2026-08-24',
 			}),
-		).rejects.toThrow('startDate: Invalid date: expected YYYY-MM-DD');
+		).rejects.toThrow(
+			'startDate: Invalid date: expected a calendar day as YYYY-MM-DD',
+		);
 		await expect(
 			createGarminOperation('activities.search')(context(), {
 				sortOrder: 'newest',
@@ -472,5 +475,73 @@ describe('review 6', () => {
 		).rejects.toThrow(
 			/sortOrder: Invalid option: expected one of "asc"\|"desc"/,
 		);
+	});
+});
+
+describe('CodeRabbit follow-ups (review of dbbe87ea8)', () => {
+	it('shares one token exchange between calls that start together', async () => {
+		const sent = reply(
+			{ text: jwt(24 * 3600) },
+			{ body: { measurementSystem: 'metric' } },
+			{ body: { measurementSystem: 'metric' } },
+		);
+		await Promise.all([
+			createGarminOperation('userSettings.get')(context(), {}),
+			createGarminOperation('userSettings.get')(context(), {}),
+		]);
+		expect(sent.filter((entry) => entry.url === TOKEN_URL)).toHaveLength(1);
+	});
+
+	it("keeps the key out of fetch's own error on the token exchange", async () => {
+		jest.mocked(globalThis.fetch).mockImplementationOnce(async () => {
+			throw new TypeError(
+				'Headers.append: "ApiKey dis-posable-key" is an invalid header value.',
+			);
+		});
+		const error = (await createGarminOperation('userSettings.get')(
+			Object.assign(context(), { key: '\ndis-posable-key' }),
+			{},
+		).catch((caught) => caught)) as Error;
+		expect(error.message).toBe(
+			'Garmin token exchange could not be sent: Headers.append: "ApiKey [REDACTED]" is an invalid header value.',
+		);
+	});
+
+	it('refuses a download that is not a zip, and an impossible calendar date', async () => {
+		reply({ text: jwt(24 * 3600) });
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response('{"error":"gateway"}', {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				}),
+		);
+		await expect(
+			createGarminOperation('activities.download')(context(), {
+				activityId: 123456789,
+			}),
+		).rejects.toThrow(
+			'Garmin activities.download answered 200 with something other than the file (application/json)',
+		);
+		await expect(
+			createGarminOperation('heartRate.getDaily')(context(), {
+				date: '2026-02-29',
+			}),
+		).rejects.toThrow(
+			'date: Invalid date: expected a calendar day as YYYY-MM-DD',
+		);
+	});
+
+	it('surfaces a region storage failure instead of guessing the global host', async () => {
+		const ctx = Object.assign(context({ tenantId: 'acme' }), {
+			keys: {
+				get_region: async () => {
+					throw new Error('database unavailable');
+				},
+			},
+		});
+		await expect(
+			createGarminOperation('userSettings.get')(ctx, {}),
+		).rejects.toThrow('database unavailable');
 	});
 });
