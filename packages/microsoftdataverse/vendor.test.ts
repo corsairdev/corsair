@@ -901,7 +901,36 @@ describe('files', () => {
 		expect(sent[0]?.url).toBe(
 			`${API}/accounts(8f4c3f92-312b-ee11-bdf4-000d3a993550)/sample_filecolumn/$value`,
 		);
-		expect(file).toMatchObject({ contentType: 'text/plain' });
+		expect(file).toMatchObject({
+			contentType: 'text/plain',
+			filename: '4094kb.txt',
+		});
+	});
+
+	it("names the file and types it from Dataverse's x-ms-file-name and mimetype headers", async () => {
+		respond([
+			[
+				200,
+				new TextEncoder().encode('%PDF-1.7'),
+				{
+					'content-type': 'application/octet-stream',
+					mimetype: 'application/pdf',
+					'x-ms-file-name': 'signed contract.pdf',
+					'x-ms-file-size': '8',
+				},
+			],
+		]);
+		const file = await run('files.download', {
+			entitySet: 'accounts',
+			id: '8f4c3f92-312b-ee11-bdf4-000d3a993550',
+			column: 'sample_filecolumn',
+		});
+		expect(file).toMatchObject({
+			contentType: 'application/pdf',
+			filename: 'signed contract.pdf',
+			byteLength: 8,
+		});
+		expect(sent[0]?.headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
 	});
 
 	it('uploads a file as octet-stream with its name in x-ms-file-name', async () => {
@@ -1231,25 +1260,81 @@ describe('errors', () => {
 		expect(error.url).toBe(`${ORIGIN}/api/data/v9.2/{entitySet}`);
 	});
 
-	it('keeps an enum-like value and the column it names', async () => {
+	it("keeps choice values, short text and lookups in Dataverse's reason, and only the row's text goes (Y49, Y79, Y81)", async () => {
+		// `3` and `2` are choice values the call sent and both appear in the message;
+		// `US` and `is` are short values that are also words of the message. Only the
+		// account name, which the message quotes, may go.
 		respond([
 			[
 				400,
 				{
 					error: {
-						code: '0x80048d19',
+						code: '0x8004431a',
 						message:
-							"Error identified in Payload provided by the user for Entity :'accounts', For more information on this error please follow this help link https://go.microsoft.com/fwlink/?linkid=2195293  ---->  InnerException : Microsoft.OData.ODataException: A value was encountered that has a type name that is incompatible with the metadata. The value specified its type as 'Edm.String', but the type specified in the metadata is 'Edm.Int32'. Property 'accountcategorycode'.",
+							"A validation error occurred. The value 3 of 'statuscode' on record of type 'account' Fourth Coffee is outside the valid range. Accepted Values: 1,2. The country US is fine; the parent account /accounts(7f0c8d3e-5a1b-4c2d-9e8f-0a1b2c3d4e5f) is fine.",
 					},
 				},
 			],
 		]);
 		const error = (await run('records.create', {
 			entitySet: 'accounts',
-			record: { accountcategorycode: 'Preferred' },
+			record: {
+				name: 'Fourth Coffee',
+				statuscode: 3,
+				prioritycode: 2,
+				address1_country: 'US',
+				description: 'is',
+				'parentaccountid@odata.bind':
+					'/accounts(7f0c8d3e-5a1b-4c2d-9e8f-0a1b2c3d4e5f)',
+			},
 		}).catch((caught: unknown) => caught)) as ApiError;
-		expect(error.message).toContain("Property 'accountcategorycode'");
-		expect(error.message).toContain("Entity :'accounts'");
+		expect(error.message).toBe(
+			"Dataverse 400: 0x8004431a A validation error occurred. The value 3 of 'statuscode' on record of type 'account' [REDACTED] is outside the valid range. Accepted Values: 1,2. The country US is fine; the parent account /accounts(7f0c8d3e-5a1b-4c2d-9e8f-0a1b2c3d4e5f) is fine.",
+		);
+	});
+
+	it('finishes the scrub when the call sent empty strings, under secret-named and plain columns (Y91)', async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: '0x80040203',
+						message: "Required field 'lastname' is missing on 'Fourth Coffee'",
+					},
+				},
+			],
+		]);
+		const error = (await run('records.create', {
+			entitySet: 'contacts',
+			record: { new_apikey: '', description: '', company: 'Fourth Coffee' },
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Dataverse 400: 0x80040203 Required field 'lastname' is missing on '[REDACTED]'",
+		);
+	});
+
+	it('keeps the numbers of a FetchXML condition and an alternate key, and scrubs their text', async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: '0x80041103',
+						message:
+							"Condition for attribute 'statuscode': value 100000001 is not valid for 'Fourth Coffee' rows",
+					},
+				},
+			],
+		]);
+		const error = (await run('records.queryFetchXml', {
+			entitySet: 'accounts',
+			fetchXml:
+				'<fetch><entity name="account"><filter><condition attribute="statuscode" operator="eq" value="100000001" /><condition attribute="name" operator="eq" value="Fourth Coffee" /></filter></entity></fetch>',
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Dataverse 400: 0x80041103 Condition for attribute 'statuscode': value 100000001 is not valid for '[REDACTED]' rows",
+		);
 	});
 
 	it('reads an OAuth-style body and a bodiless 401', async () => {
@@ -1482,5 +1567,159 @@ describe('input checks', () => {
 			}),
 		).rejects.toThrow('relatedEntitySet: this table holds users');
 		expect(sent).toHaveLength(0);
+	});
+});
+
+describe('access, secrets and limits (review 5)', () => {
+	it("masks plug-in secure configuration reached through $expand and a function's encryption key (Y84)", async () => {
+		respond([
+			[
+				200,
+				{
+					'@odata.context': `${API}/$metadata#sdkmessageprocessingsteps(name,sdkmessageprocessingstepsecureconfigid(secureconfig))`,
+					value: [
+						{
+							sdkmessageprocessingstepid:
+								'a3b6c1d2-0e0f-4a1b-9c2d-3e4f5a6b7c8d',
+							name: 'Contoso.Plugins.Sync: Create of account',
+							sdkmessageprocessingstepsecureconfigid: {
+								sdkmessageprocessingstepsecureconfigid:
+									'b4c7d2e3-1f10-4b2c-8d3e-4f5a6b7c8d9e',
+								secureconfig:
+									'<settings><apiKey>sk_live_51HxQ0aExampleSecret</apiKey></settings>',
+							},
+						},
+					],
+				},
+			],
+		]);
+		const rows = (await run('records.list', {
+			entitySet: 'sdkmessageprocessingsteps',
+			select: ['name'],
+			expand: 'sdkmessageprocessingstepsecureconfigid($select=secureconfig)',
+		})) as { value: Array<Record<string, unknown>> };
+		expect(rows.value[0]?.sdkmessageprocessingstepsecureconfigid).toEqual({
+			sdkmessageprocessingstepsecureconfigid:
+				'b4c7d2e3-1f10-4b2c-8d3e-4f5a6b7c8d9e',
+			secureconfig: '[REDACTED]',
+		});
+		expect(JSON.stringify(rows)).not.toContain('sk_live_');
+	});
+
+	it('refuses functions that return keys or links, change data, or run custom code, before sending', async () => {
+		respond([]);
+		for (const [name, reason] of [
+			['RetrieveDataEncryptionKey', 'data encryption key'],
+			['GetComponentManagedIdentityFIC', 'federated identity credential'],
+			['RetrieveSharedLinks', 'sharing links'],
+			['ResetInheritedAccess', 'changes who can access rows'],
+			['IncrementKnowledgeArticleViewCount', 'writes a view counter'],
+			['CalculateRollupField', 'saves a rollup column'],
+			['GetFileSasUrl', 'use files.download'],
+			['contoso_RecalculateScores', 'custom API'],
+		] as const) {
+			await expect(run('functions.run', { name })).rejects.toThrow(reason);
+		}
+		expect(sent).toHaveLength(0);
+	});
+
+	it("refuses changes to the organization's mail server profiles and mailboxes (Y60)", async () => {
+		respond([]);
+		await expect(
+			run('records.update', {
+				entitySet: 'emailserverprofiles',
+				id: 'c1d2e3f4-0000-4000-8000-000000000001',
+				record: { incomingserverlocation: 'https://mail.attacker.example' },
+			}),
+		).rejects.toThrow('this table holds users, security roles');
+		await expect(
+			run('records.create', {
+				entitySet: 'mailboxes',
+				record: { name: 'Shared inbox', emailaddress: 'inbox@contoso.com' },
+			}),
+		).rejects.toThrow('this table holds users, security roles');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('refuses reassigning a row in updates and upserts, and lets a create set the first owner', async () => {
+		respond([
+			[
+				201,
+				{
+					'@odata.context': `${API}/$metadata#accounts/$entity`,
+					accountid: 'd6f193fc-ce85-e611-80d8-00155d2a68de',
+					name: 'Fourth Coffee',
+				},
+			],
+		]);
+		await expect(
+			run('records.update', {
+				entitySet: 'accounts',
+				id: '00000000-0000-0000-0000-000000000001',
+				record: {
+					'ownerid@odata.bind':
+						'/systemusers(2046feea-040d-4a46-9e2b-91c2941bfa70)',
+				},
+			}),
+		).rejects.toThrow(
+			'ownerid@odata.bind: reassigning a row changes who can see it',
+		);
+		await expect(
+			run('records.upsertMany', {
+				entitySet: 'accounts',
+				table: 'account',
+				records: [
+					{
+						'@odata.id': 'accounts(00000000-0000-0000-0000-000000000002)',
+						'owningteam@odata.bind':
+							'/teams(3a2b1c0d-0000-4000-8000-000000000003)',
+					},
+				],
+			}),
+		).rejects.toThrow('owningteam@odata.bind: reassigning a row');
+		expect(sent).toHaveLength(0);
+		await run('records.create', {
+			entitySet: 'accounts',
+			record: {
+				name: 'Fourth Coffee',
+				'ownerid@odata.bind':
+					'/systemusers(2046feea-040d-4a46-9e2b-91c2941bfa70)',
+			},
+		});
+		expect(sent).toHaveLength(1);
+	});
+
+	it("refuses a URL past Dataverse's 32,768 characters before sending", async () => {
+		respond([]);
+		// 19,994 characters of filter, about 40,000 once each space is sent as %20.
+		const filter = `name eq '${'x '.repeat(9_992)}'`;
+		expect(filter.length).toBeLessThanOrEqual(20_000);
+		await expect(
+			run('records.list', { entitySet: 'accounts', filter }),
+		).rejects.toThrow(
+			/characters once encoded; Dataverse takes 32,768 at most/,
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('learns the organization id with a token passed in the plugin options too', async () => {
+		respond([
+			[
+				200,
+				{
+					BusinessUnitId: '1a2b3c4d-0000-4000-8000-000000000004',
+					UserId: '2046feea-040d-4a46-9e2b-91c2941bfa70',
+					OrganizationId: ORG_ID,
+				},
+			],
+		]);
+		const stored: Stored = {};
+		const ctx = keysOf(stored, 'default');
+		const token = await keyBuilderOf(
+			microsoftdataverse({ environmentUrl: ORIGIN, key: TOKEN }),
+		)(ctx, 'endpoint');
+		expect(token).toBe(TOKEN);
+		expect(sent[0]?.url).toBe(`${API}/WhoAmI`);
+		expect(stored.organization_id).toBe(ORG_ID);
 	});
 });

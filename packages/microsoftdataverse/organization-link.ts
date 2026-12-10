@@ -28,8 +28,10 @@ const MAX_TENANTS = 256;
  * Webhook deliveries name the environment by `OrganizationId` only, so each
  * account stores its own as `organization_id` (the tenant link the webhooks
  * route by). The plugin learns it once per account, on the account's first
- * call, with WhoAmI (GET /api/data/v9.2/WhoAmI). A failure never blocks the
- * call: it is tried again ten minutes later.
+ * call, with WhoAmI (GET /api/data/v9.2/WhoAmI): that first call waits for
+ * the lookup (5 s at most, usually well under a second), and later calls
+ * don't. A failed lookup never fails the call: it is tried again ten minutes
+ * later.
  */
 export function createOrganizationLinker() {
 	const pending = new Map<string, Promise<void>>();
@@ -62,7 +64,7 @@ export function createOrganizationLinker() {
 							authorization: `Bearer ${token}`,
 						},
 						redirect: 'error',
-						signal: AbortSignal.timeout(15_000),
+						signal: AbortSignal.timeout(5_000),
 					},
 				);
 				const parsed = whoAmI.safeParse(

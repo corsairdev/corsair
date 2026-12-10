@@ -146,9 +146,10 @@ export function rowKeySegment(input: {
 export function keyValues(
 	alternateKey: Record<string, string | number | boolean> | undefined,
 ): string[] {
-	return Object.values(alternateKey ?? {})
-		.filter((value) => typeof value !== 'boolean')
-		.map(String);
+	// Numbers stay in error reasons (Y49), as in `leafValues`.
+	return Object.values(alternateKey ?? {}).filter(
+		(value): value is string => typeof value === 'string',
+	);
 }
 
 export function api(path: string): string {
@@ -243,6 +244,10 @@ export const PROTECTED_ENTITY_SETS: ReadonlySet<string> = new Set([
 	'solutioncomponents',
 	'publishers',
 	'appmodules',
+	// The organization's mail server profiles (server locations and their
+	// passwords) and mailboxes: a change repoints where mail is sent and read.
+	'emailserverprofiles',
+	'mailboxes',
 ]);
 
 export function refuseProtected(
@@ -275,6 +280,75 @@ function undoesOptOut(value: unknown): boolean {
 }
 
 /** Refuses a row (or rows) that would undo a person's opt-out. */
+/** Columns that set who owns a row: changing them is a reassignment. */
+const OWNER_COLUMN =
+	/^(ownerid|owninguser|owningteam|owningbusinessunit)(@odata\.bind)?$/i;
+
+/**
+ * Updates and upserts don't reassign rows: Dataverse assigns by updating
+ * `ownerid`, which changes who can see the row and cascades to its related
+ * rows (an access change, like GrantAccess, which is destructive). A create
+ * can still set its first owner.
+ */
+export function refuseOwnerChange(
+	rows: Record<string, unknown> | Record<string, unknown>[],
+	ctx: z.RefinementCtx,
+	field: string,
+) {
+	const list = Array.isArray(rows) ? rows : [rows];
+	list.forEach((row, index) => {
+		for (const column of Object.keys(row)) {
+			if (OWNER_COLUMN.test(column)) {
+				ctx.addIssue({
+					code: 'custom',
+					message: `${column}: reassigning a row changes who can see it and its related rows; the plugin does not reassign rows (a create can set the first owner)`,
+					path: Array.isArray(rows) ? [field, index, column] : [field, column],
+				});
+			}
+		}
+	});
+}
+
+/**
+ * Columns and fields that hold a credential Dataverse stores or issues
+ * (Y84): plug-in secure configuration, credential and mail server
+ * passwords, certificates, the data encryption key, and service endpoint
+ * keys. Masked in every answer at any depth, including rows reached through
+ * `$expand` and function results, with their formatted-value annotations.
+ */
+const STORED_SECRET = new Set([
+	'secureconfig',
+	'password',
+	'incomingpassword',
+	'outgoingpassword',
+	'certificate',
+	'encryptionkey',
+	'clientsecret',
+	'authvalue',
+	'saskey',
+	'sastoken',
+	'connectionstring',
+]);
+
+/** The answer with every stored credential replaced by `[REDACTED]`; the rest unchanged. */
+// `unknown` because the answer is untrusted JSON until its schema parses it.
+export function withoutStoredSecrets(value: unknown, depth = 0): unknown {
+	if (depth > 64 || typeof value !== 'object' || value === null) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutStoredSecrets(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		const column = key.split('@')[0]?.toLowerCase() ?? '';
+		result[key] =
+			STORED_SECRET.has(column) && typeof inner === 'string'
+				? '[REDACTED]'
+				: withoutStoredSecrets(inner, depth + 1);
+	}
+	return result;
+}
+
 export function refuseOptIn(
 	rows: Record<string, unknown> | Record<string, unknown>[],
 	ctx: z.RefinementCtx,

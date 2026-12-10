@@ -252,7 +252,7 @@ string | {
 
 `functions.run`
 
-Run a Dataverse function (GET), which reads without changing data: RetrieveUserPrivileges, RetrieveRecordChangeHistory, RetrievePrincipalAccess, InitializeFrom, CalculateRollupField and the like, or a custom API defined as a function. Parameters go as aliases (`Name(Target=@Target)?@Target=…`). GetFileSasUrl is refused: its link opens the file without signing in.
+Run a built-in Dataverse function (GET) that reads: RetrieveUserPrivileges, RetrieveRecordChangeHistory, RetrievePrincipalAccess, RetrieveTotalRecordCount, InitializeFrom and the like. Parameters go as aliases (`Name(Target=@Target)?@Target=…`). Refused: functions that return a key or an access link (RetrieveDataEncryptionKey, GetFileSasUrl, RetrieveSharedLinks, GetComponentManagedIdentityFIC), functions that change data (ResetInheritedAccess, CalculateRollupField, IncrementKnowledgeArticleViewCount) and custom APIs (publisher-prefixed names), which run the environment's own plug-in code.
 
 **Risk:** `read`
 
@@ -264,7 +264,7 @@ await corsair.microsoftdataverse.api.functions.run({ name: 'RetrieveUserPrivileg
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | The function: `RetrieveUserPrivileges`, `RetrieveRecordChangeHistory`, `CalculateRollupField`, `InitializeFrom`, `RetrieveUserQueues`, or a custom API defined as a function. |
+| `name` | `string` | Yes | A built-in function: `RetrieveUserPrivileges`, `RetrieveRecordChangeHistory`, `InitializeFrom`, `RetrieveUserQueues`, `RetrieveTotalRecordCount`. Functions that return keys or access links, or that change data, and custom APIs (publisher-prefixed names) are refused. |
 | `entitySet` | `string` | No | For a function or action bound to a table: its entity set (`accounts`). With `id` it is bound to one row; without, to the table. |
 | `id` | `string` | No | For one bound to a row: the row id. |
 | `parameters` | `Record<string, any>` | No | Parameters by name. Strings are sent as quoted OData strings; numbers, booleans and null as they are; objects and lists as JSON (`{ "@odata.id": "accounts(00000000-0000-0000-0000-000000000001)" }` for an entity reference). |

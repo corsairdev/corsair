@@ -1,6 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
@@ -156,6 +157,22 @@ export function dataverseRetryWaitMs(
 }
 
 /**
+ * The longest URL Dataverse takes: "The length of a URL in a GET request is
+ * limited to 32 KB (32,768 characters)" (fetchxml/retrieve-data). A long
+ * filter or FetchXML grows about threefold once percent-encoded.
+ */
+export const DATAVERSE_MAX_URL_LENGTH = 32_768;
+
+/** Refuses a URL past Dataverse's limit before anything is sent. */
+export function checkUrlLength(url: string): void {
+	if (url.length > DATAVERSE_MAX_URL_LENGTH) {
+		throw new Error(
+			`The request URL is ${url.length.toLocaleString('en-US')} characters once encoded; Dataverse takes ${DATAVERSE_MAX_URL_LENGTH.toLocaleString('en-US')} at most. Shorten the filter or FetchXML (fewer conditions, an \`in\` list split over calls).`,
+		);
+	}
+}
+
+/**
  * Sends one Dataverse call through core's transport; retries a 429 as
  * `dataverseRetryWaitMs` allows and raises `ApiError` with the status and
  * Dataverse's reason.
@@ -169,6 +186,9 @@ export async function makeDataverseRequest(
 		ctx.environmentOrigin,
 		ctx.key,
 		options.timeoutMs ?? DATAVERSE_TIMEOUT_MS,
+	);
+	checkUrlLength(
+		`${ctx.environmentOrigin}${options.path}${queryString(options.query)}`,
 	);
 	const isFile = typeof Blob !== 'undefined' && options.body instanceof Blob;
 	const requestOptions: ApiRequestOptions = {
@@ -214,6 +234,88 @@ export async function makeDataverseRequest(
 	}
 }
 
+/** A file column's bytes with the name and type Dataverse answers with. */
+export type DataverseFile = BinaryResponse & {
+	/** `x-ms-file-name`: the name the file was uploaded with. */
+	fileName?: string;
+};
+
+/**
+ * Downloads a file or image column (`GET …/<column>/$value`). Core's binary
+ * answer has only the body and `Content-Type`, and Dataverse names the file in
+ * `x-ms-file-name` and its type in `mimetype` (file-column-data, "Download a
+ * file in a single request"), so this call reads the answer itself. Same
+ * origin, token, 429 policy and error scrubbing as `makeDataverseRequest`.
+ */
+export async function downloadDataverseFile(
+	ctx: DataverseCallContext,
+	options: DataverseRequest,
+): Promise<DataverseFile> {
+	if (!ctx.key) throw new AuthMissingError('microsoftdataverse', 'api_key');
+	const url = `${ctx.environmentOrigin}${options.path}${queryString(options.query)}`;
+	checkUrlLength(url);
+	const requestOptions: ApiRequestOptions = { method: 'GET', url };
+	let waited = 0;
+	for (let attempt = 1; ; attempt++) {
+		const response = await fetch(url, {
+			method: 'GET',
+			headers: {
+				Accept: '*/*',
+				'OData-MaxVersion': '4.0',
+				'OData-Version': '4.0',
+				Authorization: `Bearer ${ctx.key}`,
+			},
+			redirect: 'error',
+			signal: AbortSignal.timeout(options.timeoutMs ?? DATAVERSE_TIMEOUT_MS),
+		});
+		if (response.ok) {
+			const fileName = response.headers.get('x-ms-file-name') ?? undefined;
+			return {
+				bytes: new Uint8Array(await response.arrayBuffer()),
+				contentType:
+					response.headers.get('mimetype') ??
+					response.headers.get('content-type'),
+				...(fileName ? { fileName } : {}),
+			};
+		}
+		const text = await response.text().catch(() => '');
+		// `unknown` because the error body is untrusted provider JSON or text.
+		let body: unknown = text;
+		try {
+			body = JSON.parse(text);
+		} catch {
+			// Plain text or an HTML page: kept as text.
+		}
+		const seconds = Number(response.headers.get('retry-after'));
+		const error = new ApiError(
+			requestOptions,
+			{
+				url,
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			`Dataverse ${response.status}`,
+			Number.isFinite(seconds) && seconds >= 0
+				? { retryAfter: seconds * 1000 }
+				: undefined,
+		);
+		const wait = dataverseRetryWaitMs(error, attempt);
+		if (wait !== undefined && waited + wait <= DATAVERSE_MAX_TOTAL_WAIT_MS) {
+			waited += wait;
+			await new Promise((done) => setTimeout(done, wait));
+			continue;
+		}
+		throw withoutRequestData(error, {
+			key: ctx.key,
+			origin: ctx.environmentOrigin,
+			route: options.route,
+			sensitive: options.sensitive,
+		});
+	}
+}
+
 const REDACTED = '[REDACTED]';
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
@@ -233,8 +335,11 @@ const DROPPED_ANNOTATIONS =
  * data (contacts, accounts, cases, emails), so the error is rebuilt without
  * it, without request headers (the access token) and without the query
  * values, keeping the status and rate-limit fields the error handlers and
- * core's retries read. Values the call sent that can be data are scrubbed
- * from the error body, and so are email addresses and phone numbers.
+ * core's retries read. Text the call sent that can be data is scrubbed from
+ * the error body, and so are email addresses and phone numbers. Numbers stay
+ * (choice, status and state values are numbers, and Dataverse's range errors
+ * list the accepted ones), and so does text under three characters (Y49, Y81):
+ * neither is a secret, and the reason needs them.
  */
 export function withoutRequestData(
 	error: ApiError,
@@ -248,7 +353,7 @@ export function withoutRequestData(
 	const sent: SentString[] = [
 		...(input.key ? [{ text: input.key, wholeWord: false }] : []),
 		...(input.sensitive ?? [])
-			.filter((text) => text.length > 0)
+			.filter((text) => text.length >= MIN_SCRUB_LENGTH)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutAnnotations(error.body), sent);
@@ -390,9 +495,12 @@ function withoutAnnotations(body: unknown, depth = 0): unknown {
 
 /**
  * Strings shorter than this are matched as whole words only, so a short value
- * (`Q`, `12`) can't take out letters or digits inside other words.
+ * (`Qtr`, `Ltd`) can't take out letters inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
+
+/** Sent text shorter than this is never scrubbed (Y49): `US`, `is`, `NY`. */
+const MIN_SCRUB_LENGTH = 3;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -430,6 +538,8 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string matches everywhere and never advances the search (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -487,24 +597,20 @@ function scrubSent(
 		}
 		return result;
 	}
-	if (typeof value === 'number') {
-		return sent.some((item) => item.text === String(value)) ? REDACTED : value;
-	}
 	return value;
 }
 
 /**
- * Every string and number in a value (never its keys): the column values of a
+ * Every string in a value (never its keys or numbers): the column text of a
  * row the call sent, for the error scrubber. OData annotations that name a
- * table (`@odata.type`) and lookups (`…@odata.bind`) are kept, since they are
- * not data.
+ * table (`@odata.type`) and lookups (`…@odata.bind`, a table and a row id)
+ * are kept, since they are not data and Dataverse's reasons quote them.
  */
 // `unknown` because a row holds any validated JSON values.
 export function leafValues(value: unknown, depth = 0, key = ''): string[] {
 	if (depth > 32 || value === null || value === undefined) return [];
-	if (key === '@odata.type') return [];
+	if (key === '@odata.type' || key.endsWith('@odata.bind')) return [];
 	if (typeof value === 'string') return value.length > 0 ? [value] : [];
-	if (typeof value === 'number') return [String(value)];
 	if (Array.isArray(value)) {
 		return value.flatMap((item) => leafValues(item, depth + 1, key));
 	}
@@ -517,9 +623,8 @@ export function leafValues(value: unknown, depth = 0, key = ''): string[] {
 }
 
 /**
- * The literals inside an OData `$filter`: the quoted strings and numbers (three
- * digits or more) a caller compares columns with (`name eq 'Contoso'`,
- * `revenue gt 50000`). Column and function names stay.
+ * The quoted strings inside an OData `$filter` a caller compares columns with
+ * (`name eq 'Contoso'`). Column and function names and numbers stay.
  */
 export function literalsIn(expression: string | undefined): string[] {
 	if (!expression) return [];
@@ -527,11 +632,6 @@ export function literalsIn(expression: string | undefined): string[] {
 	for (const match of expression.matchAll(/'((?:[^']|'')*)'/g)) {
 		const text = (match[1] ?? '').replaceAll("''", "'");
 		if (text) found.push(text);
-	}
-	for (const match of expression.matchAll(
-		/(?<![\w.$'"-])-?\d+(?:\.\d+)?(?![\w.'"-])/g,
-	)) {
-		if (match[0].replace('-', '').length >= 3) found.push(match[0]);
 	}
 	return found;
 }

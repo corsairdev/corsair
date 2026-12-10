@@ -24,6 +24,7 @@ import {
 	PageSchema,
 	RowSchema,
 	refuseOptIn,
+	refuseOwnerChange,
 	refuseProtected,
 	rowField,
 	rowKeySegment,
@@ -215,7 +216,45 @@ function parameterLiteral(value: unknown): string {
  * Functions that return a link that works without a token (a SAS URL to a
  * file): never run through `functions.run`, since the link is a credential.
  */
-const REFUSED_FUNCTIONS: ReadonlySet<string> = new Set(['getfilesasurl']);
+/**
+ * Functions functions.run refuses, by lower-case name, with the reason. It is
+ * a read op (retried on a 5xx), so it never runs a function that returns a
+ * key or an access link (Y84) or that changes data (R8, Y61). Checked against
+ * Microsoft's Web API function list (webapi/reference/functions).
+ */
+const REFUSED_FUNCTIONS: ReadonlyMap<string, string> = new Map([
+	[
+		'getfilesasurl',
+		'GetFileSasUrl returns a link that opens the file without signing in; use files.download',
+	],
+	[
+		'retrievedataencryptionkey',
+		"RetrieveDataEncryptionKey returns the environment's data encryption key",
+	],
+	[
+		'getcomponentmanagedidentityfic',
+		'GetComponentManagedIdentityFIC generates a federated identity credential',
+	],
+	[
+		'retrievesharedlinks',
+		'RetrieveSharedLinks returns sharing links that open rows',
+	],
+	[
+		'resetinheritedaccess',
+		'ResetInheritedAccess changes who can access rows; it is not a read',
+	],
+	[
+		'incrementknowledgearticleviewcount',
+		'IncrementKnowledgeArticleViewCount writes a view counter; it is not a read',
+	],
+	[
+		'calculaterollupfield',
+		'CalculateRollupField recalculates and saves a rollup column; it is not a read',
+	],
+]);
+
+/** A publisher prefix (`contoso_`): the name of a custom API, not a built-in function. */
+const CUSTOM_API = /_/;
 
 const functionOrActionName = z
 	.string()
@@ -402,6 +441,7 @@ const recordsUpdate = define({
 			oneRowKey(input, ctx);
 			refuseProtected(input.entitySet, ctx);
 			refuseOptIn(input.record, ctx, 'record');
+			refuseOwnerChange(input.record, ctx, 'record');
 		}),
 	output: RowSchema,
 	response: 'json',
@@ -439,6 +479,7 @@ const recordsUpsert = define({
 			oneRowKey(input, ctx);
 			refuseProtected(input.entitySet, ctx);
 			refuseOptIn(input.record, ctx, 'record');
+			refuseOwnerChange(input.record, ctx, 'record');
 		}),
 	output: RowSchema,
 	response: 'json',
@@ -646,6 +687,7 @@ const recordsUpdateMany = define({
 		.superRefine((input, ctx) => {
 			refuseProtected(input.entitySet, ctx);
 			refuseOptIn(input.records, ctx, 'records');
+			refuseOwnerChange(input.records, ctx, 'records');
 		}),
 	output: EmptySchema,
 	response: 'empty',
@@ -671,6 +713,7 @@ const recordsUpsertMany = define({
 		.superRefine((input, ctx) => {
 			refuseProtected(input.entitySet, ctx);
 			refuseOptIn(input.records, ctx, 'records');
+			refuseOwnerChange(input.records, ctx, 'records');
 		}),
 	output: EmptySchema,
 	response: 'empty',
@@ -780,7 +823,8 @@ function fetchXmlValues(fetchXml: string): string[] {
 	for (const match of fetchXml.matchAll(/<value>([^<]*)<\/value>/g)) {
 		if (match[1]?.trim()) found.push(match[1].trim());
 	}
-	return found;
+	// A number (a choice value, an amount) stays in the reason, as in `leafValues` (Y49).
+	return found.filter((value) => !/^-?\d+(?:\.\d+)?$/.test(value));
 }
 
 const recordsQueryFetchXml = define({
@@ -1302,7 +1346,7 @@ const functionsRun = define({
 	input: z
 		.object({
 			name: functionOrActionName.describe(
-				'The function: `RetrieveUserPrivileges`, `RetrieveRecordChangeHistory`, `CalculateRollupField`, `InitializeFrom`, `RetrieveUserQueues`, or a custom API defined as a function.',
+				'A built-in function: `RetrieveUserPrivileges`, `RetrieveRecordChangeHistory`, `InitializeFrom`, `RetrieveUserQueues`, `RetrieveTotalRecordCount`. Functions that return keys or access links, or that change data, and custom APIs (publisher-prefixed names) are refused.',
 			),
 			...boundFields,
 			parameters: z
@@ -1328,11 +1372,14 @@ const functionsRun = define({
 		.strict()
 		.superRefine((input, ctx) => {
 			boundOnlyWithSet(input, ctx);
-			if (REFUSED_FUNCTIONS.has(input.name.toLowerCase())) {
+			const refused = REFUSED_FUNCTIONS.get(input.name.toLowerCase());
+			if (refused) {
+				ctx.addIssue({ code: 'custom', message: refused, path: ['name'] });
+			} else if (CUSTOM_API.test(input.name)) {
 				ctx.addIssue({
 					code: 'custom',
 					message:
-						'GetFileSasUrl returns a link that opens the file without signing in; use files.download',
+						"a publisher-prefixed name is a custom API: it runs the environment's own plug-in code, which can change data, so this read op does not run it",
 					path: ['name'],
 				});
 			}

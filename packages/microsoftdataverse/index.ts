@@ -208,14 +208,17 @@ export function microsoftdataverse<
 				);
 			}
 			if (source !== 'endpoint') return '';
-			if (local?.key) return local.key;
 			const origin = await resolveEnvironmentOrigin({
 				tenantId: tenant,
 				options: local,
 				keys: ctx.keys,
 			});
 			let token: string;
-			if (ctx.authType === 'oauth_2') {
+			if (local?.key) {
+				// A token passed as is (default tenant): the organization id is
+				// learned with it too, so webhooks route for this tenant.
+				token = local.key;
+			} else if (ctx.authType === 'oauth_2') {
 				token = await getOAuthAccessToken(ctx, {
 					plugin: 'microsoftdataverse',
 					tokenUrl: MICROSOFT_TOKEN_URL,

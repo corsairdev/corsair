@@ -4,10 +4,15 @@ import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import { dataverseEnvironmentOrigin } from '../auth';
-import { makeDataverseRequest, tryGetStoredKey } from '../client';
+import {
+	downloadDataverseFile,
+	makeDataverseRequest,
+	tryGetStoredKey,
+} from '../client';
 import type { MicrosoftDataverseContext } from '../index';
 import type { DataverseOperationId } from './definitions';
 import { DATAVERSE_UPLOAD_MAX_BYTES, dataverseOperations } from './definitions';
+import { withoutStoredSecrets } from './shared';
 
 export type DataverseOperationInputs = {
 	[Id in DataverseOperationId]: z.input<
@@ -197,10 +202,11 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 		}
 		if (operation.response === 'file') request.responseType = 'binary';
 
-		const answer = await makeDataverseRequest(
-			{ key: ctx.key, environmentOrigin: origin },
-			request,
-		);
+		const call = { key: ctx.key, environmentOrigin: origin };
+		const answer =
+			operation.response === 'file'
+				? await downloadDataverseFile(call, request)
+				: await makeDataverseRequest(call, request);
 
 		// `unknown` because the answer is untrusted until the output schema parses it.
 		let response: unknown;
@@ -215,8 +221,9 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 						`Dataverse ${id} answered with an HTML page, not a file`,
 					);
 				}
+				const named = (answer as { fileName?: string }).fileName;
 				response = toFileOutput(answer.bytes, answer.contentType, {
-					filename: fileNameFor(answer.contentType),
+					filename: named ?? fileNameFor(answer.contentType),
 				});
 				break;
 			}
@@ -261,6 +268,9 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 				response = answer;
 		}
 
+		// Stored credentials never leave an answer, rows reached by `$expand` included (Y84).
+		if (operation.response !== 'file')
+			response = withoutStoredSecrets(response);
 		const output = operation.output.safeParse(response);
 		if (!output.success) {
 			throw new Error(

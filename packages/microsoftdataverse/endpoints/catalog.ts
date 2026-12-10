@@ -109,7 +109,7 @@ export const microsoftdataverseEndpointMeta = {
 	'functions.run': {
 		riskLevel: 'read',
 		description:
-			'Run a Dataverse function (GET), which reads without changing data: RetrieveUserPrivileges, RetrieveRecordChangeHistory, RetrievePrincipalAccess, InitializeFrom, CalculateRollupField and the like, or a custom API defined as a function. Parameters go as aliases (`Name(Target=@Target)?@Target=…`). GetFileSasUrl is refused: its link opens the file without signing in.',
+			"Run a built-in Dataverse function (GET) that reads: RetrieveUserPrivileges, RetrieveRecordChangeHistory, RetrievePrincipalAccess, RetrieveTotalRecordCount, InitializeFrom and the like. Parameters go as aliases (`Name(Target=@Target)?@Target=…`). Refused: functions that return a key or an access link (RetrieveDataEncryptionKey, GetFileSasUrl, RetrieveSharedLinks, GetComponentManagedIdentityFIC), functions that change data (ResetInheritedAccess, CalculateRollupField, IncrementKnowledgeArticleViewCount) and custom APIs (publisher-prefixed names), which run the environment's own plug-in code.",
 	},
 	'optionSets.get': {
 		riskLevel: 'read',
