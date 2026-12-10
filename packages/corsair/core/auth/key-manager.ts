@@ -279,8 +279,18 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
 	/** Scope to one named account. Absent = the default (oldest) account. */
-	account?: { ref?: string };
+	account?: {
+		ref?: string;
+		/**
+		 * The full identity `ref` first resolved to, shared with the client's
+		 * entity resolver so whichever binds first binds both.
+		 */
+		binding?: AccountBinding;
+	};
 };
+
+/** The identity a bound account name first resolved to: set once, read by every consumer of one client. */
+export type AccountBinding = { ref?: string };
 
 /**
  * Creates an account-level key manager for the given auth type.
@@ -321,6 +331,10 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	// Once a ref resolves its row id is pinned; the row is still re-read each call.
 	let pinnedAccountId: string | undefined;
+	// The full identity the scope's name first resolved to. A short name or a
+	// label can fit another login after a reconnect, so later calls check this.
+	// Shared with the client's entity resolver when it passes one.
+	const binding: AccountBinding = scope?.binding ?? {};
 
 	const getIntegration = async () => {
 		if (cachedIntegration) return cachedIntegration;
@@ -380,20 +394,36 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						.executeTakeFirst();
 					if (
 						!account ||
-						(scope.ref && !(await answersTo(account, scope.ref, kek)))
+						(scope.ref &&
+							!(await answersTo(account, binding.ref ?? scope.ref, kek)))
 					) {
 						account = undefined;
 						pinnedAccountId = undefined;
 					}
 				}
 				if (!account) {
+					// Once bound, by the identity it bound to: never a replacement that only shares the name.
+					const asked = binding.ref ?? scope.ref;
 					account = await resolveAccount({
 						db: database.db,
 						kek,
 						...where,
-						ref: scope.ref,
+						ref: asked,
 					});
-					if (account && scope.ref) pinnedAccountId = account.id;
+					// The entity resolver may have bound first while this lookup was in
+					// flight: follow its binding rather than keep a different account.
+					if (account && scope.ref && binding.ref && binding.ref !== asked) {
+						account = await resolveAccount({
+							db: database.db,
+							kek,
+							...where,
+							ref: binding.ref,
+						});
+					}
+					if (account && scope.ref) {
+						pinnedAccountId = account.id;
+						binding.ref ??= (account as { ref?: string }).ref ?? scope.ref;
+					}
 				}
 			}
 

@@ -121,6 +121,29 @@ describe('withTenant account scope', () => {
 		expect(err.code).toBe('account_not_found');
 	});
 
+	it('a client bound by short name stops, for calls and data, when its row passes to another login with that short name', async () => {
+		await addAccount('pranay@corsair.dev', 'Work inbox', 'tok-w');
+		const t = tenants().withTenant('t1', { accounts: { demo: 'pranay' } });
+		// Only the key manager binds before the reconnect: the entity resolver's
+		// first use comes after it, and must keep the same binding.
+		expect(await t.demo.api.token()).toBe('tok-w');
+		await upsertAccount({
+			database: database(),
+			kek: KEK,
+			integrationName: 'demo',
+			tenantId: 't1',
+			identity: { id: 'pranay@gmail.com', label: 'Personal' },
+			allowMany: false,
+		});
+		const err = asSelectionError(
+			await t.demo.api.token().then(neverResolves, (e) => e),
+		);
+		expect(err.code).toBe('account_not_found');
+		await expect(
+			t.demo.db.notes.upsertByEntityId('n2', { title: 'after' }),
+		).rejects.toThrow(/pranay@corsair\.dev/);
+	});
+
 	it("a bound client's data writes follow its own account's mode", async () => {
 		await addAccount('a', 'a@x.com', 'tok-a');
 		await addAccount('b', 'b@x.com', 'tok-b');

@@ -34,6 +34,7 @@ export type IntegrationAccountRow = {
 export type IntegrationAccountLookupResult = {
 	integrationId: string;
 	accountId: string;
+	accountRef?: string;
 	integration: IntegrationAccountRow;
 	account: IntegrationAccountRow;
 };
@@ -111,6 +112,8 @@ export async function resolveIntegrationAndAccount(
 		return {
 			integrationId: integration.id,
 			accountId: account.id,
+			// The full identity a name resolved to, when the lookup read it.
+			...('ref' in account && account.ref ? { accountRef: account.ref } : {}),
 			integration: {
 				id: integration.id,
 				config: integration.config,
@@ -127,11 +130,11 @@ export async function resolveIntegrationAndAccount(
 
 export async function resolveIntegrationAccountIds(
 	input: AccountLookupInput,
-): Promise<{ integrationId: string; accountId: string }> {
-	const { integrationId, accountId } =
+): Promise<{ integrationId: string; accountId: string; accountRef?: string }> {
+	const { integrationId, accountId, accountRef } =
 		await resolveIntegrationAndAccount(input);
 
-	return { integrationId, accountId };
+	return { integrationId, accountId, ...(accountRef ? { accountRef } : {}) };
 }
 
 export type Account = {
@@ -204,9 +207,40 @@ export async function readIdentity(
 }
 
 /**
+ * The short name an account also answers to: the part of an email before the
+ * @ ("pranay" for pranay@corsair.dev, also inside "Pranay <pranay@corsair.dev>"),
+ * or a handle without its @ ("corsairdev" for "@corsairdev"). Undefined when
+ * the name has no shorter form, as "Account 2" or a GitHub login.
+ *
+ * It lets a caller name an account without writing an email address, which
+ * some agent clients refuse to send.
+ */
+export function shortAccountName(name: string | undefined): string | undefined {
+	if (!name) return undefined;
+	// "Name <email>": the address between the last < and the > after it. Found
+	// with indexOf, not a backtracking pattern, since a label can be any length.
+	const open = name.lastIndexOf('<');
+	const close = open >= 0 ? name.indexOf('>', open) : -1;
+	const inner = close > open ? name.slice(open + 1, close) : '';
+	const email = /^[^<>\s@]+@[^<>\s@]+$/.test(inner) ? inner : name.trim();
+	if (/\s/.test(email)) return undefined;
+	if (email.startsWith('@'))
+		return email.length > 1 ? email.slice(1) : undefined;
+	const at = email.indexOf('@');
+	return at > 0 ? email.slice(0, at) : undefined;
+}
+
+/** What a caller wrote, as a short name compares: no leading @, any case. */
+const shortWanted = (ref: string) => ref.replace(/^@/, '').toLowerCase();
+
+const hasShortName = (names: (string | undefined)[], wanted: string): boolean =>
+	names.some((n) => shortAccountName(n)?.toLowerCase() === wanted);
+
+/**
  * Whether a row still answers to the name a caller chose it by: its id, its
- * ref, or its label. A reconnect with multi-account off can hand a row to a
- * different identity, and a client pinned to the old one must not follow it.
+ * ref, its label, or the short name of either. A reconnect with multi-account
+ * off can hand a row to a different identity, and a client pinned to the old
+ * one must not follow it.
  */
 export async function answersTo(
 	row: { id: string; config: AccountConfig; dek?: string | null },
@@ -215,7 +249,11 @@ export async function answersTo(
 ): Promise<boolean> {
 	if (row.id === ref) return true;
 	const { ref: own, label } = await readIdentity(row, kek);
-	return own === ref || label?.toLowerCase() === ref.toLowerCase();
+	return (
+		own === ref ||
+		label?.toLowerCase() === ref.toLowerCase() ||
+		hasShortName([own, label], shortWanted(ref))
+	);
 }
 
 /** The names one account answers to. Without a kek only its id can match. */
@@ -260,6 +298,11 @@ export async function listAccounts(
 }
 
 const displayName = (a: AccountSummary) => a.label ?? a.ref ?? a.id;
+// What `as` takes in full (ref, else row id), with the label beside it when it differs.
+const fullIdentity = (a: AccountSummary) => {
+	const full = a.ref ?? a.id;
+	return a.label && a.label !== full ? `${full} (${a.label})` : full;
+};
 const summarize = ({ id, ref, label }: AccountSummary): AccountSummary => ({
 	id,
 	ref,
@@ -350,6 +393,14 @@ export async function resolveAccount(
 		? accounts.filter((a) => a.label?.toLowerCase() === wanted)
 		: [];
 	if (byLabel.length === 1) return byLabel[0];
+	// Only when nothing matched in full: "pranay" for pranay@corsair.dev.
+	const byShort =
+		i.ref && byLabel.length === 0
+			? accounts.filter((a) =>
+					hasShortName([a.ref, a.label], shortWanted(i.ref!)),
+				)
+			: [];
+	if (byShort.length === 1) return byShort[0];
 
 	const name = await integrationName(i.db, i.integrationId);
 	if (byLabel.length > 1) {
@@ -357,6 +408,13 @@ export async function resolveAccount(
 			'account_required',
 			`Label "${i.ref}" matches ${byLabel.length} accounts for "${name}" (tenant "${i.tenantId}"): ${byLabel.map((a) => a.ref ?? a.id).join(', ')}. Name one by its id.`,
 			byLabel.map(summarize),
+		);
+	}
+	if (byShort.length > 1) {
+		throw new AccountSelectionError(
+			'account_required',
+			`"${i.ref}" matches ${byShort.length} accounts for "${name}" (tenant "${i.tenantId}"): ${byShort.map(fullIdentity).join(', ')}. Name one in full.`,
+			byShort.map(summarize),
 		);
 	}
 	const names = accounts.map(displayName).join(', ');
