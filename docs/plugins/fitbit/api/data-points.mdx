@@ -12,7 +12,7 @@ Part of the [Fitbit API reference](/plugins/fitbit/api), which lists every opera
 
 `dataPoints.create`
 
-Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds the field named after the data type (`bodyFat`, `nutritionLog`). Returns a long-running Operation.
+Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds exactly one data field, the one named after `dataType` (`body-fat` takes `bodyFat`, `nutrition-log` takes `nutritionLog`). Returns a long-running Operation.
 
 **Risk:** `write`
 
@@ -1260,7 +1260,7 @@ await corsair.fitbit.api.dataPoints.deleteMany({
 |------|------|----------|-------------|
 | `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
 | `dataType` | `active-energy-burned \| active-minutes \| active-zone-minutes \| activity-level \| altitude \| blood-glucose \| body-fat \| calories-in-heart-rate-zone \| core-body-temperature \| daily-heart-rate-variability \| daily-heart-rate-zones \| daily-oxygen-saturation \| daily-respiratory-rate \| daily-resting-heart-rate \| daily-sleep-temperature-derivations \| daily-vo2-max \| distance \| electrocardiogram \| exercise \| floors \| food \| food-measurement-unit \| heart-rate \| heart-rate-notification \| heart-rate-variability \| height \| hydration-log \| irregular-rhythm-notification \| menstrual-period \| mindfulness-session \| moods \| nutrition-log \| ovulation-test \| oxygen-saturation \| respiratory-rate-sleep-summary \| run-vo2-max \| running-vertical-oscillation \| sedentary-period \| skin-temperature-sensors \| sleep \| speed \| step-cadence \| steps \| stride-length \| swim-lengths-data \| symptoms \| time-in-heart-rate-zone \| total-calories \| vo2-max \| weight` | Yes | The data type, in kebab case (`steps`, `heart-rate`, `body-fat`). Which operations a type supports is listed at https://developers.google.com/health/data-types: get, update and deleteMany need an identifiable type (one with records, such as `exercise`, `sleep`, `weight`, `body-fat`), and rollUp / dailyRollUp need an aggregatable one. |
-| `names` | `string[]` | No | Required. The names of the DataPoints to delete. A maximum of 10000 data points can be deleted in a single request. |
+| `names` | `string[]` | Yes | Required. The names of the DataPoints to delete. A maximum of 10000 data points can be deleted in a single request. |
 
 
 
@@ -5496,9 +5496,9 @@ await corsair.fitbit.api.dataPoints.rollUp({
 
 `dataPoints.update`
 
-Replaces one identifiable data point the app can write; the request fails when no data point has that id. The old values can't be restored, so the call needs approval.
+Replaces one identifiable data point the app can write, with exactly the data field named after `dataType`; the request fails when no data point has that id. The old values can't be restored, so the call needs approval.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.fitbit.api.dataPoints.update({

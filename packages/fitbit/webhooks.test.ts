@@ -177,7 +177,11 @@ describe('processWebhook', () => {
 		const body = batch('health-user-id');
 		serveKeyset();
 		const result = await fitbitWebhooksNested.notifications.received.handler(
-			{ key: SECRET } as never,
+			{
+				key: SECRET,
+				options: {},
+				keys: { get_health_user_id: async () => null },
+			} as never,
 			{
 				headers: headers(body),
 				body: JSON.parse(body),
@@ -211,6 +215,45 @@ describe('processWebhook', () => {
 		).resolves.toMatchObject({
 			response: { success: false, statusCode: 401 },
 		});
+		serveKeyset();
+		await expect(
+			processWebhook(
+				corsair(),
+				{
+					...headers(body),
+					'google-health-api-signature': signature(batch('other')),
+				},
+				body,
+			),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	});
+
+	it("answers 503 when Google's keyset can't be fetched, so Google retries (Y96)", async () => {
+		const body = batch('health-user-id');
+		jest
+			.mocked(globalThis.fetch)
+			.mockImplementationOnce(
+				async () => new Response('unavailable', { status: 503 }),
+			);
+		await expect(
+			processWebhook(corsair(), headers(body), body),
+		).resolves.toMatchObject({
+			response: {
+				success: false,
+				statusCode: 503,
+				error:
+					"Google Health's signing keyset could not be fetched; retry later",
+			},
+		});
+		jest.mocked(globalThis.fetch).mockImplementationOnce(async () => {
+			throw new TypeError('fetch failed');
+		});
+		await expect(
+			processWebhook(corsair(), headers(body), body),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 503 },
+		});
+		// A signature that is actually bad still gets 401: Google drops that batch.
 		serveKeyset();
 		await expect(
 			processWebhook(
@@ -279,11 +322,19 @@ describe('tenants', () => {
 		northside: '222222256096816352',
 	} as const;
 	let seen: string[] = [];
+	let delivered: { tenant: string; users: string[] }[] = [];
 	const webhookHooks = {
 		notifications: {
 			received: {
-				after: async (ctx: { tenantId?: string }) => {
+				after: async (
+					ctx: { tenantId?: string },
+					result?: { data?: { data: { healthUserId: string } }[] },
+				) => {
 					seen.push(ctx.tenantId ?? 'default');
+					delivered.push({
+						tenant: ctx.tenantId ?? 'default',
+						users: (result?.data ?? []).map((item) => item.data.healthUserId),
+					});
 				},
 			},
 		},
@@ -328,6 +379,7 @@ describe('tenants', () => {
 
 	beforeEach(() => {
 		seen = [];
+		delivered = [];
 	});
 
 	it("routes each user's notification to the tenant that stored its healthUserId (Y53)", async () => {
@@ -364,6 +416,42 @@ describe('tenants', () => {
 				response: { success: false, statusCode: 401 },
 			});
 			expect(seen).toEqual([]);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it("never hands a tenant another tenant's users from a mixed batch (X30, X55, Y96)", async () => {
+		const { corsair, testDb } = await twoTenants();
+		try {
+			const body = batch(USERS.harbor, USERS.northside, USERS.harbor);
+			// A per-tenant subscriber (?tenantId=harbor) keeps only harbor's user.
+			serveKeyset();
+			await expect(
+				processWebhook(corsair, headers(body), body, { tenantId: 'harbor' }),
+			).resolves.toMatchObject({
+				response: { success: true, kept: '2', dropped: '1' },
+			});
+			// The app-wide subscriber (the default tenant's secret): no single tenant, and the
+			// default tenant stored no user, so nothing is kept.
+			resetFitbitKeysetCache();
+			serveKeyset();
+			await expect(
+				processWebhook(
+					corsair,
+					headers(body, 'Bearer default-tenant-only'),
+					body,
+				),
+			).resolves.toMatchObject({
+				response: { success: true, kept: '0', dropped: '3' },
+			});
+			expect(delivered).toEqual([
+				{ tenant: 'harbor', users: [USERS.harbor, USERS.harbor] },
+				{ tenant: 'default', users: [] },
+			]);
+			expect(delivered.flatMap((entry) => entry.users)).not.toContain(
+				USERS.northside,
+			);
 		} finally {
 			testDb.cleanup();
 		}

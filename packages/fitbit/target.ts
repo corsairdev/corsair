@@ -123,3 +123,65 @@ export function fitbitIsLongQuota(body: unknown): boolean {
 			),
 	);
 }
+
+/** Inputs of a data point write that aren't its data field. */
+const NOT_DATA_FIELDS = new Set([
+	'user',
+	'dataType',
+	'dataPointId',
+	'name',
+	'dataSource',
+]);
+
+/**
+ * Data types the discovery document (revision 20261207) gives no data field
+ * in `DataPoint`: their points come from devices and can't be written.
+ */
+const UNWRITABLE_TYPES = new Set([
+	'calories-in-heart-rate-zone',
+	'heart-rate-notification',
+	'mindfulness-session',
+	'running-vertical-oscillation',
+	'skin-temperature-sensors',
+	'speed',
+	'step-cadence',
+	'stride-length',
+	'total-calories',
+]);
+
+/** `nutrition-log` -> `nutritionLog`: the DataPoint field that holds a type's values. */
+function dataField(dataType: string): string {
+	return dataType.replace(/-([a-z0-9])/g, (_, next: string) =>
+		next.toUpperCase(),
+	);
+}
+
+/**
+ * Rules Google states only in prose (Y36): a data point write carries exactly
+ * the data field named after its `dataType` (`dataType: steps` takes `steps`,
+ * not `nutritionLog`). Returns the problem, or undefined.
+ */
+// `unknown` because each validated input field keeps its own type.
+export function checkFitbitInput(
+	id: string,
+	data: Record<string, unknown>,
+): string | undefined {
+	if (id !== 'dataPoints.create' && id !== 'dataPoints.update')
+		return undefined;
+	const dataType = data.dataType;
+	if (typeof dataType !== 'string') return undefined;
+	if (UNWRITABLE_TYPES.has(dataType)) {
+		return `dataType: ${dataType} data points come from devices and can't be written`;
+	}
+	const expected = dataField(dataType);
+	const sent = Object.keys(data).filter(
+		(key) => !NOT_DATA_FIELDS.has(key) && data[key] !== undefined,
+	);
+	const others = sent.filter((key) => key !== expected);
+	if (others.length > 0) {
+		return `${others.join(', ')}: a ${dataType} data point takes only ${expected}`;
+	}
+	if (sent.length === 0)
+		return `${expected}: required for dataType ${dataType}`;
+	return undefined;
+}

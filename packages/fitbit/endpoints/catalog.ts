@@ -63,7 +63,7 @@ export const fitbitEndpointMeta = {
 	'dataPoints.create': {
 		riskLevel: 'write',
 		description:
-			'Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds the field named after the data type (`bodyFat`, `nutritionLog`). Returns a long-running Operation.',
+			'Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds exactly one data field, the one named after `dataType` (`body-fat` takes `bodyFat`, `nutrition-log` takes `nutritionLog`). Returns a long-running Operation.',
 	},
 	'dataPoints.dailyRollUp': {
 		riskLevel: 'read',
@@ -103,8 +103,9 @@ export const fitbitEndpointMeta = {
 	},
 	'dataPoints.update': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Replaces one identifiable data point the app can write; the request fails when no data point has that id. The old values can't be restored, so the call needs approval.",
+			"Replaces one identifiable data point the app can write, with exactly the data field named after `dataType`; the request fails when no data point has that id. The old values can't be restored, so the call needs approval.",
 	},
 	'identity.get': {
 		riskLevel: 'read',
@@ -141,8 +142,8 @@ export const fitbitEndpointMeta = {
 			"Returns the user's account settings: time zone and UTC offset, locale and the units for distance, weight, height, water, swim, glucose and temperature.",
 	},
 	'settings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT.",
+			"Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT. Changing `timeZone` or `utcOffset` moves the civil day every later daily total and daily roll-up is counted in, so the call needs approval.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof fitbitEndpointsNested>;

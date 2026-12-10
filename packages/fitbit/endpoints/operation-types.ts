@@ -32,6 +32,15 @@ export const FITBIT_OPERATION_IDS = [
 	'pairedDevices.list',
 ] as const;
 
+/**
+ * A write Fitbit accepted (2xx) whose answer isn't the documented shape: no
+ * body, a body on a route documented without one, or a body the output schema
+ * refused (`schemaMismatch` says how). The write still happened (Y90).
+ */
+export type FitbitLandedWrite =
+	| { success: true; status: number; body?: FitbitJsonValue }
+	| { status: number; body: FitbitJsonValue; schemaMismatch: string };
+
 export type FitbitOperationId = (typeof FITBIT_OPERATION_IDS)[number];
 
 /** Energy burned as part of an activity, excluding the basal energy burn. */
@@ -3983,7 +3992,7 @@ export type FitbitOperationInputs = {
 			| 'vo2-max'
 			| 'weight';
 		/** Required. The names of the DataPoints to delete. A maximum of 10000 data points can be deleted in a single request. */
-		names?: Array<string>;
+		names: Array<string>;
 	};
 	'pairedDevices.get': {
 		/** `me` for the signed-in user, or their numeric Health User ID from `identity.get`. */
@@ -4003,20 +4012,20 @@ export type FitbitOperationInputs = {
 
 export type FitbitOperationOutputs = {
 	'settings.get': FitbitSettings;
-	'settings.update': FitbitSettings;
+	'settings.update': FitbitSettings | FitbitLandedWrite;
 	'profile.get': FitbitProfile;
-	'profile.update': FitbitProfile;
+	'profile.update': FitbitProfile | FitbitLandedWrite;
 	'irnProfile.get': FitbitIrnProfile;
 	'identity.get': FitbitIdentity;
 	'dataPoints.exportTcx': FitbitExportExerciseTcxResponse;
 	'dataPoints.list': FitbitListDataPointsResponse;
-	'dataPoints.create': FitbitOperation;
+	'dataPoints.create': FitbitOperation | FitbitLandedWrite;
 	'dataPoints.reconcile': FitbitReconcileDataPointsResponse;
 	'dataPoints.dailyRollUp': FitbitDailyRollUpDataPointsResponse;
 	'dataPoints.rollUp': FitbitRollUpDataPointsResponse;
 	'dataPoints.get': FitbitDataPoint;
-	'dataPoints.update': FitbitOperation;
-	'dataPoints.deleteMany': FitbitOperation;
+	'dataPoints.update': FitbitOperation | FitbitLandedWrite;
+	'dataPoints.deleteMany': FitbitOperation | FitbitLandedWrite;
 	'pairedDevices.get': FitbitPairedDevice;
 	'pairedDevices.list': FitbitListPairedDevicesResponse;
 };

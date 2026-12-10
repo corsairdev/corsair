@@ -26,8 +26,8 @@ const OperationSchema = z
 		summary: z.string(),
 		/** `json`: a JSON body. `none`: no body. */
 		request: z.enum(['json', 'none']),
-		/** `json`: a JSON body. `empty`: a 2xx with no body. */
-		response: z.enum(['json', 'empty']),
+		/** `json`: a JSON body. `empty`: a 2xx with no body. `file`: the bytes of a file. */
+		response: z.enum(['json', 'empty', 'file']),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 		/**

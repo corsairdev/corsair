@@ -6,6 +6,7 @@ import docs from './__fixtures__/spec-response-examples.json';
 import { retryAfterHeaderMs } from './client';
 import { createFitbitOperation } from './endpoints';
 import { fitbitEndpointMeta } from './endpoints/catalog';
+import type { FitbitLandedWrite } from './endpoints/operation-types';
 import type { FitbitContext } from './index';
 import {
 	FITBIT_DEFAULT_SCOPES,
@@ -40,6 +41,20 @@ function context(): FitbitContext {
 }
 
 type Sent = { url: string; init: RequestInit };
+
+/** A write's documented answer; fails when it came back as the landed-write fallback (Y90). */
+function documented<T>(result: T | FitbitLandedWrite): T {
+	if (
+		typeof result === 'object' &&
+		result !== null &&
+		('schemaMismatch' in result || ('success' in result && 'status' in result))
+	) {
+		throw new Error(
+			`expected the documented answer, got ${JSON.stringify(result)}`,
+		);
+	}
+	return result as T;
+}
 
 /** Queues answers on top of jest-setup.ts's reject-by-default fetch; returns what was sent. */
 function reply(
@@ -135,7 +150,7 @@ describe('wire', () => {
 				energy: { kcal: 105 },
 			},
 		});
-		expect(result.done).toBe(true);
+		expect(documented(result).done).toBe(true);
 	});
 
 	it('deletes data points by name with POST :batchDelete', async () => {
@@ -155,7 +170,7 @@ describe('wire', () => {
 		expect(JSON.parse(String(sent[0]?.init.body))).toEqual({
 			names: ['users/me/dataTypes/body-fat/dataPoints/1234567890'],
 		});
-		expect(result.done).toBe(true);
+		expect(documented(result).done).toBe(true);
 		expect(fitbitEndpointMeta['dataPoints.deleteMany']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,
@@ -335,7 +350,55 @@ describe('inputs', () => {
 				hydrationLog: { amountConsumed: { mililiters: 350 } },
 			} as never),
 		).rejects.toThrow(
-			/hydrationLog\.amountConsumed: 1 unknown field; this object takes milliliters/,
+			/hydrationLog\.amountConsumed: unknown field mililiters; this object takes milliliters/,
+		);
+	});
+
+	it('takes exactly the data field named after dataType (Y36)', async () => {
+		const write = (data: Record<string, unknown>) =>
+			createFitbitOperation('dataPoints.create')(context(), {
+				user: 'me',
+				...data,
+			} as never);
+		await expect(
+			write({ dataType: 'steps', nutritionLog: { foodDisplayName: 'Banana' } }),
+		).rejects.toThrow(
+			'Invalid input for fitbit dataPoints.create: nutritionLog: a steps data point takes only steps',
+		);
+		await expect(write({ dataType: 'body-fat' })).rejects.toThrow(
+			'Invalid input for fitbit dataPoints.create: bodyFat: required for dataType body-fat',
+		);
+		await expect(write({ dataType: 'total-calories' })).rejects.toThrow(
+			"dataType: total-calories data points come from devices and can't be written",
+		);
+		await expect(
+			createFitbitOperation('dataPoints.update')(context(), {
+				user: 'me',
+				dataType: 'hydration-log',
+				dataPointId: '4093039283164890826',
+			} as never),
+		).rejects.toThrow('hydrationLog: required for dataType hydration-log');
+	});
+
+	it('needs 1 to 10,000 names to delete (Y36)', async () => {
+		const remove = (names?: string[]) =>
+			createFitbitOperation('dataPoints.deleteMany')(context(), {
+				user: 'me',
+				dataType: 'body-fat',
+				...(names ? { names } : {}),
+			} as never);
+		await expect(remove()).rejects.toThrow(
+			/^Invalid input for fitbit dataPoints\.deleteMany: names: /,
+		);
+		await expect(remove([])).rejects.toThrow(
+			/names: Too small: expected array to have >=1 items/,
+		);
+		const many = Array.from(
+			{ length: 10_001 },
+			(_, at) => `users/me/dataTypes/body-fat/dataPoints/${at}`,
+		);
+		await expect(remove(many)).rejects.toThrow(
+			/names: Too big: expected array to have <=10000 items/,
 		);
 	});
 
@@ -477,5 +540,109 @@ describe('retries (Y61, Y64, Y67, Y72)', () => {
 		jest.spyOn(Date, 'now').mockReturnValue(1_796_875_000_000);
 		expect(retryAfterHeaderMs('1796875030')).toBe(30_000);
 		expect(retryAfterHeaderMs('30')).toBe(30_000);
+	});
+});
+
+describe('errors keep the reason (Y49, Y78, Y91)', () => {
+	function badRequest(message: string) {
+		return {
+			status: 400,
+			body: { error: { code: 400, message, status: 'INVALID_ARGUMENT' } },
+		};
+	}
+
+	it('keeps small numbers, `me` and the updateMask field name in the reason', async () => {
+		reply(
+			badRequest(
+				'Range must span at least 1 full day and at most 30 days. range.end: must be at least 1 day after range.start',
+			),
+		);
+		const rollUp = (await createFitbitOperation('dataPoints.dailyRollUp')(
+			context(),
+			{
+				user: 'me',
+				dataType: 'steps',
+				range: {
+					start: { date: { year: 2026, month: 7, day: 30 } },
+					end: { date: { year: 2026, month: 7, day: 30 } },
+				},
+				windowSizeDays: 1,
+			},
+		).catch((caught) => caught)) as ApiError;
+		expect(rollUp.message).toBe(
+			'Fitbit 400: Range must span at least 1 full day and at most 30 days. range.end: must be at least 1 day after range.start (INVALID_ARGUMENT)',
+		);
+
+		reply(
+			badRequest(
+				'userConfiguredWalkingStrideLengthMm must be between 1 and 3000 for user me.',
+			),
+		);
+		const profile = (await createFitbitOperation('profile.update')(context(), {
+			user: 'me',
+			updateMask: 'userConfiguredWalkingStrideLengthMm',
+			userConfiguredWalkingStrideLengthMm: 4000,
+		}).catch((caught) => caught)) as ApiError;
+		expect(profile.message).toBe(
+			'Fitbit 400: userConfiguredWalkingStrideLengthMm must be between 1 and 3000 for user me. (INVALID_ARGUMENT)',
+		);
+	});
+
+	it('still scrubs the free text and ids the call sent', async () => {
+		reply(
+			badRequest(
+				'Food Banana split with oat milk is not in the catalog for data point 4093039283164890826.',
+			),
+		);
+		const error = (await createFitbitOperation('dataPoints.update')(context(), {
+			user: 'me',
+			dataType: 'nutrition-log',
+			dataPointId: '4093039283164890826',
+			nutritionLog: { foodDisplayName: 'Banana split with oat milk' },
+		} as never).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Fitbit 400: Food [REDACTED] is not in the catalog for data point [REDACTED]. (INVALID_ARGUMENT)',
+		);
+	});
+
+	it('survives empty strings in the call (Y91)', async () => {
+		reply(badRequest('Food display name must not be empty.'));
+		const error = (await createFitbitOperation('dataPoints.create')(context(), {
+			user: 'me',
+			dataType: 'nutrition-log',
+			name: '',
+			nutritionLog: { foodDisplayName: '' },
+		} as never).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Fitbit 400: Food display name must not be empty. (INVALID_ARGUMENT)',
+		);
+	});
+});
+
+describe('landed writes (Y90)', () => {
+	it('reports a 2xx create whose body is not the documented Operation as done', async () => {
+		reply({ body: ['queued'] });
+		const result = await createFitbitOperation('dataPoints.create')(context(), {
+			user: 'me',
+			dataType: 'body-fat',
+			bodyFat: { percentage: 21.5 },
+		} as never);
+		expect(result).toMatchObject({ status: 200, body: ['queued'] });
+		expect(
+			(result as { schemaMismatch?: string }).schemaMismatch,
+		).toBeDefined();
+	});
+
+	it('reports a 2xx delete with no body as done', async () => {
+		reply({ status: 200 });
+		const result = await createFitbitOperation('dataPoints.deleteMany')(
+			context(),
+			{
+				user: 'me',
+				dataType: 'body-fat',
+				names: ['users/me/dataTypes/body-fat/dataPoints/1234567890'],
+			},
+		);
+		expect(result).toEqual({ success: true, status: 200 });
 	});
 });

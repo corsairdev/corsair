@@ -6,6 +6,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { FitbitContext } from '../index';
 
 /**
@@ -306,10 +307,18 @@ export function resetFitbitKeysetCache(): void {
 	cachedKeys = undefined;
 }
 
-async function signatureValid(request: WebhookRequest): Promise<boolean> {
+/**
+ * `valid`, `invalid` (a bad or missing signature: Google discards the batch
+ * on a 401, which is right), or `unavailable` when Google's keyset can't be
+ * fetched. That is our failure, so the handler answers 503 and Google
+ * retries with backoff instead of dropping the batch (Y96).
+ */
+async function checkSignature(
+	request: WebhookRequest,
+): Promise<'valid' | 'invalid' | 'unavailable'> {
 	const raw = request.rawBody;
 	const signature = header(request.headers, SIGNATURE_HEADER);
-	if (raw === undefined || !signature) return false;
+	if (raw === undefined || !signature) return 'invalid';
 	const now = Date.now();
 	let keys =
 		cachedKeys && now - cachedKeys.fetchedAt < KEYSET_TTL_MS
@@ -317,15 +326,21 @@ async function signatureValid(request: WebhookRequest): Promise<boolean> {
 			: undefined;
 	try {
 		keys = keys ?? (await fetchKeys());
-		if (verifyFitbitSignature(raw, signature, keys)) return true;
-		// A key Google rotated in since the last fetch: refresh once.
-		if (cachedKeys && now - cachedKeys.fetchedAt >= KEYSET_MIN_REFRESH_MS) {
-			return verifyFitbitSignature(raw, signature, await fetchKeys());
-		}
-		return false;
 	} catch {
-		return false;
+		return 'unavailable';
 	}
+	if (verifyFitbitSignature(raw, signature, keys)) return 'valid';
+	// A key Google rotated in since the last fetch: refresh once.
+	if (cachedKeys && now - cachedKeys.fetchedAt >= KEYSET_MIN_REFRESH_MS) {
+		let fresh: TinkKey[];
+		try {
+			fresh = await fetchKeys();
+		} catch {
+			return 'unavailable';
+		}
+		return verifyFitbitSignature(raw, signature, fresh) ? 'valid' : 'invalid';
+	}
+	return 'invalid';
 }
 
 function isVerification(request: RawWebhookRequest): boolean {
@@ -354,7 +369,16 @@ const notifications: CorsairWebhook<
 					error: 'Invalid Authorization',
 				};
 			}
-			if (!(await signatureValid(request))) {
+			const signature = await checkSignature(request);
+			if (signature === 'unavailable') {
+				return {
+					success: false,
+					statusCode: 503,
+					error:
+						"Google Health's signing keyset could not be fetched; retry later",
+				};
+			}
+			if (signature === 'invalid') {
 				return {
 					success: false,
 					statusCode: 401,
@@ -372,9 +396,47 @@ const notifications: CorsairWebhook<
 				error: 'Invalid Google Health notification',
 			};
 		}
-		return { success: true, data: parsed.data };
+		const kept = await ownNotifications(ctx, parsed.data);
+		const dropped = parsed.data.length - kept.length;
+		return {
+			success: true,
+			data: kept,
+			...(dropped > 0
+				? {
+						returnToSender: {
+							kept: String(kept.length),
+							dropped: String(dropped),
+						},
+					}
+				: {}),
+		};
 	},
 };
+
+/**
+ * Only the notifications about this tenant's own Google Health user (X30,
+ * X55, Y96). Google sends one app-wide batch of up to 99 notifications that
+ * can name several users; the tenant's `health_user_id` (stored at sign-in,
+ * or with `keys.set_health_user_id`) picks its own. Without a stored id, a
+ * batch that names one user is kept (core routed it here: no other tenant
+ * stored that user), and a batch naming several is dropped whole, so it never
+ * hands one tenant, or the default tenant, another tenant's data.
+ */
+async function ownNotifications(
+	ctx: FitbitContext,
+	items: z.output<typeof FitbitNotificationBatchSchema>,
+): Promise<z.output<typeof FitbitNotificationBatchSchema>> {
+	let own: string | undefined;
+	try {
+		own = await tryGetStoredKey(() => ctx.keys.get_health_user_id());
+	} catch {
+		// No key store (an app without a database) or no account for this tenant.
+		own = undefined;
+	}
+	if (own) return items.filter((item) => item.data.healthUserId === own);
+	const users = new Set(items.map((item) => item.data.healthUserId));
+	return users.size === 1 ? items : [];
+}
 
 const verification: CorsairWebhook<
 	FitbitContext,
@@ -408,7 +470,7 @@ export const fitbitWebhooksNested = {
 export const fitbitWebhookSchemas = {
 	'notifications.received': {
 		description:
-			'Google Health sent data change notifications: which user (healthUserId), which data type and which time intervals changed (UPSERT or DELETE). Read the data with dataPoints.reconcile.',
+			"Google Health sent data change notifications: which user (healthUserId), which data type and which time intervals changed (UPSERT or DELETE). Read the data with dataPoints.reconcile. Only the receiving tenant's own user's notifications are kept from a batch that names several users. System events arrive the same way: after `user-revoked-access` the user's token no longer works (they must reconnect), and after `user-deleted` delete what you stored for that user.",
 		payload: FitbitNotificationBatchSchema,
 	},
 	'endpoint.verification': {
@@ -429,7 +491,10 @@ export function matchFitbitWebhook(request: RawWebhookRequest): boolean {
 /**
  * The tenant whose account stored this `healthUserId` (from identity.get at
  * sign-in). A delivery that names several users has no one tenant: it goes
- * to the tenant the URL names, or the default tenant.
+ * to the tenant the URL names, or the default tenant, and the handler keeps
+ * only that tenant's own users' notifications. Give each tenant its own
+ * subscriber (`?tenantId=` in its endpoint, `subscriptionCreatePolicy:
+ * MANUAL`) so batches never mix tenants.
  */
 export function matchFitbitTenantWebhook(
 	request: RawWebhookRequest,

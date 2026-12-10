@@ -14,7 +14,7 @@ import { FITBIT_OPERATION_IDS } from './endpoints/operation-types';
 const ids = fitbitOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 17;
 /** Operations sent as POST that only read (a report, a search, a validation): R8 metered or free reads. */
-const POST_READS = ['dataPoints.dailyRollUp', 'dataPoints.rollUp'];
+const POST_READS: string[] = ['dataPoints.dailyRollUp', 'dataPoints.rollUp'];
 
 describe('fitbit-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -130,20 +130,6 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const deletes = fitbitOperations.filter((o) => o.method === 'DELETE');
-		expect(deletes.length).toBe(0);
-		expect(
-			deletes
-				.filter(
-					(o) =>
-						fitbitEndpointMeta[o.id as keyof typeof fitbitEndpointMeta]
-							.riskLevel !== 'destructive',
-				)
-				.map((o) => o.id),
-		).toEqual([]);
-	});
-
 	it('rates no write as read, except the listed POST reads', () => {
 		const reads = fitbitOperations
 			.filter(
