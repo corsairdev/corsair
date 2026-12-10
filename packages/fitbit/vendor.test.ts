@@ -686,3 +686,64 @@ describe('identity lookup at sign-in (Y104)', () => {
 		}
 	});
 });
+
+describe('CodeRabbit follow-ups (review of 091173719 and ba061291b)', () => {
+	it('scrubs a health reading and a record time the call sent, keeping the rest of the reason', async () => {
+		reply({
+			status: 400,
+			body: {
+				error: {
+					code: 400,
+					message:
+						'Value 412 at 2026-06-16T12:00:00Z is outside the allowed range of 1 to 600.',
+					status: 'INVALID_ARGUMENT',
+				},
+			},
+		});
+		const error = (await createFitbitOperation('dataPoints.create')(context(), {
+			user: 'me',
+			dataType: 'blood-glucose',
+			bloodGlucose: {
+				bloodGlucoseMilligramsPerDeciliter: 412,
+				sampleTime: { physicalTime: '2026-06-16T12:00:00Z' },
+			},
+		} as never).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Fitbit 400: Value [REDACTED] at [REDACTED] is outside the allowed range of 1 to 600. (INVALID_ARGUMENT)',
+		);
+	});
+
+	it('fails a read whose 2xx body broke off instead of answering no data', async () => {
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response(
+					new ReadableStream({
+						start(controller) {
+							controller.error(new Error('socket hang up'));
+						},
+					}),
+					{ status: 200, headers: { 'content-type': 'application/json' } },
+				),
+		);
+		await expect(
+			createFitbitOperation('identity.get')(context(), { user: 'me' }),
+		).rejects.toThrow(
+			'Fitbit identity.get answered 200, but its body could not be read; call it again',
+		);
+	});
+
+	it('scrubs a key quoted back cut at a line break by fetch', async () => {
+		jest.mocked(globalThis.fetch).mockImplementationOnce(async () => {
+			throw new TypeError(
+				'Headers.append: "Bearer dis-posable" is an invalid header value.',
+			);
+		});
+		const ctx = Object.assign(context(), { key: 'dis-posable\n' });
+		const error = (await createFitbitOperation('identity.get')(ctx, {
+			user: 'me',
+		}).catch((caught) => caught)) as Error;
+		expect(error.message).toBe(
+			'Fitbit identity.get could not be sent: Headers.append: "Bearer [REDACTED]" is an invalid header value.',
+		);
+	});
+});

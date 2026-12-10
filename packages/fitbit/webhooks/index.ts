@@ -471,7 +471,7 @@ export const fitbitWebhooksNested = {
 export const fitbitWebhookSchemas = {
 	'notifications.received': {
 		description:
-			"Google Health sent data change notifications: which user (healthUserId), which data type and which time intervals changed (UPSERT or DELETE). Read the data with dataPoints.reconcile. Only the receiving tenant's own user's notifications are kept from a batch that names several users. System events arrive the same way: after `user-revoked-access` the user's token no longer works (they must reconnect), and after `user-deleted` delete what you stored for that user.",
+			"Google Health sent data change notifications: which user (healthUserId), which data type and which time intervals changed (UPSERT or DELETE). Read the data with dataPoints.reconcile. Only the receiving tenant's own user's notifications are kept from a batch that names several users. When a user revokes access or deletes their account, Google sends no DELETE notifications for their data, only one notification with the system event `dataType` `user-revoked-access` or `user-deleted`: after the first the user's token no longer works (they must reconnect); after the second, delete what you stored for that user.",
 		payload: FitbitNotificationBatchSchema,
 	},
 	'endpoint.verification': {

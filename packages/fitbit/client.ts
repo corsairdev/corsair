@@ -71,6 +71,8 @@ export type FitbitAnswer = {
 	// `unknown` because the body is untrusted provider JSON until the output schema parses it.
 	body: unknown;
 	headers: Headers;
+	/** The status arrived but the body broke off while it was read. */
+	unreadable?: boolean;
 };
 
 /** The URL of a call: path values encoded per segment, lists as repeated keys. */
@@ -199,12 +201,14 @@ export async function makeFitbitRequest(
 			text = await response.text();
 		} catch {
 			// The answer's status arrived but its body broke off. A 2xx write has
-			// landed all the same, so it is reported with its status (Y90).
+			// landed all the same, so it is reported with its status (Y90); a read
+			// fails, since nothing was read.
 			if (response.ok) {
 				return {
 					status: response.status,
 					body: undefined,
 					headers: response.headers,
+					unreadable: true,
 				};
 			}
 		}
@@ -268,8 +272,13 @@ function requestFailure(
 		return new Error(`Fitbit ${request.id} got no answer in time${unsure}`);
 	}
 	let detail = error instanceof Error ? error.message : String(error);
-	for (const secret of secrets) {
-		if (secret) detail = detail.split(secret).join(REDACTED);
+	// fetch can quote a credential trimmed at a line break, so each piece goes too.
+	const pieces = secrets.flatMap((secret) => [
+		secret,
+		...secret.split(/[\r\n]+/),
+	]);
+	for (const piece of pieces.sort((a, b) => b.length - a.length)) {
+		if (piece.trim().length >= 4) detail = detail.split(piece).join(REDACTED);
 	}
 	return new Error(
 		`Fitbit ${request.id} could not be sent: ${detail.slice(0, 200)}${unsure}`,
@@ -509,6 +518,61 @@ const FITBIT_PLAIN_VALUES: readonly string[] = ['me'];
  */
 const FITBIT_PLAIN_KEYS: ReadonlySet<string> = new Set([]);
 
+/** Fields whose values are a person's own records (health readings): always scrubbed, numbers too. */
+const FITBIT_SENSITIVE_KEYS: ReadonlySet<string> = new Set([
+	'activeEnergyBurned',
+	'activeMinutes',
+	'activeZoneMinutes',
+	'activityLevel',
+	'altitude',
+	'basalEnergyBurned',
+	'bloodGlucose',
+	'bodyFat',
+	'caloriesInHeartRateZone',
+	'coreBodyTemperature',
+	'dailyHeartRateVariability',
+	'dailyHeartRateZones',
+	'dailyOxygenSaturation',
+	'dailyRespiratoryRate',
+	'dailyRestingHeartRate',
+	'dailySleepTemperatureDerivations',
+	'dailyVo2Max',
+	'distance',
+	'electrocardiogram',
+	'exercise',
+	'floors',
+	'food',
+	'foodMeasurementUnit',
+	'heartRate',
+	'heartRateNotification',
+	'heartRateVariability',
+	'height',
+	'hydrationLog',
+	'irregularRhythmNotification',
+	'menstrualPeriod',
+	'mindfulnessSession',
+	'moods',
+	'nutritionLog',
+	'ovulationTest',
+	'oxygenSaturation',
+	'respiratoryRateSleepSummary',
+	'runVo2Max',
+	'runningVerticalOscillation',
+	'sedentaryPeriod',
+	'skinTemperatureSensors',
+	'sleep',
+	'speed',
+	'stepCadence',
+	'steps',
+	'strideLength',
+	'swimLengthsData',
+	'symptoms',
+	'timeInHeartRateZone',
+	'totalCalories',
+	'vo2Max',
+	'weight',
+]);
+
 /**
  * Fitbit's own support addresses and domains. Marked off before the scrub,
  * so a caller who sent the vendor's domain doesn't turn "write to support@…"
@@ -561,6 +625,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	const secretTexts = new Set<string>();
 	// `unknown` because the sent values are any validated JSON.
+	// Dates in the path or query (a day, a range) are left in; a date in the body
+	// can be a person's own record (a sleep start), so it is scrubbed.
+	let inBody = false;
 	const visit = (
 		value: unknown,
 		depth: number,
@@ -572,7 +639,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// A date or time the call names (a range, a day) is not a secret, and
 			// the vendor's reason quotes it ("Invalid date range ...").
-			if (!secret && DATE_VALUE.test(value)) return;
+			if (!secret && !inBody && DATE_VALUE.test(value)) return;
 			// Never an empty string (Y91). Under 3 characters only for a credential
 			// or an identifier: a short word ("is", "US") is too common to scrub (Y49).
 			const floor = secret || identifier ? 1 : SHORT_VALUE_FLOOR;
@@ -597,16 +664,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
 				if (FITBIT_PLAIN_KEYS.has(key)) continue;
+				// A field holding a person's own measurements (a health reading) is
+				// scrubbed like a credential, numbers included.
 				visit(
 					inner,
 					depth + 1,
-					secret || isSecretKey(key),
+					secret || isSecretKey(key) || FITBIT_SENSITIVE_KEYS.has(key),
 					isIdentifierKey(key),
 				);
 			}
 		}
 	};
+	inBody = true;
 	visit(request.body, 0, false);
+	inBody = false;
 	visit(request.query, 0, false);
 	// Path values are ids: scrubbed at any length, but not credentials, so an
 	// alias such as `me` can still be left in.
