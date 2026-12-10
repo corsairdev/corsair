@@ -26,10 +26,12 @@ const OperationSchema = z
 		summary: z.string(),
 		/** `json`: a JSON body. `none`: no body. */
 		request: z.enum(['json', 'none']),
-		/** `json`: a JSON body. `empty`: a 2xx with no body. */
-		response: z.enum(['json', 'empty']),
+		/** `json`: a JSON body. `empty`: a 2xx with no body. `file`: the bytes of a file. */
+		response: z.enum(['json', 'empty', 'file']),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
+		/** The route also answers 204 No Content; the spec's description of that answer. */
+		noContent: z.string().optional(),
 		/**
 		 * A replay can't double-act: GETs, and POSTs that only read or calculate.
 		 * Only these are retried after a 5xx (Y61, Y67); risk levels don't decide it.

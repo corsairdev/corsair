@@ -221,7 +221,7 @@ export function withoutRequestData(
 	base: string = REDDIT_ADS_API_BASE,
 	plain: readonly string[] = [],
 ): ApiError {
-	const plainValues = new Set(plain);
+	const plainValues = new Set([...plain, ...REDDIT_ADS_PLAIN_VALUES]);
 	const sent = [
 		...secrets
 			.filter((secret) => secret.length > 0)
@@ -395,9 +395,69 @@ export function redditAdsErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * Numbers under keys like these (a phone number, a one-time code, a key) are
+ * scrubbed at any size. Matched on whole name segments, so `phone_number`
+ * and `apiKey` count while `page_number`, `max_tokens` or `keyword` don't
+ * (Y78).
+ */
+function isSecretKey(key: string): boolean {
+	const segments = key
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+	const joined = segments.join('_');
+	return (
+		segments.some((segment) =>
+			/^(password|passcode|passwd|secret|credential|otp|pin|phone|mobile|email|ssn)$/.test(
+				segment,
+			),
+		) ||
+		/(^|_)(api|access|refresh|secret|private|signing|session)_(key|token)$/.test(
+			joined,
+		) ||
+		/^(key|token)$/.test(joined)
+	);
+}
+
+/** Values that are never the caller's data (an alias such as `me`). */
+const REDDIT_ADS_PLAIN_VALUES: readonly string[] = [];
+
+/**
+ * Reddit Ads's own support addresses and domains. Marked off before the scrub,
+ * so a caller who sent the vendor's domain doesn't turn "write to support@…"
+ * into "[REDACTED]" (Y97).
+ */
+const REDDIT_ADS_PROTECTED_TEXT: readonly string[] = [];
+
+/** Where the protected text sits in a message; a mark wholly inside one is dropped. */
+function protectedRanges(text: string): { start: number; end: number }[] {
+	const lower = text.toLowerCase();
+	const ranges: { start: number; end: number }[] = [];
+	for (const item of REDDIT_ADS_PROTECTED_TEXT) {
+		const needle = item.toLowerCase();
+		if (!needle) continue;
+		for (
+			let at = lower.indexOf(needle);
+			at !== -1;
+			at = lower.indexOf(needle, at + needle.length)
+		) {
+			ranges.push({ start: at, end: at + needle.length });
+		}
+	}
+	return ranges;
+}
+
+/** Sent strings shorter than this are not scrubbed unless they are credentials or identifiers (Y49). */
+const SHORT_VALUE_FLOOR = 3;
+
+/** An id, a name or a contact field: its short values are the caller's data, not common words. */
+function isIdentifierKey(key: string): boolean {
+	return /(^|_)(id|ids|uuid|name|email|phone|username|login)$|[a-z0-9](Id|Ids|Name|Email|Phone)$/.test(
+		key,
+	);
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -415,37 +475,43 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		value: unknown,
 		depth: number,
 		secret: boolean,
-		sentBody = false,
+		identifier = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// Never an empty string (Y91). Under 3 characters only for a credential
+			// or an identifier: a short word ("is", "US") is too common to scrub (Y49).
+			const floor = secret || identifier ? 1 : SHORT_VALUE_FLOOR;
+			if (value.length >= floor && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only under a credential or identifier key (a phone
+		// number, an account id): ages, budgets, limits and counts are not
+		// customer secrets, and the vendor's reason quotes them (Y49).
+		if (typeof value === 'number' && (secret || identifier)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret, identifier);
 			return;
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || isSecretKey(key),
+					isIdentifierKey(key),
+				);
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -503,6 +569,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string would match at every index forever (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -522,24 +590,34 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
+	// The vendor's own support text stays, unless a mark reaches past it (Y97).
+	const guarded = protectedRanges(text);
+	const scrubbed = guarded.length
+		? marks.filter(
+				(mark) =>
+					!guarded.some(
+						(range) => mark.start >= range.start && mark.end <= range.end,
+					),
+			)
+		: marks;
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
+	const [first, ...rest] = scrubbed.sort(
 		(a, b) => a.start - b.start || b.end - a.end,
 	);
 	if (!first) return text;
 	let result = '';
-	let kept = 0;
+	let done = 0;
 	let run = { ...first };
 	for (const mark of rest) {
 		if (mark.start < run.end) {
 			run.end = Math.max(run.end, mark.end);
 			continue;
 		}
-		result += text.slice(kept, run.start) + run.label;
-		kept = run.end;
+		result += text.slice(done, run.start) + run.label;
+		done = run.end;
 		run = { ...mark };
 	}
-	return result + text.slice(kept, run.start) + run.label + text.slice(run.end);
+	return result + text.slice(done, run.start) + run.label + text.slice(run.end);
 }
 
 /**

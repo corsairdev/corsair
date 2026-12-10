@@ -5,8 +5,10 @@ import type { ApiError } from 'corsair/http';
 import { retryAfterHeaderMs } from './client';
 import { createRedditAdsOperation } from './endpoints';
 import { redditAdsEndpointMeta } from './endpoints/catalog';
+import type { RedditAdsLandedWrite } from './endpoints/operation-types';
 import type { RedditAdsContext } from './index';
 import { redditads } from './index';
+import { redditAdsReportDownload } from './sanitize';
 import { REDDIT_ADS_DEFAULT_USER_AGENT } from './target';
 
 const TOKEN = 'mock-reddit-ads-token';
@@ -46,6 +48,20 @@ function reply(
 		});
 	}
 	return sent;
+}
+
+/** A write's documented answer; fails when it came back as the landed-write fallback (Y90). */
+function documented<T>(result: T | RedditAdsLandedWrite): T {
+	if (
+		typeof result === 'object' &&
+		result !== null &&
+		('schemaMismatch' in result || ('success' in result && 'status' in result))
+	) {
+		throw new Error(
+			`expected the documented answer, got ${JSON.stringify(result)}`,
+		);
+	}
+	return result as T;
 }
 
 function header(sent: Sent, name: string): string | undefined {
@@ -167,7 +183,7 @@ describe('wire', () => {
 				special_ad_categories: ['NONE'],
 			},
 		});
-		expect(result.data?.id).toBe('579922433862993631');
+		expect(documented(result).data?.id).toBe('579922433862993631');
 	});
 
 	it('runs a report as a POST read', async () => {
@@ -211,15 +227,6 @@ describe('wire', () => {
 		);
 		expect(sent[0]?.init.body).toBeUndefined();
 		expect(result).toEqual({ success: true });
-	});
-
-	it('refuses a body on a route documented without one (204)', async () => {
-		reply({ status: 200, body: { data: { id: 't2_1234567890-IMAGE-232' } } });
-		await expect(
-			createRedditAdsOperation('creativeAssets.delete')(context(), {
-				creative_asset_id: 't2_1234567890-IMAGE-232',
-			}),
-		).rejects.toThrow('documented without one');
 	});
 
 	it('encodes path values per segment and refuses dot segments', async () => {
@@ -269,7 +276,11 @@ describe('secrets in answers', () => {
 				data: { password: 'new-secret' },
 			},
 		);
-		for (const answer of [got.data, listed.data?.[0], updated.data]) {
+		for (const answer of [
+			got.data,
+			listed.data?.[0],
+			documented(updated).data,
+		]) {
 			expect(answer).not.toHaveProperty('password');
 			expect(answer?.url).toBe(
 				'https://***:***@feeds.example.org/catalog.csv?token=***&format=csv',
@@ -431,17 +442,98 @@ describe('inputs', () => {
 				pageSize: 5,
 			} as never),
 		).rejects.toThrow(
-			/1 unknown field; this operation takes ad_account_id, .*page_size/,
+			/unknown field pageSize; this operation takes ad_account_id, .*page_size/,
 		);
 	});
 
-	it('refuses an unknown nested key in a JSON body (Y36)', async () => {
+	it('refuses one unknown key on an otherwise valid body, naming it (Y36)', async () => {
+		const valid = {
+			name: 'Spring sale',
+			configured_status: 'PAUSED',
+			objective: 'IMPRESSIONS',
+		};
+		const sent = reply({ body: { data: { id: '2179967543', ...valid } } });
+		await createRedditAdsOperation('campaigns.create')(context(), {
+			ad_account_id: 'a2_abcdefg',
+			data: valid,
+		} as never);
+		expect(sent).toHaveLength(1);
 		await expect(
 			createRedditAdsOperation('campaigns.create')(context(), {
 				ad_account_id: 'a2_abcdefg',
-				data: { name: 'Spring sale', objectve: 'IMPRESSIONS' },
+				data: { ...valid, objectve: 'IMPRESSIONS' },
 			} as never),
-		).rejects.toThrow(/Invalid input for redditads campaigns\.create/);
+		).rejects.toThrow(
+			/^Invalid input for redditads campaigns\.create: data: unknown field objectve; this object takes name, configured_status, objective, /,
+		);
+	});
+
+	it('refuses an empty ad group and names what it needs (Y95)', async () => {
+		const error = (await createRedditAdsOperation('adGroups.create')(
+			context(),
+			{
+				ad_account_id: 'a2_abcdefg',
+				data: {},
+			} as never,
+		).catch((caught) => caught)) as Error;
+		for (const field of ['bid_strategy', 'bid_type', 'campaign_id', 'name']) {
+			expect(error.message).toContain(`data.${field}: `);
+		}
+	});
+
+	it('refuses a typo in an ad group and names it (Y95)', async () => {
+		await expect(
+			createRedditAdsOperation('adGroups.create')(context(), {
+				ad_account_id: 'a2_abcdefg',
+				data: {
+					campaign_id: '2179967543',
+					name: 'Spring sale US',
+					bid_strategy: 'MAXIMIZE_VOLUME',
+					bid_type: 'CPC',
+					goal_valeu: 5000000,
+				},
+			} as never),
+		).rejects.toThrow('data: unknown field goal_valeu; this object takes ');
+	});
+
+	it('refuses a read-only field on an update (Y95)', async () => {
+		await expect(
+			createRedditAdsOperation('adAccounts.update')(context(), {
+				ad_account_id: 'a2_abcdefg',
+				data: { name: 'Main account', currency: 'EUR' },
+			} as never),
+		).rejects.toThrow(
+			/^Invalid input for redditads adAccounts\.update: data: unknown field currency; this object takes (?!.*currency)/,
+		);
+	});
+
+	it('says which field of a union body is wrong (Y47)', async () => {
+		const base = {
+			name: 'Spring sale',
+			configured_status: 'PAUSED',
+			objective: 'IMPRESSIONS',
+		};
+		const refused = async (data: Record<string, string>) =>
+			(
+				(await createRedditAdsOperation('campaigns.create')(context(), {
+					ad_account_id: 'a2_abcdefg',
+					data,
+				} as never).catch((caught) => caught)) as Error
+			).message;
+		const { configured_status: _status, ...missing } = base;
+		expect(await refused(missing)).toMatch(/data\.configured_status: /);
+		expect(await refused({ ...base, configured_status: 'LIVE' })).toMatch(
+			/data\.configured_status: Invalid option: expected one of .*"PAUSED"/,
+		);
+		expect(await refused({ ...base, goal_valeu: '5' })).toContain(
+			'unknown field goal_valeu',
+		);
+		for (const message of [
+			await refused(missing),
+			await refused({ ...base, goal_valeu: '5' }),
+		]) {
+			expect(message).not.toContain('data: Invalid input');
+		}
 	});
 
 	it('never reaches the network for an unqueued call (Y43)', async () => {
@@ -574,29 +666,61 @@ describe('retries (Y61, Y64, Y67, Y72)', () => {
 describe('catalog import report (Y32, Y54, Y55)', () => {
 	const LINK =
 		'https://storage.googleapis.com/reddit-catalog-reports/import-123.csv?X-Goog-Signature=abc123&X-Goog-Expires=3600';
+	type Served = {
+		status: number;
+		headers?: Record<string, string>;
+		body?: string;
+	};
+	const fetched: { url: string; addresses: readonly string[] }[] = [];
+	let served: Map<string, Served>;
+	let addresses: string[];
+
+	beforeEach(() => {
+		fetched.length = 0;
+		served = new Map();
+		addresses = ['142.250.72.27'];
+		redditAdsReportDownload.current = {
+			resolve: async () => addresses,
+			transport: async (url, pinned) => {
+				fetched.push({ url: url.toString(), addresses: pinned });
+				const file = served.get(url.toString()) ?? { status: 404 };
+				return {
+					status: file.status,
+					headers: file.headers ?? {},
+					body: (async function* () {
+						if (file.body !== undefined)
+							yield new TextEncoder().encode(file.body);
+					})(),
+				};
+			},
+		};
+	});
+
+	afterEach(() => {
+		redditAdsReportDownload.current = {};
+	});
+
+	function getReport() {
+		return createRedditAdsOperation('catalogImports.getReport')(context(), {
+			import_id: '00000000-0000-0000-0000-000000000000',
+		});
+	}
 
 	it('fetches the report itself, without the Reddit token, and never returns the link', async () => {
-		const sent: Sent[] = reply({
+		const sent = reply({
 			body: { data: { url: LINK, expires_at: '2023-03-27T21:18:39Z' } },
 		});
-		jest
-			.mocked(globalThis.fetch)
-			.mockImplementationOnce(async (input, init) => {
-				sent.push({ url: String(input), init: init ?? {} });
-				return new Response('product_id,status\n1234,ACTIVE\n', {
-					status: 200,
-					headers: { 'content-type': 'text/csv' },
-				});
-			});
-		const result = await createRedditAdsOperation('catalogImports.getReport')(
-			context(),
-			{ import_id: '00000000-0000-0000-0000-000000000000' },
-		);
+		served.set(LINK, {
+			status: 200,
+			headers: { 'content-type': 'text/csv' },
+			body: 'product_id,status\n1234,ACTIVE\n',
+		});
+		const result = await getReport();
 		expect(sent[0]?.url).toBe(
 			'https://ads-api.reddit.com/api/v3/catalog_imports/00000000-0000-0000-0000-000000000000/report',
 		);
-		expect(sent[1]?.url).toBe(LINK);
-		expect(sent[1]?.init.headers).toBeUndefined();
+		expect(fetched).toEqual([{ url: LINK, addresses: ['142.250.72.27'] }]);
+		if (!('report' in result)) throw new Error('expected a report');
 		expect(result.report?.text).toBe('product_id,status\n1234,ACTIVE\n');
 		expect(result.report?.filename).toBe('import-123.csv');
 		expect(result.data?.expires_at).toBe('2023-03-27T21:18:39Z');
@@ -606,37 +730,177 @@ describe('catalog import report (Y32, Y54, Y55)', () => {
 		);
 	});
 
+	it('answers a skipped import (204) with its reason instead of an error', async () => {
+		reply({ status: 204 });
+		await expect(getReport()).resolves.toEqual({
+			noData: true,
+			reason:
+				'The import was skipped because its feed contents did not change.',
+		});
+		expect(fetched).toHaveLength(0);
+	});
+
 	it('says an expired link is expired, without the link', async () => {
 		reply({
 			body: { data: { url: LINK, expires_at: '2023-03-27T21:18:39Z' } },
 		});
-		jest
-			.mocked(globalThis.fetch)
-			.mockImplementationOnce(
-				async () =>
-					new Response('<Error>AccessDenied</Error>', { status: 403 }),
-			);
-		const error = (await createRedditAdsOperation('catalogImports.getReport')(
-			context(),
-			{ import_id: '00000000-0000-0000-0000-000000000000' },
-		).catch((caught) => caught)) as Error;
-		expect(error.message).toContain('refused (HTTP 403): it has expired');
-		expect(error.message).not.toContain('X-Goog-Signature');
+		served.set(LINK, { status: 403, body: '<Error>AccessDenied</Error>' });
+		const error = (await getReport().catch((caught) => caught)) as Error;
+		expect(error.message).toBe(
+			'The catalog import report link was refused (HTTP 403): it has expired or is no longer valid. Call catalogImports.getReport again for a new link.',
+		);
+	});
+
+	it('refuses a link that redirects to a private address', async () => {
+		reply({ body: { data: { url: LINK } } });
+		served.set(LINK, {
+			status: 302,
+			headers: { location: 'https://internal.example/report.csv' },
+		});
+		const resolve = redditAdsReportDownload.current.resolve;
+		redditAdsReportDownload.current.resolve = async (host) =>
+			host === 'internal.example' ? ['10.0.0.5'] : (resolve?.(host) ?? []);
+		const error = (await getReport().catch((caught) => caught)) as Error;
+		expect(error.message).toBe(
+			"The catalog import report link can't be fetched: The file URL points at internal.example, which resolves to a private or reserved address. Use a publicly reachable URL.",
+		);
+		expect(fetched).toHaveLength(1);
 	});
 
 	it('refuses a report over the 25 MiB file limit before reading it', async () => {
 		reply({ body: { data: { url: LINK } } });
-		jest.mocked(globalThis.fetch).mockImplementationOnce(
-			async () =>
-				new Response('x', {
-					status: 200,
-					headers: { 'content-length': String(26 * 1024 * 1024) },
-				}),
+		served.set(LINK, {
+			status: 200,
+			headers: { 'content-length': String(26 * 1024 * 1024) },
+			body: 'x',
+		});
+		await expect(getReport()).rejects.toThrow(
+			"The catalog import report link can't be fetched: The file is larger than the 25 MB limit.",
 		);
-		await expect(
-			createRedditAdsOperation('catalogImports.getReport')(context(), {
-				import_id: '00000000-0000-0000-0000-000000000000',
-			}),
-		).rejects.toThrow('over the 25 MiB file limit');
+	});
+
+	it('keeps a file name with a malformed escape instead of throwing', async () => {
+		const odd =
+			'https://storage.googleapis.com/reddit-catalog-reports/import%E0%A4%A.csv';
+		reply({ body: { data: { url: odd } } });
+		served.set(odd, {
+			status: 200,
+			headers: { 'content-type': 'text/csv' },
+			body: 'a\n',
+		});
+		const result = await getReport();
+		if (!('report' in result)) throw new Error('expected a report');
+		expect(result.report?.filename).toBe('import%E0%A4%A.csv');
+	});
+});
+
+describe("errors keep Reddit's reason (Y10, Y49, Y51, Y78, Y91)", () => {
+	it("reads the gateway's second 401 shape (probed)", async () => {
+		reply({
+			status: 401,
+			body: {
+				success: false,
+				error: {
+					reason: 'UNAUTHORIZED',
+					explanation:
+						'This server could not verify that you are authorized to access the document you requested.',
+				},
+			},
+		});
+		const error = (await createRedditAdsOperation('me.get')(
+			context(),
+			{},
+		).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Reddit Ads 401: This server could not verify that you are authorized to access the document you requested. (UNAUTHORIZED)',
+		);
+	});
+
+	it('keeps short targeting values and plain numbers in the reason, and scrubs the ad group name', async () => {
+		reply({
+			status: 400,
+			body: {
+				error: {
+					code: 400,
+					message:
+						'Bid too low for Spring sale US in US: the minimum is 50000, got 18.',
+					fields: [{ field: 'bid_value', message: 'must be at least 50000' }],
+				},
+			},
+		});
+		const error = (await createRedditAdsOperation('adGroups.create')(
+			context(),
+			{
+				ad_account_id: 'a2_abcdefg',
+				data: {
+					campaign_id: '2179967543',
+					name: 'Spring sale US',
+					bid_strategy: 'MANUAL_BIDDING',
+					bid_type: 'CPC',
+					bid_value: 18,
+					configured_status: 'PAUSED',
+					goal_type: 'DAILY_SPEND',
+					goal_value: 5000000,
+					targeting: { geolocations: ['US'] },
+				},
+			} as never,
+		).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Reddit Ads 400: Bid too low for [REDACTED] in US: the minimum is 50000, got 18. bid_value: must be at least 50000 (400)',
+		);
+	});
+
+	it('survives an empty string under a secret-named and a normal field (Y91)', async () => {
+		reply({
+			status: 400,
+			body: { error: { code: 400, message: 'The feed url is not reachable.' } },
+		});
+		const error = (await createRedditAdsOperation('productFeeds.create')(
+			context(),
+			{
+				catalog_id: '00000000-0000-0000-0000-000000000000',
+				data: {
+					url: 'https://feeds.example.com/products.csv',
+					mode: 'REPLACE',
+					password: '',
+					username: '',
+				},
+			} as never,
+		).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Reddit Ads 400: The feed url is not reachable. (400)',
+		);
+	});
+});
+
+describe('landed writes (Y90)', () => {
+	it('reports a 2xx write whose body is not the documented shape as done', async () => {
+		reply({ body: { data: 'queued' } });
+		const result = await createRedditAdsOperation('campaigns.update')(
+			context(),
+			{
+				campaign_id: '2179967543',
+				data: { configured_status: 'PAUSED' },
+			},
+		);
+		expect(result).toMatchObject({ status: 200, body: { data: 'queued' } });
+		expect((result as { schemaMismatch?: string }).schemaMismatch).toMatch(
+			/^data: /,
+		);
+	});
+
+	it('reports a 2xx delete that answered with a body as done', async () => {
+		reply({ status: 200, body: { data: { id: 'a2_abcdefg' } } });
+		const result = await createRedditAdsOperation('customAudiences.delete')(
+			context(),
+			{
+				audience_id: 'ca.129482487242828',
+			},
+		);
+		expect(result).toEqual({
+			success: true,
+			status: 200,
+			body: { data: { id: 'a2_abcdefg' } },
+		});
 	});
 });

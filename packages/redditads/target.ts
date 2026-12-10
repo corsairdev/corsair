@@ -39,19 +39,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// `unknown` because each field is untrusted provider JSON.
+function textField(value: unknown): string | undefined {
+	return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
 /**
  * Reddit's documented error body (components_errors_400..500 in the spec):
  * `{ error: { code, message, fields: [{ field, message }] } }`. The reason is
  * the message, each field's own message after it, and the code (Y10, Y51).
+ * Reddit's gateway answers a bad token with a second shape,
+ * `{ success: false, error: { reason: "UNAUTHORIZED", explanation } }`: the
+ * explanation is the message and `reason` the code.
  */
 // `unknown` because the body is untrusted provider JSON.
 export function redditAdsVendorReason(body: unknown): string | undefined {
 	if (!isRecord(body) || !isRecord(body.error)) return undefined;
 	const error = body.error;
-	const message =
-		typeof error.message === 'string' && error.message.trim()
-			? error.message.trim()
-			: undefined;
+	const message = textField(error.message) ?? textField(error.explanation);
 	const fields = Array.isArray(error.fields)
 		? error.fields
 				.filter(isRecord)
@@ -67,10 +72,11 @@ export function redditAdsVendorReason(body: unknown): string | undefined {
 		: [];
 	const text = [message, fields.join('; ')].filter(Boolean).join(' ');
 	if (!text) return undefined;
-	const code =
+	const codeValue =
 		typeof error.code === 'number' || typeof error.code === 'string'
-			? ` (${error.code})`
-			: '';
+			? error.code
+			: textField(error.reason);
+	const code = codeValue === undefined ? '' : ` (${codeValue})`;
 	return `${text}${code}`;
 }
 

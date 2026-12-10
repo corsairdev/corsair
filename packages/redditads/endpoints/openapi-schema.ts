@@ -103,12 +103,54 @@ function isNullSchema(value: unknown): boolean {
 	return isRecord(value) && value.type === 'null';
 }
 
+/** Keys an allOf member may carry and still only constrain (Y95). */
+const CONSTRAINT_KEYS = new Set([
+	'required',
+	'readOnly',
+	'description',
+	'title',
+	'deprecated',
+	'nullable',
+]);
+
+/** An allOf member with no shape: only `required`, `readOnly`, `description` and the like. */
+// `unknown` is necessary because allOf members are provider JSON Schema values of any shape.
+function isConstraintMember(value: unknown): value is OpenApiDocument {
+	return (
+		isRecord(value) &&
+		Object.keys(value).length > 0 &&
+		Object.keys(value).every((key) => CONSTRAINT_KEYS.has(key))
+	);
+}
+
 /** `{ required: [...] }` alone: "provide either id or name", not a shape of its own. */
 // `unknown` is necessary because union members are provider JSON Schema values of any shape.
 function isConstraintOnly(value: unknown): boolean {
 	return (
 		isRecord(value) && Object.keys(value).every((key) => key === 'required')
 	);
+}
+
+/**
+ * A body property the spec marks readOnly: itself, by an allOf member
+ * (`allOf: [{ $ref }, { readOnly: true }]`, Y95), or through the schema it
+ * references. An input field (path, query) is never read-only, and neither
+ * are array items: specs reuse a response's id schema for path parameters.
+ */
+// `unknown` is necessary because property schemas are provider JSON Schema values.
+function isReadOnly(value: unknown, depth = 0): boolean {
+	if (!isRecord(value) || value['x-corsair-in'] !== undefined || depth > 4) {
+		return false;
+	}
+	if (value.readOnly === true) return true;
+	if (
+		Array.isArray(value.allOf) &&
+		value.allOf.some((member) => isRecord(member) && member.readOnly === true)
+	) {
+		return true;
+	}
+	const target = resolve(value);
+	return target !== value && isReadOnly(target, depth + 1);
 }
 
 // `unknown` is necessary because a reference resolves to a provider schema document.
@@ -140,6 +182,16 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	const properties: Record<string, unknown> = {};
 	const required: string[] = [];
 	for (const member of members) {
+		// `{ required: [...] }`, `{ readOnly: true }` or `{ description }` alone
+		// constrains the object, it isn't a shape of its own (Y95).
+		if (isConstraintMember(member)) {
+			if (Array.isArray(member.required)) {
+				for (const name of member.required) {
+					if (typeof name === 'string') required.push(name);
+				}
+			}
+			continue;
+		}
 		let part = resolve(member);
 		if (isRecord(part) && Array.isArray(part.allOf)) {
 			part = mergeAllOf(part.allOf);
@@ -326,9 +378,22 @@ function schemaFromOpenApi(
 					mode,
 					cache,
 				)
-			: value.allOf
-					.map((member) => schemaFromOpenApi(member, mode, cache))
-					.reduce((left, right) => z.intersection(left, right));
+			: (() => {
+					// Constraint-only members never join as z.unknown(), which would
+					// drop the other member's required fields and unknown-key check (Y95).
+					const shaped = (value.allOf as unknown[]).filter(
+						(member) => !isConstraintMember(member),
+					);
+					const built = shaped.map((member) =>
+						schemaFromOpenApi(member, mode, cache),
+					);
+					const [first, ...rest] = built;
+					if (!first) return z.unknown();
+					return rest.reduce(
+						(left: z.ZodType, right) => z.intersection(left, right),
+						first,
+					);
+				})();
 		return withDescription(nullable ? schema.nullable() : schema, value);
 	}
 
@@ -438,8 +503,7 @@ function schemaFromOpenApi(
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
 				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
-					continue;
+				if (strict && isReadOnly(property)) continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
@@ -522,8 +586,29 @@ export function getRedditAdsInputSchema(
 function buildOutputSchema(operation: RedditAdsOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return RedditAdsEmptyResponseSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.
-	return schemaFromOpenApi(operation.output, 'response', definitionCache);
+	const schema = schemaFromOpenApi(
+		operation.output,
+		'response',
+		definitionCache,
+	);
+	if (operation.noContent) return z.union([schema, RedditAdsNoContentSchema]);
+	return schema;
 }
+
+/** What a route that documents 204 No Content returns when there is no data. */
+export const RedditAdsNoContentSchema = z
+	.object({
+		noData: z
+			.literal(true)
+			.describe(
+				'Reddit Ads answered 204 No Content: there is no data for this request.',
+			),
+		reason: z
+			.string()
+			.optional()
+			.describe("The spec's description of the 204 answer."),
+	})
+	.strict();
 
 export function getRedditAdsOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
@@ -654,14 +739,18 @@ export function redditAdsFieldsAt(
 	const names = new Set<string>();
 	for (const option of alternatives(current)) {
 		if (!isRecord(option.properties)) continue;
-		for (const name of Object.keys(option.properties)) names.add(name);
+		for (const [name, property] of Object.entries(option.properties)) {
+			// A read-only field is never accepted, so it isn't offered either.
+			if (isReadOnly(property)) continue;
+			names.add(name);
+		}
 	}
 	return [...names];
 }
 
 /** Inputs whose values are field names or sort orders a vendor quotes back. */
 const FIELD_NAME_KEY =
-	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
+	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction|\w*Mask|\w*_mask)$/i;
 
 /**
  * Values the caller sent that are not customer data: members of a declared

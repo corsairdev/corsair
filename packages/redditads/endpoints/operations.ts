@@ -31,13 +31,54 @@ type Issue = {
 	message: string;
 	code?: string;
 	keys?: readonly string[];
+	/** For `invalid_union`: each member's own issues. */
+	errors?: readonly (readonly Issue[])[];
 };
+
+/**
+ * Replaces each `invalid_union` ("Invalid input") with the issues of the
+ * member that came closest: the one with the FEWEST issues (Y47), so the
+ * agent learns which field of that variant is wrong. Paths stay absolute.
+ */
+export function closestIssues(issues: readonly Issue[], depth = 0): Issue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length || depth > 8) {
+			return [issue];
+		}
+		// The member the input is closest to: fewest issues, and never one whose
+		// fixed value (a `type: MANUAL` const) the input contradicts. Ties go to
+		// the first member, the spec's default (Y47).
+		const score = (member: readonly Issue[]) =>
+			member.length +
+			(member.some(
+				(inner) => inner.code === 'invalid_value' && inner.path.length === 1,
+			)
+				? 1000
+				: 0);
+		const best =
+			issue.errors.reduce<readonly Issue[] | undefined>(
+				(chosen, member) =>
+					chosen === undefined || score(member) < score(chosen)
+						? member
+						: chosen,
+				undefined,
+			) ?? [];
+		if (best.length === 0) return [issue];
+		return closestIssues(
+			best.map((inner) => ({ ...inner, path: [...issue.path, ...inner.path] })),
+			depth + 1,
+		);
+	});
+}
+
+/** An unknown key that reads as a field name, safe to repeat back. */
+const FIELD_LIKE = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
  * value sent ("Too big: expected number to be <=100"). Map keys are masked,
- * and so is every unknown key the caller sent; the message lists the fields
- * that object takes instead (Y47).
+ * and an unknown key is named only when it reads as a field name (a typo);
+ * the message lists the fields that object takes (Y47).
  */
 export function describeIssues(
 	id: string,
@@ -45,7 +86,7 @@ export function describeIssues(
 	mode: 'input' | 'output',
 	limit: number,
 ): string {
-	return issues
+	return closestIssues(issues)
 		.slice(0, limit)
 		.map((issue) => {
 			const where =
@@ -56,9 +97,16 @@ export function describeIssues(
 				names.length > 40
 					? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more`
 					: names.join(', ') || 'no fields';
+			// A key shaped like a field name (a typo such as `goal_valeu`) is named;
+			// any other key (an email, free text) is only counted.
+			const named = (issue.keys ?? []).filter((key) => FIELD_LIKE.test(key));
+			const label =
+				unknown > 0 && named.length === unknown
+					? `unknown field${unknown === 1 ? '' : 's'} ${named.slice(0, 10).join(', ')}${unknown > 10 ? ` and ${unknown - 10} more` : ''}`
+					: `${unknown} unknown field${unknown === 1 ? '' : 's'}`;
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}; ${
+					? `${label}; ${
 							issue.path.length === 0 && mode === 'input'
 								? `this operation takes ${fields(redditAdsInputFields(id).map((field) => field.name))}`
 								: `this object takes ${fields(redditAdsFieldsAt(id, issue.path))}`
@@ -132,27 +180,59 @@ export function createRedditAdsOperation<Id extends RedditAdsOperationId>(
 		}
 
 		const answer = await makeRedditAdsRequest(ctx, request);
+		// A write that answered 2xx has landed: whatever the body, report it as
+		// done and never throw, so the agent doesn't repeat it (Y90).
+		const landed = operation.retrySafe !== true;
+		const done = async (result: unknown) => {
+			await logEventFromContext(
+				ctx,
+				'redditads.operation',
+				{ operationId: id },
+				'completed',
+			);
+			return result as RedditAdsOperationOutputs[Id];
+		};
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// there means the route did something other than documented.
 			if (answer.body !== undefined) {
+				if (landed) {
+					return done({
+						success: true,
+						status: answer.status,
+						body: answer.body,
+					});
+				}
 				throw new Error(
 					`Reddit Ads ${id} answered with a body; the route is documented without one`,
 				);
 			}
 			response = { success: true };
 		} else {
-			if (answer.body === undefined || typeof answer.body === 'string') {
-				// The body itself stays out of the message: it can hold user data.
-				throw new Error(`Reddit Ads ${id} answered without a valid JSON body`);
+			if (answer.body === undefined && operation.noContent) {
+				response = { noData: true, reason: operation.noContent };
+			} else {
+				if (answer.body === undefined || typeof answer.body === 'string') {
+					if (landed) {
+						return done({
+							success: true,
+							status: answer.status,
+							...(answer.body === undefined ? {} : { body: answer.body }),
+						});
+					}
+					// The body itself stays out of the message: it can hold user data.
+					throw new Error(
+						`Reddit Ads ${id} answered without a valid JSON body`,
+					);
+				}
+				response = await sanitizeRedditAdsResponse(
+					id,
+					answer.body,
+					answer.headers,
+				);
 			}
-			response = await sanitizeRedditAdsResponse(
-				id,
-				answer.body,
-				answer.headers,
-			);
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -160,18 +240,24 @@ export function createRedditAdsOperation<Id extends RedditAdsOperationId>(
 		const outputSchema = getRedditAdsOutputSchema(id);
 		const parsedOutput = outputSchema.safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed) {
+				return done({
+					status: answer.status,
+					body: response,
+					schemaMismatch: describeIssues(
+						id,
+						parsedOutput.error.issues,
+						'output',
+						3,
+					),
+				});
+			}
 			throw new Error(
 				`Reddit Ads ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
 		// Inputs and results can hold customer data: log only which operation ran.
-		await logEventFromContext(
-			ctx,
-			'redditads.operation',
-			{ operationId: id },
-			'completed',
-		);
-		return parsedOutput.data as RedditAdsOperationOutputs[Id];
+		return done(parsedOutput.data);
 	};
 }

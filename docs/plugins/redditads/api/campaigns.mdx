@@ -12,7 +12,7 @@ Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists ever
 
 `campaigns.create`
 
-Create a campaign. To create an `AUTOMATED` Reddit Max campaign, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all campaign budget optimization campaigns. Retrieve your Pixel with `pixels.listByAdAccount`. A campaign created with `configured_status: ACTIVE` starts delivering and spending once its ad groups and ads are active, so the call needs approval.
+Create a campaign. To create an `AUTOMATED` Reddit Max campaign, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all campaign budget optimization campaigns. Retrieve your Pixel with `pixels.listByAdAccount`. A campaign created with `configured_status: ACTIVE` starts delivering and spending once its ad groups and ads are active, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend.
 
 **Risk:** `destructive`
 
@@ -330,33 +330,14 @@ await corsair.redditads.api.campaigns.list({ ad_account_id: 'a2_abcdefg' });
 
 `campaigns.update`
 
-Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval.
+Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend. `configured_status: DELETED` deletes the object.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.redditads.api.campaigns.update({
-	campaign_id: '1684291704682361243',
-	data: {
-		configured_status: 'ACTIVE',
-		goal_value: 100000000,
-		funding_instrument_id: '123',
-		spend_cap: 100000000,
-		bid_strategy: 'BIDLESS',
-		bid_type: 'CPC',
-		bid_value: 100000000,
-		end_time: '2020-01-01T00:00:00Z',
-		start_time: '2020-01-01T00:00:00Z',
-		schedule: [{
-			end_day: 5,
-			end_hour: 7,
-			start_day: 1,
-			start_hour: 10,
-		}],
-		invoice_label: 'Q-1KO32',
-		objective: 'IMPRESSIONS',
-		use_catalog: false,
-	},
+	campaign_id: '2179967543',
+	data: { configured_status: 'PAUSED', name: 'Spring sale awareness' },
 });
 ```
 

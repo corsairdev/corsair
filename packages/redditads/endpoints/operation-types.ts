@@ -118,6 +118,15 @@ export const REDDIT_ADS_OPERATION_IDS = [
 	'timeZones.list',
 ] as const;
 
+/**
+ * A write Reddit Ads accepted (2xx) whose answer isn't the documented shape: no
+ * body, a body on a route documented without one, or a body the output schema
+ * refused (`schemaMismatch` says how). The write still happened (Y90).
+ */
+export type RedditAdsLandedWrite =
+	| { success: true; status: number; body?: RedditAdsJsonValue }
+	| { status: number; body: RedditAdsJsonValue; schemaMismatch: string };
+
 export type RedditAdsOperationId = (typeof REDDIT_ADS_OPERATION_IDS)[number];
 
 export type RedditAdsActorInput = {
@@ -175,15 +184,6 @@ export type RedditAdsAdAccountHistoryFilterInput = {
 	}>;
 };
 
-/** The ID of the ad account that the ad group belongs to. */
-export type RedditAdsAdAccountIdInput = RedditAdsId2Input;
-
-/** The ID of the ad account that owns this ad. */
-export type RedditAdsAdAccountId2Input = RedditAdsId2Input;
-
-/** The ID of the ad account that owns this custom audience. */
-export type RedditAdsAdAccountId3Input = string;
-
 export type RedditAdsAdAccountUpdateRequestInput = {
 	admin_approval?: RedditAdsAdminApprovalInput;
 	attribution_type?: RedditAdsComponentsEnumsAttributionTypeInput;
@@ -192,15 +192,8 @@ export type RedditAdsAdAccountUpdateRequestInput = {
 	app_view_attribution_window?: RedditAdsAppViewAttributionWindowInput;
 	business_id?: RedditAdsBusinessIdInput;
 	click_attribution_window?: RedditAdsClickAttributionWindowInput;
-	created_at?: RedditAdsCreatedAtInput;
-	currency?: RedditAdsCurrencyInput;
-	id?: RedditAdsId2Input;
-	modified_at?: RedditAdsModifiedAtInput;
 	name?: RedditAdsNameInput;
-	pixel_partner_preferences?: RedditAdsPixelPartnerPreferencesInput;
 	primary_contact_member_id?: RedditAdsPrimaryContactMemberIdInput;
-	suspension_reason?: RedditAdsSuspensionReasonInput;
-	time_zone_id?: RedditAdsTimeZoneIdInput;
 	type?: RedditAdsTypeInput;
 	view_attribution_window?: RedditAdsViewAttributionWindowInput;
 	excluded_communities?: RedditAdsExcludedCommunitiesInput;
@@ -218,7 +211,6 @@ export type RedditAdsAdCreateInput =
 export type RedditAdsAdCreateDynamicCreativeTemplateInput = {
 	/** The ad type used for a Reddit Max creative template. */
 	type: 'DYNAMIC_CREATIVE_AD_TEMPLATE';
-	ad_account_id?: RedditAdsAdAccountId2Input;
 	/** The ID of the parent automated Reddit Max ad group. */
 	ad_group_id: RedditAdsAdGroupIdInput;
 	name: RedditAdsName3Input;
@@ -241,7 +233,6 @@ export type RedditAdsAdCreateDynamicCreativeTemplateInput = {
 export type RedditAdsAdCreateStandardInput = {
 	/** The ad type. */
 	type?: 'UNSPECIFIED';
-	ad_account_id?: RedditAdsAdAccountId2Input;
 	ad_group_id: RedditAdsAdGroupIdInput;
 	name: RedditAdsName3Input;
 	configured_status: RedditAdsConfiguredStatus2Input;
@@ -291,21 +282,14 @@ export type RedditAdsAdGroupIdInput = string;
 
 export type RedditAdsAdGroupManualInput = {
 	type?: RedditAdsType2Input;
-	ad_account_id?: RedditAdsAdAccountIdInput;
 	bid_type?: RedditAdsBidTypeInput;
 	bid_value?: RedditAdsBidValueInput;
 	campaign_id?: RedditAdsCampaignIdInput;
-	campaign_objective_type?: RedditAdsCampaignObjectiveTypeInput;
 	configured_status?: RedditAdsConfiguredStatusInput;
-	created_at?: RedditAdsCreatedAtInput;
-	delivery_status?: RedditAdsDeliveryStatusInput;
 	effective_status?: RedditAdsEffectiveStatusInput;
 	end_time?: RedditAdsEndTimeInput;
 	goal_type?: RedditAdsGoalTypeInput;
 	goal_value?: RedditAdsGoalValueInput;
-	id?: RedditAdsId3Input;
-	is_campaign_budget_optimization?: RedditAdsIsCampaignBudgetOptimizationInput;
-	modified_at?: RedditAdsModifiedAtInput;
 	name?: RedditAdsName2Input;
 	optimization_goal?: RedditAdsOptimizationGoalInput;
 	start_time?: RedditAdsStartTimeInput;
@@ -530,10 +514,6 @@ export type RedditAdsBidValue3Input = number | null;
 
 export type RedditAdsBusinessIdInput = RedditAdsIdInput & RedditAdsJsonValue;
 
-/** The ID of the business that owns this custom audience. */
-export type RedditAdsBusinessId2Input =
-	RedditAdsComponentsSchemaBusinessIdInput | null;
-
 export type RedditAdsCampaignCreateInput =
 	| RedditAdsCampaignCreateManualInput
 	| RedditAdsCampaignCreateAutomatedInput;
@@ -599,19 +579,6 @@ export type RedditAdsCampaignCreateManualInput = {
 
 /** The campaign ID. */
 export type RedditAdsCampaignIdInput = string;
-
-/** The campaign's objective type. */
-export type RedditAdsCampaignObjectiveTypeInput =
-	| 'APP_INSTALLS'
-	| 'BRAND_AWARENESS'
-	| 'CATALOG_SALES'
-	| 'CLICKS'
-	| 'CONVERSIONS'
-	| 'IMPRESSIONS'
-	| 'LEAD_GENERATION'
-	| 'SALES'
-	| 'VIDEO_VIEWABLE_IMPRESSIONS'
-	| null;
 
 /** Partial campaign update. The campaign type is immutable. Existing clients may continue sending a matching `type`, but new integrations should omit it. */
 export type RedditAdsCampaignPatchInput = {
@@ -2672,20 +2639,11 @@ export type RedditAdsConversionPixelIdInput = string;
 /** The Pixel ID used for measurement and optimization. Only works when `is_campaign_budget_optimization` is `true`. This cannot be changed after publishing the campaign. Important: This field is required for all CBO campaigns starting July 13th, 2026. Retrieve your Pixels with `pixels.listByAdAccount`. */
 export type RedditAdsConversionPixelId2Input = string;
 
-/** Cost information for the custom audience sourced from third-party data providers. Only populates for audiences with associated data costs. */
-export type RedditAdsCostInput = RedditAdsThirdPartyDataCostInput;
-
 /** The business's country code ([ISO 3166-1 alpha-2](https://www.iso.org/iso-3166-country-codes.html)). If unavailable, set to `Other`. */
 export type RedditAdsCountryInput = string | null;
 
-/** When this entity was created ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)). */
-export type RedditAdsCreatedAtInput = string;
-
 /** The creative asset upload ID. */
 export type RedditAdsCreativeAssetUploadIdInput = string;
-
-export type RedditAdsCurrencyInput = RedditAdsComponentsEnumsCurrencyInput &
-	RedditAdsJsonValue;
 
 export type RedditAdsCustomAudienceCreateInput =
 	| RedditAdsCustomerListCustomAudienceInput
@@ -2717,19 +2675,9 @@ export type RedditAdsCustomerListConfigInput = {
 
 export type RedditAdsCustomerListCustomAudienceInput = {
 	name: RedditAdsName4Input;
-	id?: RedditAdsId5Input;
-	status?: RedditAdsStatusInput;
-	ad_account_id?: RedditAdsAdAccountId3Input;
-	business_id?: RedditAdsBusinessId2Input;
-	created_at?: RedditAdsCreatedAtInput;
-	delivery_status?: RedditAdsDeliveryStatusInput;
-	modified_at?: RedditAdsModifiedAtInput;
-	size_range_upper?: RedditAdsSizeRangeUpperInput;
-	size_range_lower?: RedditAdsSizeRangeLowerInput;
 	/** The custom audience type, which must be `CUSTOMER_LIST`. */
 	type: 'CUSTOMER_LIST';
 	customer_list_config?: RedditAdsCustomerListConfigInput;
-	cost?: RedditAdsCostInput;
 };
 
 export type RedditAdsDataDeletionIdentifierInput = {
@@ -2760,9 +2708,6 @@ export type RedditAdsDefaultLanguageInput =
 	| 'fr'
 	| 'it'
 	| 'pt';
-
-/** The delivery statuses for this ad group. */
-export type RedditAdsDeliveryStatusInput = Array<string> | null;
 
 export type RedditAdsDeviceTargetInput = {
 	/** The device models selected by label to target, organized by make. */
@@ -2982,14 +2927,8 @@ export type RedditAdsIdInput = RedditAdsComponentsSchemaBusinessIdInput &
 /** The ad account ID. */
 export type RedditAdsId2Input = string;
 
-/** The ad group ID. */
-export type RedditAdsId3Input = string;
-
 /** The geolocation ID. */
 export type RedditAdsId4Input = string;
-
-/** The custom audience ID. */
-export type RedditAdsId5Input = string;
 
 /** The business's industry. */
 export type RedditAdsIndustryInput = RedditAdsComponentsEnumsIndustryTypeInput;
@@ -3002,9 +2941,6 @@ export type RedditAdsInterests2Input = Array<string>;
 
 /** A free-form label agencies can use for tracking and reconciliation purposes on the resulting invoice. Only settable on campaigns whose funding instrument is not a credit card; attempts to set this field on credit-card-funded campaigns are ignored. */
 export type RedditAdsInvoiceLabelInput = string | null;
-
-/** Whether the ad group belongs to a CBO (campaign budget optimization) campaign. This cannot be modified with the API. */
-export type RedditAdsIsCampaignBudgetOptimizationInput = boolean | null;
 
 /** Whether the campaign uses campaign budget optimization. Important: This can't be changed after publishing the campaign. */
 export type RedditAdsIsCampaignBudgetOptimization2Input = boolean | null;
@@ -3029,9 +2965,6 @@ export type RedditAdsLocationsInput =
 
 /** The feed's update mode. */
 export type RedditAdsModeInput = 'REPLACE' | 'UPDATE';
-
-/** When this entity was last changed ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)). */
-export type RedditAdsModifiedAtInput = string;
 
 /** The ad account name. */
 export type RedditAdsNameInput = RedditAdsNonNullableInput;
@@ -3126,7 +3059,7 @@ export type RedditAdsPixelConversionEventInput = {
 	referrer_url?: string;
 	/** Classifies the conversion event. Used for aggregating data in reporting. At least `tracking_type` must be defined. */
 	type: {
-		/** A custom event name to pass when `tracking_type` is set to `CUSTOM`. This free-form and case-sensitive string may use any UTF-8 character and can have up to 64 characters, including spaces. For example, `Promotion Event` and `PromotionEvent` will be considered two distinct events. We recommend… */
+		/** A custom event name to pass when `tracking_type` is set to `CUSTOM`. This free-form and case-sensitive string may use any UTF-8 character and can have up to 64 characters, including spaces. For example, `Promotion Event` and `PromotionEvent` will be considered two distinct events. Reddit… */
 		custom_event_name?: string;
 		tracking_type?: RedditAdsStandardTrackingTypeInput;
 	};
@@ -3194,11 +3127,6 @@ export type RedditAdsPixelConversionEventInput = {
 		};
 	};
 };
-
-/** Pixel partners allowed by the advertiser. */
-export type RedditAdsPixelPartnerPreferencesInput = Array<
-	'DV' | 'IAS' | 'MODE'
-> | null;
 
 export type RedditAdsPixelRetargetingCustomAudienceCreateInput = {
 	name: RedditAdsName4Input;
@@ -3481,8 +3409,6 @@ export type RedditAdsProductFeedInput = {
 		minute?: number | null;
 		timezone?: RedditAdsComponentsEnumsTimeZonesInput | null;
 	} | null;
-	created_at?: RedditAdsCreatedAtInput;
-	modified_at?: RedditAdsModifiedAtInput;
 };
 
 export type RedditAdsProductFeedUpdateInput = {
@@ -3499,8 +3425,6 @@ export type RedditAdsProductSetInput = {
 	name?: string;
 	/** The filter rule that defines the set of products in the catalog. [Learn about filter rules](https://ads-api.reddit.com/docs/v3/filter-products). */
 	filter?: string;
-	created_at?: RedditAdsCreatedAtInput;
-	modified_at?: RedditAdsModifiedAtInput;
 };
 
 /** The ad group's product set. Required for all [`CATALOG_SALES` ads](https://business.reddithelp.com/s/article/catalogs). Used to select products for dynamic product ads, or link an ad group to a specific catalog for static ads. Tip: Use `productCatalogs.list` and then `productSets.list` to… */
@@ -3595,12 +3519,6 @@ export type RedditAdsShoppingTypeInput = 'DYNAMIC' | 'STATIC' | null;
 /** Indicates the catalog sale ad group's type. */
 export type RedditAdsShoppingType2Input = 'DYNAMIC' | 'STATIC';
 
-/** The lower bound of the estimated matched users for this audience. */
-export type RedditAdsSizeRangeLowerInput = number;
-
-/** The upper bound of the estimated matched users for this audience. */
-export type RedditAdsSizeRangeUpperInput = number;
-
 /** Metadata about the SKAdNetwork source ID associated with the ad group. */
 export type RedditAdsSkadnetworkMetadataInput =
 	RedditAdsComponentsSchemaSkadnetworkMetadataInput;
@@ -3640,18 +3558,6 @@ export type RedditAdsStartTime3Input = string | null;
 /** When the ad group will begin to deliver ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)). If unspecified, will default to current time. Required if `end_time` is set. */
 export type RedditAdsStartTime4Input = RedditAdsStartTime2Input;
 
-/** The custom audience's processing status. */
-export type RedditAdsStatusInput =
-	| 'VALID'
-	| 'SUCCESSFUL'
-	| 'PENDING'
-	| 'EXPIRED'
-	| 'USER_ERROR'
-	| 'SERVER_ERROR'
-	| 'DELETED'
-	| 'NOT_ENOUGH_MATCHES_ERROR'
-	| 'INVALID_DATA_SOURCE';
-
 /** The catalog import status. */
 export type RedditAdsStatus2Input =
 	| 'PENDING'
@@ -3671,7 +3577,6 @@ export type RedditAdsStatus3Input =
 
 /** A post with structured data inside the creative property. */
 export type RedditAdsStructuredPostInput = {
-	created_at?: RedditAdsCreatedAtInput;
 	/** Whether comments are allowed on the post. See how to [manage comments](https://business.reddithelp.com/s/article/Managing-ads-with-comments-on). */
 	allow_comments?: boolean;
 	creative: RedditAdsPostCreativesCreativeInput;
@@ -3690,22 +3595,6 @@ export type RedditAdsSubmitDataDeletionJobRequestDataInput = {
 
 /** The suppression event types. */
 export type RedditAdsSuppressionEventTypesInput = Array<'ALL_FEATURES'>;
-
-/** Why this ad account was suspended. */
-export type RedditAdsSuspensionReasonInput =
-	| 'ADVERTISING_POLICY'
-	| 'BEHAVIOR'
-	| 'FRAUD'
-	| 'OTHER'
-	| 'KYC_CHECK_FAILED'
-	| 'FRAUD_MALWARE'
-	| 'FRAUD_FINANCIAL_SCAMS'
-	| 'FRAUD_PHISHING'
-	| 'FRAUD_IMPERSONATION'
-	| 'FRAUD_SUSPENSION_EVASION'
-	| 'FRAUD_DISPUTE'
-	| 'FRAUD_DECEPTION'
-	| null;
 
 /** Targeting information for the ad group. When the ad group's `shopping_type` is `DYNAMIC`, `custom_audience_ids` and `excluded_custom_audience_ids` are not applied for ad delivery; if provided, they are ignored. */
 export type RedditAdsTargetingInput = RedditAdsComponentsSchemaTargetingInput;
@@ -3735,28 +3624,6 @@ export type RedditAdsTargeting2Input = {
 export type RedditAdsTargetingRmaxInput =
 	RedditAdsComponentsSchemaTargetingInput & Record<string, RedditAdsJsonValue>;
 
-/** The cost information for audiences using third-party data providers. */
-export type RedditAdsThirdPartyDataCostInput = {
-	/** The audience's data provider. */
-	partner?: 'LIVE_RAMP' | 'BOMBORA';
-	/** The data provider's segment ID. */
-	partner_segment_id?: string;
-	/** The Reddit audience ID. Populated for custom audiences, omitted for third-party audiences. */
-	reddit_audience_id?: string;
-	/** The data's pricing model. */
-	rate_type?: 'CPM';
-	/** The data's cost (local microcurrency). For example, `2750000` is $2.75 for CPM pricing. */
-	price?: number;
-	/** The cost's currency ([ISO 4217](https://www.iso.org/iso-4217-currency-codes.html)). */
-	currency?: RedditAdsComponentsEnumsCurrencyInput;
-	/** The conversion rate from local currency to USD (micro units). Omitted if currency is already USD or unavailable. */
-	currency_conversion_rate_to_usd?: number;
-	/** When the cost was last updated (Unix timestamp in milliseconds). Omitted for third-party audiences when unavailable. */
-	update_timestamp?: number;
-	/** Whether this cost is exempted from being passed to the advertiser. */
-	is_cost_exempted?: boolean;
-};
-
 export type RedditAdsTimeBlockInput = {
 	/** Day of the week when this window ends (`0`–`6`; `0` = Sunday). */
 	end_day?: number;
@@ -3767,10 +3634,6 @@ export type RedditAdsTimeBlockInput = {
 	/** Hour on `start_day` when this window starts (`0`–`23`). */
 	start_hour?: number;
 };
-
-export type RedditAdsTimeZoneIdInput =
-	| (RedditAdsComponentsEnumsTimeZonesInput & string)
-	| null;
 
 /** The ad account type. Can only be changed by Reddit. */
 export type RedditAdsTypeInput = 'MANAGED' | 'SELF_SERVE';
@@ -8530,7 +8393,6 @@ export type RedditAdsOperationInputs = {
 			view_through_conversion_type?: RedditAdsComponentsEnumsViewThroughConversionTypeInput;
 			campaign_objective?: RedditAdsObjectiveInput;
 			use_catalog?: RedditAdsUseCatalogInput;
-			is_campaign_budget_optimization?: RedditAdsIsCampaignBudgetOptimizationInput;
 			bid_strategy?: RedditAdsBidStrategyInput;
 			/** The ad group optimization goal to suggest bids for. */
 			optimization_goal?: RedditAdsComponentsEnumsOptimizationGoalWithoutCustomEventInput | null;
@@ -8984,9 +8846,11 @@ export type RedditAdsOperationOutputs = {
 	'adAccounts.get': {
 		data?: RedditAdsAdAccountWithSpendCaps | null;
 	};
-	'adAccounts.update': {
-		data?: RedditAdsAdAccountWithSpendCaps | null;
-	};
+	'adAccounts.update':
+		| {
+				data?: RedditAdsAdAccountWithSpendCaps | null;
+		  }
+		| RedditAdsLandedWrite;
 	'adGroups.list': {
 		data?: Array<RedditAdsAdGroup> | null;
 		pagination?: RedditAdsPagination | null;
@@ -8994,9 +8858,11 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'adGroups.create': {
-		data?: RedditAdsAdGroup | null;
-	};
+	'adGroups.create':
+		| {
+				data?: RedditAdsAdGroup | null;
+		  }
+		| RedditAdsLandedWrite;
 	'ads.list': {
 		data?: Array<RedditAdsAd> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9004,9 +8870,11 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'ads.create': {
-		data?: RedditAdsAd | null;
-	};
+	'ads.create':
+		| {
+				data?: RedditAdsAd | null;
+		  }
+		| RedditAdsLandedWrite;
 	'apps.list': {
 		data?: Array<RedditAdsApp> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9029,9 +8897,11 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'campaigns.create': {
-		data?: RedditAdsCampaign | null;
-	};
+	'campaigns.create':
+		| {
+				data?: RedditAdsCampaign | null;
+		  }
+		| RedditAdsLandedWrite;
 	'customAudiences.list': {
 		data?: Array<RedditAdsCustomAudienceBase> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9039,12 +8909,16 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'customAudiences.create': {
-		data?: RedditAdsCustomAudience | null;
-	};
-	'dataDeletionJobs.create': {
-		data?: RedditAdsDataDeletionJobStatus | null;
-	};
+	'customAudiences.create':
+		| {
+				data?: RedditAdsCustomAudience | null;
+		  }
+		| RedditAdsLandedWrite;
+	'dataDeletionJobs.create':
+		| {
+				data?: RedditAdsDataDeletionJobStatus | null;
+		  }
+		| RedditAdsLandedWrite;
 	'forecasts.estimateAudience': {
 		data?: {
 			/** Estimated size of the overall reachable audience. */
@@ -9111,21 +8985,27 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'savedAudiences.create': {
-		data?: RedditAdsSavedAudience | null;
-	};
+	'savedAudiences.create':
+		| {
+				data?: RedditAdsSavedAudience | null;
+		  }
+		| RedditAdsLandedWrite;
 	'adGroups.get': {
 		data?: RedditAdsAdGroup | null;
 	};
-	'adGroups.update': {
-		data?: RedditAdsAdGroup | null;
-	};
+	'adGroups.update':
+		| {
+				data?: RedditAdsAdGroup | null;
+		  }
+		| RedditAdsLandedWrite;
 	'ads.get': {
 		data?: RedditAdsAd | null;
 	};
-	'ads.update': {
-		data?: RedditAdsAd | null;
-	};
+	'ads.update':
+		| {
+				data?: RedditAdsAd | null;
+		  }
+		| RedditAdsLandedWrite;
 	'apps.getLastFiredAt': {
 		data?: RedditAdsAppLastFiredAtReport | null;
 	};
@@ -9139,9 +9019,11 @@ export type RedditAdsOperationOutputs = {
 	'businesses.get': {
 		data?: RedditAdsBusiness | null;
 	};
-	'businesses.update': {
-		data?: RedditAdsBusiness | null;
-	};
+	'businesses.update':
+		| {
+				data?: RedditAdsBusiness | null;
+		  }
+		| RedditAdsLandedWrite;
 	'adAccounts.listByBusiness': {
 		data?: Array<RedditAdsAdAccount> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9173,9 +9055,11 @@ export type RedditAdsOperationOutputs = {
 	'productCatalogs.list': {
 		data?: Array<RedditAdsProductCatalog> | null;
 	};
-	'productCatalogs.create': {
-		data?: RedditAdsProductCatalog | null;
-	};
+	'productCatalogs.create':
+		| {
+				data?: RedditAdsProductCatalog | null;
+		  }
+		| RedditAdsLandedWrite;
 	'profiles.listByBusiness': {
 		data?: Array<RedditAdsProfile> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9186,9 +9070,11 @@ export type RedditAdsOperationOutputs = {
 	'campaigns.get': {
 		data?: RedditAdsCampaign | null;
 	};
-	'campaigns.update': {
-		data?: RedditAdsCampaign | null;
-	};
+	'campaigns.update':
+		| {
+				data?: RedditAdsCampaign | null;
+		  }
+		| RedditAdsLandedWrite;
 	'catalogImports.listIssues': {
 		data?: Array<RedditAdsCatalogImportIssue> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9196,23 +9082,25 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'catalogImports.getReport': {
-		data?: {
-			/** When the report URL expires. */
-			expires_at?: string | null;
-		} | null;
-	} & {
-		/** The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. */
-		report?: {
-			contentBase64?: string | null;
-			text?: string | null;
-			contentType?: string | null;
-			byteLength?: number | null;
-			filename?: string | null;
-			contentOmitted?: string | null;
-			fileId?: string | null;
-		} | null;
-	};
+	'catalogImports.getReport':
+		| ({
+				data?: {
+					/** When the report URL expires. */
+					expires_at?: string | null;
+				} | null;
+		  } & {
+				/** The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. */
+				report?: {
+					contentBase64?: string | null;
+					text?: string | null;
+					contentType?: string | null;
+					byteLength?: number | null;
+					filename?: string | null;
+					contentOmitted?: string | null;
+					fileId?: string | null;
+				} | null;
+		  })
+		| { noData: true; reason?: string };
 	'forecasts.getChannelReach': {
 		/** An array of objects, each representing estimated reach at a different impression level. */
 		data?: Array<{
@@ -9232,24 +9120,32 @@ export type RedditAdsOperationOutputs = {
 	'creativeAssets.get': {
 		data?: RedditAdsAssetLibraryAssetResult | null;
 	};
-	'creativeAssets.update': {
-		data?: RedditAdsAssetLibraryAssetResult | null;
-	};
-	'creativeAssets.delete': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
+	'creativeAssets.update':
+		| {
+				data?: RedditAdsAssetLibraryAssetResult | null;
+		  }
+		| RedditAdsLandedWrite;
+	'creativeAssets.delete':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
 	'customAudiences.get': {
 		data?: RedditAdsCustomAudienceBase | null;
 	};
-	'customAudiences.delete': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customAudiences.updateUsers': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
+	'customAudiences.delete':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
+	'customAudiences.updateUsers':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
 	'dataDeletionJobs.get': {
 		data?: RedditAdsDataDeletionJobStatus | null;
 	};
@@ -9263,14 +9159,16 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'posterJobs.create': {
-		data?: {
-			/** The generated posters job ID. Use this value to poll for status and results. */
-			id?: string | null;
-			/** Initial job status after create. */
-			status?: string | null;
-		} | null;
-	};
+	'posterJobs.create':
+		| {
+				data?: {
+					/** The generated posters job ID. Use this value to poll for status and results. */
+					id?: string | null;
+					/** Initial job status after create. */
+					status?: string | null;
+				} | null;
+		  }
+		| RedditAdsLandedWrite;
 	'posterJobs.get': {
 		data?: RedditAdsGeneratedPostersJob | null;
 	};
@@ -9287,15 +9185,19 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'pixels.sendConversionEvents': {
-		data?: {
-			/** A message summarizing the results of the processed conversion events. */
-			message?: string | null;
-		} | null;
-	};
-	'dataDeletionJobs.createForPixel': {
-		data?: RedditAdsDataDeletionJobStatus | null;
-	};
+	'pixels.sendConversionEvents':
+		| {
+				data?: {
+					/** A message summarizing the results of the processed conversion events. */
+					message?: string | null;
+				} | null;
+		  }
+		| RedditAdsLandedWrite;
+	'dataDeletionJobs.createForPixel':
+		| {
+				data?: RedditAdsDataDeletionJobStatus | null;
+		  }
+		| RedditAdsLandedWrite;
 	'pixels.getLastFiredAt': {
 		data?: RedditAdsLastFiredAtReport | null;
 	};
@@ -9306,13 +9208,17 @@ export type RedditAdsOperationOutputs = {
 	'productCatalogs.get': {
 		data?: RedditAdsProductCatalog | null;
 	};
-	'productCatalogs.update': {
-		data?: RedditAdsProductCatalog | null;
-	};
-	'productCatalogs.delete': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
+	'productCatalogs.update':
+		| {
+				data?: RedditAdsProductCatalog | null;
+		  }
+		| RedditAdsLandedWrite;
+	'productCatalogs.delete':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
 	'catalogImports.list': {
 		data?: Array<RedditAdsCatalogImport> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9323,9 +9229,11 @@ export type RedditAdsOperationOutputs = {
 	'productFeeds.list': {
 		data?: Array<RedditAdsProductFeed> | null;
 	};
-	'productFeeds.create': {
-		data?: RedditAdsProductFeed | null;
-	};
+	'productFeeds.create':
+		| {
+				data?: RedditAdsProductFeed | null;
+		  }
+		| RedditAdsLandedWrite;
 	'productSets.list': {
 		data?: Array<RedditAdsProductSet> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9333,9 +9241,11 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'productSets.create': {
-		data?: RedditAdsProductSet | null;
-	};
+	'productSets.create':
+		| {
+				data?: RedditAdsProductSet | null;
+		  }
+		| RedditAdsLandedWrite;
 	'products.list': {
 		data?: Array<RedditAdsProduct> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9343,53 +9253,65 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'products.deleteMany': {
-		data?: Record<string, string> | null;
-	};
-	'products.upsertMany': {
-		data?: Array<
-			| {
-					/** The product creation status. */
-					status?: string | null;
-					product?: RedditAdsProduct | null;
-			  }
-			| {
-					/** The product creation status. */
-					status?: string | null;
-					/** The list of product validation issues. */
-					issues?: Array<{
-						/** Where the validation error occurred. */
-						field?: string | null;
-						/** The validation error code. */
-						code?: string | null;
-						/** The human-readable message describing this validation error. */
-						message?: string | null;
-						/** The warning severity. */
-						severity?: string | null;
-					}> | null;
-			  }
-		> | null;
-	};
+	'products.deleteMany':
+		| {
+				data?: Record<string, string> | null;
+		  }
+		| RedditAdsLandedWrite;
+	'products.upsertMany':
+		| {
+				data?: Array<
+					| {
+							/** The product creation status. */
+							status?: string | null;
+							product?: RedditAdsProduct | null;
+					  }
+					| {
+							/** The product creation status. */
+							status?: string | null;
+							/** The list of product validation issues. */
+							issues?: Array<{
+								/** Where the validation error occurred. */
+								field?: string | null;
+								/** The validation error code. */
+								code?: string | null;
+								/** The human-readable message describing this validation error. */
+								message?: string | null;
+								/** The warning severity. */
+								severity?: string | null;
+							}> | null;
+					  }
+				> | null;
+		  }
+		| RedditAdsLandedWrite;
 	'productFeeds.get': {
 		data?: RedditAdsProductFeed | null;
 	};
-	'productFeeds.update': {
-		data?: RedditAdsProductFeed | null;
-	};
-	'productFeeds.delete': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
+	'productFeeds.update':
+		| {
+				data?: RedditAdsProductFeed | null;
+		  }
+		| RedditAdsLandedWrite;
+	'productFeeds.delete':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
 	'productSets.get': {
 		data?: RedditAdsProductSet | null;
 	};
-	'productSets.update': {
-		data?: RedditAdsProductSet | null;
-	};
-	'productSets.delete': {
-		/** Reddit Ads accepted the call; it answered with no body. */
-		success: true;
-	};
+	'productSets.update':
+		| {
+				data?: RedditAdsProductSet | null;
+		  }
+		| RedditAdsLandedWrite;
+	'productSets.delete':
+		| {
+				/** Reddit Ads accepted the call; it answered with no body. */
+				success: true;
+		  }
+		| RedditAdsLandedWrite;
 	'products.listBySet': {
 		data?: Array<RedditAdsProduct> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9411,9 +9333,11 @@ export type RedditAdsOperationOutputs = {
 	'creativeAssetUploads.list': {
 		data?: Array<RedditAdsCreativeAssetUpload> | null;
 	};
-	'creativeAssetUploads.create': {
-		data?: Array<RedditAdsCreativeAssetUploadCreateResponse> | null;
-	};
+	'creativeAssetUploads.create':
+		| {
+				data?: Array<RedditAdsCreativeAssetUploadCreateResponse> | null;
+		  }
+		| RedditAdsLandedWrite;
 	'structuredPosts.list': {
 		data?: Array<RedditAdsStructuredPost> | null;
 		pagination?: RedditAdsPagination | null;
@@ -9421,15 +9345,19 @@ export type RedditAdsOperationOutputs = {
 		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
 		next_page_token?: string | null;
 	};
-	'structuredPostJobs.create': {
-		data?: RedditAdsStructuredPostCreationJob | null;
-	};
+	'structuredPostJobs.create':
+		| {
+				data?: RedditAdsStructuredPostCreationJob | null;
+		  }
+		| RedditAdsLandedWrite;
 	'savedAudiences.get': {
 		data?: RedditAdsSavedAudience | null;
 	};
-	'savedAudiences.update': {
-		data?: RedditAdsSavedAudience | null;
-	};
+	'savedAudiences.update':
+		| {
+				data?: RedditAdsSavedAudience | null;
+		  }
+		| RedditAdsLandedWrite;
 	'structuredPostJobs.get': {
 		data?:
 			| (RedditAdsStructuredPostCreationJob & {
@@ -9443,9 +9371,11 @@ export type RedditAdsOperationOutputs = {
 	'structuredPosts.get': {
 		data?: RedditAdsStructuredPost | null;
 	};
-	'structuredPosts.update': {
-		data?: RedditAdsStructuredPost | null;
-	};
+	'structuredPosts.update':
+		| {
+				data?: RedditAdsStructuredPost | null;
+		  }
+		| RedditAdsLandedWrite;
 	'targeting.listCarriers': {
 		data?: Array<RedditAdsCarrier> | null;
 		pagination?: RedditAdsPagination | null;

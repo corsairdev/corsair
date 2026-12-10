@@ -346,7 +346,7 @@ export const redditAdsEndpointMeta = {
 	'adGroups.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval.',
+			"Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend.",
 	},
 	'adGroups.get': {
 		riskLevel: 'read',
@@ -359,12 +359,12 @@ export const redditAdsEndpointMeta = {
 	'adGroups.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval.',
+			"Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend. `configured_status: DELETED` deletes the object.",
 	},
 	'ads.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an ad. For a Reddit Max campaign, create a `DYNAMIC_CREATIVE_AD_TEMPLATE` ad as described in the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. An ad created with `configured_status: ACTIVE` goes to review and then delivers, so the call needs approval.',
+			"Create an ad. For a Reddit Max campaign, create a `DYNAMIC_CREATIVE_AD_TEMPLATE` ad as described in the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. An ad created with `configured_status: ACTIVE` goes to review and then delivers, spending its ad group's budget, so the call needs approval.",
 	},
 	'ads.get': {
 		riskLevel: 'read',
@@ -378,7 +378,7 @@ export const redditAdsEndpointMeta = {
 	'ads.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an ad. For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. Changing `configured_status` starts or stops delivery, so the call needs approval.',
+			'Update an ad. For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. Changing `configured_status` starts or stops delivery, so the call needs approval. `configured_status: DELETED` deletes the object.',
 	},
 	'apps.getLastFiredAt': {
 		riskLevel: 'read',
@@ -411,7 +411,7 @@ export const redditAdsEndpointMeta = {
 	'campaigns.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a campaign. To create an `AUTOMATED` Reddit Max campaign, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all campaign budget optimization campaigns. Retrieve your Pixel with `pixels.listByAdAccount`. A campaign created with `configured_status: ACTIVE` starts delivering and spending once its ad groups and ads are active, so the call needs approval.',
+			"Create a campaign. To create an `AUTOMATED` Reddit Max campaign, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all campaign budget optimization campaigns. Retrieve your Pixel with `pixels.listByAdAccount`. A campaign created with `configured_status: ACTIVE` starts delivering and spending once its ad groups and ads are active, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend.",
 	},
 	'campaigns.get': {
 		riskLevel: 'read',
@@ -424,12 +424,12 @@ export const redditAdsEndpointMeta = {
 	'campaigns.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval.',
+			"Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend. `configured_status: DELETED` deletes the object.",
 	},
 	'catalogImports.getReport': {
 		riskLevel: 'read',
 		description:
-			"Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned.",
+			"Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned. When Reddit skipped the import because the feed contents did not change (HTTP 204), the answer is `{ noData: true, reason }`.",
 	},
 	'catalogImports.list': {
 		riskLevel: 'read',
@@ -644,7 +644,7 @@ export const redditAdsEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete your product set. Important: This action can't be undone.",
+			"Delete a product set. Important: This action can't be undone.",
 	},
 	'productSets.get': {
 		riskLevel: 'read',
@@ -675,7 +675,7 @@ export const redditAdsEndpointMeta = {
 	'products.upsertMany': {
 		riskLevel: 'write',
 		description:
-			'Create multiple products in a catalog. View our [catalog requirements](https://business.reddithelp.com/s/article/catalog-requirements). Note: If using a schedule feed, update your feed to ensure your catalog is up to date.',
+			"Create multiple products in a catalog. See Reddit's [catalog requirements](https://business.reddithelp.com/s/article/catalog-requirements). Note: If using a schedule feed, update your feed to ensure your catalog is up to date.",
 	},
 	'profiles.get': {
 		riskLevel: 'read',
@@ -692,7 +692,7 @@ export const redditAdsEndpointMeta = {
 	'reports.run': {
 		riskLevel: 'read',
 		description:
-			"Generate a metrics report for up to 3 `breakdowns` (4 with `country` and `region`) based on the `fields` you provide. Reports provide detailed insights and analytics on ad performance, audience engagement, and other relevant metrics. Note: Top combinations aren't currently supported. View these metrics in the [Ads Manager](https://business.reddithelp.com/s/article/the-dashboard#view-audience-insights). Things to know: Metrics default to Coordinated Universal Time (UTC). Change time zone by setting `time_zone_id`. Filters can be added to limit entity types or conversion data. Learn about [applying filters](https://ads-api.reddit.com/docs/v3/filter-reporting-metrics). Some values are converted in your report. To return the value: Note: The asterisk (`*`) represents any character(s). For example, `CONVERSION*TOTAL_VALUE` matches any metrics starting with `CONVERSION` and ending with `TOTAL_VALUE`. Divide by 100: `CONVERSION*TOTAL_VALUE`. Divide by 1 million: `SPEND`, `CPC`, `CPV`, `ECPM`, `APP_INSTALL*ECPA`, `APP_INSTALL_SKAN*`, `APP_INSTALL*REVENUE`, and `CONVERSION*ECPA`. We recommend including the `ad_id` breakdown. Use joins in `ads.get` to retrieve IDs. Metrics may take up to 6 hours to stabilize. Conversion data received for the current hour is processed in the current hourly batch. Late-arriving conversion data for a prior hour or day is reflected during the daily refresh, so previously retrieved historical totals may change. Delivery data goes back by 24 months. Reach and frequency data start June 2024. Reads metrics; nothing changes.",
+			"Generates a metrics report for up to 3 `breakdowns` (4 with `country` and `region`) from the `fields` you name; it only reads. Metrics are in UTC unless `time_zone_id` is set, and filters can limit entity types or conversion data. Divide `CONVERSION*TOTAL_VALUE` by 100, and `SPEND`, `CPC`, `CPV`, `ECPM`, `APP_INSTALL*ECPA`, `APP_INSTALL_SKAN*`, `APP_INSTALL*REVENUE` and `CONVERSION*ECPA` by 1,000,000 (microcurrency). Reddit recommends the `ad_id` breakdown. Metrics can take up to 6 hours to settle; delivery data goes back 24 months, reach and frequency to June 2024. Top combinations aren't supported. Reads metrics; nothing changes.",
 	},
 	'savedAudiences.create': {
 		riskLevel: 'write',

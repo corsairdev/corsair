@@ -12,7 +12,7 @@ Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists ever
 
 `ads.create`
 
-Create an ad. For a Reddit Max campaign, create a `DYNAMIC_CREATIVE_AD_TEMPLATE` ad as described in the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. An ad created with `configured_status: ACTIVE` goes to review and then delivers, so the call needs approval.
+Create an ad. For a Reddit Max campaign, create a `DYNAMIC_CREATIVE_AD_TEMPLATE` ad as described in the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. An ad created with `configured_status: ACTIVE` goes to review and then delivers, spending its ad group's budget, so the call needs approval.
 
 **Risk:** `destructive`
 
@@ -42,7 +42,6 @@ await corsair.redditads.api.ads.create({
 ```text
 {
   type?: UNSPECIFIED,
-  ad_account_id?: string,
   ad_group_id: string,
   name: string,
   configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
@@ -75,7 +74,6 @@ await corsair.redditads.api.ads.create({
   } | null
 } | {
   type: DYNAMIC_CREATIVE_AD_TEMPLATE,
-  ad_account_id?: string,
   ad_group_id: string,
   name: string,
   configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
@@ -150,11 +148,9 @@ await corsair.redditads.api.ads.create({
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   post_id?: string | null | null,
   post_url?: string | null | null,
   products?: {
@@ -206,11 +202,9 @@ await corsair.redditads.api.ads.create({
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   profile_id?: string | null,
   materialization_status?: string | null,
   asset_identifiers?: {
@@ -301,11 +295,9 @@ await corsair.redditads.api.ads.get({ ad_id: '1765284275707641803' });
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   post_id?: string | null | null,
   post_url?: string | null | null,
   products?: {
@@ -357,11 +349,9 @@ await corsair.redditads.api.ads.get({ ad_id: '1765284275707641803' });
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   profile_id?: string | null,
   materialization_status?: string | null,
   asset_identifiers?: {
@@ -462,11 +452,9 @@ await corsair.redditads.api.ads.list({ ad_account_id: 'a2_abcdefg' });
     preview_expiry?: string | null | null,
     preview_url?: string | null | null,
     rejection_reason?: string | null | null,
-    skadnetwork_metadata?: (
-      {
-        status?: string | null
-      } | null
-    )& any | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null,
     post_id?: string | null | null,
     post_url?: string | null | null,
     products?: {
@@ -518,11 +506,9 @@ await corsair.redditads.api.ads.list({ ad_account_id: 'a2_abcdefg' });
     preview_expiry?: string | null | null,
     preview_url?: string | null | null,
     rejection_reason?: string | null | null,
-    skadnetwork_metadata?: (
-      {
-        status?: string | null
-      } | null
-    )& any | null,
+    skadnetwork_metadata?: {
+      status?: string | null
+    } | null,
     profile_id?: string | null,
     materialization_status?: string | null,
     asset_identifiers?: {
@@ -573,36 +559,14 @@ await corsair.redditads.api.ads.list({ ad_account_id: 'a2_abcdefg' });
 
 `ads.update`
 
-Update an ad. For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. Changing `configured_status` starts or stops delivery, so the call needs approval.
+Update an ad. For catalog sales ads using `shopping_creative`, see `click_url` for how it is handled. Changing `configured_status` starts or stops delivery, so the call needs approval. `configured_status: DELETED` deletes the object.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.redditads.api.ads.update({
 	ad_id: '1765284275707641803',
-	data: {
-		configured_status: 'ACTIVE',
-		post_id: 't3_12345',
-		click_url: 'https://www.redditinc.com/',
-		click_url_query_parameters: [{ name: 'utm_source', value: 'reddit' }, { name: 'utm_medium', value: '{{AD_ID}}' }],
-		event_trackers: [{ type: 'CLICK', url: 'https://www.redditinc.com/' }],
-		preview_expiry: '2023-03-27T21:18:39.927000+00:00',
-		products: [{ product_id: '1234' }],
-		shopping_creative: {
-			allow_comments: true,
-			call_to_action: 'Shop Now',
-			destination_url: 'https://www.redditinc.com/',
-			headline: 'Sample Headline',
-			second_line_cta: 'PRICE',
-			dpa_carousel_mode: 'AUTO',
-			hero_card: { image_url: 'https://www.redditinc.com/image.png', destination_url: 'https://www.redditinc.com/' },
-		},
-		thumbnail_asset_identifiers: [{ id: 'some_versioned_asset', version: '5' }],
-		destination: { url: 'https://example.com', display_url: 'https://example.com', type: 'URL' },
-		enhancements: {
-			user_generated_content: { enroll_status: 'OPT_IN' },
-		},
-	},
+	data: { configured_status: 'PAUSED' },
 });
 ```
 
@@ -708,11 +672,9 @@ await corsair.redditads.api.ads.update({
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   post_id?: string | null | null,
   post_url?: string | null | null,
   products?: {
@@ -764,11 +726,9 @@ await corsair.redditads.api.ads.update({
   preview_expiry?: string | null | null,
   preview_url?: string | null | null,
   rejection_reason?: string | null | null,
-  skadnetwork_metadata?: (
-    {
-      status?: string | null
-    } | null
-  )& any | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null,
   profile_id?: string | null,
   materialization_status?: string | null,
   asset_identifiers?: {

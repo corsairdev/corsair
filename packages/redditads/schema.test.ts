@@ -14,7 +14,7 @@ import { REDDIT_ADS_OPERATION_IDS } from './endpoints/operation-types';
 const ids = redditAdsOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 103;
 /** Operations sent as POST that only read (a report, a search, a validation): R8 metered or free reads. */
-const POST_READS = [
+const POST_READS: string[] = [
 	'adAccounts.listHistory',
 	'adAccounts.query',
 	'forecasts.estimateAudience',

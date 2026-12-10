@@ -1,4 +1,5 @@
-import { toFileOutput } from 'corsair/http';
+import type { DownloadDeps } from 'corsair/http';
+import { downloadPublicFile, toFileOutput, UnsafeUrlError } from 'corsair/http';
 import { REDDIT_ADS_API_BASE } from './target';
 
 /**
@@ -107,10 +108,75 @@ export class RedditAdsReportError extends Error {
 }
 
 /**
- * Fetches the import report from the link Reddit returned. The link carries
- * its own access (it expires at `expires_at`), so no Reddit token goes with
- * it. Each failure keeps its own reason (Y55): an expired or refused link,
- * not found, too large, timed out, or unreachable.
+ * The resolver and transport the report download uses: core's defaults
+ * (each hop resolved, vetted and pinned). Tests swap `current` for links
+ * served from memory.
+ */
+export const redditAdsReportDownload: { current: DownloadDeps } = {
+	current: {},
+};
+
+/** A file name from the last path segment; a malformed `%` keeps the raw text. */
+function reportFilename(url: URL): string | undefined {
+	const last = url.pathname.split('/').pop();
+	if (!last) return undefined;
+	try {
+		return decodeURIComponent(last);
+	} catch {
+		return last;
+	}
+}
+
+/** The reason a download failed, without the (signed) link (Y55). */
+// `unknown` because anything can be thrown on the way.
+function reportFailure(error: unknown): RedditAdsReportError {
+	if (error instanceof RedditAdsReportError) return error;
+	const name =
+		error instanceof Error || error instanceof DOMException ? error.name : '';
+	if (name === 'TimeoutError' || name === 'AbortError') {
+		return new RedditAdsReportError(
+			'The catalog import report did not download within 60 seconds',
+		);
+	}
+	if (error instanceof UnsafeUrlError) {
+		return new RedditAdsReportError(
+			`The catalog import report link can't be fetched: ${error.message}`,
+		);
+	}
+	const status = /\((\d{3})\)/.exec(
+		error instanceof Error ? error.message : '',
+	)?.[1];
+	const code = status === undefined ? undefined : Number(status);
+	if (code === 401 || code === 403 || code === 410) {
+		return new RedditAdsReportError(
+			`The catalog import report link was refused (HTTP ${code}): it has expired or is no longer valid. Call catalogImports.getReport again for a new link.`,
+			code,
+		);
+	}
+	if (code === 404) {
+		return new RedditAdsReportError(
+			'The catalog import report was not found (HTTP 404)',
+			404,
+		);
+	}
+	if (code !== undefined) {
+		return new RedditAdsReportError(
+			`The catalog import report download failed (HTTP ${code})`,
+			code,
+		);
+	}
+	return new RedditAdsReportError(
+		'The catalog import report host could not be reached',
+	);
+}
+
+/**
+ * Fetches the import report from the link Reddit returned, through core's
+ * public downloader: every redirect hop is resolved and vetted (no private
+ * addresses), the connection is pinned, and the 25 MiB cap applies while
+ * reading. The link carries its own access (it expires at `expires_at`), so
+ * no Reddit token goes with it. Each failure keeps its own reason (Y55): an
+ * expired or refused link, not found, too large, timed out, or unreachable.
  */
 export async function fetchRedditAdsReport(url: string) {
 	let parsed: URL;
@@ -126,59 +192,20 @@ export async function fetchRedditAdsReport(url: string) {
 			'Reddit Ads returned a report link that is not https',
 		);
 	}
-	let response: Response;
+	let file: Awaited<ReturnType<typeof downloadPublicFile>>;
 	try {
-		response = await fetch(parsed, {
-			credentials: 'omit',
-			signal: AbortSignal.timeout(REPORT_TIMEOUT_MS),
-		});
+		file = await downloadPublicFile(
+			parsed.toString(),
+			{ maxBytes: REDDIT_ADS_REPORT_MAX_BYTES, timeoutMs: REPORT_TIMEOUT_MS },
+			redditAdsReportDownload.current,
+		);
 	} catch (error) {
-		const name = error instanceof Error ? error.name : '';
-		throw new RedditAdsReportError(
-			name === 'TimeoutError' || name === 'AbortError'
-				? 'The catalog import report did not download within 60 seconds'
-				: 'The catalog import report host could not be reached',
-		);
+		throw reportFailure(error);
 	}
-	if (
-		response.status === 403 ||
-		response.status === 401 ||
-		response.status === 410
-	) {
-		throw new RedditAdsReportError(
-			`The catalog import report link was refused (HTTP ${response.status}): it has expired or is no longer valid. Call catalogImports.getReport again for a new link.`,
-			response.status,
-		);
-	}
-	if (response.status === 404) {
-		throw new RedditAdsReportError(
-			'The catalog import report was not found (HTTP 404)',
-			404,
-		);
-	}
-	if (!response.ok) {
-		throw new RedditAdsReportError(
-			`The catalog import report download failed (HTTP ${response.status})`,
-			response.status,
-		);
-	}
-	const length = Number(response.headers.get('content-length'));
-	if (Number.isFinite(length) && length > REDDIT_ADS_REPORT_MAX_BYTES) {
-		throw new RedditAdsReportError(
-			`The catalog import report is ${length} bytes, over the 25 MiB file limit`,
-		);
-	}
-	const bytes = new Uint8Array(await response.arrayBuffer());
-	if (bytes.byteLength > REDDIT_ADS_REPORT_MAX_BYTES) {
-		throw new RedditAdsReportError(
-			`The catalog import report is ${bytes.byteLength} bytes, over the 25 MiB file limit`,
-		);
-	}
-	const contentType = response.headers.get('content-type');
-	const filename = parsed.pathname.split('/').pop() || undefined;
-	return toFileOutput(bytes, contentType, {
-		...(filename ? { filename: decodeURIComponent(filename) } : {}),
-		text: /^(text\/|application\/(json|csv|x-ndjson))/i.test(contentType ?? ''),
+	const filename = file.filename ?? reportFilename(parsed);
+	return toFileOutput(file.bytes, file.contentType, {
+		...(filename ? { filename } : {}),
+		text: /^(text\/|application\/(json|csv|x-ndjson))/i.test(file.contentType),
 	});
 }
 

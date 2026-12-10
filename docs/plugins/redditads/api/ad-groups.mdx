@@ -12,7 +12,7 @@ Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists ever
 
 `adGroups.create`
 
-Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval.
+Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all ad groups. Retrieve your Pixel with `pixels.listByAdAccount`. Optimization goal options: `optimization_goal` is required for [conversion](https://business.reddithelp.com/s/article/About-Reddit-Ads-conversion-tracking), [video views](https://business.reddithelp.com/s/article/video-goals), [catalog sales](https://business.reddithelp.com/s/article/catalogs), and [app install](https://business.reddithelp.com/s/article/app-install-ads) campaign objectives. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. An ad group created with `configured_status: ACTIVE` can start delivering and spending, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend.
 
 **Risk:** `destructive`
 
@@ -20,46 +20,17 @@ Create an ad group. For an `AUTOMATED` Reddit Max ad group, follow the [Max camp
 await corsair.redditads.api.adGroups.create({
 	ad_account_id: 'a2_abcdefg',
 	data: {
-		type: 'MANUAL',
-		bid_type: 'CPC',
-		bid_value: 500000,
-		campaign_id: '579922433862993631',
-		configured_status: 'ACTIVE',
-		effective_status: 'ACTIVE',
-		end_time: '2019-02-18T22:27:10Z',
-		goal_type: 'DAILY_SPEND',
-		goal_value: 75,
-		optimization_goal: 'PAGE_VISIT',
-		start_time: '2019-02-18T22:27:10Z',
-		targeting: {
-			carriers: ['ATT_WIRELESS_US'],
-			communities: ['aww'],
-			custom_audience_ids: ['67547345732543'],
-			excluded_communities: ['politics'],
-			excluded_custom_audience_ids: ['95423594327534'],
-			excluded_geolocations: ['US', '3852263', 'CA:6167865'],
-			excluded_interests: ['entertainment'],
-			excluded_keywords: ['alcohol', 'drugs'],
-			expand_targeting: true,
-			gender: 'MALE',
-			geolocations: ['US', 'CA:6167865'],
-			interests: ['entertainment'],
-			keywords: ['apple', 'computer'],
-			locations: ['FEED'],
-			platforms: ['DESKTOP'],
-			suppression_event_types: ['ALL_FEATURES'],
-			view_modes: ['CARD'],
-			languages: ['EN'],
-		},
-		view_through_conversion_type: 'SEVEN_DAY_CLICKS',
-		conversion_pixel_id: 't2_123456',
-		app_id: '1064216828',
+		campaign_id: '2179967543',
+		name: 'Spring sale US',
+		configured_status: 'PAUSED',
 		bid_strategy: 'MAXIMIZE_VOLUME',
-		optimization_strategy_type: 'DOWNSTREAM_CONVERSIONS',
-		product_set_id: 'ebb0698a-fef2-4373-ae75-8ec44ba4d037',
-		saved_audience_id: '1216949373062893780',
-		shopping_type: 'STATIC',
-		skadnetwork_metadata: { status: 'ENABLED' },
+		bid_type: 'CPC',
+		goal_type: 'DAILY_SPEND',
+		goal_value: 5000000,
+		targeting: {
+			geolocations: ['US'],
+			communities: ['aww'],
+		},
 	},
 });
 ```
@@ -77,22 +48,15 @@ await corsair.redditads.api.adGroups.create({
 ```text
 {
   type?: MANUAL | AUTOMATED,
-  ad_account_id?: string,
-  bid_type?: CPC | CPM | CPV | CPV6 | CPV15 | null,
+  bid_type: CPC | CPM | CPV | CPV6 | CPV15 | null,
   bid_value?: number | null,
-  campaign_id?: string,
-  campaign_objective_type?: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS | null,
+  campaign_id: string,
   configured_status?: ACTIVE | ARCHIVED | DELETED | PAUSED | null,
-  created_at?: string,
-  delivery_status?: string[] | null,
   effective_status?: ACTIVE | AD_GROUP_PAUSED | ARCHIVED | CAMPAIGN_PAUSED | COMPLETED | DELETED | PAUSED | PENDING_APPROVAL | PENDING_BILLING_INFO | PENDING_ID_VERIFICATION | REJECTED | INVALID_DATA_SOURCE | MISSING_PERMISSIONS | PROCESSING | null,
   end_time?: string | null,
   goal_type?: DAILY_SPEND | LIFETIME_SPEND | null,
   goal_value?: number | null,
-  id?: string,
-  is_campaign_budget_optimization?: boolean | null,
-  modified_at?: string,
-  name?: string,
+  name: string,
   optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S | null | null,
   start_time?: string | null,
   targeting?: {
@@ -125,7 +89,7 @@ await corsair.redditads.api.adGroups.create({
   view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW | null,
   conversion_pixel_id?: string,
   app_id?: string | null,
-  bid_strategy?: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX | null,
+  bid_strategy: BIDLESS | MANUAL_BIDDING | MAXIMIZE_VOLUME | TARGET_CPX | null,
   optimization_strategy_type?: DOWNSTREAM_CONVERSIONS | APP_INSTALLS,
   product_set_id?: string | null,
   saved_audience_id?: string | null,
@@ -145,7 +109,7 @@ await corsair.redditads.api.adGroups.create({
   skadnetwork_metadata?: {
     status?: COOLDOWN | DISABLED | ENABLED
   } | null
-}& any | {
+} | {
   type: AUTOMATED,
   campaign_id: string,
   name: string,
@@ -678,65 +642,14 @@ await corsair.redditads.api.adGroups.list({ ad_account_id: 'a2_abcdefg' });
 
 `adGroups.update`
 
-Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval.
+Update an ad group. When `shopping_type` is `DYNAMIC`, see the `targeting` field description for which fields are applied. Changing `configured_status`, the bid or the budget changes what the account spends, so the call needs approval. Amounts (`goal_value`, `bid_value`, `spend_cap`) are microcurrency: 1,000,000 = 1.00 in the account's currency. With `goal_type: DAILY_SPEND` and no `end_time` or `spend_cap`, it spends up to `goal_value` a day until paused; `spend_cap` bounds the lifetime spend. `configured_status: DELETED` deletes the object.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.redditads.api.adGroups.update({
 	ad_group_id: '142154364526',
-	data: {
-		configured_status: 'ACTIVE',
-		targeting: {
-			carriers: ['ATT_WIRELESS_US'],
-			communities: ['aww'],
-			custom_audience_ids: ['67547345732543'],
-			devices: [{
-				max_version: '9',
-				min_version: '14',
-				os: 'IOS',
-				type: 'DESKTOP',
-			}],
-			excluded_communities: ['politics'],
-			excluded_custom_audience_ids: ['95423594327534'],
-			excluded_geolocations: ['US', '3852263', 'CA:6167865'],
-			excluded_interests: ['entertainment'],
-			excluded_keywords: ['alcohol', 'drugs'],
-			expand_targeting: true,
-			gender: 'MALE',
-			geolocations: ['US', 'CA:6167865'],
-			interests: ['entertainment'],
-			keywords: ['apple', 'computer'],
-			locations: ['FEED'],
-			platforms: ['DESKTOP'],
-			suppression_event_types: ['ALL_FEATURES'],
-			view_modes: ['CARD'],
-			languages: ['EN'],
-		},
-		bid_strategy: 'MAXIMIZE_VOLUME',
-		bid_type: 'CPC',
-		bid_value: 500000,
-		conversion_pixel_id: 't2_123456',
-		end_time: '2019-02-18T22:27:10Z',
-		goal_value: 75,
-		schedule: [{
-			end_day: 5,
-			end_hour: 7,
-			start_day: 1,
-			start_hour: 10,
-		}],
-		start_time: '2019-02-18T22:27:10Z',
-		optimization_goal: 'PAGE_VISIT',
-		product_set_id: 'ebb0698a-fef2-4373-ae75-8ec44ba4d037',
-		saved_audience_id: '1216949373062893780',
-		shopping_type: 'STATIC',
-		shopping_targeting: {
-			conversion_event_types: ['VIEW_CONTENT', 'SEARCH'],
-			excluded_conversion_event_types: ['VIEW_CONTENT'],
-			lookback_window_days: 90,
-			targeting_type: 'PROSPECTING',
-		},
-	},
+	data: { configured_status: 'PAUSED', goal_value: 5000000 },
 });
 ```
 
