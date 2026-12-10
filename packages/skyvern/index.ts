@@ -24,6 +24,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { SkyvernSchema } from './schema';
 import {
+	matchSkyvernTenant,
 	matchSkyvernWebhook,
 	protectSkyvernWebhookHooks,
 	skyvernWebhookSchemas,
@@ -48,7 +49,7 @@ export type SkyvernPluginOptions = {
 
 /** One API key per connected account, sent in the `x-api-key` header. */
 export const skyvernAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_route_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type SkyvernContext = CorsairPluginContext<
@@ -121,6 +122,7 @@ export function skyvern<const T extends SkyvernPluginOptions>(
 		endpointMeta: skyvernEndpointMeta,
 		endpointSchemas: skyvernEndpointSchemas,
 		pluginWebhookMatcher: matchSkyvernWebhook,
+		pluginTenantWebhookMatcher: matchSkyvernTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

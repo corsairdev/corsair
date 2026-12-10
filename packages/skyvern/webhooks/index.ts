@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
@@ -53,6 +54,15 @@ function matchingEvent(request: RawWebhookRequest): Event | undefined {
 	return typeof event === 'string' && Object.hasOwn(descriptions, event)
 		? (event as Event)
 		: undefined;
+}
+
+export function matchSkyvernTenant(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const id = request.query?.corsair_webhook_id;
+	return typeof id === 'string' && id.length > 0
+		? { linkType: 'webhook_route_id', externalId: id }
+		: null;
 }
 
 export function matchSkyvernWebhook(request: RawWebhookRequest) {

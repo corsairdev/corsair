@@ -262,9 +262,9 @@ export const skyvernEndpointMeta = {
 			'Submit an updated agent definition using the workflow ID to create a new version.',
 	},
 	'artifacts.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download the raw content of an artifact (supports bundled artifacts).',
+			'Download existing artifact bytes by artifact ID, including bundled artifacts.',
 	},
 	'artifacts.list': {
 		riskLevel: 'read',
