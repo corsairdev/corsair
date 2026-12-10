@@ -1,0 +1,842 @@
+---
+title: "Deel API: Registration Documents"
+sidebarTitle: "Registration Documents"
+description: "Deel API reference for Registration Documents: 10 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFiles
+
+`registrationDocuments.addFiles`
+
+Attaches more files to an existing submission, keeping the files already on it. Use this when a document was submitted incomplete — a missing page or an extra supporting file — and it is still awaiting review. To replace a rejected submission outright, use the replace-files endpoint instead. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.registrationDocuments.addFiles({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277',
+	data: {
+		files: [{
+			file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61',
+			content_type: 'application/pdf',
+			one_time_secret: 'ots_4f9c2a7e1b',
+			original_filename: 'certificate-of-incorporation.pdf',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: {
+    file_id: string,
+    content_type: string,
+    one_time_secret: string,
+    original_filename: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`registrationDocuments.delete`
+
+Withdraws a document submission and removes its files. Use this when something was submitted in error — against the wrong requirement or for the wrong entity. Deletion is permanent: the submission and its files cannot be recovered, and the underlying requirement returns to being outstanding. Deel scope: legal-entity:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.registrationDocuments.delete({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052', document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteFiles
+
+`registrationDocuments.deleteFiles`
+
+Removes specific files from a submission. Use this to drop a page that was uploaded by mistake without withdrawing the whole document. Removal is permanent — the files cannot be recovered. Removing the last file of a submission also deletes the submission. Deel scope: legal-entity:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.registrationDocuments.deleteFiles({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277',
+	data: {
+		file_ids: ['95960bee-2166-5e3e-875e-5a5532bf50e2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadFile
+
+`registrationDocuments.downloadFile`
+
+Issues a time-limited download URL for one file attached to a submission. Use this to retrieve a document already on file — for an audit, or to re-file it in your own system. The URL expires shortly after it is issued, so fetch it rather than storing it; request a new one when it lapses. Deel answers with a signed link valid for minutes; the plugin downloads the file from it and returns the file itself, never the link. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.registrationDocuments.downloadFile({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052', document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277', file_id: 'c7f2bf2d-afc4-5860-8ebc-95c5502708fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+| `file_id` | `string` | Yes | Public UUID of a file attached to the submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadTemplate
+
+`registrationDocuments.downloadTemplate`
+
+Issues a time-limited download URL for the blank template provided for a document requirement. Some requirements must be submitted on a supplied form; this returns that form so it can be completed and submitted back. Check `requirement.has_template` on a document before calling this endpoint. Deel answers with a signed link valid for minutes; the plugin downloads the template from it and returns the file itself, never the link. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.registrationDocuments.downloadTemplate({ requirement_id: '3a9a7526-3dc0-5bb3-a11f-8df008014ffd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requirement_id` | `string` | Yes | Public UUID of the document requirement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`registrationDocuments.get`
+
+Returns a single document submission, including its review status, attached files and any superseded revisions. Use this to poll one submission after uploading, rather than re-listing every document for the entity. Archived submissions are returned by this endpoint as well as active ones. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.registrationDocuments.get({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052', document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`registrationDocuments.list`
+
+Lists the registration documents required from a legal entity, together with what has been submitted and how far through review it is. Use this to find out what is still outstanding before a first payroll, or to reconcile submission status. Requirements that have not been answered yet are included with a null `id`. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.registrationDocuments.list({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `limit` | `number` | No | Maximum number of results to return per page. |
+| `cursor` | `string` | No | Pagination cursor returned as `next_cursor` by the previous response. Omit for the first page. |
+| `search` | `string` | No | Free-text search on the requirement name. |
+| `status` | `(REQUESTED \| AWAITING_REVIEW \| REJECTED \| APPROVED \| UNSOLICITED \| COMPLETED)[]` | No | Filter by submission status. Repeat the parameter to pass several values. |
+| `product_type` | `(EMBEDDED_PAYROLL \| GLOBAL_PAYROLL \| PEO)[]` | No | Filter by the product the requirement applies to. Repeat the parameter to pass several values. |
+| `requirement_id` | `string[]` | No | Filter to specific requirements. Repeat the parameter to pass several values. |
+| `only_archived` | `boolean` | No | Return superseded submissions instead of the current ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Documents for this page. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `cursor` for the next page. Null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of matching documents. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForOrganization
+
+`registrationDocuments.listForOrganization`
+
+Lists the registration documents required across every legal entity in the organization, in one call. Use this to see what is still outstanding organization-wide — to drive an onboarding status dashboard, or to reconcile records — rather than requesting each legal entity in turn. Pass `legal_entity_id` to narrow to specific entities. Requirements that have not been answered yet are included with a null `id`. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.registrationDocuments.listForOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return per page. |
+| `cursor` | `string` | No | Pagination cursor returned as `next_cursor` by the previous response. Omit for the first page. |
+| `legal_entity_id` | `string[]` | No | Narrow to specific legal entities. Repeat the parameter to pass several values. Omit for every entity you can access. |
+| `search` | `string` | No | Free-text search on the requirement name. |
+| `status` | `(REQUESTED \| AWAITING_REVIEW \| REJECTED \| APPROVED \| UNSOLICITED \| COMPLETED)[]` | No | Filter by submission status. Repeat the parameter to pass several values. |
+| `product_type` | `(EMBEDDED_PAYROLL \| GLOBAL_PAYROLL \| PEO)[]` | No | Filter by the product the requirement applies to. Repeat the parameter to pass several values. |
+| `requirement_id` | `string[]` | No | Filter to specific requirements. Repeat the parameter to pass several values. |
+| `only_archived` | `boolean` | No | Return superseded submissions instead of the current ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Documents for this page. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `cursor` for the next page. Null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of matching documents. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceFiles
+
+`registrationDocuments.replaceFiles`
+
+Replaces the files on a legal entity document with newly uploaded ones, typically after the document was rejected. The previous submission is archived rather than deleted, so the review history is preserved, and a new submission id is returned. Use the add-files endpoint instead when attaching a missing page to a document that is still under review. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.registrationDocuments.replaceFiles({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277',
+	data: {
+		files: [{
+			file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61',
+			content_type: 'application/pdf',
+			one_time_secret: 'ots_4f9c2a7e1b',
+			original_filename: 'certificate-of-incorporation.pdf',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `document_id` | `string` | Yes | Public UUID of the document submission. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: {
+    file_id: string,
+    content_type: string,
+    one_time_secret: string,
+    original_filename: string
+  }[],
+  submission_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`registrationDocuments.submit`
+
+Submits one or more documents for a legal entity, each answering a document requirement. Upload the file contents to the File Service first, then reference each file by its `file_id` and `one_time_secret`. A requirement that needs approval enters review as `AWAITING_REVIEW`; other submissions are accepted as `COMPLETED`. Read `requirement.is_approval_required`, then poll the get-document endpoint. A new submission supersedes a rejected attempt for the same requirement. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.registrationDocuments.submit({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	data: {
+		documents: [{
+			files: [{
+				file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61',
+				content_type: 'application/pdf',
+				one_time_secret: 'ots_4f9c2a7e1b',
+				original_filename: 'certificate-of-incorporation.pdf',
+			}],
+			requirement_id: '3a9a7526-3dc0-5bb3-a11f-8df008014ffd',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Public UUID of the legal entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documents: {
+    files: {
+      file_id: string,
+      content_type: string,
+      one_time_secret: string,
+      original_filename: string
+    }[],
+    requirement_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The created submissions, in request order. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  files?: {
+    id?: string | null,
+    uploaded_at?: string | null | null,
+    content_type?: string | null | null,
+    original_filename?: string | null
+  }[] | null,
+  parent?: {
+    id?: string | null,
+    status?: string | null
+  } | null | null,
+  status?: string | null,
+  children?: {
+    id?: string | null | null,
+    files?: {
+      id?: string | null,
+      uploaded_at?: string | null | null,
+      content_type?: string | null | null,
+      original_filename?: string | null
+    }[] | null,
+    status?: string | null,
+    archived_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    submitted_at?: string | null | null,
+    rejection_reason?: string | null | null
+  }[] | null,
+  archived_at?: string | null | null,
+  requirement?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    is_disabled?: boolean | null,
+    has_template?: boolean | null,
+    product_type?: string | null | null,
+    applicable_at?: string | null | null,
+    reference_url?: string | null | null,
+    is_approval_required?: boolean | null,
+    is_submission_required?: boolean | null,
+    how_the_document_is_used?: string | null | null,
+    why_the_document_is_needed?: string | null | null,
+    how_client_obtains_document?: string | null | null
+  } | null | null,
+  reviewed_at?: string | null | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  submitted_at?: string | null | null,
+  rejection_reason?: string | null | null,
+  submission_due_date?: string | null | null,
+  archived_submissions_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

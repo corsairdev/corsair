@@ -1,0 +1,1095 @@
+---
+title: "Deel API: People"
+sidebarTitle: "People"
+description: "Deel API reference for People: 12 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDirectEmployee
+
+`people.createDirectEmployee`
+
+Creates a direct employee record in Deel's HRIS, hired under the organization's own legal entity. Provisions both a person and an associated employment contract. Applicable when onboarding employees managed through your own payroll providers. It can support downstream integrations, such as IT equipment orders. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.people.createDirectEmployee({
+	data: {
+		client: {
+			team: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+			legal_entity: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+		},
+		employee: {
+			email: 'jane.doe@acme.com',
+			country: 'US',
+			last_name: 'Ellis',
+			first_name: 'Jordan',
+			nationality: 'US',
+		},
+		employment: {
+			type: 'PART_TIME',
+			job_title: 'Account Executive',
+			seniority: 'Mid',
+			start_date: '2026-04-09',
+			part_time_percentage: 1,
+		},
+		compensation_details: { salary: '98000', currency: 'USD' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client: {
+    team: {
+      id: string,
+      direct_manager_id?: string
+    },
+    department?: {
+      id: string
+    },
+    legal_entity: {
+      id: string
+    }
+  },
+  employee: {
+    email: string,
+    state?: string,
+    country: string,
+    last_name: string,
+    first_name: string,
+    work_email?: string,
+    external_id?: string,
+    nationality: string
+  },
+  employment: {
+    type: PART_TIME,
+    end_date?: string,
+    job_title: string,
+    seniority: string,
+    start_date: string,
+    document_template_id?: string,
+    part_time_percentage: number
+  } | {
+    type: FULL_TIME,
+    end_date?: string,
+    job_title: string,
+    seniority: string,
+    start_date: string,
+    document_template_id?: string
+  },
+  invitation?: {
+    action?: DISABLE | IMMEDIATE
+  },
+  compensation_details: {
+    scale?: ANNUAL | MONTHLY | SEMIMONTHLY | BIWEEKLY | WEEKLY | DAILY | HOURLY,
+    salary: string,
+    currency: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  employee?: {
+    email?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    work_email?: string | null,
+    external_id?: string | null,
+    nationality?: string | null
+  } | null,
+  employment?: {
+    type?: string | null,
+    country?: string | null,
+    end_date?: string | null | null,
+    job_title?: string | null,
+    seniority?: string | null,
+    start_date?: string | null,
+    contract_id?: string | null,
+    part_time_percentage?: number | null
+  } | null,
+  compensation_details?: {
+    scale?: string | null,
+    salary?: string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithoutContract
+
+`people.createWithoutContract`
+
+Adds a person record in Deel's HRIS without an associated employment contract. It creates a people-only record, allowing you to track individuals in your organization's directory before or without formalizing an employment or agreement. Suitable for pre-boarding, contingent workers, or other scenarios where a contract is not yet applicable. Deel scope: people:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.people.createWithoutContract({
+	data: {
+		client: {
+			team: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+			legal_entity: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+		},
+		person: {
+			email: 'jane.doe@acme.com',
+			last_name: 'Okafor',
+			first_name: 'Sam',
+			start_date: '2026-04-09',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client: {
+    team: {
+      id: string,
+      direct_manager_id?: string,
+      direct_reports_ids?: string[]
+    },
+    department?: {
+      id: string
+    },
+    legal_entity: {
+      id: string
+    },
+    org_structures?: {
+      positions: {
+        role_id?: string | null,
+        team_id: string
+      }[],
+      org_structure_id: string
+    }[]
+  },
+  person: {
+    email: string,
+    state?: string,
+    address?: {
+      zip?: string,
+      city?: string,
+      state?: string | null,
+      street?: string,
+      country: string,
+      line_two?: string | null
+    },
+    country?: string,
+    end_date?: string,
+    job_title?: string,
+    last_name: string,
+    seniority?: string,
+    first_name: string,
+    start_date: string,
+    work_email?: string,
+    external_id?: string,
+    nationality?: string,
+    preferred_last_name?: string,
+    preferred_first_name?: string
+  },
+  invitation?: {
+    action?: DISABLE | IMMEDIATE
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  person?: {
+    email?: string | null,
+    state?: string | null,
+    country?: string | null,
+    end_date?: string | null | null,
+    job_title?: string | null,
+    last_name?: string | null,
+    seniority?: string | null,
+    worker_id?: number | null,
+    first_name?: string | null,
+    start_date?: string | null,
+    work_email?: string | null,
+    external_id?: string | null | null,
+    nationality?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`people.get`
+
+Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their complete record, rather than the GET /rest/people list endpoint. Deel scopes: people:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.get({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | Unique identifier for the person. |
+| `include_custom_fields` | `boolean` | No | Include custom fields in the response. |
+| `include_worker_relations` | `boolean` | No | Include worker relations in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null | null,
+  emails?: {
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  country?: string | null | null,
+  timezone?: string | null | null,
+  addresses?: {
+    region?: string | null,
+    country?: string | null,
+    lineTwo?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    streetAddress?: string | null
+  }[] | null,
+  full_name?: string | null,
+  job_title?: string | null | null,
+  last_name?: string | null,
+  seniority?: string | null | null,
+  worker_id?: string | null,
+  birth_date?: string | null | null,
+  created_at?: string | null,
+  department?: {
+    id?: string | null,
+    name?: string | null,
+    parent?: string | null
+  } | null,
+  first_name?: string | null,
+  start_date?: string | null | null,
+  updated_at?: string | null | null,
+  employments?: {
+    id?: string | null,
+    name?: string | null,
+    team?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    email?: string | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    payment?: {
+      rate?: string | number | null,
+      scale?: string | null | null,
+      currency?: string | null,
+      contract_name?: string | null
+    } | null,
+    is_ended?: boolean | null,
+    timezone?: string | null | null,
+    job_title?: string | null | null,
+    seniority?: string | null | null,
+    start_date?: string | null | null,
+    work_email?: string | null | null,
+    hiring_type?: string | null,
+    hiring_status?: string | null,
+    completion_date?: string | null | null,
+    contract_status?: string | null,
+    employee_number?: string | null | null,
+    voluntarily_left?: boolean | null | null,
+    contract_coverage?: string | null | null,
+    new_hiring_status?: string | null,
+    client_legal_entity?: {
+      id?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    has_eor_termination?: boolean | null | null,
+    contract_is_archived?: boolean | null,
+    termination_last_day?: string | null | null,
+    contract_has_contractor?: boolean | null,
+    is_user_contract_deleted?: boolean | null,
+    hris_direct_employee_invitation?: {
+      oid?: string | null,
+      status?: string | null | null,
+      send_at?: string | null | null,
+      timezone?: string | null | null
+    } | null | null
+  }[] | null,
+  external_id?: string | null | null,
+  hiring_type?: string | null,
+  middle_name?: string | null | null,
+  hiring_status?: string | null,
+  nationalities?: string[] | null,
+  person_status?: string | null | null,
+  work_location?: string | null | null,
+  direct_manager?: {
+    id?: string | null,
+    last_name?: string | null,
+    worker_id?: number | null,
+    first_name?: string | null,
+    work_email?: string | null | null
+  } | null | null,
+  direct_reports?: {
+    id?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    work_email?: string | null | null
+  }[] | null | null,
+  completion_date?: string | null | null,
+  new_hiring_status?: string | null,
+  additional_details?: {
+    type?: string | null,
+    value?: string | number | boolean | Record<string, any> | null,
+    country?: string | null
+  }[] | null | null,
+  client_legal_entity?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  preferred_last_name?: string | null | null,
+  direct_reports_count?: number | null,
+  preferred_first_name?: string | null | null,
+  active_worker_termination_status?: string | null | null,
+  profile_organizational_structures?: {
+    id?: string | null,
+    name?: string | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      positions?: {
+        id?: string | null,
+        role?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null,
+        is_supportive?: boolean | null
+      }[] | null,
+      name_hierarchy?: string | null | null
+    }[] | null
+  }[] | null,
+  direct_employee_termination_last_day?: string | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`people.getMe`
+
+Returns the profile of the currently authenticated user, including identity, organizational membership, and integration identifiers for connected services such as Slack. Use it to look up the HRIS profile id of the authenticated user, which the other people endpoints accept, for example to find the people who report to them. Deel scopes: worker:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the user profile |
+| `email` | `string \| null` | No | Email address of the user |
+| `user_id` | `number \| null` | No | Unique identifier for the user |
+| `username` | `string \| null` | No | Username of the user |
+| `full_name` | `string \| null` | No | Full name of the user |
+| `last_name` | `string \| null` | No | Last name of the user |
+| `avatar_url` | `string \| null \| null` | No | URL of the user's avatar |
+| `first_name` | `string \| null` | No | First name of the user |
+| `middle_name` | `string \| null \| null` | No | Middle name of the user |
+| `hris_enabled` | `boolean \| null \| null` | No | HRIS feature enabled. |
+| `profile_type` | `string \| null` | No | Type of profile |
+| `slack_team_id` | `string \| null \| null` | No | User's team slack id |
+| `slack_user_id` | `string \| null \| null` | No | User's slack id |
+| `client_country` | `string \| null \| null` | No | Country code. |
+| `hris_profile_id` | `string \| null \| null` | No | The caller's HRIS profile id in the token's organization: the id accepted by GET /rest/people/&#123;hris_profile_id&#125; and the direct_managers filter. Null for a client caller, or when the caller has no HRIS profile there. |
+| `organization_id` | `number \| null` | No | Unique identifier for the organization |
+| `organization_name` | `string \| null \| null` | No | Name of the organization |
+| `contractor_country` | `string \| null \| null` | No | Country code. |
+| `hris_organization_user_id` | `string \| null \| null` | No | HRIS Organization User ID of the user. Used in products like Deel Engage. |
+
+
+
+---
+
+## getPersonal
+
+`people.getPersonal`
+
+Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization and legal entities the caller is allowed to access. Use it to read a worker's personal details, for example to sync them into your own system, when you hold the Deel public ID; GET /people/external/&#123;worker_id&#125;/personal, which returns the same information for a profile addressed by your own external worker ID, is the alternative when you only hold that external ID. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.getPersonal({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker (External ID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  kyc?: {
+    is_kyc_approved?: boolean | null,
+    kyc_approval_date?: string | null | null
+  } | null,
+  ooo?: {
+    name?: string | null,
+    end_date?: string | null,
+    leave_type?: string | null,
+    start_date?: string | null
+  } | null | null,
+  addresses?: {
+    id?: string | null,
+    zip?: string | null | null,
+    city?: string | null | null,
+    type?: string | null,
+    state?: string | null | null,
+    street?: string | null | null,
+    country?: string | null
+  }[] | null | null,
+  worker_id?: number | null,
+  work_email?: string | null | null,
+  external_id?: string | null | null,
+  personal_id?: string | null | null,
+  demographics?: {
+    gender?: {
+      id?: string | null,
+      name?: string | null,
+      other_name?: string | null | null
+    } | null | null,
+    ethnicity?: {
+      id?: string | null,
+      name?: string | null,
+      other_name?: string | null | null
+    } | null | null
+  } | null | null,
+  date_of_birth?: string | null | null,
+  nationalities?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null | null,
+  person_status?: string | null | null,
+  phone_numbers?: {
+    type?: string | null,
+    dial_code?: string | null,
+    phone_number?: string | null
+  }[] | null | null,
+  personal_email?: string | null | null,
+  preferred_name?: string | null | null,
+  legal_last_name?: string | null | null,
+  legal_first_name?: string | null | null,
+  emergency_contacts?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null | null,
+    phone?: string | null,
+    relationship?: string | null,
+    preferred_language?: {
+      id?: number | null,
+      language?: string | null
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPersonalByExternalId
+
+`people.getPersonalByExternalId`
+
+Retrieves a worker profile record using a system-wide external worker identifier. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.getPersonalByExternalId({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | System-wide external identifier for a worker record. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`people.list`
+
+Returns a paginated list of people records in the organization. Supports filtering by search term, teams, custom fields, and other query parameters. Build people directories, sync HR data, or power search interfaces across your workforce records. Deel scopes: people:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Return a page of results with given number of records. |
+| `limit` | `number` | No | Return a page of results with given number of records. |
+| `search` | `string` | No | Include a contract if by name or contractor name contains given search term. |
+| `teams` | `string[]` | No | Filter the results based on the team(group) the users contract is associated with |
+| `fields` | `(id \| created_at \| first_name \| last_name \| full_name \| preferred_first_name \| preferred_last_name \| worker_id \| external_id \| hris_organization_user_id \| termination_last_day \| worker_relations \| custom_field_values \| emails \| birth_date \| start_date \| nationalities \| client_legal_entity \| state \| seniority \| completion_date \| direct_manager \| direct_reports \| direct_reports_count \| employments \| employments[0].id \| employments[0].name \| employments[0].team \| employments[0].custom_field_values \| employments[0].email \| employments[0].state \| employments[0].country \| employments[0].payment \| employments[0].is_ended \| employments[0].termination_last_day \| employments[0].timezone \| employments[0].job_title \| employments[0].seniority \| employments[0].start_date \| employments[0].work_email \| employments[0].hiring_type \| employments[0].hiring_status \| employments[0].completion_date \| employments[0].contract_status \| employments[0].voluntarily_left \| employments[0].contract_coverage \| employments[0].new_hiring_status \| employments[0].client_legal_entity \| employments[0].has_eor_termination \| employments[0].contract_is_archived \| employments[0].contract_has_contractor \| employments[0].is_user_contract_deleted \| employments[0].hris_direct_employee_invitation \| employments[0].employee_number \| hiring_status \| new_hiring_status \| is_pwac \| hiring_type \| job_title \| country \| timezone \| department \| work_location \| updated_at \| addresses \| additional_details \| profile_organizational_structures \| worker_termination_last_date_of_work \| active_worker_termination_status \| last_day_of_work_local_date \| person_status)[]` | No | Pick the fields you want to see in the response in order to avoid a bloated people list output. Supports dot notation (e.g., 'employments[0].contract_status') to access nested fields. |
+| `sort_by` | `id \| first_name \| last_name \| full_name \| email \| country \| birth_date \| hiring_type \| start_date \| team \| job_title \| hiring_status \| completion_date \| direct_manager \| direct_reports_count \| band_placement \| comparative_ratio` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `hiring_statuses` | `(pending_invite \| draft \| invited \| onboarding \| onboarding_at_risk \| onboarding_overdue \| onboarded \| offboarding \| active \| inactive \| in_review \| quote_requires_changes)[]` | No | Employee's current hiring status. |
+| `band_placements` | `(ABOVE \| WITHIN \| BELOW)[]` | No | Employee's current band placement. |
+| `comparative_ratios_from` | `string` | No | Employee's minimum band placement |
+| `comparative_ratios_to` | `string` | No | Employee's maximum band placement |
+| `hiring_types` | `(contractor \| eor \| peo \| hris_direct_employee \| hris_direct_contractor \| direct_employee \| contractor_outside_deel \| person_without_contract)[]` | No | Filter people by hiring types |
+| `person_statuses` | `(ACTIVE \| NOT_STARTED \| INACTIVE)[]` | No | Filter people by person (worker profile) lifecycle status. |
+| `countries` | `string[]` | No | Filter people by country (ISO 3166-1 alpha-2 code). Matches the country of the person's primary employment, returned as `country`. |
+| `direct_managers` | `string[]` | No | Filter people by the public ID of their direct manager (HRIS profile). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null | null,
+  emails?: {
+    type?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  country?: string | null | null,
+  is_pwac?: boolean | null,
+  timezone?: string | null | null,
+  addresses?: {
+    region?: string | null,
+    country?: string | null | null,
+    lineTwo?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    streetAddress?: string | null
+  }[] | null | null,
+  full_name?: string | null,
+  job_title?: string | null | null,
+  last_name?: string | null | null,
+  seniority?: string | null | null,
+  worker_id?: string | null,
+  birth_date?: string | null | null,
+  created_at?: string | null,
+  department?: {
+    id?: string | null,
+    name?: string | null,
+    parent?: string | null
+  } | null,
+  first_name?: string | null,
+  start_date?: string | null | null,
+  updated_at?: string | null | null,
+  employments?: {
+    id?: string | null,
+    name?: string | null,
+    team?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    email?: string | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    payment?: {
+      rate?: string | null | null,
+      scale?: string | null | null,
+      currency?: string | null,
+      contract_name?: string | null
+    } | null,
+    is_ended?: boolean | null,
+    timezone?: string | null | null,
+    job_title?: string | null | null,
+    seniority?: string | null | null,
+    start_date?: string | null | null,
+    work_email?: string | null | null,
+    hiring_type?: string | null | null,
+    hiring_status?: string | null,
+    band_placement?: string | null | null,
+    completion_date?: string | null | null,
+    contract_status?: string | null,
+    employee_number?: string | null | null,
+    voluntarily_left?: boolean | null | null,
+    comparative_ratio?: number | null | null,
+    contract_coverage?: string | null | null,
+    new_hiring_status?: string | null | null,
+    client_legal_entity?: {
+      id?: string | null | null,
+      name?: string | null | null
+    } | null,
+    has_eor_termination?: boolean | null | null,
+    compensation_band_id?: string | null | null,
+    contract_is_archived?: boolean | null,
+    termination_last_day?: string | null | null,
+    contract_has_contractor?: boolean | null,
+    is_user_contract_deleted?: boolean | null,
+    hris_direct_employee_invitation?: {
+      oid?: string | null,
+      status?: string | null | null,
+      send_at?: string | null | null,
+      timezone?: string | null | null
+    } | null | null
+  }[] | null | null,
+  external_id?: string | null | null,
+  hiring_type?: string | null | null,
+  middle_name?: string | null | null,
+  hiring_status?: string | null,
+  nationalities?: string[] | null,
+  person_status?: string | null | null,
+  work_location?: string | null | null,
+  direct_manager?: {
+    id?: string | null,
+    last_name?: string | null,
+    worker_id?: number | null,
+    first_name?: string | null,
+    work_email?: string | null | null
+  } | null | null,
+  direct_reports?: {
+    id?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    work_email?: string | null | null
+  }[] | null | null,
+  completion_date?: string | null | null,
+  new_hiring_status?: string | null | null,
+  additional_details?: {
+    type?: string | null,
+    value?: string | number | boolean | Record<string, any> | null,
+    country?: string | null
+  }[] | null | null,
+  client_legal_entity?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  preferred_last_name?: string | null | null,
+  direct_reports_count?: number | null,
+  preferred_first_name?: string | null | null,
+  hris_organization_user_id?: string | null | null,
+  active_worker_termination_status?: string | null | null,
+  direct_employee_termination_last_day?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number | null,
+  total_rows?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBanks
+
+`people.listBanks`
+
+Use this endpoint when processing payroll for an HRIS worker to retrieve the active bank account details needed for payment disbursement. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.people.listBanks({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for an HRIS worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  bank_name?: string | null,
+  full_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDepartment
+
+`people.setDepartment`
+
+Assigns a worker to a department by their HRIS profile ID. By default the new assignment appends to existing positions; set `replace_other_positions` to true to replace all current positions instead. Deel scope: people:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.people.setDepartment({
+	id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: { department_id: 'acabf138-b34e-5a5d-abfb-1ca154b740df' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Hris profile ID |
+| `replace_other_positions` | `boolean` | No | Indicates if this department position should replace all other positions or only append to the existing ones. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  department_id: string,
+  effective_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWorkingLocation
+
+`people.setWorkingLocation`
+
+Sets the working location for a worker identified by their HRIS profile ID. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.people.setWorkingLocation({
+	id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: { working_location_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Hris profile ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  working_location_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePersonal
+
+`people.updatePersonal`
+
+Partially updates personal information for a worker by their worker ID; only fields included in the request body are modified. Use it to keep a worker's personal details current in Deel, for example after they change. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.people.updatePersonal({
+	worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: { preferred_name: 'Sam' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  work_email?: string,
+  date_of_birth?: string,
+  phone_numbers?: {
+    type: PERSONAL | WORK | HOME,
+    dial_code: string,
+    phone_number: string
+  }[],
+  personal_email?: string,
+  preferred_name?: string | null,
+  legal_last_name?: string,
+  legal_first_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePersonalByExternalId
+
+`people.updatePersonalByExternalId`
+
+Partially updates a worker's personal information using an external identifier. Only fields included in the request body are modified. Use it to keep a worker's personal details current in Deel when you track the worker by your own external ID. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.people.updatePersonalByExternalId({
+	worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: { preferred_name: 'Alex' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker (External ID). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_of_birth?: string,
+  personal_email?: string,
+  preferred_name?: string | null,
+  legal_last_name?: string,
+  legal_first_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

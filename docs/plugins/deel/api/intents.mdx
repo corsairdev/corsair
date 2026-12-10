@@ -1,0 +1,1369 @@
+---
+title: "Deel API: Intents"
+sidebarTitle: "Intents"
+description: "Deel API reference for Intents: 10 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelChildAccountOnboarding
+
+`intents.cancelChildAccountOnboarding`
+
+Cancels an intent that has not succeeded. The signer link stops working and the intent stays readable with status CANCELED. Canceling a canceled intent returns it unchanged. Answers 404 while the feature is not open to your organization. Deel scope: organizations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.intents.cancelChildAccountOnboarding({
+	intent_id: 'a2f5afd1-6e67-5b5d-b486-a9f32f2ce743',
+	data: { code: 'REQUESTED', reason: 'Started twice by mistake; keeping the newer one.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | Yes | Id of the intent. |
+| `idempotency_key` | `string` | No | A UUID that identifies this cancel. A cancel is safe to repeat with any key. |
+| `data` | `object` | No | The cancellation. May be left out. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: REQUESTED,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The intent. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: Record<string, any> | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    title?: string | null,
+    status?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  object?: string | null,
+  result?: Record<string, any> | null | null,
+  status?: string | null,
+  details?: {
+    kyb?: {
+      documents_due?: string[] | null,
+      edd_request_id?: string | null,
+      submission_due?: string[] | null,
+      legal_entity_id?: string | null,
+      edd_documents_due?: string[] | null,
+      edd_questions_due?: string[] | null,
+      is_detail_available?: boolean | null
+    } | null,
+    billing_model?: string | null,
+    payment_method?: {
+      rail?: string | null
+    } | null | null,
+    micro_deposits_sent_at?: string | null | null
+  } | null,
+  subject?: {
+    signer_user_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  summary?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_error?: Record<string, any> | null | null,
+  updated_at?: string | null,
+  cancellation?: {
+    code?: string | null,
+    reason?: string | null | null,
+    canceled_at?: string | null
+  } | null | null,
+  next_actions?: {
+    key?: string | null,
+    why?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    type?: string | null,
+    actor?: string | null,
+    title?: string | null,
+    confirm?: string | null | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      rejected_at?: string | null,
+      requirement?: string | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null,
+  type_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createChildAccountOnboarding
+
+`intents.createChildAccountOnboarding`
+
+Opens the intent that sets up the payment method of a Child Account. Name the Child Account and the person who signs for it. The answer lists the steps that are due. A Child Account has one open intent at a time. A repeat with the same Idempotency-Key and body returns the first intent. When version 2 (client onboarding) is open to your organization, send `billing_model`; `payment_method` is then optional, and the intent walks the Child Account to ready to hire. Deel scope: organizations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.intents.createChildAccountOnboarding({
+	data: {
+		signer: { name: 'Marta Silva', email: 'jane.doe@acme.com' },
+		organization_id: '9a8de6fc-2170-5903-9fca-97b888d72f4b',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A UUID that identifies this open. A repeat with the same key and body returns the first intent. |
+| `data` | `object` | Yes | The intent to open. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signer: {
+    name: string,
+    email: string
+  },
+  billing_model?: PARTNER | CLIENT,
+  payment_method?: {
+    rail: US_ACH
+  },
+  organization_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The intent. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: Record<string, any> | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    title?: string | null,
+    status?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  object?: string | null,
+  result?: Record<string, any> | null | null,
+  status?: string | null,
+  details?: {
+    kyb?: {
+      documents_due?: string[] | null,
+      edd_request_id?: string | null,
+      submission_due?: string[] | null,
+      legal_entity_id?: string | null,
+      edd_documents_due?: string[] | null,
+      edd_questions_due?: string[] | null,
+      is_detail_available?: boolean | null
+    } | null,
+    billing_model?: string | null,
+    payment_method?: {
+      rail?: string | null
+    } | null | null,
+    micro_deposits_sent_at?: string | null | null
+  } | null,
+  subject?: {
+    signer_user_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  summary?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_error?: Record<string, any> | null | null,
+  updated_at?: string | null,
+  cancellation?: {
+    code?: string | null,
+    reason?: string | null | null,
+    canceled_at?: string | null
+  } | null | null,
+  next_actions?: {
+    key?: string | null,
+    why?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    type?: string | null,
+    actor?: string | null,
+    title?: string | null,
+    confirm?: string | null | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      rejected_at?: string | null,
+      requirement?: string | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null,
+  type_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEorHire
+
+`intents.createEorHire`
+
+Start an EOR hire and get its intent in one call. The body goes to POST /rest/eor unchanged and with your token, so it takes the same fields and gets the same checks. The response is the new hire’s intent, which says what comes next. Equivalent to POST /rest/eor followed by GET /rest/intents/eor-hires/&#123;contract_id&#125;. Send a new Idempotency-Key when you change the body. Deel scopes: contracts:write, contracts:read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.intents.createEorHire({
+	data: {
+		client: { team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' },
+		employee: { last_name: 'Sato', first_name: 'Kenji', nationality: 'JP' },
+		job_title: 'Solutions Engineer',
+		employment: {
+			country: 'DE',
+			start_date: '2026-06-01',
+			scope_of_work: 'Runs technical demos and proofs of concept for customers in Germany, Austria and Switzerland, and helps the sales team answer security questionnaires.',
+			is_work_visa_required: true,
+			probation_period: 180,
+		},
+		seniority_id: '3',
+		compensation_details: { currency: 'EUR', salary: 82000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique value for this hire, such as a UUID. Repeat the call with the same key to get the same hire back without creating a second one. Send a new Idempotency-Key when you change the body. |
+| `data` | `object` | Yes | The hire to create. It has the fields of the POST /rest/eor request body, except that client.team_id, client.legal_entity_id, pension.provider_id, seniority_id and some boolean fields have other names (for example is_work_visa_required). The intent checks this shape and maps the names for POST /rest/eor, which checks the rest. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client: {
+    team_id: string | number,
+    legal_entity_id?: string | number
+  },
+  pension?: {
+    provider_id?: string,
+    contribution?: string
+  },
+  benefits?: {
+    plan_id?: string,
+    provider_id?: string,
+    contribution?: number,
+    should_cover_all?: boolean,
+    should_cover_dependents?: boolean
+  }[],
+  employee: {
+    email?: string,
+    address?: {
+      zip?: string,
+      city?: string,
+      state?: string | null,
+      street?: string,
+      country?: string
+    } | null,
+    last_name: string,
+    first_name: string,
+    external_id?: string,
+    nationality: string,
+    pf_deductions?: 12% of Basic | 12% of Rs 25,
+    000 (Rs 3, 000)
+  },
+  job_title: string,
+  employment: {
+    type?: Full-time | Part-time,
+    state?: string | null,
+    country: DE,
+    end_date?: string | null,
+    holidays?: number | null,
+    is_hourly?: boolean,
+    start_date: string,
+    scope_of_work: string | {
+      scope_template_id?: string
+    } | {
+      scope_validation_id?: string
+    },
+    time_off_type?: STANDARD | SPECIFIC,
+    seniority_date?: string,
+    sick_leave_days?: number,
+    probation_period?: number | null,
+    notice_period_type?: STANDARD | CUSTOM,
+    work_hours_per_week?: number,
+    is_work_visa_required: boolean,
+    probation_period_time_unit?: DAY | WEEK | MONTH,
+    has_completed_past_probation?: boolean,
+    notice_period_after_probation?: number | null,
+    notice_period_during_probation?: number | null,
+    probation_period_type_for_definite?: STANDARD | CUSTOM,
+    notice_period_after_probation_time_unit?: DAY | WEEK | MONTH,
+    notice_period_during_probation_time_unit?: DAY | WEEK | MONTH
+  },
+  job_category?: Impiegato | Quadro | Dirigente,
+  seniority_id: string | number,
+  health_plan_id?: string,
+  is_team_manager?: boolean,
+  compensation_details: {
+    salary?: number,
+    currency: string,
+    hourly_rate?: number,
+    signing_bonus?: number | null,
+    fixed_adjustments?: {
+      name?: string,
+      value?: number,
+      description?: string,
+      is_optional?: boolean,
+      is_opted_out?: boolean,
+      is_recurring?: boolean,
+      rule_cost_id?: string,
+      is_country_specific?: boolean,
+      skipping_confirmation_text?: string
+    }[],
+    variable_compensation?: number | null,
+    signing_bonus_payout_type?: FIRST_CYCLE | AFTER_PROBATION | AFTER_FIRST_CONTRACT_ANNIVERSARY | null,
+    variable_compensation_type?: PERCENTAGE | FIXED | null,
+    variable_compensation_title?: string,
+    variable_compensation_timeline?: ANNUALLY | BIANNUALLY | QUARTERLY | MONTHLY | null,
+    variable_compensation_effective_date?: string
+  },
+  reports_to_job_title?: string,
+  quote_additional_fields?: {
+    dob?: string,
+    gender?: string,
+    worker_type?: Skilled | Unskilled
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The EOR hire intent, in the Deel Intent Standard envelope |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: {
+    on?: {
+      name?: string | null | null,
+      party?: string | null,
+      since?: string | null | null
+    }[] | null,
+    event?: string | null,
+    reason?: string | null | null
+  } | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    label?: string | null,
+    action?: {
+      cli?: string | null | null,
+      key?: string | null,
+      call?: {
+        auth?: string | null,
+        path?: string | null,
+        method?: string | null,
+        body_schema?: Record<string, any> | null | null
+      } | null | null,
+      type?: string | null,
+      actor?: string | null,
+      manual?: {
+        completion?: string | null,
+        instructions?: string | null
+      } | null,
+      redirect?: {
+        note?: string | null,
+        opens_for?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    status?: string | null,
+    deadline?: string | null | null,
+    completed_at?: string | null | null,
+    parallel_with?: string | null | null
+  }[] | null,
+  status?: string | null,
+  details?: {
+    country?: string | null,
+    hire_status?: string | null,
+    contract_status?: string | null
+  } | null,
+  subject?: {
+    contract_id?: string | null
+  } | null,
+  next_actions?: {
+    cli?: string | null | null,
+    key?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null | null
+    } | null | null,
+    type?: string | null,
+    actor?: string | null,
+    manual?: {
+      completion?: string | null,
+      instructions?: string | null
+    } | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      requirement?: string | null | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChildAccountOnboarding
+
+`intents.getChildAccountOnboarding`
+
+Returns a Child Account onboarding intent that your organization opened, with its status, the steps still due and the next calls to make. Use it after opening the intent to check how far the onboarding has progressed and what to do next. With include=steps the answer also lists every step with its status. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.intents.getChildAccountOnboarding({ intent_id: 'a2f5afd1-6e67-5b5d-b486-a9f32f2ce743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | Yes | Id of the intent. |
+| `include` | `string` | No | Only `steps` is accepted: it adds every step of the intent with its status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The intent. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: Record<string, any> | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    title?: string | null,
+    status?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  object?: string | null,
+  result?: Record<string, any> | null | null,
+  status?: string | null,
+  details?: {
+    kyb?: {
+      documents_due?: string[] | null,
+      edd_request_id?: string | null,
+      submission_due?: string[] | null,
+      legal_entity_id?: string | null,
+      edd_documents_due?: string[] | null,
+      edd_questions_due?: string[] | null,
+      is_detail_available?: boolean | null
+    } | null,
+    billing_model?: string | null,
+    payment_method?: {
+      rail?: string | null
+    } | null | null,
+    micro_deposits_sent_at?: string | null | null
+  } | null,
+  subject?: {
+    signer_user_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  summary?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_error?: Record<string, any> | null | null,
+  updated_at?: string | null,
+  cancellation?: {
+    code?: string | null,
+    reason?: string | null | null,
+    canceled_at?: string | null
+  } | null | null,
+  next_actions?: {
+    key?: string | null,
+    why?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    type?: string | null,
+    actor?: string | null,
+    title?: string | null,
+    confirm?: string | null | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      rejected_at?: string | null,
+      requirement?: string | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null,
+  type_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChildAccountOnboardingType
+
+`intents.getChildAccountOnboardingType`
+
+Returns the definition of the Child Account onboarding intent type. Use it before opening an intent to learn what the onboarding involves, which steps a person must complete by hand and which steps the partner can do through the API. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.intents.getChildAccountOnboardingType({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The intent type and its versions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  exposure?: string | null,
+  versions?: {
+    open?: {
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    steps?: {
+      key?: string | null,
+      actor?: string | null,
+      group?: string | null,
+      owner?: string | null,
+      title?: string | null,
+      confirm?: string | null | null,
+      depends_on?: string[] | null,
+      body_schema?: Record<string, any> | null,
+      next_action_type?: string | null
+    }[] | null,
+    manual_steps?: string[] | null,
+    type_version?: string | null,
+    statuses_used?: string[] | null
+  }[] | null,
+  when_to_use?: string | null,
+  latest_version?: string | null,
+  when_not_to_use?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEorHire
+
+`intents.getEorHire`
+
+Read where an EOR hire stands and what comes next, without learning the order of calls yourself. The intent returns the hire’s status, whom it waits on, the next action with its public call, body schema and deel-cli command, what is due now, being verified or due later and by when, and every step. A step with no public endpoint yet is a REDIRECT into the Deel app, or MANUAL with written instructions. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.intents.getEorHire({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public id of the EOR contract (the client contract returned by POST /rest/eor) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The EOR hire intent, in the Deel Intent Standard envelope |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: {
+    on?: {
+      name?: string | null | null,
+      party?: string | null,
+      since?: string | null | null
+    }[] | null,
+    event?: string | null,
+    reason?: string | null | null
+  } | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    label?: string | null,
+    action?: {
+      cli?: string | null | null,
+      key?: string | null,
+      call?: {
+        auth?: string | null,
+        path?: string | null,
+        method?: string | null,
+        body_schema?: Record<string, any> | null | null
+      } | null | null,
+      type?: string | null,
+      actor?: string | null,
+      manual?: {
+        completion?: string | null,
+        instructions?: string | null
+      } | null,
+      redirect?: {
+        note?: string | null,
+        opens_for?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    status?: string | null,
+    deadline?: string | null | null,
+    completed_at?: string | null | null,
+    parallel_with?: string | null | null
+  }[] | null,
+  status?: string | null,
+  details?: {
+    country?: string | null,
+    hire_status?: string | null,
+    contract_status?: string | null
+  } | null,
+  subject?: {
+    contract_id?: string | null
+  } | null,
+  next_actions?: {
+    cli?: string | null | null,
+    key?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null | null
+    } | null | null,
+    type?: string | null,
+    actor?: string | null,
+    manual?: {
+      completion?: string | null,
+      instructions?: string | null
+    } | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      requirement?: string | null | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteEorHireWorker
+
+`intents.inviteEorHireWorker`
+
+Send the invite to the worker of an EOR hire again, then read the hire intent again. Use it when the worker did not get the invite. A second invite within 60 minutes gets 400. The token needs contracts:read and contracts:write; only contracts:write is listed. Send an Idempotency-Key to retry safely. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.intents.inviteEorHireWorker({
+	contract_id: 'm7q2v8d',
+	data: { email: 'jane.doe@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public id of the EOR contract (the client contract returned by POST /rest/eor) |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email: string,
+  locale?: string,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The EOR hire intent, in the Deel Intent Standard envelope |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: {
+    on?: {
+      name?: string | null | null,
+      party?: string | null,
+      since?: string | null | null
+    }[] | null,
+    event?: string | null,
+    reason?: string | null | null
+  } | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    label?: string | null,
+    action?: {
+      cli?: string | null | null,
+      key?: string | null,
+      call?: {
+        auth?: string | null,
+        path?: string | null,
+        method?: string | null,
+        body_schema?: Record<string, any> | null | null
+      } | null | null,
+      type?: string | null,
+      actor?: string | null,
+      manual?: {
+        completion?: string | null,
+        instructions?: string | null
+      } | null,
+      redirect?: {
+        note?: string | null,
+        opens_for?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    status?: string | null,
+    deadline?: string | null | null,
+    completed_at?: string | null | null,
+    parallel_with?: string | null | null
+  }[] | null,
+  status?: string | null,
+  details?: {
+    country?: string | null,
+    hire_status?: string | null,
+    contract_status?: string | null
+  } | null,
+  subject?: {
+    contract_id?: string | null
+  } | null,
+  next_actions?: {
+    cli?: string | null | null,
+    key?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null | null
+    } | null | null,
+    type?: string | null,
+    actor?: string | null,
+    manual?: {
+      completion?: string | null,
+      instructions?: string | null
+    } | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      requirement?: string | null | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`intents.list`
+
+Use this endpoint to monitor the onboarding intents of your Child Accounts and find the ones that are stuck, without keeping every intent id. Only intents opened by your own organization are listed, newest first. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.intents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | The intent type to list. Required; the only value is `CHILD_ACCOUNT_ONBOARDING`. |
+| `status` | `string` | No | Only intents with this status: CANCELED, PROCESSING, REQUIRES_ACTION, REQUIRES_CONFIRMATION, SUCCEEDED. |
+| `limit` | `number` | No | Page size, from 1 to 100. Defaults to 20. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page. Leave it out for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The intents of your Child Accounts, newest first. |
+| `has_more` | `boolean \| null` | No | Whether another page follows this one. |
+| `next_cursor` | `string \| null \| null` | No | Send it as `cursor` to get the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: Record<string, any> | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    title?: string | null,
+    status?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  object?: string | null,
+  result?: Record<string, any> | null | null,
+  status?: string | null,
+  details?: {
+    kyb?: {
+      documents_due?: string[] | null,
+      edd_request_id?: string | null,
+      submission_due?: string[] | null,
+      legal_entity_id?: string | null,
+      edd_documents_due?: string[] | null,
+      edd_questions_due?: string[] | null,
+      is_detail_available?: boolean | null
+    } | null,
+    billing_model?: string | null,
+    payment_method?: {
+      rail?: string | null
+    } | null | null,
+    micro_deposits_sent_at?: string | null | null
+  } | null,
+  subject?: {
+    signer_user_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  summary?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_error?: Record<string, any> | null | null,
+  updated_at?: string | null,
+  cancellation?: {
+    code?: string | null,
+    reason?: string | null | null,
+    canceled_at?: string | null
+  } | null | null,
+  next_actions?: {
+    key?: string | null,
+    why?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    type?: string | null,
+    actor?: string | null,
+    title?: string | null,
+    confirm?: string | null | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      rejected_at?: string | null,
+      requirement?: string | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null,
+  type_version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runChildAccountOnboardingAction
+
+`intents.runChildAccountOnboardingAction`
+
+Does the action of a step that is due. A signer step answers a one-time link in action_result.url: send the signer there. The link runs every signer step that is due. A new call stops the previous link if the signer has not opened it yet. A repeat with the same Idempotency-Key and body returns the first answer with a new token for the same link, or 409 ACTION_RESULT_EXPIRED when that link no longer works. An action that is not due answers 409. Answers 404 while the feature is not open to you. For a signer step the answer carries `url`, a one-time link to the signer's session: send it only to that signer. Deel scope: organizations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.intents.runChildAccountOnboardingAction({
+	intent_id: 'a2f5afd1-6e67-5b5d-b486-a9f32f2ce743',
+	action_key: 'verify_bank_account',
+	data: {
+		amounts: [0.32, 0.45],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent_id` | `string` | Yes | Id of the intent. |
+| `action_key` | `string` | Yes | Key of the step to do, as in next_actions of the intent. |
+| `idempotency_key` | `string` | No | A UUID that identifies this call. A repeat with the same key and body returns the first answer. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amounts?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The intent after the action. |
+| `action_result` | `object \| null` | No | What the partner does next for the action. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: Record<string, any> | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    title?: string | null,
+    status?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  object?: string | null,
+  result?: Record<string, any> | null | null,
+  status?: string | null,
+  details?: {
+    kyb?: {
+      documents_due?: string[] | null,
+      edd_request_id?: string | null,
+      submission_due?: string[] | null,
+      legal_entity_id?: string | null,
+      edd_documents_due?: string[] | null,
+      edd_questions_due?: string[] | null,
+      is_detail_available?: boolean | null
+    } | null,
+    billing_model?: string | null,
+    payment_method?: {
+      rail?: string | null
+    } | null | null,
+    micro_deposits_sent_at?: string | null | null
+  } | null,
+  subject?: {
+    signer_user_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  summary?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  last_error?: Record<string, any> | null | null,
+  updated_at?: string | null,
+  cancellation?: {
+    code?: string | null,
+    reason?: string | null | null,
+    canceled_at?: string | null
+  } | null | null,
+  next_actions?: {
+    key?: string | null,
+    why?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null
+    } | null,
+    type?: string | null,
+    actor?: string | null,
+    title?: string | null,
+    confirm?: string | null | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      rejected_at?: string | null,
+      requirement?: string | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null,
+  type_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="action_result full type">
+
+```text
+{
+  url?: string | null | null,
+  type?: string | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signEorHireQuote
+
+`intents.signEorHireQuote`
+
+Sign the quote of an EOR hire as the client, then read the hire intent again. Use it when the intent names sign_quote as the next action. The token needs the contracts:read and contracts:write scopes; only contracts:write is listed, because the gateway accepts a token with any one listed scope, and a token without contracts:read gets 403 INSUFFICIENT_SCOPES before the signature. Send an Idempotency-Key to retry safely. The response is the hire intent after the signature. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.intents.signEorHireQuote({
+	contract_id: 'm7q2v8d',
+	data: { client_signature: 'Marta Silva' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public id of the EOR contract (the client contract returned by POST /rest/eor) |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_signature: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The EOR hire intent, in the Deel Intent Standard envelope |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  wait?: {
+    on?: {
+      name?: string | null | null,
+      party?: string | null,
+      since?: string | null | null
+    }[] | null,
+    event?: string | null,
+    reason?: string | null | null
+  } | null | null,
+  steps?: {
+    key?: string | null,
+    actor?: string | null,
+    group?: string | null,
+    label?: string | null,
+    action?: {
+      cli?: string | null | null,
+      key?: string | null,
+      call?: {
+        auth?: string | null,
+        path?: string | null,
+        method?: string | null,
+        body_schema?: Record<string, any> | null | null
+      } | null | null,
+      type?: string | null,
+      actor?: string | null,
+      manual?: {
+        completion?: string | null,
+        instructions?: string | null
+      } | null,
+      redirect?: {
+        note?: string | null,
+        opens_for?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    status?: string | null,
+    deadline?: string | null | null,
+    completed_at?: string | null | null,
+    parallel_with?: string | null | null
+  }[] | null,
+  status?: string | null,
+  details?: {
+    country?: string | null,
+    hire_status?: string | null,
+    contract_status?: string | null
+  } | null,
+  subject?: {
+    contract_id?: string | null
+  } | null,
+  next_actions?: {
+    cli?: string | null | null,
+    key?: string | null,
+    call?: {
+      auth?: string | null,
+      path?: string | null,
+      method?: string | null,
+      body_schema?: Record<string, any> | null | null
+    } | null | null,
+    type?: string | null,
+    actor?: string | null,
+    manual?: {
+      completion?: string | null,
+      instructions?: string | null
+    } | null,
+    redirect?: {
+      note?: string | null,
+      opens_for?: string | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    errors?: {
+      code?: string | null,
+      reason?: string | null,
+      requirement?: string | null | null
+    }[] | null,
+    currently_due?: string[] | null,
+    eventually_due?: string[] | null,
+    current_deadline?: string | null | null,
+    pending_verification?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

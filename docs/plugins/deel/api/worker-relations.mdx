@@ -1,0 +1,511 @@
+---
+title: "Deel API: Worker Relations"
+sidebarTitle: "Worker Relations"
+description: "Deel API reference for Worker Relations: 10 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workerRelations.create`
+
+Establishes a hierarchical relationship between a worker and one or more subordinates. The request body must identify both the parent worker and the subordinate profiles to be linked. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.create({
+	data: {
+		parent_hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+		child_hris_profile_ids: ['e64290c8-5540-5ee5-94f3-28cbc3625075'],
+		hris_relationship_type_id: '27a9cb6e-fee5-5579-8de0-4984ff01ea7b',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | The request payload containing the relationship details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_hris_profile_ids: string[],
+  parent_hris_profile_id: string,
+  hris_relationship_type_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createByExternalId
+
+`workerRelations.createByExternalId`
+
+Creates a hierarchical worker relation between a worker and their subordinates, using external IDs to identify all parties. The request body must supply the external IDs of both the parent and child workers along with the relation type. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.createByExternalId({
+	data: {
+		parent_external_hris_profile_id: 'EMP-10442',
+		child_hris_profile_ids: [{ relation_external_id: 'REL-0031', external_hris_profile_id: 'EMP-10517' }],
+		hris_relationship_type_external_id: 'REL-TYPE-MENTOR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_hris_profile_ids: {
+    relation_external_id: string,
+    external_hris_profile_id: string
+  }[],
+  parent_external_hris_profile_id: string,
+  hris_relationship_type_external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`workerRelations.delete`
+
+Removes the worker relation. This operation removes all hierarchical associations (parent and child) linked to that profile. Deel scope: profile:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.workerRelations.delete({ hrisProfileOid: '36d81e28-63e0-54fc-a99b-a9a55e7792c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hrisProfileOid` | `string` | Yes | Worker Relation ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteByExternalId
+
+`workerRelations.deleteByExternalId`
+
+Removes the worker relation identified by the given external ID. This operation removes all hierarchical associations (parent and child) linked to that relation. Deel scope: profile:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.workerRelations.deleteByExternalId({ profileId: 'EMP-10442' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Worker Relation external ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workerRelations.list`
+
+Returns all worker relations associated with the HrisProfile, including both parent and child relationships. Deel scope: profile:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.workerRelations.list({ hrisProfileOid: '36d81e28-63e0-54fc-a99b-a9a55e7792c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hrisProfileOid` | `string` | Yes | HrisProfile ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array containing the Worker Relations of the profile. It includes either the parent or child relations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_parent?: boolean | null,
+  is_default?: boolean | null,
+  child_relationships?: {
+    last_name?: string | null,
+    first_name?: string | null,
+    profile_id?: string | null,
+    relation_id?: string | null
+  }[] | null,
+  parent_relationship?: {
+    last_name?: string | null,
+    first_name?: string | null,
+    profile_id?: string | null,
+    relation_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByExternalId
+
+`workerRelations.listByExternalId`
+
+Lists the parent and child worker relations of a profile that is identified by its external id, with external ids included alongside the Deel ids. Use it when your system holds the external id rather than the Deel id; to look the profile up by its Deel id, use GET /hris/worker_relations/profile/&#123;hris_profile_oid&#125; instead, which lists the same relations for a profile addressed by its Deel id. Deel scope: profile:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.workerRelations.listByExternalId({ profile_id: 'EMP-10442' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | HrisProfile external ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array containing the Worker Relations of the profile. It includes either the parent or child relations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_parent?: boolean | null,
+  is_default?: boolean | null,
+  child_relationships?: {
+    last_name?: string | null,
+    first_name?: string | null,
+    profile_id?: string | null,
+    external_id?: string | null,
+    relation_id?: string | null
+  }[] | null,
+  parent_relationship?: {
+    last_name?: string | null,
+    first_name?: string | null,
+    profile_id?: string | null,
+    relation_id?: string | null,
+    profile_external_id?: string | null,
+    relation_external_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setChild
+
+`workerRelations.setChild`
+
+Replaces all child relationships of a given type for the specified HRIS profile. Any existing child relationships of that type not included in the request will be removed. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.setChild({
+	hris_profile_oid: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: {
+		ids: ['e64290c8-5540-5ee5-94f3-28cbc3625075'],
+		hris_relationship_type_id: '27a9cb6e-fee5-5579-8de0-4984ff01ea7b',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_oid` | `string` | Yes | HrisProfile ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids: string[],
+  hris_relationship_type_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setChildByExternalId
+
+`workerRelations.setChildByExternalId`
+
+Creates or replaces the child worker relation for the HrisProfile identified by the given external ID. If a child relation already exists for this profile, it is overwritten with the supplied data. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.setChildByExternalId({
+	profileId: 'EMP-10442',
+	data: {
+		child_hris_profile_ids: [{ relation_external_id: 'REL-0032', external_hris_profile_id: 'EMP-10518' }],
+		hris_relationship_type_external_id: 'REL-TYPE-MENTOR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | HrisProfile external ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_hris_profile_ids: {
+    relation_external_id: string,
+    external_hris_profile_id: string
+  }[],
+  hris_relationship_type_external_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setParent
+
+`workerRelations.setParent`
+
+Creates or replaces the parent worker relation for the HrisProfile. If a parent relation already exists for this profile, it is overwritten with the supplied data. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.setParent({
+	hrisProfileOid: '36d81e28-63e0-54fc-a99b-a9a55e7792c6',
+	data: { id: 'c1badbcc-385b-590c-bf8d-6f24da1365fd', hris_relationship_type_id: '27a9cb6e-fee5-5579-8de0-4984ff01ea7b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hrisProfileOid` | `string` | Yes | HrisProfile ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  hris_relationship_type_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setParentByExternalId
+
+`workerRelations.setParentByExternalId`
+
+Sets or replaces the parent relationship for the specified HRIS profile, using external identifiers. Pass null as parent_profile_external_id to remove the existing parent relationship. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelations.setParentByExternalId({
+	profile_id: 'EMP-10442',
+	data: { parent_profile_external_id: 'EMP-10021', hris_relationship_type_external_id: 'REL-TYPE-MENTOR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | HrisProfile external ID |
+| `data` | `object` | No | The request payload containing parent relationship details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relation_external_id?: string | null,
+  parent_profile_external_id: string | null,
+  hris_relationship_type_external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

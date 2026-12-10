@@ -1,0 +1,220 @@
+---
+title: "Deel API: Milestones"
+sidebarTitle: "Milestones"
+description: "Deel API reference for Milestones: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`milestones.create`
+
+Creates a new payment milestone on a milestone-based contract. After creation, the milestone enters a review workflow before payment is processed. Deel scope: milestones:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.milestones.create({
+	contract_id: '3kx9m2p',
+	data: { title: 'Checkout redesign: phase 1', amount: '2500.00', description: 'Hi-fi checkout designs approved by product' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the Deel contract where the milestone will be added. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  amount: string | number,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`milestones.delete`
+
+Permanently deletes a specific milestone from a contract. This operation is irreversible and removes all associated milestone data. Deel scope: milestones:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.milestones.delete({ contract_id: '3kx9m2p', milestone_id: '6cfedc91-a39b-5f23-829e-5da4b31c3d8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the Deel contract from which the milestone will be deleted. |
+| `milestone_id` | `string` | Yes | The unique identifier of the milestone that is to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`milestones.get`
+
+Retrieves a single milestone identified by milestone_id within a specific contract. Deel scope: milestones:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.milestones.get({ contract_id: '3kx9m2p', milestone_id: '6cfedc91-a39b-5f23-829e-5da4b31c3d8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `milestone_id` | `string` | Yes | ID of milestone to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  created_at?: string | null | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null | null,
+  approval_requested?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`milestones.list`
+
+Retrieves all milestones associated with a specific contract, including each milestone's title, amount, status, relevant dates, and creator and reviewer information. Deel scope: milestones:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.milestones.list({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the Deel contract for which milestones are being retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of milestone objects associated with the contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  created_at?: string | null | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null | null,
+  approval_requested?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

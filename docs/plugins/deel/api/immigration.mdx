@@ -1,0 +1,599 @@
+---
+title: "Deel API: Immigration"
+sidebarTitle: "Immigration"
+description: "Deel API reference for Immigration: 9 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCase
+
+`immigration.createCase`
+
+Creates a new immigration case for a worker. The appropriate visa type must be determined before calling this endpoint. Deel scope: immigration:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.immigration.createCase({
+	data: {
+		case_type: 'EOR_VISA',
+		contract_id: 'm7q2v8d',
+		country_code: 'DE',
+		visa_type_id: '505219fb-f61f-57d9-b171-d317be944143',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  case_type: RIGHT_TO_WORK,
+  contract_id: string,
+  country_code: string
+} | {
+  case_type: EOR_VISA,
+  contract_id: string,
+  country_code: string,
+  visa_type_id?: string
+} | {
+  case_type: SPONSORED_VISA,
+  entity_id: string,
+  contract_id: string,
+  country_code: string,
+  visa_type_id?: string
+} | {
+  team_id: string,
+  case_type: PRE_HIRE_EOR_VISA,
+  country_code: string,
+  visa_type_id?: string
+} | {
+  team_id: string,
+  case_type: PRE_HIRE_SPONSORSHIP_VISA,
+  entity_id?: string,
+  country_code: string,
+  visa_type_id?: string
+} | {
+  team_id?: string,
+  case_type: BUSINESS_VISA,
+  entity_id?: string,
+  contract_id?: string,
+  country_code: string,
+  visa_type_id: string,
+  employee_details: {
+    email?: string,
+    last_name?: string,
+    residence: string,
+    first_name?: string,
+    citizenships: string[]
+  },
+  travel_information: {
+    purpose: INTERNAL_BUSINESS_WITHOUT_WORK_FOR_CLIENT | INTERNAL_BUSINESS_WITH_WORK_FOR_CLIENT | MEETINGS_WITH_OR_FOR_A_CLIENT | EXT_BUS_MEET_NO_WORK | EXT_BUS_DELIVER_SERVICE | EXT_BUS_MEET_PROSPECT_INFO | EXT_BUS_MEET_PROSPECT_SALES | NEGOTIATING_CONTRACTS_OR_SIGNING_AGREEMENTS | CONFERENCE | TEAM_OFFSITE | SPEAKING_AT_CONFERENCE_UNPAID | SPEAKING_AT_CONFERENCE_PAID | CONF_WORKSHOP_PAID | CONF_ATTEND_FAIR_VISITOR | CONF_EXHIBIT_FAIR | ATTENDING_INTERNAL_TRAINING | ATTENDING_EXTERNAL_TRAINING | DELIVERING_TRAINING_TO_EXTERNAL_PARTICIPANTS_UNPAID | DELIVERING_TRAINING_TO_EXTERNAL_PARTICIPANTS_PAID | TRAIN_ACADEMIC_OBSERV | RESEARCH_DELIVER_EXT | ASSEMBLY_MAINTENANCE_REPAIR_INSTALLATION | TECH_SUPERVISION | TECH_SUPPORT_HANDS_ON | TECH_INTERNAL_TESTING | DRIVR_TEST_DEMO_IN_COUNTRY | DRIVR_TEST_DEMO_OUT_OF_COUNTRY | OFFSHORE_TERRITORIAL | OFFSHORE_INTL_WATERS | MARITIME_CREW | OTHER_SEASONAL_LABOUR | MARKET_RESEARCH_AND_EXPLORING_INVESTMENT_OPPORTUNITIES | MEETINGS_WITH_POTENTIAL_CLIENTS | OTHER_EXTERNAL_BUSINESS | DELIVERING_TRAINING_TO_INTERNAL_PARTICIPANTS | PARTICIPATION_IN_RESEARCH_PROJECTS_AND_STUDIES | TECHNICAL_SUPPORT_OR_SUPERVISION | OTHER_HANDS_ON_LABOUR | OTHER,
+    end_date: string,
+    start_date: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The immigration case data returned after successful creation |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  process?: {
+    id?: string | null,
+    status_name?: string | null,
+    process_name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closure_note?: string | null | null,
+  closure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusinessVisaRequirements
+
+`immigration.getBusinessVisaRequirements`
+
+Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business visa case with POST /immigration/client/cases. Use it for business travel to check the business visa rules. To check whether a work visa is needed to be employed in a country, use GET /immigration/visa-requirement/&#123;country_code&#125;. Deel scope: immigration:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.getBusinessVisaRequirements({
+	destination_country: 'US',
+	nationality: 'IN',
+	residence_country: 'PT',
+	trip_start_date: '2026-04-09',
+	trip_end_date: '2026-04-09',
+	trip_reason: 'INTERNAL_BUSINESS_WITHOUT_WORK_FOR_CLIENT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_country` | `string` | Yes | The destination country code of the trip in ISO 3166-1 alpha-2 format |
+| `nationality` | `string` | Yes | The nationality country code of the person in ISO 3166-1 alpha-2 format |
+| `residence_country` | `string` | Yes | The residence country code of the person in ISO 3166-1 alpha-2 format |
+| `trip_start_date` | `string` | Yes | The trip start date in ISO 8601 format (YYYY-MM-DD) |
+| `trip_end_date` | `string` | Yes | The trip end date in ISO 8601 format (YYYY-MM-DD) |
+| `trip_reason` | `INTERNAL_BUSINESS_WITHOUT_WORK_FOR_CLIENT \| INTERNAL_BUSINESS_WITH_WORK_FOR_CLIENT \| MEETINGS_WITH_OR_FOR_A_CLIENT \| EXT_BUS_MEET_NO_WORK \| EXT_BUS_DELIVER_SERVICE \| EXT_BUS_MEET_PROSPECT_INFO \| EXT_BUS_MEET_PROSPECT_SALES \| NEGOTIATING_CONTRACTS_OR_SIGNING_AGREEMENTS \| CONFERENCE \| TEAM_OFFSITE \| SPEAKING_AT_CONFERENCE_UNPAID \| SPEAKING_AT_CONFERENCE_PAID \| CONF_WORKSHOP_PAID \| CONF_ATTEND_FAIR_VISITOR \| CONF_EXHIBIT_FAIR \| ATTENDING_INTERNAL_TRAINING \| ATTENDING_EXTERNAL_TRAINING \| DELIVERING_TRAINING_TO_EXTERNAL_PARTICIPANTS_UNPAID \| DELIVERING_TRAINING_TO_EXTERNAL_PARTICIPANTS_PAID \| TRAIN_ACADEMIC_OBSERV \| RESEARCH_DELIVER_EXT \| ASSEMBLY_MAINTENANCE_REPAIR_INSTALLATION \| TECH_SUPERVISION \| TECH_SUPPORT_HANDS_ON \| TECH_INTERNAL_TESTING \| DRIVR_TEST_DEMO_IN_COUNTRY \| DRIVR_TEST_DEMO_OUT_OF_COUNTRY \| OFFSHORE_TERRITORIAL \| OFFSHORE_INTL_WATERS \| MARITIME_CREW \| OTHER_SEASONAL_LABOUR \| MARKET_RESEARCH_AND_EXPLORING_INVESTMENT_OPPORTUNITIES \| MEETINGS_WITH_POTENTIAL_CLIENTS \| OTHER_EXTERNAL_BUSINESS \| DELIVERING_TRAINING_TO_INTERNAL_PARTICIPANTS \| PARTICIPATION_IN_RESEARCH_PROJECTS_AND_STUDIES \| TECHNICAL_SUPPORT_OR_SUPERVISION \| OTHER_HANDS_ON_LABOUR \| OTHER` | Yes | — |
+| `second_nationality` | `string` | No | The second nationality country code of the person in ISO 3166-1 alpha-2 format (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fee?: number | null | null,
+  name?: string | null | null,
+  description?: string | null,
+  fee_currency?: string | null | null,
+  visa_type_id?: string | null | null,
+  qualification?: string | null,
+  estimated_timeline?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCase
+
+`immigration.getCase`
+
+Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by POST /immigration/client/cases or GET /immigration/client/cases. Use it when acting for the organization; when acting as the worker, use GET /immigration/workers/cases/&#123;case_id&#125;, which returns only the cases of the calling worker. Deel scope: immigration:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.getCase({ case_id: '845615e7-e259-52af-a21b-5b27de6e6673' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | Immigration case id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  process?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  applicant?: {
+    id?: string | null,
+    external_id?: string | null | null
+  } | null | null,
+  case_type?: string | null,
+  documents?: {
+    id?: string | null,
+    status?: string | null,
+    document_type?: string | null | null,
+    expiration_date?: string | null | null
+  }[] | null,
+  visa_type?: string | null | null,
+  country_code?: string | null,
+  last_update_at?: string | null,
+  case_created_at?: string | null,
+  estimated_completion_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRightToWorkDocument
+
+`immigration.getRightToWorkDocument`
+
+Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. Deel scopes: immigration:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.getRightToWorkDocument({ case_id: '845615e7-e259-52af-a21b-5b27de6e6673' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | The unique identifier of the case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  document?: {
+    id?: string | null,
+    type?: string | null | null,
+    status?: string | null,
+    country?: string | null | null,
+    issue_date?: string | null | null,
+    download_link?: string[] | null,
+    has_expiration?: boolean | null | null,
+    expiration_date?: string | null | null,
+    document_type_name?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  requirement_name?: string | null,
+  requirement_description?: string | null,
+  previous_rejected_document?: {
+    id?: string | null | null,
+    status?: string | null,
+    rejection_note?: string | null | null,
+    rejection_reason?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCases
+
+`immigration.listCases`
+
+Use this endpoint to track the progress of your organization's immigration cases and identify ones that need attention, such as those currently on hold. Deel scope: immigration:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.listCases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search by applicant name or code |
+| `case_type_ids` | `string[]` | No | Filter by case type IDs |
+| `statuses` | `(OPEN \| ON_HOLD \| CLOSED)[]` | No | Filter by case status |
+| `countries` | `string[]` | No | Filter by country. Uses ISO 3166-1 alpha-2 codes (https://www.iban.com/country-codes). |
+| `cursor` | `string` | No | Pagination cursor for fetching next set of results |
+| `limit` | `number` | No | Max number of results to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of cases in the current page. |
+| `has_more` | `boolean \| null` | No | Indicates whether more results are available for pagination. |
+| `next_cursor` | `string \| null \| null` | No | Cursor value to be used for fetching the next page of results. |
+| `total_count` | `number \| null` | No | Total number of cases matching the search criteria. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  closure?: {
+    note?: string | null | null,
+    reason?: string | null | null
+  } | null | null,
+  process?: {
+    id?: string | null,
+    name?: string | null,
+    status?: {
+      id?: string | null | null,
+      name?: string | null | null
+    } | null
+  } | null,
+  applicant?: {
+    id?: string | null | null,
+    name?: string | null
+  } | null | null,
+  case_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`immigration.listNotes`
+
+Retrieves the notes Deel shared on a case, most recent first, including notes shared only with your organization. Notes written by your organization or the worker are not returned. Use it to read the updates on a case you found in the case list. Deel scope: immigration:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.listNotes({ case_id: '845615e7-e259-52af-a21b-5b27de6e6673' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | The unique identifier of the case whose notes should be listed. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor from a previous response. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of notes to return. Capped at 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether more notes are available beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as cursor to fetch the next page. Null when there is no next page. |
+| `total_count` | `number \| null \| null` | No | Total number of notes returned by this endpoint for the case, when available. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  note_type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVisaTypes
+
+`immigration.listVisaTypes`
+
+Returns the visa types supported for immigration processing in a country, identified by its Alpha-2 country code. Deel scope: immigration:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.listVisaTypes({ country_code: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | Alpha 2 country code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkerDocuments
+
+`immigration.listWorkerDocuments`
+
+Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. Deel scopes: immigration:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.listWorkerDocuments({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | The unique identifier of the worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_document?: {
+    id?: string | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    status?: string | null,
+    country?: string | null | null,
+    issue_date?: string | null | null,
+    download_link?: string[] | null,
+    expiration_date?: string | null | null
+  } | null | null,
+  right_to_work_document?: {
+    id?: string | null,
+    name?: string | null | null,
+    type?: string | null | null,
+    status?: string | null,
+    country?: string | null | null,
+    issue_date?: string | null | null,
+    download_link?: string[] | null,
+    has_expiration?: boolean | null,
+    expiration_date?: string | null | null,
+    document_type_name?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadRightToWorkDocument
+
+`immigration.uploadRightToWorkDocument`
+
+Uploads the files of the right to work document Deel asked for on a case, which then goes into review. Use it when the right to work document Deel asked for is still waiting for an upload. Deel scopes: immigration:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.immigration.uploadRightToWorkDocument({
+	case_id: '845615e7-e259-52af-a21b-5b27de6e6673',
+	data: {
+		files: [{ base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'residence-permit.pdf', contentType: 'application/pdf' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | The unique identifier of the case. |
+| `data` | `object` | Yes | The document to upload, sent as the data[files] form fields. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

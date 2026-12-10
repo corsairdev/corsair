@@ -1,0 +1,1369 @@
+---
+title: "Deel API: Time Offs"
+sidebarTitle: "Time Offs"
+description: "Deel API reference for Time Offs: 13 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`timeOffs.cancel`
+
+Cancels the time-off request identified by time_off_id. Use this when a previously submitted or approved time off needs to be withdrawn. This action immediately sets the request to CANCELED regardless of its current status and cannot be reversed. Deel scopes: time-off:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeOffs.cancel({ time_off_id: '102e9e28-28a2-5782-9b87-0201638e042d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_id` | `string` | Yes | Time off request id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`timeOffs.create`
+
+Creates a time-off request for a worker under a policy; without a status it is created as approved. Use `POST /rest/time_offs/validate` first to check the request without creating it. A request created as REQUESTED stays pending until it is reviewed with `POST /rest/time_offs/review`, or handled through the Deel approval flow when you opt into it. Deel scopes: time-off:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeOffs.create({
+	data: {
+		recipient_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+		policy_id: '2d337d4c-4055-5a0a-b49a-9d9503f44a80',
+		start_date: '2026-08-03',
+		end_date: '2026-08-14',
+		description: 'Summer holiday',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | The time off request data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dates?: {
+    date: string | string,
+    hours?: string,
+    amount?: string,
+    day_type?: HALF_DAY | FULL_DAY | PERCENTAGE | HOURLY
+  }[],
+  reason?: string | null,
+  status?: REQUESTED | APPROVED,
+  is_paid?: boolean,
+  end_date: string | string,
+  policy_id?: string,
+  start_date: string | string,
+  description?: string | null,
+  contract_oid?: string | null,
+  event_details?: {
+    birth_date: string,
+    adoption_date?: string,
+    was_premature_birth: boolean,
+    had_multiple_children: boolean
+  },
+  deduction_amount?: string | null,
+  time_off_type_id?: string,
+  time_off_event_id?: string,
+  custom_field_values?: {
+    value: string | number | boolean | null,
+    field_id?: string,
+    field_key?: string
+  }[] | null,
+  time_off_percentage?: number | null,
+  recipient_profile_id: string,
+  other_type_description?: string | null,
+  use_deel_approval_flow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_offs` | `object[] \| null` | No | The list of created time offs. Depending on the selected dates, a time off can be split into more than one request. |
+
+<AccordionGroup>
+<Accordion title="time_offs full type">
+
+```text
+{
+  amount?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  is_paid?: boolean | null,
+  end_date?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  approved_at?: string | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  canceled_at?: string | null | null,
+  description?: string | null,
+  contract_oid?: string | null | null,
+  requested_at?: string | null,
+  half_end_date?: boolean | null,
+  time_off_type?: {
+    id?: string | null,
+    name?: string | null,
+    policy?: {
+      id?: string | null,
+      name?: string | null,
+      policy_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null,
+  time_off_event?: {
+    id?: string | null,
+    type?: string | null,
+    policy_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    event_details?: {
+      birth_date?: string | null,
+      adoption_date?: string | null,
+      was_premature_birth?: boolean | null,
+      estimated_birth_date?: string | null,
+      had_multiple_children?: boolean | null,
+      estimated_adoption_date?: string | null
+    } | null,
+    hris_profile_id?: string | null,
+    time_off_type_id?: string | null
+  } | null,
+  half_start_date?: boolean | null,
+  deduction_amount?: string | null | null,
+  entitlement_unit?: string | null,
+  time_off_dailies?: {
+    id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    description?: string | null | null,
+    time_off_id?: string | null
+  }[] | null,
+  time_off_type_id?: string | null,
+  recipient_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  requester_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  custom_field_values?: {
+    value?: string | null | null,
+    field_id?: string | null
+  }[] | null,
+  time_off_percentage?: string | null | null,
+  is_end_date_estimated?: boolean | null,
+  other_type_description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadAttachment
+
+`timeOffs.downloadAttachment`
+
+Returns a short-lived presigned URL to download a time-off attachment. The attachment_id is the id field returned in the attachments array of time-off responses. Deel answers with a signed link valid for minutes; the plugin downloads the attachment from it and returns the file itself, never the link. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.downloadAttachment({ attachment_id: '81f543d9-de80-5fcf-b290-eed3081aa572' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string` | Yes | Time-off attachment id (the id field from the attachments array in time-off responses) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getEntitlements
+
+`timeOffs.getEntitlements`
+
+Use this endpoint to check a worker's current leave balance — total entitlement granted, days used, and days remaining — across all active policies for a given tracking period. Call it before approving a leave request to verify available balance, to surface entitlement data in an HR portal, or to sync leave balances to an external system. Filter by `policy_type_name` to scope results to a specific leave category, or pass `tracking_period_date` to retrieve the balance as of a past tracking period. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.getEntitlements({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | HRIS profile ID |
+| `policy_type_name` | `Adoption leave \| Advanced vacation \| Bereaved partner's paternity leave \| Bereavement leave \| Blood donation leave \| Breastfeeding leave \| Carer's leave \| Childbirth leave \| Childcare leave \| Civic/public duty leave \| Compensatory leave \| Disability leave \| Doctor's appointment leave \| Family & domestic violence leave \| Family responsibility leave \| Floating Holiday Allowance \| Hajj leave \| Hospitalization leave \| Long Service Leave \| Make-up time \| Marriage/wedding leave \| Maternity leave \| Menstrual leave \| Military leave \| Moving leave \| Neonatal care leave \| Other leave \| Paid leave \| Parental bereavement leave \| Parental leave \| Paternity leave \| Personal leave \| Pregnancy leave \| Regional holiday \| RTT \| Shared parental leave \| Sick leave \| Strike \| Study leave \| Supplementary Leave \| Unpaid leave \| Vacation \| Vacation - public holidays replacement \| Volunteer leave \| Voting leave \| Work accident leave \| Work away from office \| Work Location` | No | — |
+| `tracking_period_date` | `string` | No | Tracking period date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlements` | `object[] \| null` | No | — |
+| `hris_profile_id` | `string \| null` | No | HRIS profile ID |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  used?: string | null,
+  events?: {
+    id?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    policy_id?: string | null,
+    created_at?: string | null,
+    event_date?: string | null,
+    profile_id?: string | null,
+    updated_at?: string | null,
+    description?: string | null,
+    time_off_id?: string | null,
+    accrual_date?: string | null,
+    expiration_date?: string | null,
+    tracking_period?: string | null,
+    rollover_tracking_period?: string | null
+  }[] | null | null,
+  policy?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    leave_type?: string | null,
+    updated_at?: string | null,
+    description?: string | null,
+    policy_type?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracking_unit?: string | null,
+    policy_type_id?: string | null,
+    time_off_types?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    tracking_cadence?: string | null,
+    tracking_start_date?: string | null,
+    tracking_unit_amount?: string | null
+  } | null,
+  accrued?: string | null | null,
+  expired?: string | null,
+  approved?: string | null,
+  allowance?: string | null | null,
+  available?: string | null | null,
+  requested?: string | null,
+  rollovers?: {
+    amount?: string | string | null,
+    expiration_date?: string | null,
+    rollover_tracking_period?: string | null
+  }[] | null | null,
+  accrual_unit?: string | null,
+  country_data?: {
+    pa_vacation?: {
+      cycle_end?: string | null,
+      cycle_start?: string | null,
+      credited_days?: string | null,
+      non_credited_days?: string | null,
+      earned_in_current_cycle?: string | null
+    } | null
+  } | null,
+  future_events?: {
+    id?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    policy_id?: string | null,
+    created_at?: string | null,
+    event_date?: string | null,
+    profile_id?: string | null,
+    updated_at?: string | null,
+    description?: string | null,
+    time_off_id?: string | null,
+    accrual_date?: string | null,
+    expiration_date?: string | null,
+    tracking_period?: string | null,
+    rollover_tracking_period?: string | null
+  }[] | null | null,
+  accrual_amount?: string | null,
+  tracking_period?: string | null,
+  balance_adjusted?: string | null | null,
+  time_off_event_id?: string | null,
+  upcoming_accruals?: string | null,
+  total_entitlements?: string | null,
+  past_tracking_periods?: string[] | null,
+  is_allowance_unlimited?: boolean | null,
+  tracking_period_end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeOffs.list`
+
+Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use GET /rest/time_offs/profile/&#123;hris_profile_id&#125; instead. Intended for bulk synchronization or auditing into an external HRIS, payroll, or reporting system. Only requests belonging to workers with an active primary employment are returned, and pending requests are included alongside approved and closed ones unless you filter by status. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(REQUESTED \| APPROVED \| REJECTED \| USED \| CANCELED \| DELETED)[]` | No | Time off status |
+| `time_off_ids` | `string[]` | No | Time off ids |
+| `start_date` | `string` | No | Start date of time off |
+| `end_date` | `string` | No | End date of time off |
+| `approval_start_date` | `string` | No | Approval start date |
+| `approval_end_date` | `string` | No | Approval end date |
+| `updated_start_date` | `string` | No | Updated start date |
+| `updated_end_date` | `string` | No | Updated end date |
+| `page_size` | `number` | No | Page size |
+| `policy_types` | `string[]` | No | Policy types |
+| `policy_type_names` | `(Adoption leave \| Advanced vacation \| Bereaved partner's paternity leave \| Bereavement leave \| Blood donation leave \| Breastfeeding leave \| Carer's leave \| Childbirth leave \| Childcare leave \| Civic/public duty leave \| Compensatory leave \| Disability leave \| Doctor's appointment leave \| Family & domestic violence leave \| Family responsibility leave \| Floating Holiday Allowance \| Hajj leave \| Hospitalization leave \| Long Service Leave \| Make-up time \| Marriage/wedding leave \| Maternity leave \| Menstrual leave \| Military leave \| Moving leave \| Neonatal care leave \| Other leave \| Paid leave \| Parental bereavement leave \| Parental leave \| Paternity leave \| Personal leave \| Pregnancy leave \| Regional holiday \| RTT \| Shared parental leave \| Sick leave \| Strike \| Study leave \| Supplementary Leave \| Unpaid leave \| Vacation \| Vacation - public holidays replacement \| Volunteer leave \| Voting leave \| Work accident leave \| Work away from office \| Work Location)[]` | No | Filter by policy type names. When omitted, Work away from office time-offs are excluded by default. Pass policy_type_names=Work+away+from+office to retrieve only those entries; the former name Work Location is still accepted. |
+| `next` | `string` | No | Next page |
+| `include_deleted_time_offs` | `boolean` | No | When true, includes soft-deleted time-off records in the response. Deleted records will have a deleted_at timestamp and status DELETED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `count` | `number \| null` | No | Total count of items |
+| `page_size` | `number \| null` | No | Page size |
+| `has_next_page` | `boolean \| null` | No | Has next page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  is_paid?: boolean | null,
+  end_date?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  approved_at?: string | null | null,
+  canceled_at?: string | null | null,
+  description?: string | null | null,
+  contract_oid?: string | null,
+  requested_at?: string | null,
+  half_end_date?: boolean | null,
+  time_off_type?: {
+    id?: string | null,
+    name?: string | null,
+    policy?: {
+      id?: string | null,
+      name?: string | null,
+      policy_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null,
+  half_start_date?: boolean | null,
+  time_off_origin?: string | null,
+  deduction_amount?: string | null | null,
+  entitlement_unit?: string | null,
+  time_off_dailies?: {
+    id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    description?: string | null | null,
+    time_off_id?: string | null
+  }[] | null,
+  time_off_type_id?: string | null,
+  recipient_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  requester_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  custom_field_values?: {
+    value?: string | null | null,
+    field_id?: string | null
+  }[] | null,
+  time_off_percentage?: string | null | null,
+  is_end_date_estimated?: boolean | null,
+  other_type_description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDailies
+
+`timeOffs.listDailies`
+
+Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays, or holidays only when queried by country. Use it when you need several workers or country-level holidays in one call rather than a single worker schedule. It does not return time-off requests, which GET /rest/time_offs returns. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.listDailies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Start date of non working days date range |
+| `end_date` | `string` | No | End date of non working days date range |
+| `hris_profile_ids` | `string[]` | No | HRIS profile ids |
+| `countries` | `string[]` | No | List of countries to be fetched |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of holiday and work schedule information grouped by HRIS profile, including holidays within the date range, work schedule details, and daily work status |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  holidays?: {
+    date?: string | null,
+    name?: string | null,
+    type?: string | null,
+    source?: string | null | null,
+    states?: string[] | null,
+    country?: string | null,
+    description?: string | null | null,
+    parsed_date?: string | null,
+    is_mandatory?: boolean | null,
+    is_every_year?: boolean | null,
+    formatted_date?: string | null,
+    name_variations?: string[] | null,
+    created_by_profile_id?: number | null | null
+  }[] | null,
+  work_schedule?: {
+    work_week?: {
+      friday?: number | null,
+      monday?: number | null,
+      sunday?: number | null,
+      tuesday?: number | null,
+      saturday?: number | null,
+      thursday?: number | null,
+      wednesday?: number | null
+    } | null,
+    hours_per_day?: number | null,
+    hris_profile_id?: string | null
+  } | null,
+  time_off_dailies?: {
+    date?: string | null,
+    time_off_daily_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`timeOffs.listEvents`
+
+Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. Use it when you need the parental-leave event behind a worker request; the requests themselves come from GET /rest/time_offs/profile/&#123;hris_profile_id&#125;. Only parental-leave events are currently supported. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.listEvents({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | Worker hris profile id |
+| `time_off_type_id` | `string` | No | Time off type id |
+| `policy_id` | `string` | No | Policy id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of time off events for the profile |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  policy_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  event_details?: {
+    birth_date?: string | null,
+    adoption_date?: string | null,
+    was_premature_birth?: boolean | null,
+    estimated_birth_date?: string | null,
+    had_multiple_children?: boolean | null,
+    estimated_adoption_date?: string | null
+  } | null,
+  hris_profile_id?: string | null,
+  time_off_type_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProfile
+
+`timeOffs.listForProfile`
+
+Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. to build a worker-facing view, check availability before scheduling, or reconcile attendance during payroll. Unlike GET /rest/time_offs, which lists requests org-wide, this scopes to a single hris_profile_id. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.listForProfile({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | HRIS profile id |
+| `status` | `(REQUESTED \| APPROVED \| REJECTED \| USED \| CANCELED)[]` | No | Time off status |
+| `time_off_ids` | `string[]` | No | Time off ids |
+| `start_date` | `string` | No | Start date of time off |
+| `end_date` | `string` | No | End date of time off |
+| `approval_start_date` | `string` | No | Approval start date |
+| `approval_end_date` | `string` | No | Approval end date |
+| `updated_start_date` | `string` | No | Updated start date |
+| `updated_end_date` | `string` | No | Updated end date |
+| `page_size` | `number` | No | Page size |
+| `policy_types` | `string[]` | No | Policy types |
+| `policy_type_names` | `(Adoption leave \| Advanced vacation \| Bereaved partner's paternity leave \| Bereavement leave \| Blood donation leave \| Breastfeeding leave \| Carer's leave \| Childbirth leave \| Childcare leave \| Civic/public duty leave \| Compensatory leave \| Disability leave \| Doctor's appointment leave \| Family & domestic violence leave \| Family responsibility leave \| Floating Holiday Allowance \| Hajj leave \| Hospitalization leave \| Long Service Leave \| Make-up time \| Marriage/wedding leave \| Maternity leave \| Menstrual leave \| Military leave \| Moving leave \| Neonatal care leave \| Other leave \| Paid leave \| Parental bereavement leave \| Parental leave \| Paternity leave \| Personal leave \| Pregnancy leave \| Regional holiday \| RTT \| Shared parental leave \| Sick leave \| Strike \| Study leave \| Supplementary Leave \| Unpaid leave \| Vacation \| Vacation - public holidays replacement \| Volunteer leave \| Voting leave \| Work accident leave \| Work away from office \| Work Location)[]` | No | Filter by policy type names. When omitted, Work away from office time-offs are excluded by default. Pass policy_type_names=Work+away+from+office to retrieve only those entries; the former name Work Location is still accepted. |
+| `next` | `string` | No | Next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `count` | `number \| null` | No | Total count of items |
+| `page_size` | `number \| null` | No | Page size |
+| `has_next_page` | `boolean \| null` | No | Has next page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  is_paid?: boolean | null,
+  end_date?: string | null,
+  created_at?: string | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  approved_at?: string | null | null,
+  description?: string | null | null,
+  contract_oid?: string | null,
+  requested_at?: string | null,
+  half_end_date?: boolean | null,
+  half_start_date?: boolean | null,
+  deduction_amount?: string | null | null,
+  entitlement_unit?: string | null,
+  time_off_dailies?: {
+    id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    description?: string | null | null,
+    time_off_id?: string | null
+  }[] | null,
+  time_off_type_id?: string | null,
+  recipient_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  requester_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  custom_field_values?: {
+    value?: string | null | null,
+    field_id?: string | null
+  }[] | null,
+  time_off_percentage?: string | null | null,
+  is_end_date_estimated?: boolean | null,
+  other_type_description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValidationTemplates
+
+`timeOffs.listValidationTemplates`
+
+Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. Call it before you set up time-off policies for workers in a new country, or to show the available leave types and their limits in an external HRIS. Only published templates are returned. The templates are country rules, not the policies of your organization: to get the policies of one worker, use GET /rest/time_offs/profile/&#123;hris_profile_id&#125;/policies. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.listValidationTemplates({
+	countries: ['DE', 'FR'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `string[]` | Yes | List of countries (ISO 3166-1 alpha-2 codes) to fetch policy templates and types for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  policy_types?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null
+  }[] | null,
+  policy_validation_templates?: {
+    id?: string | null,
+    country?: string | null | null,
+    leave_type?: string | null,
+    policy_type?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null
+    } | null,
+    template_name?: string | null | null,
+    tracking_unit?: string | null | null,
+    policy_type_id?: string | null,
+    tracking_cadence?: string | null,
+    policy_allowances?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      accrual_type?: string | null,
+      accrual_unit?: string | null | null,
+      rollover_type?: string | null | null,
+      entitlement_unit?: string | null,
+      termination_type?: string | null,
+      accrual_unit_amount?: number | null | null,
+      enable_bank_holidays?: boolean | null,
+      accrual_prorate_types?: string[] | null | null,
+      balance_tracking_type?: string | null | null,
+      entitlement_start_type?: string | null | null,
+      entitlement_start_unit?: string | null | null,
+      entitlement_unit_amount?: number | null | null,
+      accrual_application_type?: string | null | null,
+      rollover_expiration_unit?: string | null | null,
+      additional_allowance_rules?: {
+      }[] | null,
+      rollover_limit_unit_amount?: number | null | null,
+      entitlement_expiration_unit?: string | null | null,
+      entitlement_start_unit_amount?: number | null | null,
+      rollover_expiration_unit_amount?: number | null | null,
+      entitlement_expiration_unit_amount?: number | null | null,
+      zero_out_negative_balances_on_rollover?: boolean | null,
+      part_time_worker_additional_allowance_type?: string | null,
+      balance_tracking_flexible_custom_request_amount?: number | null | null
+    }[] | null,
+    edit_approved_mode?: string | null | null,
+    is_payment_top_off?: boolean | null,
+    notice_period_unit?: string | null | null,
+    request_start_type?: string | null | null,
+    request_start_unit?: string | null | null,
+    benefits_payer_type?: string | null,
+    tracking_start_date?: string | null | null,
+    attachment_condition?: string | null | null,
+    overlap_request_type?: string | null,
+    enabled_policy_fields?: string[] | null | null,
+    require_notice_period?: boolean | null | null,
+    time_off_request_type?: string | null,
+    enable_pay_out_balance?: boolean | null,
+    adoption_date_definition?: string | null,
+    allow_estimated_end_date?: boolean | null,
+    max_tracking_unit_amount?: number | null | null,
+    min_tracking_unit_amount?: number | null | null,
+    attachment_condition_unit?: string | null | null,
+    max_time_off_per_tracking?: number | null | null,
+    min_time_off_per_tracking?: number | null | null,
+    notice_period_unit_amount?: number | null | null,
+    time_off_type_validations?: {
+    }[] | null,
+    allow_approvers_to_request?: boolean | null,
+    policy_allowance_proration?: {
+      id?: string | null,
+      rounding_mode?: string | null,
+      rounding_increment?: number | null | null,
+      has_partial_prorate?: boolean | null,
+      hire_proration_rule?: string | null,
+      rounding_application?: string | null,
+      is_accrual_prorate_policy?: boolean | null,
+      termination_proration_rule?: string | null,
+      hire_proration_cut_off_date?: number | null | null,
+      part_time_worker_treatment_type?: string | null,
+      termination_proration_cut_off_date?: number | null | null,
+      part_time_worker_treatment_specific_amount?: number | null | null,
+      max_part_time_worker_treatment_specific_amount?: number | null | null,
+      min_part_time_worker_treatment_specific_amount?: number | null | null
+    } | null | null,
+    retrospective_request_type?: string | null,
+    attachment_condition_amount?: number | null | null,
+    disable_termination_editing?: boolean | null,
+    include_in_termination_flow?: boolean | null,
+    max_entitlement_unit_amount?: number | null | null,
+    min_entitlement_unit_amount?: number | null | null,
+    upload_attachment_condition?: string | null,
+    allow_to_edit_past_time_offs?: boolean | null,
+    max_request_start_unit_amount?: number | null | null,
+    min_request_start_unit_amount?: number | null | null,
+    interrupting_policy_type_codes?: string[] | null | null,
+    default_entitlement_unit_amount?: number | null | null,
+    maximum_time_off_request_amount?: number | null | null,
+    minimum_time_off_request_amount?: number | null | null,
+    auto_approval_inactivity_time_unit?: string | null | null,
+    enable_absence_percentage_requests?: boolean | null,
+    estimated_end_date_client_reminder?: number[] | null | null,
+    estimated_end_date_worker_reminder?: number[] | null | null,
+    policy_validation_template_reminders?: {
+    }[] | null,
+    is_auto_approval_on_inactivity_enabled?: boolean | null | null,
+    allow_time_off_payment_treatment_upsert?: boolean | null | null,
+    ops_workbench_process_template_reference?: string | null | null,
+    auto_approval_inactivity_time_unit_amount?: number | null | null,
+    enable_accrued_days_for_policy_on_termination_flow?: boolean | null,
+    enable_high_accuracy_accrued_days_on_termination_flow?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`timeOffs.review`
+
+Approves or rejects a batch of time-off requests in a single call. The desired status must be either APPROVED or REJECTED for each entry. Only time-offs currently in REQUESTED status can be reviewed; entries in any other status are returned as not reviewed. Rejecting a time-off request is irreversible: once rejected, its status cannot be changed through this API. The response distinguishes successfully processed requests from those that encountered errors. Deel scope: time-off:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeOffs.review({
+	data: [{ id: '102e9e28-28a2-5782-9b87-0201638e042d', status: 'APPROVED' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Array of time-offs to be reviewed |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: APPROVED | REJECTED
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewed?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  not_reviewed?: {
+    id?: string | null,
+    error?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncFromHris
+
+`timeOffs.syncFromHris`
+
+Synchronizes time-off requests from an external HRIS into Deel for Global Payroll contracts only. Each record is upserted or deleted based on its external ID — records carrying `deleted: true` are removed while all others are inserted or updated — and Deel calculates the payroll cycle impact of each operation. Deel scope: time-off:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeOffs.syncFromHris({
+	data: {
+		time_offs: [{
+			external_id: 'BHR-TO-8812',
+			contract_oid: 'p4n8w2k',
+			start_date: '2026-08-03',
+			end_date: '2026-08-07',
+			policy_type: 'Vacation',
+			amount: '5',
+			entitlement_unit: 'BUSINESS_DAY',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time_offs: {
+    amount?: string,
+    is_paid?: boolean,
+    end_date: string,
+    start_date: string,
+    approved_at?: string,
+    description?: string | null,
+    external_id: string,
+    policy_name?: string,
+    policy_type: Adoption leave | Advanced vacation | Bereaved partner's paternity leave | Bereavement leave | Blood donation leave | Breastfeeding leave | Carer's leave | Childbirth leave | Childcare leave | Civic/public duty leave | Compensatory leave | Disability leave | Doctor's appointment leave | Family & domestic violence leave | Family responsibility leave | Floating Holiday Allowance | Hajj leave | Hospitalization leave | Long Service Leave | Make-up time | Marriage/wedding leave | Maternity leave | Menstrual leave | Military leave | Moving leave | Neonatal care leave | Other leave | Paid leave | Parental bereavement leave | Parental leave | Paternity leave | Personal leave | Pregnancy leave | Regional holiday | RTT | Shared parental leave | Sick leave | Strike | Study leave | Supplementary Leave | Unpaid leave | Vacation | Vacation - public holidays replacement | Volunteer leave | Voting leave | Work accident leave | Work away from office | Work Location | null,
+    contract_oid: string,
+    requested_at?: string,
+    entitlement_unit?: HOUR | BUSINESS_DAY | CALENDAR_DAY | WEEK | MONTH | YEAR
+  } | {
+    deleted: boolean,
+    external_id: string,
+    contract_oid: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: number | null,
+  updated?: number | null,
+  inserted?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeOffs.update`
+
+Corrects details of an existing time-off request, such as its dates, amount, reason, or time-off type, without requiring the worker to cancel and resubmit it. Applies a partial update identified by time_off_id; only fields included in the request body are modified. Deel scopes: time-off:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeOffs.update({
+	time_off_id: '102e9e28-28a2-5782-9b87-0201638e042d',
+	data: { recipient_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a', start_date: '2026-08-03', end_date: '2026-08-12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_id` | `string` | Yes | Time off request id |
+| `data` | `object` | No | Time off update request data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dates?: {
+    date: string | string,
+    hours?: string,
+    amount?: string,
+    day_type?: HALF_DAY | FULL_DAY | PERCENTAGE | HOURLY
+  }[],
+  reason?: string | null,
+  is_paid?: boolean,
+  end_date: string | string,
+  policy_id?: string,
+  start_date: string | string,
+  description?: string | null,
+  contract_oid?: string | null,
+  event_details?: {
+    birth_date: string,
+    adoption_date?: string,
+    is_confirmation?: boolean,
+    was_premature_birth: boolean,
+    had_multiple_children: boolean
+  },
+  deduction_amount?: string | null,
+  time_off_type_id?: string,
+  time_off_event_id?: string,
+  custom_field_values?: {
+    value: string | number | boolean | null,
+    field_id?: string,
+    field_key?: string
+  }[] | null,
+  time_off_percentage?: number | null,
+  recipient_profile_id: string,
+  other_type_description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off` | `object \| null` | No | Used to return the updated time off request after modification. Contains all the time off details including status, dates, amounts, and associated metadata. |
+
+<AccordionGroup>
+<Accordion title="time_off full type">
+
+```text
+{
+  amount?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  is_paid?: boolean | null,
+  end_date?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  approved_at?: string | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  canceled_at?: string | null | null,
+  description?: string | null,
+  contract_oid?: string | null,
+  requested_at?: string | null,
+  half_end_date?: boolean | null,
+  time_off_type?: {
+    id?: string | null,
+    name?: string | null,
+    policy?: {
+      id?: string | null,
+      name?: string | null,
+      policy_type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null,
+  time_off_event?: {
+    id?: string | null,
+    type?: string | null,
+    policy_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    event_details?: {
+      birth_date?: string | null,
+      adoption_date?: string | null,
+      was_premature_birth?: boolean | null,
+      estimated_birth_date?: string | null,
+      had_multiple_children?: boolean | null,
+      estimated_adoption_date?: string | null
+    } | null,
+    hris_profile_id?: string | null,
+    time_off_type_id?: string | null
+  } | null,
+  half_start_date?: boolean | null,
+  deduction_amount?: string | null,
+  entitlement_unit?: string | null,
+  time_off_dailies?: {
+    id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    description?: string | null | null,
+    time_off_id?: string | null
+  }[] | null,
+  time_off_type_id?: string | null,
+  recipient_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null
+  } | null,
+  requester_profile?: {
+    hris_profile_id?: string | null,
+    organization_id?: string | null,
+    client_profile_id?: string | null
+  } | null,
+  custom_field_values?: {
+    value?: string | null | null,
+    field_id?: string | null
+  }[] | null,
+  time_off_percentage?: string | null,
+  is_end_date_estimated?: boolean | null,
+  other_type_description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`timeOffs.validate`
+
+Validates a time-off request against policy compliance, available balance, blackout dates, and other rules before the request is created. Call this ahead of submitting the actual time-off request to catch validation errors early and avoid a failed creation attempt. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffs.validate({
+	data: {
+		recipient_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+		policy_id: '2d337d4c-4055-5a0a-b49a-9d9503f44a80',
+		start_date: '2026-08-03',
+		end_date: '2026-08-14',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | Time off request data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  dates?: {
+    date: string,
+    hours?: string,
+    amount?: string,
+    day_type?: HALF_DAY | FULL_DAY | PERCENTAGE | HOURLY
+  }[],
+  is_paid?: boolean,
+  end_date: string,
+  policy_id?: string,
+  start_date: string,
+  description?: string | null,
+  event_details?: {
+    birth_date?: string,
+    adoption_date?: string,
+    was_premature_birth?: boolean,
+    had_multiple_children?: boolean
+  },
+  deduction_amount?: string,
+  time_off_type_id?: string,
+  time_off_event_id?: string,
+  custom_field_values?: {
+    value: string | number | boolean | null,
+    field_id?: string,
+    field_key?: string
+  }[] | null,
+  time_off_percentage?: string | null,
+  recipient_profile_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Time off request validation result |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dates?: {
+    date?: string | null,
+    type?: string | null,
+    hours?: string[] | null,
+    amount?: string | null,
+    day_types?: string[] | null,
+    holiday_name?: string | null,
+    time_off_percentage?: string | null
+  }[] | null,
+  amount?: string | null,
+  is_valid?: boolean | null,
+  new_end_date?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    schema?: {
+      enum?: string[] | null,
+      type?: string | null,
+      is_nullable?: boolean | null
+    } | null,
+    field_requirement?: string | null,
+    requirement_conditions?: {
+      operator?: string | null,
+      static_items?: string[] | null | null,
+      static_value?: string | null | null,
+      left_field_key?: string | null,
+      right_field_key?: string | null
+    }[] | null | null
+  }[] | null,
+  is_event_based?: boolean | null,
+  new_start_date?: string | null,
+  remaining_balance?: string | null,
+  require_attachment?: boolean | null,
+  require_description?: boolean | null,
+  event_details_fields?: {
+    birth_date?: {
+      type?: string | null,
+      required?: boolean | null
+    } | null,
+    adoption_date?: {
+      type?: string | null,
+      required?: boolean | null
+    } | null,
+    was_premature_birth?: {
+      type?: string | null,
+      required?: boolean | null
+    } | null,
+    had_multiple_children?: {
+      type?: string | null,
+      required?: boolean | null
+    } | null
+  } | null,
+  max_time_off_percentage?: string | null,
+  validation_error_message?: string | null,
+  amount_next_tracking_period?: string | null,
+  custom_field_validation_results?: {
+    key?: string | null,
+    reason?: string | null,
+    message?: string | null,
+    field_id?: string | null
+  }[] | null,
+  country_specific_validation_results?: {
+    data?: {
+      ranges?: {
+        end_day?: number | null,
+        start_day?: number | null
+      }[] | null,
+      max_requests?: number | null,
+      remaining_balance?: number | null
+    } | null,
+    is_valid?: boolean | null,
+    description?: string | null,
+    validation_type?: string | null
+  }[] | null,
+  remaining_balance_next_tracking_period?: string | null,
+  country_specific_validation_results_next_tracking_period?: {
+    data?: {
+      ranges?: {
+        end_day?: number | null,
+        start_day?: number | null
+      }[] | null,
+      max_requests?: number | null,
+      remaining_balance?: number | null
+    } | null,
+    is_valid?: boolean | null,
+    description?: string | null,
+    validation_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

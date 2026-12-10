@@ -1,0 +1,191 @@
+---
+title: "Deel API: Ic Invoicing Taxes"
+sidebarTitle: "Ic Invoicing Taxes"
+description: "Deel API reference for Ic Invoicing Taxes: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`icInvoicingTaxes.create`
+
+Adds a tax not yet set on an in-progress independent contractor contract so its invoices include it; to change a tax already set, use PATCH /contracts/&#123;contract_id&#125;/ic-invoicing-taxes instead. Adding it invalidates the invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Withholding tax needs a non-shielded contract in a client country that supports it. VAT can be added on top of the amounts or included in them. Deel scope: invoice-adjustments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.icInvoicingTaxes.create({
+	contract_id: '3kx9m2p',
+	data: { tax_type: 'VAT', percentage: 23, calculation_method: 'ON_TOP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel Contract ID |
+| `data` | `object` | No | IC invoicing tax fields to create for the contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tax_type: WITHHOLDING_TAX | VAT,
+  percentage: number,
+  calculation_method?: ON_TOP | INCLUDED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`icInvoicingTaxes.delete`
+
+Permanently removes the specified `tax_type` from the contract's invoicing tax configuration; this action is irreversible and takes effect on future invoices. Deel scope: invoice-adjustments:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.icInvoicingTaxes.delete({ contract_id: '3kx9m2p', tax_type: 'WITHHOLDING_TAX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel Contract ID |
+| `tax_type` | `WITHHOLDING_TAX \| VAT` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`icInvoicingTaxes.list`
+
+Retrieves the withholding tax and VAT currently applied to an in-progress independent contractor contract, so a caller can check what is in effect before creating, updating or deleting a tax. VAT reflects only the active payment cycle. A tax type that has not been set comes back empty. VAT also says whether it is added on top of the amounts or already included in them. Deel scope: invoice-adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.icInvoicingTaxes.list({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel Contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | IC invoicing tax details configured for the contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  vat?: {
+    percentage?: string | null | null,
+    calculation_method?: string | null
+  } | null | null,
+  withholding_tax?: {
+    percentage?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`icInvoicingTaxes.update`
+
+Changes a tax that is already set on an in-progress independent contractor contract, for example its percentage or, for VAT, whether it is added on top or included, so the contractor's invoices reflect it; to set a tax for the first time, use POST /contracts/&#123;contract_id&#125;/ic-invoicing-taxes instead. Saving the change invalidates the existing invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Deel scope: invoice-adjustments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.icInvoicingTaxes.update({
+	contract_id: '3kx9m2p',
+	data: { tax_type: 'WITHHOLDING_TAX', percentage: 15 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel Contract ID |
+| `data` | `object` | No | IC invoicing tax fields to update on the contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tax_type: WITHHOLDING_TAX | VAT,
+  percentage: number,
+  calculation_method?: ON_TOP | INCLUDED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

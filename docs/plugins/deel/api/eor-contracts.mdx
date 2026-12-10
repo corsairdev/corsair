@@ -1,0 +1,1131 @@
+---
+title: "Deel API: Eor Contracts"
+sidebarTitle: "Eor Contracts"
+description: "Deel API reference for Eor Contracts: 12 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`eorContracts.cancel`
+
+Cancels the EOR contract identified by oid. The contract must be in an active or pending state to be eligible for cancellation. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorContracts.cancel({
+	oid: 'm7q2v8d',
+	data: { cancellation_reason: 'INTERNAL_DECISION' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Contract oid |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cancellation_reason: INTERNAL_DECISION | UNSATISFACTORY_EXPERIENCE | EXPLORING_ALTERNATIVE | OFFER_CHANGES,
+  cancellation_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`eorContracts.create`
+
+Submits details for an Employee of Record (EOR) contract and returns a quote. Deel processes the submitted information and returns pricing, compensation, and health plan details before the contract is activated. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.eorContracts.create({
+	data: {
+		client: {
+			team: { id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' },
+		},
+		employee: { last_name: 'Vogel', first_name: 'Lena', nationality: 'DE' },
+		job_title: 'Product Designer',
+		seniority: { id: '2' },
+		employment: {
+			country: 'DE',
+			start_date: '2026-07-01',
+			scope_of_work: 'Designs onboarding and checkout flows for the web and mobile apps, runs usability tests with customers and keeps the shared design system up to date.',
+			work_visa_required: false,
+		},
+		compensation_details: { currency: 'EUR', salary: 74000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client: {
+    team: {
+      id: string | number
+    },
+    legal_entity?: {
+      id: string | number
+    }
+  },
+  pension?: {
+    id?: string,
+    contribution?: string
+  },
+  benefits?: {
+    plan_id?: string,
+    cover_all?: boolean,
+    provider_id?: string,
+    contribution?: number,
+    cover_dependents?: boolean
+  }[],
+  employee: {
+    email?: string,
+    address?: {
+      zip?: string,
+      city?: string,
+      state?: string | null,
+      street?: string,
+      country?: string
+    } | null,
+    last_name: string,
+    first_name: string,
+    external_id?: string,
+    nationality: string,
+    pf_deductions?: 12% of Basic | 12% of Rs 25,
+    000 (Rs 3, 000)
+  },
+  job_title: string,
+  seniority: {
+    id?: string | number
+  },
+  employment: {
+    type?: Full-time | Part-time,
+    state?: string | null,
+    country: string,
+    end_date?: string | null,
+    holidays?: number | null,
+    is_hourly?: boolean,
+    start_date: string,
+    scope_of_work: string | {
+      scope_template_id?: string
+    } | {
+      scope_validation_id?: string
+    },
+    time_off_type?: STANDARD | SPECIFIC,
+    seniority_date?: string,
+    sick_leave_days?: number,
+    probation_period?: number | null,
+    notice_period_type?: STANDARD | CUSTOM,
+    work_visa_required: boolean,
+    work_hours_per_week?: number,
+    probation_period_time_unit?: DAY | WEEK | MONTH,
+    notice_period_after_probation?: number | null,
+    notice_period_during_probation?: number | null,
+    employee_completed_past_probation?: boolean,
+    probation_period_type_for_definite?: STANDARD | CUSTOM,
+    notice_period_after_probation_time_unit?: DAY | WEEK | MONTH,
+    notice_period_during_probation_time_unit?: DAY | WEEK | MONTH
+  },
+  job_category?: Impiegato | Quadro | Dirigente,
+  health_plan_id?: string,
+  is_team_manager?: boolean,
+  compensation_details: {
+    salary?: number,
+    currency: string,
+    hourly_rate?: number,
+    signing_bonus?: number | null,
+    fixed_adjustments?: {
+      name?: string,
+      value?: number,
+      opt_out?: boolean,
+      optional?: boolean,
+      description?: string,
+      is_recurring?: boolean,
+      rule_cost_id?: string,
+      is_country_specific?: boolean,
+      skipping_confirmation_text?: string
+    }[],
+    variable_compensation?: number | null,
+    signing_bonus_payout_type?: FIRST_CYCLE | AFTER_PROBATION | AFTER_FIRST_CONTRACT_ANNIVERSARY | null,
+    variable_compensation_type?: PERCENTAGE | FIXED | null,
+    variable_compensation_title?: string,
+    variable_compensation_timeline?: ANNUALLY | BIANNUALLY | QUARTERLY | MONTHLY | null,
+    variable_compensation_effective_date?: string
+  },
+  reports_to_job_title?: string,
+  quote_additional_fields?: {
+    dob?: string,
+    gender?: string,
+    worker_type?: Skilled | Unskilled
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  costs?: {
+    summary?: {
+      salary?: string | null,
+      currency?: string | null,
+      exchange_rate?: string | null,
+      totals_formatted?: {
+        title?: string | null,
+        total?: string | null,
+        frequency?: string | null,
+        total_supporting?: string | null
+      }[] | null,
+      supporting_currency?: string | null
+    } | null,
+    sections?: {
+      name?: string | null,
+      label?: string | null,
+      groups?: {
+        name?: string | null,
+        costs?: {
+          label?: string | null,
+          totals?: {
+            total?: string | null,
+            frequency?: string | null,
+            total_supporting?: string | null
+          }[] | null
+        }[] | null,
+        label?: string | null,
+        totals?: {
+          total?: string | null,
+          frequency?: string | null,
+          total_supporting?: string | null
+        }[] | null,
+        has_breakdown?: boolean | null
+      }[] | null,
+      totals?: {
+        total?: string | null,
+        frequency?: string | null,
+        total_supporting?: string | null
+      }[] | null,
+      is_summarized?: boolean | null,
+      standalone_items?: {
+        name?: string | null,
+        label?: string | null,
+        totals?: {
+          total?: string | null,
+          frequency?: string | null,
+          total_supporting?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    additional_data?: {
+      annual_notes?: string[] | null,
+      monthly_notes?: string[] | null,
+      once_off_notes?: string[] | null,
+      additional_notes?: string[] | null
+    } | null
+  } | null,
+  client?: {
+    legal_entity?: {
+      name?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  employee?: {
+    email?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    legal_name?: string | null
+  } | null,
+  job_code?: string | null,
+  job_title?: string | null,
+  seniority?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  employment?: {
+    state?: string | null | null,
+    country?: string | null,
+    end_date?: string | null | null,
+    start_date?: string | null,
+    scope_of_work?: string | null,
+    time_off_type?: string | null,
+    probation_period?: number | null | null,
+    work_visa_required?: boolean | null,
+    calculated_holidays?: string | null
+  } | null,
+  health_plan?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  job_category?: string | null,
+  compensation_details?: {
+    salary?: string | null,
+    currency?: string | null,
+    variable_compensation?: string | null,
+    variable_compensation_type?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delayOnboarding
+
+`eorContracts.delayOnboarding`
+
+Use this before signing an EOR contract when you want to control when the employee is invited to Deel. With is_employee_onboarding_delayed set to true, Deel does not send the onboarding invite automatically once the contract is signed, so you can send it later. Set it to false to go back to the automatic invite. Only works while the contract is waiting for the client signature. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.eorContracts.delayOnboarding({
+	oid: 'm7q2v8d',
+	data: { is_employee_onboarding_delayed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Contract oid |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_employee_onboarding_delayed: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Employee onboarding delay status |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_oid?: string | null,
+  is_employee_onboarding_delayed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`eorContracts.get`
+
+Returns the full detail view for an Employer of Record (EOR) contract, including sensitive compensation and employment-cost information; access requires permission to view sensitive contract data. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorContracts.get({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier for the Deel contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the Deel contract. |
+| `name` | `string \| null` | No | Contract name |
+| `team` | `object \| null` | No | — |
+| `salary` | `string \| null` | No | Annual salary as a string to preserve decimal precision. |
+| `status` | `string \| null` | No | The current status of the contract. |
+| `creator` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | The currency used in the contract. |
+| `employee` | `object \| null` | No | Employee details |
+| `end_date` | `string \| null \| null` | No | The end date of the contract, if applicable. |
+| `holidays` | `number \| null \| null` | No | Number of holidays for the contract. |
+| `timezone` | `string \| null` | No | The timezone of the contract. |
+| `seniority` | `object \| null` | No | — |
+| `sick_days` | `object \| null` | No | Allowed sick days range. |
+| `work_visa` | `boolean \| null` | No | Indicates if a work visa is required. |
+| `created_at` | `string \| null` | No | The date and time when the contract was created. |
+| `start_date` | `string \| null` | No | The start date of the contract. |
+| `updated_at` | `string \| null` | No | The date and time when the contract was last updated. |
+| `description` | `string \| null` | No | Contract description |
+| `hourly_rate` | `string \| null \| null` | No | Hourly rate as a string to preserve decimal precision. |
+| `signed_date` | `string \| null \| null` | No | The date and time when the contract was signed by both parties. |
+| `cancelled_at` | `string \| null \| null` | No | The date and time when the contract was cancelled. |
+| `completed_at` | `string \| null \| null` | No | The date and time when the contract was completed. |
+| `payroll_type` | `string \| null` | No | Payroll frequency for the contract |
+| `can_adjust_on` | `object \| null` | No | Time frame when adjustments can be made. |
+| `contract_type` | `string \| null` | No | The type of contract. |
+| `scope_of_work` | `string \| null` | No | Description of job scope and responsibilities. |
+| `signing_bonus` | `string \| null \| null` | No | One-time bonus paid at contract sign. |
+| `time_off_type` | `string \| null` | No | Type of time off policy. |
+| `deposit_months` | `string \| null \| null` | No | Number of deposit months required. |
+| `effective_date` | `string \| null` | No | The date and time when the contract is effective. |
+| `job_title_name` | `string \| null \| null` | No | The contract's job title. |
+| `completion_date` | `string \| null \| null` | No | The completion date of the contract. |
+| `employment_type` | `string \| null` | No | The type of employment. |
+| `hris_profile_id` | `string \| null \| null` | No | The HRIS profile ID linked to this contract. |
+| `client_signature` | `string \| null \| null` | No | The signature of the client. |
+| `client_signed_at` | `string \| null \| null` | No | The date and time when the client signed the contract. |
+| `employment_costs` | `object \| null` | No | Detailed breakdown of employment costs including summary totals, sectioned cost groups, and additional context notes. |
+| `employment_state` | `string \| null \| null` | No | The state of the employment. |
+| `hiring_objective` | `object \| null` | No | Information about the hiring objective. |
+| `probation_period` | `number \| null` | No | Number of days in the probation period. |
+| `compensation_type` | `string \| null \| null` | No | Compensation type for the contract. |
+| `employee_signed_at` | `string \| null \| null` | No | Date and time when the employee signed. |
+| `employment_country` | `string \| null` | No | Two letter country code of the employment country. |
+| `notice_period_type` | `string \| null \| null` | No | Type of notice period if applicable. |
+| `calculated_holidays` | `string \| null \| null` | No | Calculated number of holidays as a string. |
+| `original_start_date` | `string \| null` | No | The originally planned start date. |
+| `work_hours_per_week` | `string \| null` | No | Number of work hours per week. |
+| `contractor_signature` | `string \| null \| null` | No | The signature of the EOR entity representative. |
+| `contractor_signed_at` | `string \| null \| null` | No | The date and time when the contractor signed the contract. |
+| `effective_plain_date` | `string \| null` | No | The effective date in plain format. |
+| `fixed_adjustment_ids` | `string[] \| null \| null` | No | List of fixed adjustment ids. |
+| `invited_client_email` | `string \| null \| null` | No | The email address of the invited client. |
+| `last_quote_rejection` | `object \| null` | No | Timestamp of last quote rejection. |
+| `completion_plain_date` | `string \| null \| null` | No | The completion date of the contract in plain contract. |
+| `is_onboarding_on_hold` | `boolean \| null` | No | Whether onboarding is currently on hold or not. |
+| `monthly_employer_cost` | `string \| null` | No | Monthly cost to the employer. |
+| `work_arrangement_type` | `string \| null \| null` | No | Work arrangement type of the EOR contract (Deel Field Solutions classification). Null if unclassified. |
+| `employee_late_sign_start` | `string \| null \| null` | No | Date when employee signed late, if applicable. |
+| `is_early_invoice_enabled` | `boolean \| null` | No | Whether early invoicing is enabled or not. |
+| `onboarding_step_duration` | `number \| null \| null` | No | Duration of onboarding steps in days. |
+| `signing_bonus_payout_type` | `string \| null \| null` | No | Defines when the signing bonus is paid. Set only when signing_bonus is present. |
+| `variable_compensation_ids` | `string[] \| null` | No | List of variable compensation IDs. |
+| `can_remind_employee_to_sign` | `boolean \| null` | No | Whether reminders to sign the employee resignation can be sent to the employee or not. |
+| `initial_effective_plain_date` | `string \| null` | No | The initial effective date in plain format. |
+| `is_foreign_currency_contract` | `boolean \| null` | No | Whether the contract uses foreign currency or not. |
+| `is_employee_onboarding_delayed` | `boolean \| null` | No | Determines if the invite for employee onboarding should be dispatch manually. |
+| `monthly_eor_management_fee_usd` | `string \| null` | No | Monthly EOR management fee in USD. |
+| `work_schedule_assignment_settings` | `string \| null` | No | Work schedule assignment setting. |
+| `probation_period_type_for_definite` | `string \| null \| null` | No | Probation period type for definite contracts. |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  firstname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  email?: string | null,
+  pic_url?: string | null | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  legal_name?: string | null,
+  nationality?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seniority full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sick_days full type">
+
+```text
+{
+  max?: string | null | null,
+  min?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="can_adjust_on full type">
+
+```text
+{
+  end?: string | null,
+  start?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="employment_costs full type">
+
+```text
+{
+  summary?: {
+    salary?: string | null,
+    currency?: string | null,
+    exchange_rate?: string | null,
+    totals_formatted?: {
+      title?: string | null,
+      total?: string | null,
+      frequency?: string | null,
+      total_supporting?: string | null
+    }[] | null,
+    supporting_currency?: string | null
+  } | null,
+  sections?: {
+    name?: string | null,
+    label?: string | null,
+    groups?: {
+      name?: string | null,
+      costs?: {
+        label?: string | null,
+        totals?: {
+          total?: string | null,
+          frequency?: string | null,
+          total_supporting?: string | null
+        }[] | null
+      }[] | null,
+      label?: string | null,
+      totals?: {
+        total?: string | null,
+        frequency?: string | null,
+        total_supporting?: string | null
+      }[] | null,
+      has_breakdown?: boolean | null
+    }[] | null,
+    totals?: {
+      total?: string | null,
+      frequency?: string | null,
+      total_supporting?: string | null
+    }[] | null,
+    is_summarized?: boolean | null,
+    standalone_items?: {
+      name?: string | null,
+      label?: string | null,
+      totals?: {
+        total?: string | null,
+        frequency?: string | null,
+        total_supporting?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  additional_data?: {
+    annual_notes?: string[] | null,
+    monthly_notes?: string[] | null,
+    once_off_notes?: string[] | null,
+    additional_notes?: string[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hiring_objective full type">
+
+```text
+{
+  type?: string | null,
+  extra_info?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_quote_rejection full type">
+
+```text
+{
+  created_at?: string | null,
+  rejected_by?: {
+    name?: string | null,
+    profile_public_id?: string | null
+  } | null,
+  rejection_type?: string | null | null,
+  rejection_reason?: string | null,
+  rejection_message?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocument
+
+`eorContracts.getDocument`
+
+Returns a specific document as a PDF for a given EOR contract. Currently only the `FRAMEWORK_AGREEMENT` document type is supported. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorContracts.getDocument({ contract_id: 'm7q2v8d', type: 'FRAMEWORK_AGREEMENT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | EOR contract ID |
+| `type` | `FRAMEWORK_AGREEMENT` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listBenefits
+
+`eorContracts.listBenefits`
+
+Returns the worker's EOR benefits enrolment details. For organisations set up as white-label with Deel, the response also includes a short-lived link to redirect the worker, who doesn't use the Deel app, to complete enrolment and manage their benefits. Call this endpoint again for a fresh link after it expires. Deel scopes: contracts:read, benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorContracts.listBenefits({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plan?: {
+    name?: string | null
+  } | null,
+  provider?: {
+    name?: string | null
+  } | null,
+  offer_status?: string | null,
+  enrollment_details?: {
+    plan?: {
+      name?: string | null
+    } | null,
+    status?: string | null,
+    standard?: {
+      monthly_cost?: string | null | null,
+      employee_monthly_contribution?: string | null | null
+    } | null,
+    current_cycle?: {
+      monthly_cost?: string | null,
+      employee_monthly_contribution?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`eorContracts.listDocuments`
+
+Returns all documents associated with a specific EOR contract. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorContracts.listDocuments({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | EOR contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signature?: string | null | null,
+  signed_at?: string | null | null,
+  document_type?: string | null,
+  eor_signature?: string | null | null,
+  eor_signed_at?: string | null | null,
+  client_job_title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewEmployeeAgreement
+
+`eorContracts.previewEmployeeAgreement`
+
+Initiates or polls for async generation of an employee agreement template PDF draft. On first call (no task_id), kicks off generation and returns a task_id with is_processing: true. Poll with ?task_id=&lt;value&gt; until is_processing is false, at which point url contains a signed download link valid for 15 minutes. Deel answers with a signed link valid for minutes; the plugin downloads the draft agreement PDF from it and returns the file itself, never the link. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorContracts.previewEmployeeAgreement({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the EOR contract. |
+| `task_id` | `string` | No | Task ID from a previous response. Omit on first call. Provide on subsequent calls to poll for completion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## rejectQuote
+
+`eorContracts.rejectQuote`
+
+Rejects the quote of an EOR contract so the client can cancel the hire. Rejection is only accepted while the contract is in one of `new`, `under_review`, `waiting_for_client_sign`, `waiting_for_eor_sign`, `waiting_for_employee_contract`, `waiting_for_employee_sign` or `awaiting_deposit_payment`. One exception: when the contract is `rejected` and its latest rejection was made by the EOR team, a client token can call this endpoint to confirm the cancellation, and the contract stays `rejected`. Otherwise rejection is terminal — there is no public endpoint to un-reject a contract, and a contract already in `rejected` cannot be rejected again. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorContracts.rejectQuote({
+	contract_id: 'm7q2v8d',
+	data: { reason: 'TOO_EXPENSIVE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the EOR contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason: TOO_EXPENSIVE | DECIDED_AGAINST_EMPLOYING_EOR | TEST_QUOTE | NOT_SATISFIED_WITH_DEEL | INACCURATE_INFO_JOB_TITLE | INACCURATE_INFO_JOB_DESCRIPTION | INACCURATE_INFO_JOB_DUTIES_SCOPE_OF_WORK | COMPLIANCE_RESTRICTIONS | OTHER,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  rejection_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signDocument
+
+`eorContracts.signDocument`
+
+Use this endpoint to add the client's signature and job title to an EOR contract document. Currently only the `FRAMEWORK_AGREEMENT` document type is supported. The document is fully signed only once the EOR has also signed it, and a fully signed document cannot be signed again. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.eorContracts.signDocument({
+	contract_id: 'm7q2v8d',
+	type: 'FRAMEWORK_AGREEMENT',
+	data: { signature: 'Marta Silva', client_job_title: 'Head of People' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | EOR contract ID |
+| `type` | `FRAMEWORK_AGREEMENT` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signature: string,
+  client_job_title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signature?: string | null | null,
+  signed_at?: string | null | null,
+  document_type?: string | null,
+  eor_signature?: string | null | null,
+  eor_signed_at?: string | null | null,
+  client_job_title?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`eorContracts.update`
+
+Applies partial updates to mutable fields of an EOR contract, such as salary, job title, or benefits. Only fields included in the request body are modified; fields required for validation must still be present. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.eorContracts.update({
+	contract_id: 'm7q2v8d',
+	data: {
+		job_title: 'Senior Product Designer',
+		start_date: '2026-04-09',
+		employee_email: 'jane.doe@acme.com',
+		employment_type: 'Full-time',
+		employee_last_name: 'Vogel',
+		employment_country: 'DE',
+		employee_first_name: 'Lena',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scope?: string | {
+    scope_template_id?: string,
+    scope_validation_id?: string
+  },
+  salary?: string,
+  benefits?: {
+    plan_id?: string | null,
+    cover_all?: boolean,
+    provider_id?: string | null,
+    contribution?: number | null,
+    cover_dependents?: boolean
+  }[] | null,
+  currency?: string,
+  end_date?: string | null,
+  holidays?: number | null,
+  is_hourly?: boolean | null,
+  job_title: string,
+  work_visa?: boolean | null,
+  start_date: string,
+  employee_id?: string,
+  hourly_rate?: string | null,
+  is_resubmit?: boolean | null,
+  schedule_id?: string | null,
+  seniority_id?: number,
+  work_pension?: boolean | null,
+  signing_bonus?: string | null,
+  time_off_type?: STANDARD | SPECIFIC | PRORATED,
+  employee_email: string,
+  seniority_date?: string,
+  employment_type: Full-time | Part-time,
+  sick_leave_days?: number | null,
+  employee_address?: {
+    zip?: string,
+    city: string,
+    phone?: string,
+    state?: string,
+    street: string,
+    country: string,
+    province?: string,
+    calling_code?: string
+  },
+  employment_state?: string | null,
+  hiring_objective?: EXPANDING_TO_NEW_COUNTRY | TEMP_EOR_OPENING_ENTITY | ONE_OFF_HIRE | CONVERTING_CONTRACTOR | OTHER,
+  probation_period?: number | null,
+  work_arrangement?: REMOTE | ON_SITE_OR_HYBRID | null,
+  work_eligibility?: {
+    key: string,
+    file_name: string
+  },
+  medical_insurance?: boolean,
+  contract_term_type?: DEFINITE | INDEFINITE,
+  employee_last_name: string,
+  employment_country: string,
+  notice_period_type?: STANDARD | CUSTOM,
+  employee_first_name: string,
+  work_hours_per_week?: number,
+  employee_nationality?: string,
+  reason_for_fixed_term?: SEASONAL_OR_TEMPORARY_WORK | PROJECT_BASED_EMPLOYMENT | REPLACEMENT_FOR_PERMANENT_STAFF | TRIAL_PERIODS_FOR_NEW_ROLES_OR_BUSINESSES | null,
+  quote_additional_fields?: {
+    dob?: string,
+    employee_type?: Employee | Manager,
+    qualifications?: string,
+    scope_german_translation?: string,
+    qualifications_german_translation?: string
+  },
+  signing_bonus_payout_type?: FIRST_CYCLE | AFTER_PROBATION | AFTER_FIRST_CONTRACT_ANNIVERSARY | null,
+  hiring_objective_extra_info?: string | null,
+  notice_period_after_probation?: number,
+  notice_period_during_probation?: number,
+  is_auto_quote_validation_passed?: boolean | null,
+  probation_period_type_for_definite?: CUSTOM | STANDARD,
+  allow_consultant_equipment_reimbursement?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string \| null` | No | The unique identifier of the employee contract. |
+| `status` | `string \| null` | No | Current status of the contract |
+| `scope_of_work` | `string \| null` | No | Scope of work description. |
+
+
+
+---
+
+## updateEmployeeInformation
+
+`eorContracts.updateEmployeeInformation`
+
+Applies partial updates to employee information on an EOR contract. Only accepts documented fields — any undocumented fields will cause a validation error. Updates are permitted only when the contract has a status of `new`, `under_review`, `waiting_for_client_sign`, `waiting_for_eor_sign`, `waiting_for_employee_contract`, `waiting_for_employee_sign`, `awaiting_deposit_payment`, or `rejected`. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.eorContracts.updateEmployeeInformation({
+	contract_id: 'm7q2v8d',
+	data: { employee_first_name: 'Lena', employee_last_name: 'Vogel-Hartmann' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employee_last_name?: string,
+  employee_first_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scope_of_work?: string | null,
+  employee_last_name?: string | null,
+  employee_first_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

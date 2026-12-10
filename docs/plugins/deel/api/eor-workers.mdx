@@ -1,0 +1,146 @@
+---
+title: "Deel API: Eor Workers"
+sidebarTitle: "Eor Workers"
+description: "Deel API reference for Eor Workers: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eorWorkers.create`
+
+Creates an EOR worker record and returns the associated `user_id`, `profile_id`, and `hris_profile_id`. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.eorWorkers.create({
+	data: { contract_id: 'm7q2v8d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null,
+  profile_id?: string | null,
+  hris_profile_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadPayslip
+
+`eorWorkers.downloadPayslip`
+
+Returns a download link for a single payslip PDF of a worker on an EOR contract. Use it after GET /eor/workers/&#123;worker_id&#125;/payslips to pick the payslip; for Global Payroll employees use GET /gp/workers/&#123;id&#125;/payslips/&#123;payslip_id&#125;/download instead. Callable by the worker themself or by a client. Deel answers with a signed link valid for minutes; the plugin downloads the payslip PDF from it and returns the file itself, never the link. Deel scopes: payslips:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorWorkers.downloadPayslip({ worker_id: 'a177e646-f22a-5c0c-a08f-804e131783fa', payslip_id: 'a3113f8d-dd54-5566-b58f-426722e58ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | The ID of the worker whose payslip download link is being requested. |
+| `payslip_id` | `string` | Yes | The ID of the specific payslip to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listPayslips
+
+`eorWorkers.listPayslips`
+
+Lists the payslips of a worker on an EOR contract, which is how you get the payslip ID to pass to GET /eor/workers/&#123;worker_id&#125;/payslips/&#123;payslip_id&#125;/download. Use it for EOR workers; for Global Payroll employees use GET /gp/workers/&#123;id&#125;/payslips instead. Callable by the worker themself or by a client. Deel scopes: payslips:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorWorkers.listPayslips({ worker_id: 'a177e646-f22a-5c0c-a08f-804e131783fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | The ID of the worker whose payslips are being retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  to?: string | null | null,
+  from?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

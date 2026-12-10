@@ -1,0 +1,518 @@
+---
+title: "Deel API: Legal Entities"
+sidebarTitle: "Legal Entities"
+description: "Deel API reference for Legal Entities: 8 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`legalEntities.create`
+
+Creates a new legal entity under the organization and returns the entity record including its assigned id. Deel scopes: legal-entity:write, legal-entity:read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.legalEntities.create({
+	data: {
+		name: 'Acme Robotics GmbH',
+		phone: '+49 30 901820',
+		entity_type: 'GmbH',
+		sic_number: '7372',
+		address: {
+			street: 'Torstrasse 49',
+			city: 'Berlin',
+			zip: '10119',
+			country: 'DE',
+		},
+		company_identifiers: { tax_number: '37/123/45678', registration_number: 'HRB 212345 B' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  phone: string,
+  address: {
+    zip: string,
+    city: string,
+    state?: string,
+    street: string,
+    country: string
+  },
+  sic_number: string,
+  entity_type: string,
+  company_identifiers: {
+    tax_number: string,
+    registration_number: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  address?: {
+    zip?: string | null,
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    country?: string | null
+  } | null,
+  created_at?: string | null,
+  sic_number?: string | null,
+  updated_at?: string | null,
+  entity_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`legalEntities.delete`
+
+Archives the legal entity identified by id, marking it as inactive without permanently removing it; the response includes the archived_at timestamp. Deel scopes: legal-entity:read, legal-entity:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.legalEntities.delete({ id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the legal entity to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived_at` | `string \| null` | No | The timestamp when the legal entity was archived. |
+
+
+
+---
+
+## get
+
+`legalEntities.get`
+
+Returns the full record for a single legal entity by id: registration and tax identifiers, address, industry, incorporation date and lifecycle status. `cdd_status` carries the raw Customer Due Diligence value (coalesced to `PENDING` when CDD is required, `NOT_REQUIRED` for Tier-0/SaaS entities before verification starts) and `status` the mapped lifecycle status, so integrations can poll entity clearance. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.legalEntities.get({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The ID of the legal entity to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  phone?: string | null | null,
+  status?: string | null,
+  vat_id?: string | null | null,
+  address?: {
+    zip?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    street?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  country?: string | null | null,
+  cdd_status?: string | null | null,
+  created_at?: string | null,
+  legal_name?: string | null | null,
+  legal_type?: string | null | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  entity_type?: string | null | null,
+  industry_name?: string | null | null,
+  incorporation_date?: string | null | null,
+  registration_number?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCountryFields
+
+`legalEntities.getCountryFields`
+
+Retrieve which registration and tax identifier fields a country requires before you submit a legal entity to Deel, so you can collect the right values ahead of the entity-creation call. Each field returns its name, kind (`registration_id`/`tax_id`), an optional validation regex, and a requirement level (`mandatory`/`optional`/`bypass`). Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.legalEntities.getCountryFields({ country_code: 'IE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code. Case-insensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: {
+    kind?: string | null,
+    name?: string | null,
+    requirement?: string | null,
+    validation_regex?: string | null | null
+  }[] | null,
+  country_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`legalEntities.list`
+
+Lists the legal entities under the calling organization so an integration can resolve which entity a worker, contract, payroll cycle or invoice belongs to. The ids returned are the legal entity ids other Deel endpoints expect; use the single-entity endpoint when you already hold an id and need the full record. Deel scopes: organizations:read, accounting:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.legalEntities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of results to return per page. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `cursor` | `string` | No | Cursor for pagination. |
+| `include_archived` | `boolean` | No | Whether to include archived legal entities in the results. |
+| `legal_entity_id` | `string` | No | Filter by specific legal entity ID. |
+| `global_payroll` | `boolean` | No | Filter by global payroll flag. |
+| `type` | `string` | No | Filter by entity type. |
+| `country` | `string` | No | Filter by country. |
+| `include_payroll_settings` | `boolean` | No | Whether to include payroll settings in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  phone?: string | null | null,
+  status?: string | null,
+  vat_id?: string | null | null,
+  address?: {
+    zip?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    street?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  country?: string | null | null,
+  created_at?: string | null,
+  sic_number?: string | null | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  entity_type?: string | null | null,
+  industry_name?: string | null | null,
+  entity_subtype?: string | null,
+  registrationNumber?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayrollCycles
+
+`legalEntities.listPayrollCycles`
+
+Returns a paginated list of payroll events for the specified legal entity, optionally filtered by a date range; date_start must not be earlier than 5 years ago and date_end must not exceed 5 years in the future. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.legalEntities.listPayrollCycles({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The unique identifier (public ID) for the legal entity. |
+| `date_start` | `string` | No | Start date in the format 'YYYY-MM-DD'. Must not be earlier than 5 years ago. |
+| `date_end` | `string` | No | End date in the format 'YYYY-MM-DD'. Must not exceed 5 years in the future. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `cursor` | `string` | No | Pagination cursor, CUID or UUID format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether more pages are available. |
+| `next_cursor` | `string \| null \| null` | No | Pagination cursor to fetch the next page of results. |
+| `items_per_page` | `number \| null` | No | The number of items per page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  date_end?: string | null,
+  date_start?: string | null,
+  has_g2n_report?: boolean | null,
+  legal_entity_id?: string | null,
+  payroll_group_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`legalEntities.update`
+
+Applies a partial update to an existing legal entity identified by id; only fields included in the request body are modified. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.legalEntities.update({
+	id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	data: { phone: '+49 30 901821', industry_name: 'Industrial robotics' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the legal entity to update. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  phone?: string,
+  address?: {
+    city?: string,
+    state?: string,
+    street?: string,
+    country?: string
+  },
+  sic_number?: string,
+  entity_type?: string,
+  industry_name?: string,
+  company_identifiers?: {
+    tax_number?: string,
+    registration_number?: string
+  },
+  deel_industry_subcategory_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  address?: {
+    city?: string | null,
+    state?: string | null,
+    street?: string | null,
+    country?: string | null
+  } | null,
+  sic_number?: string | null,
+  entity_type?: string | null,
+  industry_name?: string | null,
+  company_identifiers?: {
+    registration_number?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmployeeAppAccess
+
+`legalEntities.updateEmployeeAppAccess`
+
+Controls whether employees under this legal entity can access the Deel employee app for self-service tasks such as viewing payslips and managing personal information. Use this endpoint after you have finished configuring a Global Payroll legal entity and its workforce and are ready to grant or revoke employee app access. Set value to "true" to allow employees to log in to the app, or "false" to block access — for example, during a compliance review or when offboarding a cohort. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.legalEntities.updateEmployeeAppAccess({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	data: { key: 'ALLOW_GP_EMPLOYEE_APP_ACCESS', value: 'true' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The ID of the legal entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key: ALLOW_GP_EMPLOYEE_APP_ACCESS,
+  value: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

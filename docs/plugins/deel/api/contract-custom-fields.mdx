@@ -1,0 +1,292 @@
+---
+title: "Deel API: Contract Custom Fields"
+sidebarTitle: "Contract Custom Fields"
+description: "Deel API reference for Contract Custom Fields: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteForContract
+
+`contractCustomFields.deleteForContract`
+
+Clears the value of a custom field on the specified contract, identified by the custom field `id`. Use it when the value no longer applies to the contract or was set by mistake. The cleared value is deleted and cannot be restored; to give the field a value again, set it with `PUT /rest/contracts/{contract_id}/custom_fields`. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.contractCustomFields.deleteForContract({ id: '1192a2e7-3fb8-5794-a345-7baaa9ba523c', contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Custom field id. |
+| `contract_id` | `string` | Yes | Contract id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contractCustomFields.get`
+
+Retrieves a single custom field definition from a contract by its `id`, returning the field's name, type, settings, placement, and description. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contractCustomFields.get({ id: '1192a2e7-3fb8-5794-a345-7baaa9ba523c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Custom field id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Custom field object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: {
+    name?: string | null
+  } | {
+    name?: string | null,
+    currency?: string | null,
+    is_fixed?: boolean | null
+  } | {
+    name?: string | null,
+    options?: string[] | null
+  } | null,
+  settings?: {
+    access?: {
+      provided_by?: string | null | null,
+      is_sensitive?: boolean | null
+    } | null,
+    required?: boolean | null,
+    countries?: string[] | null,
+    is_enabled?: boolean | null,
+    worker_types?: string[] | null
+  } | null,
+  placement?: string | null,
+  created_at?: string | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contractCustomFields.list`
+
+Returns the list of custom field definitions configured for contracts within the organization. The response includes field metadata, not specific contract field values. It provides definitions with contract placement for supported types such as text, list, multiselect, number, percentage, currency, date, and hyperlink. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contractCustomFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: {
+    name?: string | null
+  } | {
+    name?: string | null,
+    currency?: string | null | null,
+    is_fixed?: boolean | null
+  } | {
+    name?: string | null,
+    options?: string[] | null
+  } | null,
+  settings?: {
+    access?: {
+      provided_by?: string | null | null,
+      is_sensitive?: boolean | null,
+      group_permission_set?: string | null | null
+    } | null,
+    required?: boolean | null,
+    countries?: string[] | null,
+    is_enabled?: boolean | null,
+    worker_types?: string[] | null
+  } | null,
+  placement?: string | null | null,
+  created_at?: string | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContract
+
+`contractCustomFields.listForContract`
+
+Returns the custom field values set on the specified contract. Use it to read the values recorded for one contract, for example to show or sync them in your own system, rather than the contract custom field definitions; GET /contracts/custom_fields lists those definitions, and GET /contracts/custom_fields/&#123;id&#125; returns one of them. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contractCustomFields.listForContract({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Contract Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    value?: string | null
+  } | {
+    value?: number | null
+  } | {
+    value?: string | null
+  } | {
+    text?: string | null,
+    value?: number | null
+  } | {
+    amount?: number | null,
+    currency?: string | null
+  } | {
+    option?: string | null
+  } | {
+    options?: string[] | null
+  } | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForContract
+
+`contractCustomFields.setForContract`
+
+Creates or updates custom field values on the specified contract. This is a full replacement operation — any custom field values not included in the request body will be removed. Deel scope: contracts:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.contractCustomFields.setForContract({
+	contract_id: '3kx9m2p',
+	data: {
+		id: '368ee38f-6cc7-50e2-a177-a66091cf764f',
+		data: { value: 'CC-4100' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Contract id. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  data: {
+    value?: string
+  } | {
+    value?: number
+  } | {
+    value?: string
+  } | {
+    value?: number
+  } | {
+    amount?: number,
+    currency?: string
+  } | {
+    option?: string
+  } | {
+    options?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---

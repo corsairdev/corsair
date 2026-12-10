@@ -1,0 +1,253 @@
+---
+title: "Deel API: Lookups"
+sidebarTitle: "Lookups"
+description: "Deel API reference for Lookups: 6 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`lookups.list`
+
+Returns reference data of the type specified by the `documents` query parameter; supported values are `currencies`, `countries`, `entity_types`, and `sic`. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.list({ documents: 'sicNumbers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `sicNumbers \| entityTypes \| countries` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`lookups.listCountries`
+
+Returns all countries supported by the platform, including each country's visa support status, Employer of Record availability, sub-territories, and classification.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  states?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  state_type?: string | null | null,
+  eor_support?: boolean | null,
+  visa_support?: boolean | null,
+  default_currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCurrencies
+
+`lookups.listCurrencies`
+
+Returns all currencies supported by the platform, including their ISO codes and names.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.listCurrencies({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of currencies supported by Deel. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobTitles
+
+`lookups.listJobTitles`
+
+Returns the platform's catalogue of predefined job titles. Results are paginated using cursor-based navigation via `after_cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.listJobTitles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_cursor` | `string` | No | Cursor for pagination. Use this to retrieve the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeniorities
+
+`lookups.listSeniorities`
+
+Returns predefined seniority levels including their names, hierarchical positions, and identifiers. When `is_eor_contract` is `true`, C-level seniorities are excluded from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.listSeniorities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_eor_contract` | `boolean` | No | when `true`, exclude C-level seniorities for EOR contracts. Set to `false` to return all seniorities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of predefined seniority levels supported by the Deel platform. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  level?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffTypes
+
+`lookups.listTimeOffTypes`
+
+Returns the predefined time-off types available for registration on the platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.lookups.listTimeOffTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | List of predefined time-off types supported by the Deel platform. |
+
+
+
+---

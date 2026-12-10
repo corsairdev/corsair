@@ -1,0 +1,140 @@
+---
+title: "Deel API: Ats Tags"
+sidebarTitle: "Ats Tags"
+description: "Deel API reference for Ats Tags: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsTags.list`
+
+Lists the candidate tags of the organization. Use it to find tag ids before setting the tags of a candidate with `POST /rest/ats/candidates/{candidate_id}/tags` or filtering candidates by tag with `GET /rest/ats/candidates`. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_text` | `string` | No | Filter tags by label (case-insensitive partial match) |
+| `tag_group_slug` | `CANDIDATE` | No | — |
+| `include_archived` | `string` | No | If true, archived tags are included in the response; they are excluded by default. |
+| `include_counts` | `true \| false` | No | — |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value from next_cursor of the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of tags to return per page (default: 20, max: 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of tags. |
+| `has_more` | `boolean \| null` | No | Whether more results exist (pagination). |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results, or null if none. |
+| `total_count` | `number \| null` | No | Total number of tags returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  tag_group_slug?: string | null,
+  candidates_count?: number | null | null,
+  created_by_hris_organization_user_id?: string | null | null,
+  updated_by_hris_organization_user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBulk
+
+`atsTags.setBulk`
+
+Use this endpoint to keep an organization's tag vocabulary consistent — create the candidate, job and opening tags a hiring workflow needs, or rename ones already in use, in one call instead of one request per tag. It returns the tag ids the tagging endpoints expect, so an importing system can reconcile its own labels with Deel's before it tags any records. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsTags.setBulk({
+	data: {
+		candidate_tags: [{
+			candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007',
+			tags: ['referral', 'payments'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | At least one tag group must be provided. Include tag_id to update an existing tag label, or omit it to create or match case-insensitively. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  candidate_tags: any
+} | {
+  job_tags: any
+} | {
+  opening_tags: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Resolved tags grouped by tag group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null
+  }[] | null,
+  opening_tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null
+  }[] | null,
+  candidate_tags?: {
+    tag_id?: string | null,
+    tag_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

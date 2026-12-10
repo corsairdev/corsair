@@ -1,0 +1,757 @@
+---
+title: "Deel API: Ats Applications"
+sidebarTitle: "Ats Applications"
+description: "Deel API reference for Ats Applications: 7 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`atsApplications.addNote`
+
+Adds a note to a single application, recorded as written by the calling user. Use it to record context that applies to one job only; for a note that should stay visible across all of a candidate's applications, use `POST /rest/ats/candidates/{candidate_id}/notes`. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsApplications.addNote({
+	application_id: '9015ebc4-2a46-52b1-93d2-01322ac56ea5',
+	data: { richtext_content: '<p>Strong system design round; move to final.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | Id of the application which the note will be added |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  richtext_content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created application note |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`atsApplications.create`
+
+Creates an application that links an existing candidate to an existing job. Call it after creating the candidate with `POST /rest/ats/candidates`; the application can then receive notes or be moved through the stages of its interview plan. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsApplications.create({
+	data: { job_id: '35a269cf-0ad3-5833-b4ba-f0dc21e8128e', candidate_id: 'c7a5bf97-dc21-54e9-86cb-1ba791289007', job_employment_type_id: '6af0ac6a-58a4-59b4-93f8-e7ae687e74f4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  notes?: {
+    richtext_content: string
+  }[] | null,
+  job_id: string,
+  source_slug?: string,
+  candidate_id: string,
+  job_posting_id?: string | null,
+  job_employment_type_id: string,
+  application_form_submission_data?: (
+    {
+      type: FREETEXT,
+      answer: string,
+      question_id: string
+    } | {
+      type: PARAGRAPH,
+      answer: string,
+      question_id: string
+    } | {
+      type: SINGLESELECTION,
+      question_id: string,
+      selected_option_id: string
+    } | {
+      type: MULTISELECTION,
+      question_id: string,
+      selected_option_ids: string[]
+    } | {
+      type: DOCUMENTUPLOAD,
+      question_id: string,
+      document_ids: string[]
+    } | {
+      type: PRESETDROPDOWN,
+      preset: string,
+      question_id: string,
+      selected_options: string[]
+    } | {
+      type: CUSTOMDROPDOWN,
+      question_id: string,
+      selected_option_ids: string[]
+    } | {
+      type: NUMBER,
+      value: string,
+      question_id: string
+    } | {
+      type: DATEPICKER,
+      end_date?: string,
+      start_date?: string,
+      question_id: string
+    } | {
+      type: ADDRESS,
+      question_id: string,
+      address_city: string,
+      address_state: string,
+      address_number: string,
+      address_street: string,
+      address_country: string,
+      address_zip_code: string
+    } | {
+      type: PHONENUMBER,
+      question_id: string,
+      phone_number: string
+    } | {
+      type: EMAIL,
+      email: string,
+      question_id: string
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job_id?: string | null,
+  created_at?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  source_slug?: string | null | null,
+  candidate_id?: string | null,
+  job_posting_id?: string | null | null,
+  job_employment_type_id?: string | null | null,
+  moved_to_current_stage_at?: string | null | null,
+  current_application_interview_plan_stage_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`atsApplications.get`
+
+Retrieves one ATS application by application_id, including its full interview-stage timeline — when it entered and left each stage and who moved it — not just its current status. Use it to check where a candidate stands or to reconstruct how an application progressed. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsApplications.get({ application_id: '9015ebc4-2a46-52b1-93d2-01322ac56ea5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Complete application details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  notes?: {
+    id?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    updated_at?: string | null,
+    richtext_content?: string | null
+  }[] | null,
+  hired_at?: string | null | null,
+  candidate?: {
+    id?: string | null,
+    city?: string | null | null,
+    email?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    attachments?: {
+      id?: string | null,
+      ai_summary?: string | null | null
+    }[] | null,
+    country_code?: string | null | null,
+    phone_number?: string | null | null,
+    candidate_tags?: {
+      id?: string | null,
+      tag?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    }[] | null,
+    import_session_id?: string | null | null,
+    profile_picture_url?: string | null | null
+  } | null,
+  job_board?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  created_at?: string | null,
+  created_by?: string | null | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  job_posting?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  referred_by?: string | null | null,
+  source_slug?: string | null | null,
+  archivation_reason?: {
+    id?: string | null,
+    label?: string | null
+  } | null | null,
+  job_employment_type?: {
+    id?: string | null,
+    employment_type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null | null,
+  source_channel_name?: string | null | null,
+  submitter_ip_address?: string | null | null,
+  submitter_user_agent?: string | null | null,
+  archivation_reason_id?: string | null | null,
+  job_posting_publication?: {
+    id?: string | null
+  } | null | null,
+  referral_form_submission?: {
+    id?: string | null | null,
+    form_builder_stringified?: string | null | null
+  } | null,
+  moved_to_current_stage_at?: string | null,
+  source_channel_medium_slug?: string | null | null,
+  application_form_submission?: {
+    id?: string | null,
+    answers?: {
+      answer?: string | number | null,
+      question_text?: string | null,
+      question_type?: string | null,
+      data_binding_id?: string | null
+    }[] | null
+  } | null | null,
+  source_channel_campaign_slug?: string | null | null,
+  job_posting_publication_state?: {
+    id?: string | null,
+    state_slug?: string | null
+  } | null | null,
+  application_job_criterias_matchings?: {
+    id?: string | null,
+    is_matched?: string | null,
+    description?: string | null,
+    job_criteria?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null
+    } | null
+  }[] | null,
+  all_application_interview_plan_stages?: {
+    id?: string | null,
+    offers?: {
+      id?: string | null,
+      email?: {
+        id?: string | null,
+        subject?: string | null,
+        body_html?: string | null,
+        from_string?: string | null,
+        recipients_cc?: string[] | null,
+        recipients_to?: string[] | null,
+        recipients_bcc?: string[] | null
+      } | null | null,
+      job_title?: string | null,
+      created_at?: string | null,
+      start_date?: string | null,
+      updated_at?: string | null,
+      country_code?: string | null,
+      attachment_id?: string | null | null,
+      approval_rule_id?: string | null | null,
+      worker_type_enum?: string | null,
+      offer_status_enum?: string | null,
+      approval_request_id?: string | null | null,
+      compensation_amount?: number | null,
+      rejection_reason_id?: string | null | null,
+      compensation_currency?: string | null,
+      compensation_period_slug?: string | null | null,
+      application_interview_plan_stage_id?: string | null
+    }[] | null,
+    exited_at?: string | null | null,
+    entered_at?: string | null,
+    is_current?: boolean | null,
+    updated_at?: string | null | null,
+    interview_plan_stage?: {
+      id?: string | null,
+      name?: string | null,
+      position_number?: number | null,
+      default_type_slug?: string | null | null,
+      category_type_slug?: string | null
+    } | null | null,
+    moved_by_hris_organization_user_id?: string | null | null
+  }[] | null,
+  application_automation_rule_executions?: {
+    id?: string | null,
+    action_type_enum?: string | null,
+    evaluation_result?: {
+      id?: string | null,
+      group_id?: number | null,
+      operator_enum?: string | null,
+      comparison_value?: string | null,
+      is_condition_met?: boolean | null,
+      form_builder_question_data_binding_id?: string | null
+    }[] | null,
+    application_automation_rule_id?: string | null
+  }[] | null,
+  current_application_interview_plan_stage?: {
+    id?: string | null,
+    interview_plan_stage?: {
+      id?: string | null,
+      name?: string | null,
+      position_number?: number | null,
+      default_type_slug?: string | null | null,
+      category_type_slug?: string | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`atsApplications.list`
+
+Use this endpoint to track where candidates sit in the hiring pipeline and to surface stalled applications that need follow-up — for instance those that entered their current stage long ago and have not advanced. The full stage-transition history can be requested per item when the current stage alone is not enough. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsApplications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results. |
+| `limit` | `number` | No | Maximum number of applications to return per page |
+| `search_text` | `string` | No | Search text to filter applications |
+| `job_id` | `string` | No | Filter by job ID |
+| `job_ids` | `string[]` | No | Return applications to any of these jobs (up to 100). Combined with job_id as one set. Jobs the caller cannot access are left out silently rather than rejected. |
+| `hiring_member_hou_ids` | `string[]` | No | Return applications to jobs on whose hiring team one of these HRIS organization users sits (up to 100) — a person's pipeline. Always intersected with the jobs the caller can access. |
+| `hiring_member_role_ids` | `number[]` | No | Narrow hiring_member_hou_ids to jobs where those people hold one of these roles (up to 100), using the role_id values returned by the hiring members list. Requires hiring_member_hou_ids. Only organizations that use roles and permissions have per-job roles; others get a 400. |
+| `interview_plan_stage_ids` | `string[]` | No | Filter by the CURRENT interview plan stage IDs (comma-separated). Applications that have since moved to another stage are excluded — use reached_interview_plan_stage_ids for those. |
+| `reached_interview_plan_stage_ids` | `string[]` | No | Filter by interview plan stage IDs the application has EVER been in (comma-separated), including applications that have since advanced, been hired or been archived. |
+| `moved_to_current_stage_before` | `string` | No | Return only applications that moved to their current stage strictly before this ISO 8601 datetime (stalled candidates) |
+| `archivation_reason_ids` | `string[]` | No | Filter by archivation reason IDs (comma-separated); see GET /rest/ats/reasons with reason_group_slug=CANDIDATE_ARCHIVATION |
+| `candidate_tag_ids_operator` | `ANY \| ALL` | No | — |
+| `include` | `STAGE_HISTORY[]` | No | Optional expansions to embed on each item. STAGE_HISTORY adds the full stage timeline with entered/exited timestamps. |
+| `candidate_tag_ids` | `string[]` | No | Filter by candidate tag IDs (comma-separated) |
+| `source_slugs` | `string[]` | No | Filter by application source (comma-separated) |
+| `job_criterias_matchings` | `object[]` | No | Filter applications by job criteria matching state |
+| `current_stage_category_type_slugs` | `string[]` | No | Filter applications by current stage category type slugs. Accepted values are lead, active and completed, in either case — the job list reports them uppercase and this filter accepts that form too. |
+| `current_stage_default_type_slugs` | `string[]` | No | Filter applications by current stage default type slugs (e.g. new_lead, application_review, offer, hired, archived), in either case. Use 'others' for custom stages. |
+| `updated_after` | `string` | No | Filter applications updated after this timestamp (ISO 8601 format) |
+| `sort_by` | `APPLICATION_CREATION_DATE \| STAGE_CREATION_DATE` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+<AccordionGroup>
+<Accordion title="job_criterias_matchings full type">
+
+```text
+{
+  is_matched: MATCHED | NOT_MATCHED | UNDECIDED,
+  job_criteria_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of applications |
+| `has_more` | `boolean \| null` | No | Whether more pages are available |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page; null when there are no more pages |
+| `total_count` | `number \| null` | No | Total number of applications |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  job?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  hired_at?: string | null | null,
+  candidate?: {
+    id?: string | null,
+    city?: string | null | null,
+    email?: string | null,
+    pic_url?: string | null | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    country_code?: string | null | null,
+    phone_number?: string | null | null,
+    candidate_tags?: {
+      id?: string | null,
+      tag?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  numeric_id?: number | null,
+  updated_at?: string | null,
+  job_posting?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  source_slug?: string | null | null,
+  stage_history?: {
+    id?: string | null,
+    exited_at?: string | null | null,
+    entered_at?: string | null,
+    is_current?: boolean | null,
+    interview_plan_stage?: {
+      id?: string | null,
+      name?: string | null,
+      position_number?: number | null,
+      default_type_slug?: string | null | null,
+      category_type_slug?: string | null
+    } | null,
+    moved_by_hris_organization_user_id?: string | null | null
+  }[] | null,
+  job_employment_type?: {
+    id?: string | null,
+    employment_type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  source_channel_name?: string | null | null,
+  submitter_ip_address?: string | null | null,
+  submitter_user_agent?: string | null | null,
+  archivation_reason_id?: string | null | null,
+  moved_to_current_stage_at?: string | null,
+  source_channel_medium_slug?: string | null | null,
+  application_form_submission?: {
+    id?: string | null | null,
+    answers?: {
+      answer?: string | number | null,
+      question_text?: string | null,
+      question_type?: string | null,
+      data_binding_id?: string | null
+    }[] | null | null
+  } | null | null,
+  source_channel_campaign_slug?: string | null | null,
+  application_job_criterias_matchings?: {
+    id?: string | null,
+    is_matched?: string | null,
+    description?: string | null,
+    job_criteria_id?: string | null
+  }[] | null,
+  created_by_hris_organization_user_id?: string | null | null,
+  current_application_interview_plan_stage?: {
+    id?: string | null,
+    application_id?: string | null,
+    interview_plan_stage?: {
+      id?: string | null,
+      name?: string | null,
+      position_number?: number | null | null,
+      default_type_slug?: string | null | null,
+      category_type_slug?: string | null
+    } | null,
+    interview_plan_stage_id?: string | null
+  } | null,
+  current_application_interview_plan_stage_id?: string | null | null,
+  application_form_form_builder_form_submission_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToStage
+
+`atsApplications.moveToStage`
+
+Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. Use it to advance a candidate after an interview or a hiring decision; entering a stage can trigger that stage's job activities, and archiving the candidate can also send them a rejection email. Find stage ids with `GET /rest/ats/jobs/{job_id}/interview-plan-stages`. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsApplications.moveToStage({
+	application_id: '9015ebc4-2a46-52b1-93d2-01322ac56ea5',
+	data: { is_current_stage: true, interview_plan_stage_id: '1ba3c6fc-a4ad-5017-b066-fbc315585635' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | ID of the application to be associated with the interview plan stage |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creator_id?: string,
+  delay_unit?: hours | days | weeks,
+  delay_amount?: number,
+  is_current_stage: boolean,
+  scheduled_send_at?: string,
+  interview_plan_stage_id: string,
+  applicable_job_activities?: {
+    id: string,
+    participants?: {
+      role_slug: REVIEWER | INTERVIEWER,
+      participant_hris_organization_user_id: string
+    }[],
+    candidate_self_scheduling_email_template_id?: string
+  }[],
+  candidate_archivation_reason_id?: string,
+  candidate_archivation_email_template_id?: string,
+  expected_current_interview_plan_stage_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created application interview plan stage record |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInterviewBookingLink
+
+`atsApplications.sendInterviewBookingLink`
+
+Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the one set on the interview. Interviews that ask the candidate to propose times send that link instead. Earlier links keep working, and a cancelled interview is reopened. Deel scopes: ats:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.atsApplications.sendInterviewBookingLink({
+	application_id: '9015ebc4-2a46-52b1-93d2-01322ac56ea5',
+	application_activity_id: 'f54ab943-6264-560f-985c-0b08d5b9b425',
+	data: { email_template_id: 'c03278c0-c51b-5fd2-a33a-e218a393925b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | ID of the application the interview belongs to |
+| `application_activity_id` | `string` | Yes | ID of the interview scheduling activity of the application |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_template_id?: string,
+  expected_status_enum?: SCHEDULE_NEEDED | LINK_SENT | SLOT_REQUEST_SENT | SLOTS_SUBMITTED | SCHEDULED | RESCHEDULE_REQUESTED | CANCELLED | COMPLETED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The interview after the booking link was sent |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status_enum?: string | null,
+  email_message_id?: string | null,
+  application_activity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`atsApplications.update`
+
+Updates an existing application. Use it to correct how the application was sourced, for example to mark it as internally sourced or as an internal referral. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsApplications.update({
+	application_id: '9015ebc4-2a46-52b1-93d2-01322ac56ea5',
+	data: { source_slug: 'INTERNAL_REFERRAL_AWARE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | Unique identifier of the application to update |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source_slug: string,
+  expected_updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  updated_at?: string | null,
+  source_slug?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

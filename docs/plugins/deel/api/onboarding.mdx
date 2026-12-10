@@ -1,0 +1,721 @@
+---
+title: "Deel API: Onboarding"
+sidebarTitle: "Onboarding"
+description: "Deel API reference for Onboarding: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`onboarding.get`
+
+Use this endpoint to see where one worker is in onboarding and what is needed next, when you hold their tracker ID, the `unique_id` of a row on the onboarding tracker list. It covers the contract that row is about and lists the worker's other contracts. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.onboarding.get({ tracker_id: '602448d2-87e9-58e3-9416-4cb1242e5f32' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracker_id` | `string` | Yes | The unique identifier of the onboarding tracker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  banner?: {
+    key?: string | null,
+    action?: string | null | null,
+    severity?: string | null
+  } | null | null,
+  actions?: {
+    data?: Record<string, any> | null,
+    type?: string | null,
+    available?: boolean | null,
+    last_execution_at?: string | null | null
+  }[] | null,
+  banners?: {
+    key?: string | null,
+    action?: string | null | null,
+    severity?: string | null
+  }[] | null,
+  profile?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    country?: string | null | null,
+    pic_url?: string | null | null,
+    last_login?: string | null,
+    paid_invoices?: {
+      id?: number | null,
+      status?: string | null
+    }[] | null,
+    previously_onboarded?: boolean | null
+  } | null | null,
+  stepper?: {
+    data?: {
+      total?: number | null,
+      emails?: {
+        meta?: {
+          type?: string | null,
+          email?: string | null,
+          sent_at?: string | null
+        } | null
+      }[] | null,
+      completed?: number | null,
+      remaining?: number | null,
+      next_reminder_date?: string | null | null,
+      onboarding_due_date?: string | null | null
+    } | null,
+    type?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  summary?: {
+    data?: {
+      country?: string | null,
+      timezone?: string | null,
+      has_withdraw_methods?: boolean | null
+    } | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | number | boolean | string | Record<string, any> | null
+  }[] | null,
+  contract?: {
+    id?: string | null,
+    oid?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_pwac?: boolean | null,
+    created_at?: string | null,
+    first_sign?: string | null,
+    transition?: {
+      id?: string | null,
+      hris_profile_oid?: string | null | null
+    } | null | null,
+    completion_date?: string | null | null,
+    client_signed_at?: string | null | null,
+    employee_agreement?: {
+      phase?: string | null | null,
+      status?: string | null | null,
+      version_hash?: string | null | null
+    } | null,
+    first_early_invoice?: {
+      id?: string | null,
+      amount?: string | null,
+      status?: string | null,
+      paid_at?: string | null | null,
+      currency?: string | null,
+      due_date?: string | null | null,
+      description?: string | null
+    } | null | null,
+    contractor_signed_at?: string | null | null,
+    invited_contractor_email?: string | null | null
+  } | null,
+  progress?: {
+    status?: string | null,
+    sub_status?: string | null | null,
+    reference_date?: string | null,
+    subject_to_overdue?: boolean | null,
+    reference_date_timezone?: string | null,
+    is_action_required_from_client?: boolean | null
+  } | null,
+  checklist?: {
+    steps?: {
+      data?: Record<string, any> | null,
+      type?: string | null,
+      group?: string | null,
+      label?: string | null,
+      owner?: string | null | null,
+      state?: string | null,
+      status?: string | null,
+      ordinal?: number | null,
+      category?: string | null | null,
+      due_date?: string | null | null,
+      description?: string | null,
+      display_key?: string | null | null,
+      category_key?: string | null | null,
+      completed_at?: string | null | null,
+      reject_reason?: string | null
+    }[] | null,
+    summary?: {
+      total?: number | null,
+      completed?: number | null,
+      outstanding?: number | null
+    } | null
+  } | null,
+  contracts?: {
+    entity?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    is_main?: boolean | null,
+    is_pwac?: boolean | null,
+    job_title?: string | null | null,
+    is_current?: boolean | null,
+    start_date?: string | null | null,
+    tracker_id?: string | null,
+    worker_type?: string | null,
+    contract_oid?: string | null | null,
+    lifecycle_status?: string | null,
+    is_attention_needed?: boolean | null
+  }[] | null,
+  hiring_type?: string | null,
+  hris_profile?: {
+    oid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    work_email?: string | null | null,
+    invitations?: {
+      oid?: string | null,
+      status?: string | null,
+      send_at?: string | null | null,
+      timezone?: string | null | null
+    }[] | null,
+    direct_manager?: {
+      oid?: string | null,
+      name?: string | null | null,
+      pic_url?: string | null | null,
+      job_title?: string | null | null,
+      work_email?: string | null | null
+    } | null | null
+  } | null,
+  app_experience?: {
+    experience_type?: string | null | null,
+    is_minimal_requirements?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForProfile
+
+`onboarding.getForProfile`
+
+Use this endpoint to see where one worker is in onboarding and what is needed next, when you hold their HRIS profile ID, for example from `GET /people` or `hris_profile.oid` on the onboarding tracker list. It covers the worker's main contract and lists their other contracts. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.onboarding.getForProfile({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | The unique identifier of the employee HRIS profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  banner?: {
+    key?: string | null,
+    action?: string | null | null,
+    severity?: string | null
+  } | null | null,
+  actions?: {
+    data?: Record<string, any> | null,
+    type?: string | null,
+    available?: boolean | null,
+    last_execution_at?: string | null | null
+  }[] | null,
+  banners?: {
+    key?: string | null,
+    action?: string | null | null,
+    severity?: string | null
+  }[] | null,
+  profile?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    country?: string | null | null,
+    pic_url?: string | null | null,
+    last_login?: string | null,
+    paid_invoices?: {
+      id?: number | null,
+      status?: string | null
+    }[] | null,
+    previously_onboarded?: boolean | null
+  } | null | null,
+  stepper?: {
+    data?: {
+      total?: number | null,
+      emails?: {
+        meta?: {
+          type?: string | null,
+          email?: string | null,
+          sent_at?: string | null
+        } | null
+      }[] | null,
+      completed?: number | null,
+      remaining?: number | null,
+      next_reminder_date?: string | null | null,
+      onboarding_due_date?: string | null | null
+    } | null,
+    type?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  summary?: {
+    data?: {
+      country?: string | null,
+      timezone?: string | null,
+      has_withdraw_methods?: boolean | null
+    } | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | number | boolean | string | Record<string, any> | null
+  }[] | null,
+  contract?: {
+    id?: string | null,
+    oid?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_pwac?: boolean | null,
+    created_at?: string | null,
+    first_sign?: string | null,
+    completion_date?: string | null | null,
+    client_signed_at?: string | null | null,
+    employee_agreement?: {
+      phase?: string | null | null,
+      status?: string | null | null,
+      version_hash?: string | null | null
+    } | null,
+    first_early_invoice?: {
+      id?: string | null,
+      amount?: string | null,
+      status?: string | null,
+      paid_at?: string | null | null,
+      currency?: string | null,
+      due_date?: string | null | null,
+      description?: string | null
+    } | null | null,
+    contractor_signed_at?: string | null | null,
+    invited_contractor_email?: string | null | null
+  } | null,
+  progress?: {
+    status?: string | null,
+    sub_status?: string | null | null,
+    reference_date?: string | null,
+    subject_to_overdue?: boolean | null,
+    reference_date_timezone?: string | null,
+    is_action_required_from_client?: boolean | null
+  } | null,
+  checklist?: {
+    steps?: {
+      data?: Record<string, any> | null,
+      type?: string | null,
+      group?: string | null,
+      label?: string | null,
+      owner?: string | null | null,
+      state?: string | null,
+      status?: string | null,
+      ordinal?: number | null,
+      category?: string | null | null,
+      due_date?: string | null | null,
+      description?: string | null,
+      display_key?: string | null | null,
+      category_key?: string | null | null,
+      completed_at?: string | null | null,
+      reject_reason?: string | null
+    }[] | null,
+    summary?: {
+      total?: number | null,
+      completed?: number | null,
+      outstanding?: number | null
+    } | null
+  } | null,
+  contracts?: {
+    entity?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    is_main?: boolean | null,
+    is_pwac?: boolean | null,
+    job_title?: string | null | null,
+    is_current?: boolean | null,
+    start_date?: string | null | null,
+    tracker_id?: string | null,
+    worker_type?: string | null,
+    contract_oid?: string | null | null,
+    lifecycle_status?: string | null,
+    is_attention_needed?: boolean | null
+  }[] | null,
+  hiring_type?: string | null,
+  hris_profile?: {
+    oid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    work_email?: string | null | null,
+    invitations?: {
+      oid?: string | null,
+      status?: string | null,
+      send_at?: string | null | null,
+      timezone?: string | null | null
+    }[] | null,
+    direct_manager?: {
+      oid?: string | null,
+      name?: string | null | null,
+      pic_url?: string | null | null,
+      job_title?: string | null | null,
+      work_email?: string | null | null
+    } | null | null
+  } | null,
+  app_experience?: {
+    experience_type?: string | null | null,
+    is_minimal_requirements?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`onboarding.list`
+
+Use this endpoint to monitor workers as they progress through onboarding and identify onboarding records that require follow-up. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.onboarding.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search term to filter contracts by name or other attributes |
+| `contractOid` | `string[]` | No | Search attribute to filter onboarding list by contract id |
+| `hiringTypes` | `(contractor \| direct_employee \| hris_direct_employee \| hris_direct_contractor \| eor \| peo \| person_without_contract)[]` | No | Search attribute to filter onboarding list by hiring type |
+| `progressStatuses` | `(ONBOARDING_AT_RISK \| ONBOARDING_OVERDUE \| INVITED \| ONBOARDING \| READY_TO_START \| INACTIVE \| PENDING_INVITE \| ACTIVE \| DRAFT \| OFFBOARDING \| QUOTE_REQUIRES_CHANGES \| IN_REVIEW \| IN_OFFER_STAGE)[]` | No | Search attribute to filter onboarding list by progress status |
+| `countries` | `string[]` | No | Filter by contract country. Uses ISO 3166-1 alpha-2 codes. |
+| `teams` | `string[]` | No | Search attribute to filter onboarding list by team |
+| `legalEntities` | `string[]` | No | Search attribute to filter onboarding list by legal entity |
+| `hrisDirectManagers` | `string[]` | No | Search attribute to filter onboarding list by HRIS direct manager. Expects the manager's HRIS profile ID, as returned by `GET /people` in `employments[].team.direct_manager_id` — not a worker or contract ID. |
+| `fromDate` | `string` | No | Start date for filtering contracts |
+| `toDate` | `string` | No | End date for filtering contracts |
+| `actions` | `(CLIENT_ACTION_REQUIRED \| CLIENT_ACTION_NOT_REQUIRED)[]` | No | Filter by `progress.is_action_required_from_client`: CLIENT_ACTION_REQUIRED returns the items where it is true, CLIENT_ACTION_NOT_REQUIRED the items where it is false, except draft quotes, which it never returns. To filter by the party that has the next step, use `waitingOnParties` |
+| `lifecycleStatuses` | `(DRAFT \| IN_REVIEW \| QUOTE_REQUIRES_CHANGES \| PENDING_INVITE \| INVITED \| ONBOARDING \| ONBOARDING_AT_RISK \| ONBOARDING_OVERDUE \| OFFBOARDING \| ONBOARDED)[]` | No | Filter by lifecycle status, the same value each item returns in `progress.lifecycle_status` |
+| `waitingOnParties` | `(WORKER \| CLIENT \| DEEL)[]` | No | Filter by the party the onboarding is waiting on, the same value each item returns in `progress.waiting_on` |
+| `card` | `ACTION_REQUIRED \| OVERDUE \| WITH_DEEL_FOR_REVIEW \| READY_TO_START \| STARTING_THIS_WEEK` | No | — |
+| `weekFromDate` | `string` | No | First day of the week the `STARTING_THIS_WEEK` card counts, in the caller's timezone |
+| `weekToDate` | `string` | No | Last day of the week the `STARTING_THIS_WEEK` card counts, in the caller's timezone. On or after `weekFromDate` |
+| `limit` | `number` | No | Number of results to return per page. Ignored when `cursor` is supplied — a cursor already carries the page size and filters of the request that produced it. |
+| `sort_by` | `progressStatusWeight` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `cursor` | `string` | No | Cursor for pagination, taken from `page.cursor` of the previous response. It replaces the other query parameters, which are carried over from the request that produced it. |
+| `include_overview` | `boolean` | No | Include an overview of the contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  worker?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    job_title?: string | null | null,
+    avatar_url?: string | null | null,
+    is_entity_contractor?: boolean | null,
+    is_contractor_of_record?: boolean | null
+  } | null,
+  country?: {
+    code?: string | null | null,
+    name?: string | null | null
+  } | null,
+  profile?: {
+    pic_url?: string | null
+  } | null,
+  contract?: {
+    id?: string | null | null,
+    eor?: {
+      is_unassigned_candidate?: boolean | null | null,
+      has_additional_active_eor_contracts?: boolean | null
+    } | null,
+    is_pwac?: boolean | null,
+    effective_date?: string | null | null,
+    global_payroll?: {
+      has_direct_employee_app?: boolean | null
+    } | null,
+    offer_letter_id?: string | null
+  } | null,
+  overview?: {
+    banner?: {
+      key?: string | null,
+      action?: string | null | null,
+      severity?: string | null
+    } | null | null,
+    actions?: {
+      data?: Record<string, any> | null,
+      type?: string | null,
+      available?: boolean | null,
+      last_execution_at?: string | null | null
+    }[] | null,
+    banners?: {
+      key?: string | null,
+      action?: string | null | null,
+      severity?: string | null
+    }[] | null,
+    profile?: {
+      id?: number | null,
+      name?: string | null,
+      email?: string | null | null,
+      country?: string | null | null,
+      pic_url?: string | null | null,
+      last_login?: string | null | null,
+      paid_invoices?: {
+        id?: number | null,
+        status?: string | null
+      }[] | null,
+      previously_onboarded?: boolean | null
+    } | null | null,
+    stepper?: {
+      data?: {
+        total?: number | null,
+        emails?: {
+          meta?: {
+            type?: string | null,
+            email?: string | null,
+            sent_at?: string | null
+          } | null
+        }[] | null,
+        completed?: number | null,
+        remaining?: number | null,
+        next_reminder_date?: string | null | null,
+        onboarding_due_date?: string | null | null
+      } | null | null,
+      type?: string | null,
+      completed_at?: string | null | null
+    }[] | null,
+    summary?: {
+      data?: {
+        country?: string | null,
+        timezone?: string | null,
+        has_withdraw_methods?: boolean | null
+      } | null,
+      name?: string | null,
+      type?: string | null,
+      value?: string | number | boolean | string | Record<string, any> | null
+    }[] | null,
+    contract?: {
+      id?: string | null,
+      oid?: string | null,
+      name?: string | null,
+      status?: string | null | null,
+      is_pwac?: boolean | null,
+      created_at?: string | null,
+      first_sign?: string | null | null,
+      transition?: {
+        id?: string | null,
+        hris_profile_oid?: string | null | null
+      } | null | null,
+      completion_date?: string | null | null,
+      client_signed_at?: string | null | null,
+      employee_agreement?: {
+        phase?: string | null | null,
+        status?: string | null | null,
+        version_hash?: string | null | null
+      } | null | null,
+      first_early_invoice?: {
+        id?: string | null,
+        amount?: string | null,
+        status?: string | null,
+        paid_at?: string | null | null,
+        currency?: string | null,
+        due_date?: string | null | null,
+        description?: string | null
+      } | null | null,
+      contractor_signed_at?: string | null | null,
+      invited_contractor_email?: string | null | null
+    } | null,
+    progress?: {
+      status?: string | null,
+      sub_status?: string | null | null,
+      reference_date?: string | null | null,
+      subject_to_overdue?: boolean | null,
+      reference_date_timezone?: string | null | null,
+      is_action_required_from_client?: boolean | null
+    } | null,
+    checklist?: {
+      steps?: {
+        data?: Record<string, any> | null,
+        type?: string | null,
+        group?: string | null,
+        label?: string | null,
+        owner?: string | null | null,
+        state?: string | null,
+        status?: string | null,
+        ordinal?: number | null,
+        category?: string | null | null,
+        due_date?: string | null | null,
+        description?: string | null,
+        display_key?: string | null | null,
+        category_key?: string | null | null,
+        completed_at?: string | null | null,
+        reject_reason?: string | null
+      }[] | null,
+      summary?: {
+        total?: number | null,
+        completed?: number | null,
+        outstanding?: number | null
+      } | null
+    } | null,
+    contracts?: {
+      entity?: {
+        id?: string | null,
+        name?: string | null | null
+      } | null | null,
+      status?: string | null,
+      is_main?: boolean | null,
+      is_pwac?: boolean | null,
+      job_title?: string | null | null,
+      is_current?: boolean | null,
+      start_date?: string | null | null,
+      tracker_id?: string | null,
+      worker_type?: string | null,
+      contract_oid?: string | null | null,
+      lifecycle_status?: string | null,
+      is_attention_needed?: boolean | null
+    }[] | null,
+    hiring_type?: string | null,
+    hris_profile?: {
+      oid?: string | null | null,
+      name?: string | null | null,
+      email?: string | null | null,
+      work_email?: string | null | null,
+      invitations?: {
+        oid?: string | null,
+        status?: string | null,
+        send_at?: string | null | null,
+        timezone?: string | null | null
+      }[] | null,
+      direct_manager?: {
+        oid?: string | null,
+        name?: string | null | null,
+        pic_url?: string | null | null,
+        job_title?: string | null | null,
+        work_email?: string | null | null
+      } | null | null
+    } | null | null,
+    app_experience?: {
+      experience_type?: string | null | null,
+      is_minimal_requirements?: boolean | null
+    } | null
+  } | null | null,
+  progress?: {
+    steps?: {
+      total?: number | null,
+      overdue?: number | null,
+      completed?: number | null,
+      in_review?: number | null,
+      in_progress?: number | null,
+      not_started?: number | null
+    } | null | null,
+    status?: string | null,
+    sub_status?: string | null | null,
+    waiting_on?: string | null | null,
+    reference_date?: string | string | string | null,
+    lifecycle_status?: string | null,
+    people_list_status?: string | null,
+    subject_to_overdue?: boolean | null,
+    onboarding_due_date?: string | string | null,
+    reference_date_type?: string | null | null,
+    reference_date_timezone?: string | null | null,
+    is_action_required_from_client?: boolean | null | null
+  } | null,
+  contracts?: {
+    entity?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    status?: string | null,
+    is_main?: boolean | null,
+    is_pwac?: boolean | null,
+    job_title?: string | null | null,
+    start_date?: string | null | null,
+    tracker_id?: string | null,
+    worker_type?: string | null,
+    contract_oid?: string | null | null,
+    lifecycle_status?: string | null,
+    is_attention_needed?: boolean | null
+  }[] | null,
+  unique_id?: string | null,
+  start_date?: string | null | null,
+  hiring_type?: string | null,
+  hris_profile?: {
+    oid?: string | null,
+    work_email?: string | null | null
+  } | null,
+  pending_steps?: string | null,
+  app_experience?: {
+    experience_type?: string | null | null,
+    is_minimal_requirements?: boolean | null
+  } | null,
+  invitation_sent?: boolean | null,
+  can_send_invitation?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

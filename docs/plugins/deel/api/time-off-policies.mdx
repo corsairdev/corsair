@@ -1,0 +1,341 @@
+---
+title: "Deel API: Time Off Policies"
+sidebarTitle: "Time Off Policies"
+description: "Deel API reference for Time Off Policies: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timeOffPolicies.list`
+
+Lists the time-off policies of the organization, with the rules of each policy and how many workers are assigned to it. Use it to find the ID of a policy, which you need to see its workers with `GET /rest/time-offs/policy/{policy_id}/assignments`, or to review how policies are configured. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_type` | `(Adoption leave \| Advanced vacation \| Bereaved partner's paternity leave \| Bereavement leave \| Blood donation leave \| Breastfeeding leave \| Carer's leave \| Childbirth leave \| Childcare leave \| Civic/public duty leave \| Compensatory leave \| Disability leave \| Doctor's appointment leave \| Family & domestic violence leave \| Family responsibility leave \| Floating Holiday Allowance \| Hajj leave \| Hospitalization leave \| Long Service Leave \| Make-up time \| Marriage/wedding leave \| Maternity leave \| Menstrual leave \| Military leave \| Moving leave \| Neonatal care leave \| Other leave \| Paid leave \| Parental bereavement leave \| Parental leave \| Paternity leave \| Personal leave \| Pregnancy leave \| Regional holiday \| RTT \| Shared parental leave \| Sick leave \| Strike \| Study leave \| Supplementary Leave \| Unpaid leave \| Vacation \| Vacation - public holidays replacement \| Volunteer leave \| Voting leave \| Work accident leave \| Work away from office \| Work Location)[]` | No | Filter by policy type names |
+| `policy_name` | `string` | No | Filter by policy name (case-insensitive search) |
+| `country` | `string[]` | No | Filter by country codes |
+| `state_or_region` | `string[]` | No | Filter by state/region codes |
+| `worker_types_assigned` | `string[]` | No | Filter by worker types |
+| `has_workers_assigned` | `boolean` | No | Filter by assignment status |
+| `page_size` | `number` | No | Items per page (max 50) |
+| `next` | `string` | No | Pagination token from the previous response (next) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next` | `string \| null \| null` | No | Opaque cursor to fetch the next page of results. Null when there are no more results |
+| `has_next_page` | `boolean \| null` | No | Indicates if there are more results available beyond the current page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  leave_type?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  policy_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  payment_type?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    schema?: {
+      enum?: string[] | null,
+      type?: string | null,
+      is_nullable?: boolean | null
+    } | null,
+    field_requirement?: string | null,
+    requirement_conditions?: {
+      operator?: string | null,
+      static_items?: string[] | null | null,
+      static_value?: string | null | null,
+      left_field_key?: string | null,
+      right_field_key?: string | null
+    }[] | null | null
+  }[] | null,
+  tracking_unit?: string | null,
+  is_event_based?: boolean | null,
+  time_off_types?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null
+  }[] | null,
+  tracking_cadence?: string | null,
+  has_custom_fields?: boolean | null,
+  policy_allowances?: {
+    id?: string | null,
+    type?: string | null,
+    accrual_type?: string | null,
+    accrual_unit?: string | null,
+    rollover_type?: string | null,
+    entitlement_unit?: string | null,
+    accrual_unit_amount?: number | null,
+    hourly_accrual_mode?: string | null | null,
+    balance_tracking_type?: string | null,
+    entitlement_start_date?: string | null,
+    entitlement_start_type?: string | null,
+    entitlement_start_unit?: string | null,
+    is_unlimited_allowance?: boolean | null,
+    entitlement_unit_amount?: number | null | null,
+    hourly_accrual_based_on?: string | null | null,
+    accrual_application_type?: string | null,
+    is_bank_holidays_enabled?: boolean | null,
+    rollover_expiration_unit?: string | null,
+    hourly_entitlement_amount?: number | null | null,
+    rollover_limit_unit_amount?: number | null,
+    entitlement_expiration_unit?: string | null,
+    entitlement_start_unit_amount?: number | null,
+    max_accrual_per_tracking_period?: number | null | null,
+    rollover_expiration_unit_amount?: number | null,
+    entitlement_expiration_unit_amount?: number | null,
+    part_time_prorated_entitlement_unit_amount?: number | null | null,
+    should_zero_out_negative_balances_on_rollover?: boolean | null,
+    balance_tracking_flexible_custom_request_amount?: number | null
+  }[] | null,
+  notice_period_unit?: string | null,
+  request_start_type?: string | null,
+  request_start_unit?: string | null,
+  tracking_start_date?: string | null,
+  overlap_request_type?: string | null,
+  tracking_unit_amount?: number | null,
+  time_off_request_type?: string | null,
+  is_attachment_required?: boolean | null,
+  assigned_profiles_count?: number | null,
+  is_description_required?: boolean | null,
+  notice_period_unit_amount?: number | null,
+  request_start_unit_amount?: number | null,
+  is_requiring_custom_fields?: boolean | null,
+  policy_allowance_proration?: {
+    rounding_mode?: string | null,
+    rounding_increment?: number | null | null,
+    is_prorated_on_hire?: boolean | null,
+    rounding_application?: string | null,
+    is_prorated_on_termination?: boolean | null,
+    part_time_worker_treatment_type?: string | null,
+    part_time_worker_treatment_specific_amount?: number | null | null
+  } | null,
+  retrospective_request_type?: string | null,
+  interrupting_policy_type_codes?: string[] | null | null,
+  attachment_document_description?: string | null | null,
+  auto_approval_inactivity_time_unit?: string | null,
+  should_allow_editing_past_time_offs?: boolean | null,
+  auto_approval_inactivity_time_unit_amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignments
+
+`timeOffPolicies.listAssignments`
+
+Lists the workers currently assigned to a time-off policy. Use it to check which workers a policy covers; to find the ID of a policy, use `GET /rest/time-offs/policy`. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffPolicies.listAssignments({ policy_id: '2d337d4c-4055-5a0a-b49a-9d9503f44a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string` | Yes | Policy UID, as returned by the Get Policies for Organization endpoint |
+| `page_size` | `number` | No | Items per page (max 100) |
+| `next` | `string` | No | Pagination cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Profiles currently assigned to the policy |
+| `next` | `string \| null \| null` | No | Opaque cursor to fetch the next page of results. Null when there are no more results |
+| `has_next_page` | `boolean \| null` | No | Indicates if there are more results available beyond the current page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  work_email?: string | null | null,
+  worker_type?: string | null,
+  hris_profile_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProfile
+
+`timeOffPolicies.listForProfile`
+
+Returns the time-off policies assigned to a worker, with the rules of each policy and whether a request under it needs an attachment, a description or custom field answers. Use it before creating a time-off request to know what the request must include; for the balances of the worker use `GET /rest/time_offs/profile/{hris_profile_id}/entitlements`. Deel scope: time-off:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeOffPolicies.listForProfile({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | hrisProfileId id. |
+| `policy_type_name` | `Adoption leave \| Advanced vacation \| Bereaved partner's paternity leave \| Bereavement leave \| Blood donation leave \| Breastfeeding leave \| Carer's leave \| Childbirth leave \| Childcare leave \| Civic/public duty leave \| Compensatory leave \| Disability leave \| Doctor's appointment leave \| Family & domestic violence leave \| Family responsibility leave \| Floating Holiday Allowance \| Hajj leave \| Hospitalization leave \| Long Service Leave \| Make-up time \| Marriage/wedding leave \| Maternity leave \| Menstrual leave \| Military leave \| Moving leave \| Neonatal care leave \| Other leave \| Paid leave \| Parental bereavement leave \| Parental leave \| Paternity leave \| Personal leave \| Pregnancy leave \| Regional holiday \| RTT \| Shared parental leave \| Sick leave \| Strike \| Study leave \| Supplementary Leave \| Unpaid leave \| Vacation \| Vacation - public holidays replacement \| Volunteer leave \| Voting leave \| Work accident leave \| Work away from office \| Work Location` | No | — |
+| `policy_type_id` | `string` | No | policy type id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  leave_type?: string | null,
+  updated_at?: string | null,
+  description?: string | null | null,
+  policy_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  payment_type?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    schema?: {
+      enum?: string[] | null,
+      type?: string | null,
+      is_nullable?: boolean | null
+    } | null,
+    field_requirement?: string | null,
+    requirement_conditions?: {
+      operator?: string | null,
+      static_items?: string[] | null | null,
+      static_value?: string | null | null,
+      left_field_key?: string | null,
+      right_field_key?: string | null
+    }[] | null | null
+  }[] | null,
+  tracking_unit?: string | null | null,
+  policy_type_id?: string | null,
+  time_off_types?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null
+  }[] | null,
+  tracking_cadence?: string | null,
+  has_custom_fields?: boolean | null,
+  policy_allowances?: {
+    id?: string | null,
+    type?: string | null,
+    accrual_type?: string | null,
+    accrual_unit?: string | null | null,
+    rollover_type?: string | null | null,
+    entitlement_unit?: string | null | null,
+    accrual_unit_amount?: number | null | null,
+    hourly_accrual_mode?: string | null | null,
+    enable_bank_holidays?: boolean | null,
+    balance_tracking_type?: string | null | null,
+    entitlement_start_date?: string | null | null,
+    entitlement_start_type?: string | null,
+    entitlement_start_unit?: string | null | null,
+    entitlement_unit_amount?: number | null | null,
+    hourly_accrual_based_on?: string | null | null,
+    accrual_application_type?: string | null | null,
+    rollover_expiration_unit?: string | null | null,
+    hourly_entitlement_amount?: number | null | null,
+    rollover_limit_unit_amount?: number | null | null,
+    entitlement_expiration_unit?: string | null | null,
+    entitlement_start_unit_amount?: number | null | null,
+    max_accrual_per_tracking_period?: number | null | null,
+    rollover_expiration_unit_amount?: number | null | null,
+    entitlement_expiration_unit_amount?: number | null | null,
+    zero_out_negative_balances_on_rollover?: boolean | null,
+    part_time_prorated_entitlement_unit_amount?: number | null | null,
+    balance_tracking_flexible_custom_request_amount?: number | null | null
+  }[] | null,
+  notice_period_unit?: string | null | null,
+  request_start_type?: string | null | null,
+  request_start_unit?: string | null | null,
+  tracking_start_date?: string | null | null,
+  overlap_request_type?: string | null,
+  tracking_unit_amount?: number | null | null,
+  time_off_request_type?: string | null,
+  is_attachment_required?: string | null,
+  is_description_required?: boolean | null,
+  notice_period_unit_amount?: number | null | null,
+  request_start_unit_amount?: number | null | null,
+  is_requiring_custom_fields?: boolean | null,
+  policy_allowance_proration?: {
+    rounding_mode?: string | null,
+    prorates_on_hire?: boolean | null,
+    rounding_increment?: number | null | null,
+    rounding_application?: string | null,
+    prorates_on_termination?: boolean | null,
+    part_time_worker_treatment_type?: string | null,
+    part_time_worker_treatment_specific_amount?: number | null | null
+  } | null,
+  retrospective_request_type?: string | null,
+  allow_to_edit_past_time_offs?: boolean | null,
+  interrupting_policy_type_codes?: string[] | null | null,
+  attachment_document_description?: string | null | null,
+  auto_approval_inactivity_time_unit?: string | null | null,
+  auto_approval_inactivity_time_unit_amount?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

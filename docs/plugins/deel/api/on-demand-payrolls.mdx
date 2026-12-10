@@ -1,0 +1,503 @@
+---
+title: "Deel API: On Demand Payrolls"
+sidebarTitle: "On Demand Payrolls"
+description: "Deel API reference for On Demand Payrolls: 7 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachEntries
+
+`onDemandPayrolls.attachEntries`
+
+Attaches existing eligible entries to an On-Demand Payroll that is awaiting client review before submission. Deel scope: on-demand-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.attachEntries({
+	odp_id: '0e05d931-042a-5d13-a1b3-6f54f1fab00d',
+	data: {
+		existing_entry_ids: ['a68e73f2-5abf-52c8-a596-e76de4747573'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `odp_id` | `string` | Yes | Public ID of the On-Demand Payroll. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  salary_advance?: number,
+  existing_entry_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An On-Demand Payroll for a contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sla?: {
+    payment_buffer?: number | null | null,
+    payment_processing?: number | null | null,
+    payment_settlement?: number | null | null,
+    payroll_processing?: number | null | null,
+    post_termination_buffer?: number | null | null
+  } | null,
+  status?: string | null,
+  entries?: {
+    uom?: string | null,
+    type?: string | null,
+    title?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    metadata?: {
+      type?: string | null,
+      public_id?: string | null,
+      reviewed_at?: string | null | null,
+      vendor_name?: string | null | null,
+      category_label?: string | null | null,
+      submission_date?: string | null | null,
+      category_group_label?: string | null | null
+    } | null,
+    submitter?: {
+      id?: string | null | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null | null,
+    date_of_entry?: string | null | null
+  }[] | null,
+  invoice_id?: string | null | null,
+  submitted_at?: string | null | null,
+  submitted_by?: string | null | null,
+  deel_reviewed_at?: string | null | null,
+  estimated_payday?: string | null | null,
+  next_available_payment_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`onDemandPayrolls.cancel`
+
+Cancels an On-Demand Payroll, optionally keeping the specified entries available for a future regular payroll cycle. Deel scope: on-demand-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.cancel({
+	odp_id: '0e05d931-042a-5d13-a1b3-6f54f1fab00d',
+	data: {
+		move_to_regular: ['a68e73f2-5abf-52c8-a596-e76de4747573'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `odp_id` | `string` | Yes | Public ID of the On-Demand Payroll. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  move_to_regular?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`onDemandPayrolls.create`
+
+Creates a new On-Demand Payroll for a contract from existing eligible entries and/or a salary advance. Use it when the contract has no active On-Demand Payroll yet, choosing entries from the eligible entries listed by GET /on-demand-payroll/contract/&#123;contract_id&#125;/entries; to add entries to a payroll that already exists, use PATCH /on-demand-payroll/&#123;odp_id&#125;/entries/attach instead. New adjustments cannot be created inline. Deel scope: on-demand-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.create({
+	contract_id: 'p4n8w2k',
+	data: { salary_advance: 500 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public ID (oid) of the contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  salary_advance?: number,
+  existing_entry_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An On-Demand Payroll for a contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sla?: {
+    payment_buffer?: number | null | null,
+    payment_processing?: number | null | null,
+    payment_settlement?: number | null | null,
+    payroll_processing?: number | null | null,
+    post_termination_buffer?: number | null | null
+  } | null,
+  status?: string | null,
+  entries?: {
+    id?: string | null,
+    uom?: string | null,
+    type?: string | null,
+    title?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    metadata?: {
+      type?: string | null,
+      reviewed_at?: string | null | null,
+      vendor_name?: string | null | null,
+      category_label?: string | null | null,
+      submission_date?: string | null | null,
+      category_group_label?: string | null | null,
+      source_service_entry_id?: string | null
+    } | null,
+    submitter?: {
+      id?: string | null | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null | null,
+    date_of_entry?: string | null | null
+  }[] | null,
+  invoice_id?: string | null | null,
+  submitted_at?: string | null | null,
+  submitted_by?: string | null | null,
+  deel_reviewed_at?: string | null | null,
+  estimated_payday?: string | null | null,
+  employee_payment_status?: string | null | null,
+  next_available_payment_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detachEntries
+
+`onDemandPayrolls.detachEntries`
+
+Detaches entries from an On-Demand Payroll, keeping or removing the specified entries before the ODP is submitted. Deel scope: on-demand-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.detachEntries({
+	odp_id: '0e05d931-042a-5d13-a1b3-6f54f1fab00d',
+	data: {
+		move_to_regular: ['a68e73f2-5abf-52c8-a596-e76de4747573'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `odp_id` | `string` | Yes | Public ID of the On-Demand Payroll. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  move_to_regular?: string[],
+  entries_to_delete?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`onDemandPayrolls.getCurrent`
+
+Retrieves the active On-Demand Payroll for a contract. Use it to check the current state of that payroll and to get the identifier needed to attach or detach entries, or to submit or cancel it. Deel scope: on-demand-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.getCurrent({ contract_id: 'p4n8w2k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public ID (oid) of the contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An On-Demand Payroll for a contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sla?: {
+    payment_buffer?: number | null | null,
+    payment_processing?: number | null | null,
+    payment_settlement?: number | null | null,
+    payroll_processing?: number | null | null,
+    post_termination_buffer?: number | null | null
+  } | null,
+  status?: string | null,
+  entries?: {
+    id?: string | null,
+    uom?: string | null,
+    type?: string | null,
+    title?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    metadata?: {
+      type?: string | null,
+      reviewed_at?: string | null | null,
+      vendor_name?: string | null | null,
+      category_label?: string | null | null,
+      submission_date?: string | null | null,
+      category_group_label?: string | null | null,
+      source_service_entry_id?: string | null
+    } | null,
+    submitter?: {
+      id?: string | null | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null | null,
+    date_of_entry?: string | null | null
+  }[] | null,
+  invoice_id?: string | null | null,
+  submitted_at?: string | null | null,
+  submitted_by?: string | null | null,
+  deel_reviewed_at?: string | null | null,
+  estimated_payday?: string | null | null,
+  employee_payment_status?: string | null | null,
+  next_available_payment_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`onDemandPayrolls.listEntries`
+
+Use this endpoint to discover which adjustments are currently eligible for On-Demand Payroll on a contract, together with the contract's eligibility details and limits. Call it before creating an On-Demand Payroll or attaching entries to an existing one: the returned entry IDs are the values you pass as existing_entry_ids. Deel scope: on-demand-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.onDemandPayrolls.listEntries({ contract_id: 'p4n8w2k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Public ID (oid) of the contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contracts with their eligible entries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  entries?: {
+    id?: string | null,
+    uom?: string | null,
+    type?: string | null,
+    title?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    metadata?: {
+      type?: string | null,
+      reviewed_at?: string | null | null,
+      vendor_name?: string | null | null,
+      category_label?: string | null | null,
+      submission_date?: string | null | null,
+      category_group_label?: string | null | null,
+      source_service_entry_id?: string | null
+    } | null,
+    submitter?: {
+      id?: string | null | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null | null,
+    date_of_entry?: string | null | null
+  }[] | null,
+  currency?: string | null,
+  job_title?: string | null | null,
+  odp_limit?: number | null,
+  contract_id?: string | null,
+  ongoing_odp?: {
+    status?: string | null
+  } | null | null,
+  employee_name?: string | null,
+  is_odp_enabled?: boolean | null,
+  has_pending_items?: boolean | null,
+  odp_warning_limit?: number | null,
+  salary_advance_limit?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`onDemandPayrolls.submit`
+
+Submits an On-Demand Payroll for Deel processing after the client has reviewed and approved all of its entries. Deel scope: on-demand-payroll:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.onDemandPayrolls.submit({ odp_id: '0e05d931-042a-5d13-a1b3-6f54f1fab00d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `odp_id` | `string` | Yes | Public ID of the On-Demand Payroll. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

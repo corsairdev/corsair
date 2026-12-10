@@ -1,0 +1,151 @@
+---
+title: "Deel API: Eor Job Scopes"
+sidebarTitle: "Eor Job Scopes"
+description: "Deel API reference for Eor Job Scopes: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`eorJobScopes.list`
+
+Returns predefined and custom job scope templates available for EOR contracts, optionally filtered to templates belonging to a specific team. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorJobScopes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `string` | No | Team public id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  team?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  title?: string | null,
+  content?: string | null,
+  personal?: string | null | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  source_type?: string | null,
+  organization_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`eorJobScopes.validate`
+
+Validates a job scope description and returns any validation errors. When errors are present, the response also includes a `quote_validation_log_public_id` and pre-populated `data_for_corrected_job_scope_endpoint` to support subsequent correction. Deel scope: contracts:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorJobScopes.validate({
+	data: {
+		team_id: '459b42a0-b1fc-5de4-9b3c-825566042e50',
+		job_scope: 'Designs onboarding and checkout flows for the web and mobile apps, runs usability tests with customers and maintains the shared design system and its documentation.',
+		job_title: 'Product Designer',
+		employee_name: 'Lena Vogel',
+		employment_country: 'DE',
+		client_legal_entity_id: 'df0302da-13a7-58b9-a102-717a80913ee4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | details of job scope |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id: string,
+  job_scope: string,
+  job_title: string,
+  work_visa?: boolean,
+  client_name?: string,
+  employee_name: string,
+  special_job_id?: string | null,
+  employment_state?: string | null,
+  employment_country: string,
+  employee_nationality?: string,
+  client_legal_entity_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | List of validation errors, if empty the validation was successfully. |
+| `quote_validation_log_public_id` | `string \| null` | No | Id from validation request. |
+| `data_for_corrected_job_scope_endpoint` | `object \| null` | No | Data for corrected job scope endpoint. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  path?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data_for_corrected_job_scope_endpoint full type">
+
+```text
+{
+  anonymized_job_scope?: string | null | null,
+  errors_for_correct_job_scope?: {
+    message?: string | null
+  }[] | null,
+  must_create_correct_job_scope?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

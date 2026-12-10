@@ -1,0 +1,603 @@
+---
+title: "Deel API: Gp Workers"
+sidebarTitle: "Gp Workers"
+description: "Deel API reference for Gp Workers: 11 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAdditionalInformation
+
+`gpWorkers.addAdditionalInformation`
+
+Use this endpoint to provide the country-specific additional information a Global Payroll worker contract needs before payroll can run, typically right after the contract is created, for example tax identifiers, marital status or bank-related declarations. Send the values under `data`, keyed by the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). For fields the organization has configured as effective-dated, supply a date in `effective_dates` (`YYYY-MM-DD`) when setting a new value: today or a past date applies immediately, a future date schedules the change. Unchanged values and clears need no date. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.addAdditionalInformation({
+	contract_id: '3kx9m2p',
+	data: { marital_status: 'MARRIED', number_of_dependents: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique public identifier of the contract. |
+| `data` | `Record<string, string \| number \| boolean>` | Yes | — |
+| `effective_dates` | `Record<string, string>` | No | Per-field effective date (YYYY-MM-DD), keyed like `data`. Only allowed for effective-dated fields, and required whenever such a field is set to a new value (unchanged values and clears need no date). Past dates apply immediately as corrections, future dates are scheduled. |
+| `expiration_dates` | `Record<string, string>` | No | Per-field expiration date (YYYY-MM-DD), keyed like `data`. Only allowed for fields with an expiration date configured. The value is removed on that date; it must be after today and after the value's effective date. Send `null` to remove an expiration date. Sending only a new expiration date for an unchanged value changes the expiry and keeps the value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadPayslip
+
+`gpWorkers.downloadPayslip`
+
+Returns a pre-signed download URL for a specific Global Payroll (GP) employee payslip PDF. Use this after calling Retrieve employee payslips to obtain the payslipId. Requires the worker id (UUID) and the payslipId from the list response. The returned URL is temporary and should be used promptly to download the file. Supports only GP contract types. Deel answers with a signed link valid for minutes; the plugin downloads the payslip PDF from it and returns the file itself, never the link. Deel scopes: payslips:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpWorkers.downloadPayslip({ id: '651c8605-5bb8-5f8e-b951-70764ef9e24b', payslip_id: 'a3113f8d-dd54-5566-b58f-426722e58ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the worker. |
+| `payslip_id` | `string` | Yes | Unique identifier for the payslip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBankGuide
+
+`gpWorkers.getBankGuide`
+
+Returns the country-specific field requirements for a worker's bank account form, which determines the fields required when adding a bank account. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpWorkers.getBankGuide({ worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  label?: string | null,
+  required?: boolean | null,
+  validations?: {
+    type?: string | null,
+    value?: string | number | null
+  }[] | null,
+  values_allowed?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBanks
+
+`gpWorkers.listBanks`
+
+Returns the bank accounts of a worker across all Global Payroll contracts of that worker that have not been terminated. Use it when you start from the worker rather than a specific contract; to see the accounts of one contract only, use GET /gp/contracts/&#123;contract_id&#125;/banks instead. Use the result to show the worker where their salary is paid, or to find the `bank_id` to update. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpWorkers.listBanks({ worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  postal?: string | null,
+  bank_code?: string | null,
+  bank_name?: string | null,
+  full_name?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  country_code?: string | null,
+  address_line1?: string | null,
+  address_line2?: string | null,
+  currency_code?: string | null,
+  original_name?: string | null,
+  province_state?: string | null,
+  bank_branch_name?: string | null,
+  bank_country_code?: string | null,
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayslips
+
+`gpWorkers.listPayslips`
+
+Returns the payslip history for a GP employee, including each payslip's date range and status. Restricted to GP contract types. Each payslip in the response includes an `id` required by the payslip download endpoint. Deel scopes: payslips:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpWorkers.listPayslips({ id: '651c8605-5bb8-5f8e-b951-70764ef9e24b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the worker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  to?: string | null,
+  from?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminate
+
+`gpWorkers.terminate`
+
+Initiates the termination process for a Global Payroll worker. A successful response confirms the request was accepted and the process has begun, but does not indicate that termination is complete. Deel scope: global-payroll:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.gpWorkers.terminate({
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	data: {
+		message: 'Fixed-term contract ends and is not renewed.',
+		severance: {
+			type: 'TIME',
+			amount: 1,
+			currency: 'EUR',
+			time_unit: 'DAYS',
+		},
+		is_voluntary: true,
+		desired_end_date: '2026-04-09',
+		last_date_of_work: '2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message: string,
+  severance: {
+    type: TIME,
+    amount: number,
+    currency: string,
+    time_unit: DAYS | WEEKS | MONTHS
+  } | {
+    type: CASH,
+    amount: number,
+    currency: string
+  },
+  is_voluntary: boolean,
+  desired_end_date: string,
+  last_date_of_work: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  last_date_of_work?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdditionalInformation
+
+`gpWorkers.updateAdditionalInformation`
+
+Use this endpoint to correct or change country-specific additional information already held on a Global Payroll worker contract, for example after the worker reports a new marital status or a tax identifier changes. Only the fields sent under `data` are modified; everything else is left untouched. Field keys must belong to the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.updateAdditionalInformation({
+	contract_id: '3kx9m2p',
+	data: { number_of_dependents: 3 },
+	effective_dates: { number_of_dependents: '2026-05-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique public identifier of the contract. |
+| `include_completion_status` | `boolean` | No | Pass `true` to receive a 200 response with `is_additional_data_done` and `missing_keys` instead of the default 204 No Content. |
+| `data` | `Record<string, string \| number \| boolean>` | Yes | — |
+| `effective_dates` | `Record<string, string>` | No | Per-field effective date (YYYY-MM-DD), keyed like `data`. Only allowed for effective-dated fields, and required whenever such a field is set to a new value (unchanged values and clears need no date). Past dates apply immediately as corrections, future dates are scheduled. |
+| `expiration_dates` | `Record<string, string>` | No | Per-field expiration date (YYYY-MM-DD), keyed like `data`. Only allowed for fields with an expiration date configured. The value is removed on that date; it must be after today and after the value's effective date. Send `null` to remove an expiration date. Sending only a new expiration date for an unchanged value changes the expiry and keeps the value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_updated?: boolean | null,
+  missing_keys?: string[] | null,
+  is_additional_data_done?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddress
+
+`gpWorkers.updateAddress`
+
+Partially updates the address on record for the GP employee. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.updateAddress({
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	data: { street: '14 Merrion Square', city: 'Dublin', zip: 'D02 VR66' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  zip?: string,
+  city?: string,
+  street?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  zip?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  street?: string | null | null,
+  country?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompensation
+
+`gpWorkers.updateCompensation`
+
+Updates the compensation for the GP employee and returns the complete compensation history including the applied change. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.updateCompensation({
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	data: { scale: 'YEAR', salary: 1, effective_date: '2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scale: YEAR | MONTH | HOUR,
+  salary: number,
+  effective_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scale?: string | null,
+  salary?: string | null,
+  status?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmployeeInformation
+
+`gpWorkers.updateEmployeeInformation`
+
+Updates the employee number recorded for a Global Payroll worker. Use it when only the employee number needs to change; to change the home address, use PATCH /gp/workers/&#123;worker_id&#125;/address, and to change the country-specific contract details of the worker, use PATCH /gp/workers/contracts/&#123;contract_id&#125;/additional-information. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.updateEmployeeInformation({
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	data: { employee_number: 'IE-00217' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employee_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## updatePtoPolicy
+
+`gpWorkers.updatePtoPolicy`
+
+Applies a partial update to the PTO policy assigned to a Global Payroll worker. Only fields included in the request body are modified; omitted fields retain their current values. Deel scope: people:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpWorkers.updatePtoPolicy({
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	data: { yearly_allowance: '25', accrual_start_date: '2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Unique identifier for a worker in UUID format. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  yearly_allowance: string,
+  accrual_start_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

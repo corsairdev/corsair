@@ -1,0 +1,115 @@
+---
+title: "Deel API: Terminations"
+sidebarTitle: "Terminations"
+description: "Deel API reference for Terminations: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`terminations.cancel`
+
+Cancels a pending termination request for the specified contract, reverting the contract to its pre-termination state. Only termination requests that have not yet reached their effective date can be cancelled. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.terminations.cancel({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Unique identifier for the contract |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`terminations.create`
+
+Starts the termination of a contractor contract, either immediately or on a future date, in which case the termination stays pending until that date. A pending termination can be cancelled with DELETE /contracts/&#123;contract_id&#125;/terminations before it takes effect, but once it has taken effect this action is irreversible through the public API. Use GET /contracts/termination-reasons to get the reasons to present. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.terminations.create({
+	contract_id: '3kx9m2p',
+	data: {
+		terminate_now: false,
+		completion_date: '2026-06-30',
+		termination_type: 'END_OF_CONTRACT',
+		message: 'The project wraps up at the end of June.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the contractor contract |
+| `data` | `object` | Yes | Termination data. At minimum, you must provide either terminate_now: true (for immediate termination) OR completion_date (for scheduled termination). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string,
+  terminate_now?: boolean,
+  completion_date?: string,
+  termination_type?: RESIGNATION | TERMINATION | END_OF_CONTRACT,
+  eligible_for_rehire?: YES | NO | DONT_KNOW,
+  termination_reason_id?: string,
+  eligible_for_rehire_reason?: string,
+  termination_reason_description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  completion_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

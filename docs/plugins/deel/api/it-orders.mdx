@@ -1,0 +1,209 @@
+---
+title: "Deel API: It Orders"
+sidebarTitle: "It Orders"
+description: "Deel API reference for It Orders: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`itOrders.get`
+
+Retrieves one order with its fulfilment status, shipping details, and the product ordered. Call this to answer "where is my device?" for a specific worker, or to poll a single order through to delivery. Deel scope: it-orders:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.itOrders.get({ order_id: '34719f03-4d43-54af-8796-83ebc177db2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Unique identifier of the IT order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    emails?: string[] | null,
+    address?: {
+      id?: string | null,
+      city?: string | null | null,
+      type?: string | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      state?: string | null | null,
+      country?: string | null,
+      is_valid?: boolean | null,
+      post_code?: string | null | null,
+      phone_number?: string | null | null,
+      date_of_birth?: string | null | null,
+      delivery_instructions?: string | null | null
+    } | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    hris_profile_id?: string | null
+  } | null | null,
+  status?: string | null,
+  public_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order_items?: {
+    id?: string | null,
+    status?: string | null,
+    product?: {
+      id?: string | null,
+      name?: string | null,
+      brand?: string | null,
+      category?: string | null
+    } | null,
+    created_at?: string | null,
+    is_approved?: boolean | null,
+    pricing_details?: {
+      asset_price?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null,
+      storefront_fee?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null,
+      acquisition_type?: string | null
+    } | null,
+    is_express_delivery_requested?: boolean | null
+  }[] | null,
+  delivery_address?: {
+    id?: string | null,
+    city?: string | null | null,
+    type?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    state?: string | null | null,
+    country?: string | null,
+    is_valid?: boolean | null,
+    post_code?: string | null | null,
+    phone_number?: string | null | null,
+    date_of_birth?: string | null | null,
+    delivery_instructions?: string | null | null
+  } | null,
+  delivery_estimate?: {
+    to?: string | null,
+    from?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`itOrders.list`
+
+Lists your organization's IT equipment orders with their current fulfilment status. Use it to surface order progress — pending, approved, shipped, delivered — inside your own service desk or onboarding workflow, so a worker can be told where their device is without logging into Deel. Deel scope: it-orders:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.itOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Indicates where the next page of results starts, as returned in a paginated list response |
+| `limit` | `number` | No | Return a page of results with given number of records |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Whether there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor to the next page |
+| `total_count` | `number \| null` | No | Total number of records |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    emails?: string[] | null,
+    address?: {
+      id?: string | null,
+      city?: string | null | null,
+      type?: string | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      state?: string | null | null,
+      country?: string | null,
+      is_valid?: boolean | null,
+      post_code?: string | null | null,
+      phone_number?: string | null | null,
+      date_of_birth?: string | null | null,
+      delivery_instructions?: string | null | null
+    } | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    hris_profile_id?: string | null
+  } | null | null,
+  status?: string | null,
+  public_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order_items?: {
+    id?: string | null,
+    status?: string | null,
+    product?: {
+      id?: string | null,
+      name?: string | null,
+      brand?: string | null,
+      category?: string | null
+    } | null,
+    created_at?: string | null,
+    is_approved?: boolean | null,
+    pricing_details?: {
+      asset_price?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null,
+      storefront_fee?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null,
+      acquisition_type?: string | null
+    } | null,
+    is_express_delivery_requested?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

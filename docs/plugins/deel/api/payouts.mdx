@@ -1,0 +1,90 @@
+---
+title: "Deel API: Payouts"
+sidebarTitle: "Payouts"
+description: "Deel API reference for Payouts: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBankTransferRequirements
+
+`payouts.getBankTransferRequirements`
+
+Returns the static bank transfer requirements for a bank country and currency, as resolved for employee payouts: the preferred transfer type (BTS, then local bank account, IBAN or SWIFT) with its input fields and validation rules. Needs no employee or contract context, so organization tokens can call it. Returns no fees and does not re-evaluate requirements as values change; for that, use `POST /payouts/employees/methods/bank_transfers/requirements`. Deel scope: payments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payouts.getBankTransferRequirements({ country: 'PH', currency: 'PHP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Bank country as an ISO 3166-1 alpha-2 code. |
+| `currency` | `string` | Yes | Payout currency as an ISO 4217 code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The preferred transfer type for the country and currency, as a list of at most one item. Empty when no route supports them. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  fields?: {
+    name?: string | null,
+    group?: {
+      key?: string | null,
+      name?: string | null,
+      type?: string | null,
+      example?: string | null | null,
+      max_length?: number | null | null,
+      min_length?: number | null | null,
+      is_required?: boolean | null,
+      display_format?: string | null | null,
+      values_allowed?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null | null,
+      validation_regexp?: string | null | null,
+      should_refresh_requirements_on_change?: boolean | null
+    }[] | null
+  }[] | null,
+  intermediary?: {
+    name?: string | null,
+    group?: {
+      key?: string | null,
+      name?: string | null,
+      type?: string | null,
+      example?: string | null | null,
+      max_length?: number | null | null,
+      min_length?: number | null | null,
+      is_required?: boolean | null,
+      display_format?: string | null | null,
+      values_allowed?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null | null,
+      validation_regexp?: string | null | null,
+      should_refresh_requirements_on_change?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

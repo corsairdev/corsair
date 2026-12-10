@@ -1,0 +1,138 @@
+---
+title: "Deel API: Ats Interviews"
+sidebarTitle: "Ats Interviews"
+description: "Deel API reference for Ats Interviews: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsInterviews.list`
+
+Lists interviews for review, including who interviewed and whether each took place or was cancelled. By default each application contributes only the interviews of the stage it is in now; filter by applications or interview stages to also get interviews from stages it has already passed. Results are limited to interviews the caller may see. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsInterviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewer_hou_ids` | `string[]` | No | Filter interviews by interviewer HRIS organization user IDs (from GET /rest/ats/hiring-members). Also matches interviews created by those users. For non-admins in organizations without roles and permissions, the filter always resolves to the authenticated user, whatever is passed. |
+| `job_ids` | `string[]` | No | Filter interviews by job IDs. |
+| `status` | `(SCHEDULE_NEEDED \| LINK_SENT \| SLOT_REQUEST_SENT \| SLOTS_SUBMITTED \| SCHEDULED \| RESCHEDULE_REQUESTED \| CANCELLED \| COMPLETED)[]` | No | Filter interviews by status. Unless application_ids, interview_plan_stage_ids or a date range is given, including SCHEDULED leaves out SCHEDULED interviews whose meeting is already over. |
+| `candidate_ids` | `string[]` | No | Filter interviews by candidate IDs. |
+| `application_ids` | `string[]` | No | Filter interviews by application IDs. When set, every interview of those applications is returned — past, cancelled and on stages the candidate has already moved past — and results default to latest meeting first. |
+| `interview_plan_stage_ids` | `string[]` | No | Filter interviews by the interview plan stage the interview belongs to (from GET /rest/ats/jobs interview_plan_stages). When set, every interview on those stages is returned regardless of the candidate's current stage, and results default to latest meeting first. |
+| `date_range_start` | `string` | No | Lower bound of interview start time (ISO 8601); interviews without a start time match on creation time. Setting a date range also returns past, completed interviews on stages the candidate has moved past. |
+| `date_range_end` | `string` | No | Upper bound of interview start time (ISO 8601); interviews without a start time match on creation time. Setting a date range also returns past, completed interviews on stages the candidate has moved past. |
+| `updated_after` | `string` | No | Return interviews updated strictly after this ISO 8601 datetime (incremental sync). |
+| `sort_order` | `SCHEDULED_FIRST \| NEWEST_FIRST \| OLDEST_FIRST \| LATEST_MEETING_FIRST` | No | — |
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `limit` | `number` | No | Maximum number of interviews to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of interviews. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available beyond the current page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page; null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of interviews matching the filters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  ends_at?: string | null | null,
+  timezone?: string | null | null,
+  starts_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application?: {
+    id?: string | null,
+    job?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    candidate?: {
+      id?: string | null,
+      email?: string | null,
+      pic_url?: string | null | null,
+      last_name?: string | null,
+      first_name?: string | null
+    } | null,
+    current_application_interview_plan_stage?: {
+      id?: string | null,
+      interview_plan_stage?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  } | null,
+  meeting_url?: string | null | null,
+  status_enum?: string | null,
+  cancelled_at?: string | null | null,
+  has_happened?: boolean | null,
+  is_manually_logged?: boolean | null,
+  cancellation_reason?: string | null | null,
+  application_activity?: {
+    interview_title?: string | null | null,
+    length_in_minutes?: number | null | null,
+    interviewer_pool_id?: string | null | null,
+    interviewer_assignment_type?: string | null | null,
+    booking_link_email_template_id?: string | null | null,
+    is_interview_slot_request_enabled?: boolean | null | null,
+    application_activity_participations?: {
+      id?: string | null,
+      application_activity_feedbacks?: {
+        id?: string | null,
+        submitted_at?: string | null | null,
+        overall_recommendation?: {
+          scale_item_id?: string | null,
+          scale_item_label?: string | null
+        } | null | null
+      }[] | null,
+      participant_hris_organization_user_id?: string | null,
+      participant_hris_organization_user_profile?: {
+        type?: string | null,
+        country?: string | null | null,
+        pic_url?: string | null | null,
+        full_name?: string | null,
+        job_title?: string | null | null,
+        last_name?: string | null,
+        first_name?: string | null,
+        work_email?: string | null | null,
+        hris_organization_user_id?: string | null
+      } | null | null
+    }[] | null
+  } | null,
+  interview_plan_stage?: {
+    id?: string | null,
+    name?: string | null,
+    position_number?: number | null,
+    default_type_slug?: string | null | null,
+    category_type_slug?: string | null
+  } | null | null,
+  cancellation_reason_id?: string | null | null,
+  application_activity_id?: string | null,
+  application_interview_plan_stage_id?: string | null | null,
+  created_by_hris_organization_user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

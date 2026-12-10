@@ -1,0 +1,292 @@
+---
+title: "Deel API: Worker Relation Types"
+sidebarTitle: "Worker Relation Types"
+description: "Deel API reference for Worker Relation Types: 6 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workerRelationTypes.create`
+
+Creates a worker relation type for your HRIS organization, defining a named parent-child relationship. Use it before linking profiles to each other, because creating worker relations between profiles requires an existing relation type. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelationTypes.create({
+	data: { parent_name: 'Mentor', child_name: 'Mentee', external_id: 'REL-TYPE-MENTOR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_name?: string,
+  is_default?: boolean,
+  external_id?: string,
+  parent_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  child_name?: string | null,
+  is_default?: boolean | null,
+  external_id?: string | null,
+  parent_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workerRelationTypes.delete`
+
+Deletes a worker relation type that is identified by its Deel type id. Use it when you hold the Deel type id; DELETE /hris/worker_relations/types/external/&#123;external_id&#125;, which deletes the type by its external id, is the alternative when the type is tracked by your own external id. This action is irreversible. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.workerRelationTypes.delete({ type_id: '27a9cb6e-fee5-5579-8de0-4984ff01ea7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_id` | `string` | Yes | Worker Relation Type ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteByExternalId
+
+`workerRelationTypes.deleteByExternalId`
+
+Permanently deletes the worker relation type. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.workerRelationTypes.deleteByExternalId({ externalId: 'REL-TYPE-MENTOR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Worker Relation Type external ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workerRelationTypes.list`
+
+Returns all configured worker relation types available in the organization, which define the valid relationship categories that can be assigned when creating or upserting worker relations. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.workerRelationTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  child_name?: string | null,
+  is_default?: boolean | null,
+  external_id?: string | null | null,
+  parent_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workerRelationTypes.update`
+
+Applies a partial update to an existing worker relation type. Only fields provided in the request body are modified; omitted fields retain their current values. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelationTypes.update({
+	typeId: '27a9cb6e-fee5-5579-8de0-4984ff01ea7b',
+	data: { parent_name: 'Buddy', child_name: 'New joiner' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `typeId` | `string` | Yes | Worker Relation Type id |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_name?: string,
+  external_id?: string,
+  parent_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateByExternalId
+
+`workerRelationTypes.updateByExternalId`
+
+Applies a partial update to a worker relation type. Only fields included in the request body are modified; omitted fields retain their current values. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.workerRelationTypes.updateByExternalId({
+	externalId: 'REL-TYPE-MENTOR',
+	data: { parent_name: 'Coach', child_name: 'Coachee' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Worker Relation Type external ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  child_name?: string,
+  external_id?: string,
+  parent_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

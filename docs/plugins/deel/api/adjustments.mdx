@@ -1,0 +1,385 @@
+---
+title: "Deel API: Adjustments"
+sidebarTitle: "Adjustments"
+description: "Deel API reference for Adjustments: 6 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`adjustments.create`
+
+Creates an expense or another payroll adjustment (such as a bonus or a deduction) on a contract, to be paid on an upcoming payment cycle. Use this endpoint to submit an expense for reimbursement or to apply a one-off adjustment. Each one must reference a valid category from `GET /rest/adjustments/categories`, which determines its type and accounting treatment. A worker token can only create expenses on the contract of that worker. Deel scopes: adjustments:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.adjustments.create({
+	data: {
+		title: 'Coworking day pass, April',
+		amount: '45.00',
+		contract_id: '3kx9m2p',
+		description: 'Coworking space in Lisbon on client visit days',
+		adjustment_category_id: 'faab9cdf-db8f-59a1-9028-fb1a6414bc7b',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Details of adjustment to create |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: {
+    file_id: string,
+    one_time_secret: string
+  },
+  title: string,
+  amount: string | number,
+  vendor?: string,
+  country?: string,
+  odp_only?: boolean,
+  contract_id: string,
+  description: string,
+  cycle_reference?: string,
+  move_next_cycle?: boolean | null,
+  date_of_adjustment?: string | null,
+  submitter_profile_id?: number | null,
+  adjustment_category_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    fileType?: string | null
+  } | null | null,
+  title?: string | null,
+  amount?: string | null,
+  status?: string | string | null,
+  odp_only?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  cycle_reference?: string | null | null,
+  move_next_cycle?: boolean | null,
+  date_of_adjustment?: string | null,
+  actual_end_cycle_date?: string | null,
+  adjustment_category_id?: string | null,
+  actual_start_cycle_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`adjustments.delete`
+
+Permanently deletes an expense or other payroll adjustment by its id. Use this only when it should be removed outright; if it only needs correcting, use `PATCH /rest/adjustments/{id}` so it keeps its id. A worker token can only delete the expenses of that worker. Deel scopes: adjustments:write, worker:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.adjustments.delete({ id: 'a68e73f2-5abf-52c8-a596-e76de4747573' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Deel adjustment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`adjustments.get`
+
+Retrieves a single adjustment by its id. Use it to track an adjustment after creation: approval happens inside Deel rather than over the API, so polling `status` is how a caller learns the outcome. Requires the `adjustments:read` scope. Deel scope: adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.adjustments.get({ id: 'a68e73f2-5abf-52c8-a596-e76de4747573' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Deel adjustment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    fileType?: string | null
+  } | null | null,
+  title?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  odp_only?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  deel_review?: {
+    reason?: string | null | null,
+    status?: string | null,
+    description?: string | null | null,
+    reviewed_at?: string | null | null,
+    is_reviewed_by_ai?: boolean | null | null
+  } | null | null,
+  description?: string | null,
+  cycle_reference?: string | null | null,
+  move_next_cycle?: boolean | null,
+  date_of_adjustment?: string | null,
+  actual_end_cycle_date?: string | null,
+  adjustment_category_id?: string | null,
+  actual_start_cycle_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adjustments.list`
+
+Retrieves all adjustments associated with a specific contract, optionally scoped to a date range. Deel scope: adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.adjustments.list({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel adjustment id. |
+| `from` | `string` | No | Filter adjustments by start date. |
+| `to` | `string` | No | Filter adjustments by end date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    fileType?: string | null
+  } | null | null,
+  title?: string | null,
+  amount?: string | null,
+  status?: string | null,
+  odp_only?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  cycle_reference?: string | null | null,
+  move_next_cycle?: boolean | null,
+  date_of_adjustment?: string | null | null,
+  actual_end_cycle_date?: string | null,
+  adjustment_category_id?: string | null,
+  actual_start_cycle_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`adjustments.listCategories`
+
+Returns the available adjustment categories, optionally filtered by contract type or by a single contract. Send contract_id to get the categories available for that contract; contract_types is ignored when contract_id is sent. Category IDs returned here are required when creating adjustments and define the type and accounting treatment applied. Deel scope: adjustments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.adjustments.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_types` | `(peo \| global_payroll \| hris_direct_employee \| eor \| employee \| independent_contractor)[]` | No | array of contract types to filter categories |
+| `contract_id` | `string` | No | Contract ID. When sent, returns only the categories available for that contract and contract_types is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  unit_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`adjustments.update`
+
+Updates an existing expense or other payroll adjustment identified by its id. Use it when one that has already been created needs correcting, such as a wrong amount, date, category or receipt, so the record keeps its id instead of being deleted with `DELETE /rest/adjustments/{id}` and recreated. Applies a partial update: only fields included in the request body are modified, and omitted fields keep their current values. A worker token can only update the expenses of that worker. Deel scopes: adjustments:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.adjustments.update({
+	id: 'a68e73f2-5abf-52c8-a596-e76de4747573',
+	data: { amount: '52.00', description: 'Coworking day pass and locker, April' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Deel adjustment id. |
+| `data` | `object` | Yes | Details of adjustment to update |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: {
+    file_id: string,
+    one_time_secret: string
+  },
+  title?: string,
+  amount?: string | number,
+  country?: string,
+  odp_only?: boolean,
+  description?: string,
+  vendor_name?: string,
+  date_of_adjustment?: string,
+  adjustment_category_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

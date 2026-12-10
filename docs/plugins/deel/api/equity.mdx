@@ -1,0 +1,926 @@
+---
+title: "Deel API: Equity"
+sidebarTitle: "Equity"
+description: "Deel API reference for Equity: 11 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveExercise
+
+`equity.approveExercise`
+
+Updates the employer approval status for a pending equity exercise. This is a partial update — only `employer_approval` is accepted in the request body. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.equity.approveExercise({ public_id: '6382f0d4-1ad0-541b-a291-8d212b22e1af', employer_approval: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_id` | `string` | Yes | Equity exercise public ID. |
+| `employer_approval` | `string` | Yes | Approval decision by the employer for the equity exercise. Valid values: 'approved', 'rejected'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the equity exercise. |
+| `status` | `string \| null` | No | The current status of the equity exercise, e.g., 'approved' or 'pending'. |
+| `created_at` | `string \| null` | No | The date when the equity exercise was created. |
+| `updated_at` | `string \| null` | No | The date when the equity exercise was last updated. |
+| `employer_approval` | `string \| null` | No | Indicates whether the employer has approved the equity exercise. Valid values: 'approved', 'rejected'. |
+
+
+
+---
+
+## createTaxEvent
+
+`equity.createTaxEvent`
+
+Records an equity or token tax event, such as a vest or exercise, against a contract and adds it, pending verification, to an open monthly equity payroll cycle. Use it when reporting a tax event for a worker who is already onboarded to Equity & Token Services. Deel scope: equities:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.equity.createTaxEvent({
+	data: {
+		contract_id: 'm7q2v8d',
+		fx_rate: '0.92',
+		plan_currency: 'USD',
+		payroll_currency: 'EUR',
+		tax_jurisdiction: 'DE',
+		event_date: '2026-03-15',
+		settlement_date: '2026-03-20',
+		unit_fmv: '4.20',
+		exercise_price: '0.10',
+		quantity_exercised_or_released: '1500',
+		gross_value: '6300.00',
+		total_exercise_price: '150.00',
+		taxable_gain_or_loss: '6150.00',
+		total_taxes_withheld: '2583.00',
+		withheld_tax_local_currency: '2376.36',
+		benefit_in_kind_local_currency: '5658.00',
+		method_of_tax_coverage: 'BIK_WITHHOLDING_SALARY_DEDUCTION',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fx_rate: string,
+  tax_rate?: string,
+  unit_fmv?: string,
+  event_date?: string,
+  sale_price?: string,
+  contract_id: string,
+  gross_value?: string,
+  plan_currency: string,
+  exercise_price?: string,
+  equity_grant_id?: string,
+  settlement_date: string,
+  payroll_currency: string,
+  tax_jurisdiction: string,
+  transaction_fees?: string,
+  quantity_remaining?: string,
+  taxable_gain_or_loss: string,
+  total_exercise_price?: string,
+  total_taxes_withheld: string,
+  method_of_tax_coverage: AD_HOC | BIK_REPORTING_ONLY | BIK_WITHHOLDING_AT_SOURCE_CLIENT | BIK_WITHHOLDING_AT_SOURCE_CLIENT_REVERSE | BIK_WITHHOLDING_GROSSED_UP_BONUS | BIK_WITHHOLDING_NET_SETTLEMENT | BIK_WITHHOLDING_SALARY_DEDUCTION | BIK_WITHHOLDING_WORKER | NO_BIK_NO_WITHHOLDING,
+  quantity_withheld_or_sold?: string,
+  withheld_tax_local_currency: string,
+  benefit_in_kind_local_currency: string,
+  quantity_exercised_or_released?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAmortizations
+
+`equity.listAmortizations`
+
+Retrieves the period-by-period amortization of share-based compensation expense per equity grant in an organization, as ingested from Shareworks. Use it to build an expense recognition schedule, or to forecast the expense still to be accrued on outstanding grants. Each record reflects the most recently ingested reporting period; earlier periods are overwritten, so this is not a period history. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listAmortizations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_number` | `string` | No | Only return records for this exact Shareworks employee number. |
+| `employee_grant_number` | `string` | No | Only return records for this exact Shareworks grant number. |
+| `grant_date_from` | `string` | No | Only return records with a grant_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `grant_date_to` | `string` | No | Only return records with a grant_date on or before this date (inclusive), in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of expense amortization records, one per grant occurrence. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  row_hash?: string | null,
+  plan_name?: string | null,
+  award_type?: string | null,
+  created_at?: string | null,
+  grant_date?: string | null,
+  grant_name?: string | null,
+  updated_at?: string | null,
+  grant_price?: number | null | null,
+  source_file_id?: string | null,
+  employee_number?: string | null,
+  hris_profile_id?: number | null | null,
+  occurrence_index?: number | null,
+  valuation_status?: string | null | null,
+  fair_value_per_share?: number | null | null,
+  last_seen_dataset_id?: string | null | null,
+  employee_grant_number?: string | null,
+  total_estimated_expense?: number | null | null,
+  actual_performance_factor?: number | null | null,
+  estimated_performance_factor?: number | null | null,
+  within_period_shares_vesting?: number | null | null,
+  period_end_unamortized_shares?: number | null | null,
+  period_end_unamortized_expense?: number | null | null,
+  before_period_unamortized_shares?: number | null | null,
+  before_period_unamortized_expense?: number | null | null,
+  total_estimated_shares_to_expense?: number | null | null,
+  before_period_total_shares_accrued?: number | null | null,
+  within_period_total_shares_accrued?: number | null | null,
+  before_period_total_expense_accrued?: number | null | null,
+  within_period_total_expense_accrued?: number | null | null,
+  within_period_shares_exercised_released?: number | null | null,
+  within_period_expense_fv_of_shares_vesting?: number | null | null,
+  within_period_shares_early_exercised_vested?: number | null | null,
+  period_end_life_to_date_total_shares_accrued?: number | null | null,
+  period_end_life_to_date_total_expense_accrued?: number | null | null,
+  period_end_weighted_avg_remaining_recognition_period?: number | null | null,
+  within_period_expense_fv_of_shares_exercised_released?: number | null | null,
+  within_period_expense_fv_of_shares_early_exercised_vested?: number | null | null,
+  within_period_agg_grant_price_of_shares_exercised_in_period?: number | null | null,
+  within_period_agg_grant_price_of_shares_early_exercised_vested?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAwards
+
+`equity.listAwards`
+
+Retrieves the equity awards an organization has granted, as ingested from Shareworks, in ascending employee_number order. Use it to reconcile what was granted to whom, with the grant quantity, price and fair market value at the grant date. This dataset identifies a grant by name and date rather than by grant number, so several records can share one employee and grant name; occurrence_index separates them. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listAwards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_number` | `string` | No | Only return records for this exact Shareworks employee number. |
+| `grant_date_from` | `string` | No | Only return records with a grant_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `grant_date_to` | `string` | No | Only return records with a grant_date on or before this date (inclusive), in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of granted equity award records, one per reported award row. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  row_hash?: string | null,
+  last_name?: string | null | null,
+  plan_name?: string | null | null,
+  total_fmv?: number | null | null,
+  award_name?: string | null | null,
+  created_at?: string | null,
+  first_name?: string | null | null,
+  grant_date?: string | null,
+  grant_name?: string | null,
+  updated_at?: string | null,
+  grant_price?: number | null | null,
+  employee_type?: string | null | null,
+  grant_quantity?: number | null | null,
+  source_file_id?: string | null,
+  employee_number?: string | null,
+  hris_profile_id?: number | null | null,
+  state_exemption?: string | null | null,
+  occurrence_index?: number | null,
+  federal_exemption?: string | null | null,
+  is_under_rule_701?: string | null | null,
+  state_of_exemption?: string | null | null,
+  vest_schedule_name?: string | null | null,
+  vesting_start_date?: string | null | null,
+  allow_early_exercise?: string | null | null,
+  compensation_benefit?: number | null | null,
+  last_seen_dataset_id?: string | null | null,
+  state_exemption_date?: string | null | null,
+  total_exercise_price?: number | null | null,
+  federal_exemption_date?: string | null | null,
+  fmv_per_share_at_grant_date?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExercises
+
+`equity.listExercises`
+
+Retrieves the equity exercises recorded for an organization, as ingested from Shareworks, in ascending exercise_date order. Use it to report realised option gains into payroll and tax withholding, or to reconcile exercise activity against a cap table. Each record carries the shares exercised, the strike price paid and the fair market value at exercise, so the gain can be recomputed rather than taken on trust. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listExercises({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of exercise records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `exercise_date_from` | `string` | No | Only return exercises with an exercise_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `exercise_date_to` | `string` | No | Only return exercises with an exercise_date on or before this date (inclusive), in YYYY-MM-DD format. |
+| `employee_number` | `string` | No | Only return exercises for this exact Shareworks employee number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of exercise records. Worker name fields are deliberately not included — employee_number is the intended join key, and first/last name are SENSITIVE PII not needed by downstream consumers of this endpoint. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  currency?: string | null,
+  plan_name?: string | null | null,
+  grant_date?: string | null | null,
+  grant_name?: string | null | null,
+  grant_type?: string | null | null,
+  updated_at?: string | null,
+  exercise_fmv?: number | null | null,
+  fmv_per_unit?: number | null | null,
+  exercise_date?: string | null,
+  exercise_gain?: number | null | null,
+  exercise_price?: number | null | null,
+  cost_of_options?: number | null | null,
+  employee_number?: string | null,
+  hris_profile_id?: number | null | null,
+  employee_grant_number?: string | null,
+  shares_exercised_total?: number | null | null,
+  shares_exercised_vested?: number | null | null,
+  shares_exercised_unvested?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExpenses
+
+`equity.listExpenses`
+
+Retrieves the total share-based compensation expense recognised per equity grant in an organization, as ingested from Shareworks. Use it at period close to tie the equity expense in the ledger back to the individual grants that produced it. Each record reflects the most recently ingested reporting period; earlier periods are overwritten, so this is not a period history. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listExpenses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_number` | `string` | No | Only return records for this exact Shareworks employee number. |
+| `employee_grant_number` | `string` | No | Only return records for this exact Shareworks grant number. |
+| `grant_date_from` | `string` | No | Only return records with a grant_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `grant_date_to` | `string` | No | Only return records with a grant_date on or before this date (inclusive), in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of total expense records, one per grant occurrence. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  row_hash?: string | null,
+  plan_name?: string | null,
+  award_type?: string | null,
+  created_at?: string | null,
+  grant_date?: string | null,
+  grant_name?: string | null,
+  updated_at?: string | null,
+  base_shares?: number | null,
+  grant_price?: number | null | null,
+  base_expense?: number | null | null,
+  factor_shares?: number | null | null,
+  source_file_id?: string | null,
+  employee_number?: string | null,
+  hris_profile_id?: number | null | null,
+  occurrence_index?: number | null,
+  valuation_status?: string | null | null,
+  actual_forfeitures?: number | null,
+  fair_value_per_share?: number | null | null,
+  last_seen_dataset_id?: string | null | null,
+  unvested_repurchased?: number | null | null,
+  employee_grant_number?: string | null,
+  estimated_forfeitures?: number | null | null,
+  forfeiture_rate_percent?: number | null | null,
+  total_estimated_expense?: number | null | null,
+  actual_performance_factor?: number | null | null,
+  estimated_performance_factor?: number | null | null,
+  total_actual_expense_to_accrue?: number | null | null,
+  total_actual_shares_to_expense?: number | null,
+  total_estimated_shares_to_expense?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrants
+
+`equity.listGrants`
+
+Use this endpoint to sync an organization's equity grants into an external captable, payroll, or reporting system. Each grant includes its vesting events and any tax events recorded against it. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listGrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of grants to return |
+| `offset` | `number` | No | Number of grants to skip before starting to return results |
+| `search` | `string` | No | Free-text search across grant/worker name and email. Matching is case- and accent-insensitive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | The limit applied to this page of results |
+| `total` | `number \| null` | No | The total number of grants matching the query, independent of limit/offset |
+| `offset` | `number \| null` | No | The offset applied to this page of results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  value?: number | null | null,
+  source?: string | null | null,
+  quantity?: number | null | null,
+  tranches?: number | null | null,
+  grant_date?: string | null | null,
+  grant_name?: string | null | null,
+  tax_events?: {
+    id?: string | null,
+    note?: string | null | null,
+    email?: string | null,
+    country?: string | null | null,
+    fx_rate?: string | null | null,
+    pic_url?: string | null | null,
+    grant_id?: string | null | null,
+    tax_rate?: string | null | null,
+    unit_fmv?: string | null | null,
+    last_name?: string | null | null,
+    created_at?: string | null | null,
+    event_date?: string | null | null,
+    first_name?: string | null | null,
+    grant_date?: string | null | null,
+    grant_type?: string | null | null,
+    sale_price?: string | null | null,
+    updated_at?: string | null | null,
+    archived_at?: string | null | null,
+    contract_id?: string | null,
+    external_id?: string | null | null,
+    gross_value?: string | null | null,
+    is_archived?: boolean | null | null,
+    middle_name?: string | null | null,
+    plan_currency?: string | null | null,
+    exercise_price?: string | null | null,
+    contract_status?: string | null,
+    hris_profile_id?: string | null,
+    instrument_type?: string | null | null,
+    organization_id?: string | null,
+    settlement_date?: string | null | null,
+    created_by_email?: string | null | null,
+    payroll_currency?: string | null | null,
+    tax_jurisdiction?: string | null | null,
+    transaction_fees?: string | null | null,
+    organization_name?: string | null | null,
+    grant_reference_id?: number | null | null,
+    quantity_remaining?: string | null | null,
+    verification_status?: string | null | null,
+    taxable_gain_or_loss?: string | null | null,
+    total_exercise_price?: string | null | null,
+    total_taxes_withheld?: string | null | null,
+    equity_service_status?: string | null,
+    method_of_tax_coverage?: string | null | null,
+    sent_for_processing_at?: string | null | null,
+    actual_payroll_cycle_id?: string | null | null,
+    supporting_documents_id?: string | null | null,
+    actual_payroll_cycle_end?: string | null | null,
+    contract_completion_date?: string | null | null,
+    expected_payroll_cycle_id?: string | null | null,
+    quantity_withheld_or_sold?: string | null | null,
+    actual_payroll_cycle_start?: string | null | null,
+    expected_payroll_cycle_end?: string | null | null,
+    actual_payroll_cycle_cutoff?: string | null | null,
+    withheld_tax_local_currency?: string | null | null,
+    expected_payroll_cycle_start?: string | null | null,
+    expected_payroll_cycle_cutoff?: string | null | null,
+    benefit_in_kind_local_currency?: string | null | null,
+    quantity_exercised_or_released?: string | null | null
+  }[] | null,
+  cliff_period?: number | null | null,
+  grant_status?: string | null | null,
+  hris_profile?: {
+    id?: string | null,
+    email?: string | null,
+    pic_url?: string | null | null,
+    job_title?: string | null | null,
+    last_name?: string | null | null,
+    first_name?: string | null | null,
+    hiring_type?: string | null | null,
+    middle_name?: string | null | null
+  } | null,
+  reference_id?: number | null | null,
+  vested_events?: {
+    quantity?: number | null | null,
+    vesting_date?: string | null | null
+  }[] | null,
+  exercise_price?: number | null | null,
+  grant_currency?: string | null | null,
+  vesting_length?: number | null | null,
+  vested_quantity?: number | null | null,
+  fmv_when_granted?: number | null | null,
+  equity_grant_type?: string | null | null,
+  option_expiration?: string | null | null,
+  vesting_start_date?: string | null | null,
+  equity_grant_type_name?: string | null | null,
+  exercise_price_currency?: string | null | null,
+  additional_grant_requirements_and_restrictions?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptionLedger
+
+`equity.listOptionLedger`
+
+Retrieves the full option holder ledger for an organization, as ingested from Shareworks, in ascending employee_grant_number order. Use it as the per-grant system of record: it carries the vested, unvested, exercised, cancelled, expired and outstanding share counts for every grant, plus grant agreement and disqualification dates. Records carry direct identifiers, including a tax identifier and a home address. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listOptionLedger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_number` | `string` | No | Only return records for this exact Shareworks employee number. |
+| `employee_grant_number` | `string` | No | Only return records for this exact Shareworks grant number. |
+| `grant_date_from` | `string` | No | Only return records with a grant_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `grant_date_to` | `string` | No | Only return records with a grant_date on or before this date (inclusive), in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of option holder ledger records, one per grant occurrence. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  notes?: string | null | null,
+  row_hash?: string | null,
+  last_name?: string | null | null,
+  plan_name?: string | null | null,
+  total_fmv?: number | null | null,
+  created_at?: string | null,
+  first_name?: string | null | null,
+  grant_date?: string | null | null,
+  grant_name?: string | null | null,
+  grant_type?: string | null | null,
+  updated_at?: string | null,
+  expire_date?: string | null | null,
+  middle_name?: string | null | null,
+  grant_reason?: string | null | null,
+  shares_expired?: number | null | null,
+  source_file_id?: string | null,
+  employee_number?: string | null | null,
+  hris_profile_id?: number | null | null,
+  state_exemption?: string | null | null,
+  occurrence_index?: number | null,
+  shares_cancelled?: number | null | null,
+  vesting_schedule?: string | null | null,
+  federal_exemption?: string | null | null,
+  is_under_rule_701?: string | null | null,
+  outstanding_vested?: number | null | null,
+  shares_outstanding?: number | null | null,
+  shares_repurchased?: number | null | null,
+  vesting_start_date?: string | null | null,
+  no_of_shares_vested?: number | null | null,
+  compensation_benefit?: number | null | null,
+  last_seen_dataset_id?: string | null | null,
+  no_of_shares_granted?: number | null | null,
+  outstanding_unvested?: number | null | null,
+  total_exercise_price?: number | null | null,
+  employee_grant_number?: string | null,
+  no_of_shares_unvested?: number | null | null,
+  preferred_share_price?: number | null | null,
+  early_exercise_allowed?: string | null | null,
+  formatted_home_address?: string | null | null,
+  outstanding_exercisable?: number | null | null,
+  exercise_price_per_share?: number | null | null,
+  shares_exercised_released?: number | null | null,
+  carta_grant_acceptance_date?: string | null | null,
+  fmv_per_share_at_grant_date?: number | null | null,
+  split_employee_grant_number?: string | null | null,
+  shares_subject_to_repurchase?: number | null | null,
+  grant_agreement_template_name?: string | null | null,
+  iso_csop_disqualification_date?: string | null | null,
+  section_102_disqualification_date?: string | null | null,
+  shareworks_grant_agreement_print_instant?: string | null | null,
+  stock_options_and_awards_employee_status?: string | null | null,
+  shareworks_grant_agreement_agreement_date?: string | null | null,
+  stock_options_and_awards_employee_status_effective_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`equity.listParticipants`
+
+Retrieves the people who hold equity in an organization, as ingested from Shareworks, in ascending employee_number order. Use it to reconcile equity participants against HRIS records, or to feed worker identity and residence data into equity tax calculations. Records carry direct identifiers, including a full Social Security Number where the source reports one. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listParticipants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_number` | `string` | No | Only return records for this exact Shareworks employee number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of equity participant records, one per Shareworks employee number. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  row_hash?: string | null,
+  full_name?: string | null | null,
+  hire_date?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cost_center?: string | null | null,
+  company_email?: string | null | null,
+  pre_clearance?: string | null | null,
+  source_file_id?: string | null,
+  employee_number?: string | null,
+  hris_profile_id?: number | null | null,
+  home_address_city?: string | null | null,
+  organization_name?: string | null | null,
+  current_employment?: string | null | null,
+  account_holder_type?: string | null | null,
+  home_address_line_1?: string | null | null,
+  home_address_line_2?: string | null | null,
+  home_address_country?: string | null | null,
+  last_seen_dataset_id?: string | null | null,
+  account_activation_date?: string | null | null,
+  alternate_employee_number?: string | null | null,
+  cost_center_effective_date?: string | null | null,
+  home_address_state_province?: string | null | null,
+  home_address_zip_postal_code?: string | null | null,
+  current_employment_description?: string | null | null,
+  company_provided_personal_email?: string | null | null,
+  current_employment_effective_date?: string | null | null,
+  stock_options_and_awards_employee_status?: string | null | null,
+  stock_options_and_awards_employee_status_effective_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValuations
+
+`equity.listValuations`
+
+Retrieves the expense valuation inputs for each equity grant in an organization, as ingested from Shareworks, in ascending employee_grant_number order. Use it to reproduce or audit a grant expense figure: it carries the valuation model, amortization method, fair value per share, forfeiture rate, and the volatility, expected life, risk-free rate and dividend yield assumptions behind them. Requires the `equities.view` permission at the organization level. Deel scope: equities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.equity.listValuations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of records to return in this page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by a previous response. Omit to fetch the first page. |
+| `employee_grant_number` | `string` | No | Only return records for this exact Shareworks grant number. |
+| `grant_date_from` | `string` | No | Only return records with a grant_date on or after this date (inclusive), in YYYY-MM-DD format. |
+| `grant_date_to` | `string` | No | Only return records with a grant_date on or before this date (inclusive), in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of grant valuation records, one per grant occurrence. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when has_more is false. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  row_hash?: string | null,
+  plan_name?: string | null,
+  award_type?: string | null,
+  created_at?: string | null,
+  grant_date?: string | null,
+  grant_name?: string | null,
+  updated_at?: string | null,
+  grant_price?: number | null,
+  market_price?: number | null,
+  expected_life?: number | null | null,
+  source_file_id?: string | null,
+  valuation_type?: string | null,
+  volatility_type?: string | null | null,
+  occurrence_index?: number | null,
+  original_granted?: number | null,
+  expected_life_type?: string | null | null,
+  original_vest_date?: string | null | null,
+  volatility_percent?: number | null | null,
+  amortization_method?: string | null,
+  dividend_yield_type?: string | null | null,
+  risk_free_rate_type?: string | null | null,
+  fair_value_per_share?: number | null,
+  last_seen_dataset_id?: string | null | null,
+  employee_grant_number?: string | null,
+  risk_free_rate_source?: string | null | null,
+  dividend_yield_percent?: number | null | null,
+  risk_free_rate_percent?: number | null | null,
+  expense_valuation_model?: string | null,
+  forfeiture_rate_percent?: number | null,
+  original_performance_rule?: string | null | null,
+  expense_amortization_start_date?: string | null,
+  forfeiture_rate_calculation_method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestExercise
+
+`equity.requestExercise`
+
+Submits a new equity exercise request, associating the specified option grant and stakeholder details with a worker. The request is created in a pending state; employer approval is handled as a separate operation. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.equity.requestExercise({
+	fmv: '4.20',
+	quantity: 1,
+	issuer_id: '5454d75c-4ac5-52b3-834e-a51bf11c918a',
+	worker_id: '651c8605-5bb8-5f8e-b951-70764ef9e24b',
+	address_zip: '1050-094',
+	exercise_id: 'd265d47e-ac95-5501-a231-889c976841fa',
+	address_city: 'Lisbon',
+	address_state: 'Lisboa',
+	address_street: 'Avenida da Liberdade 110',
+	stakeholder_id: '995b55bb-e19b-5db1-943d-b0c5a2f34c6a',
+	address_country: 'PT',
+	option_grant_id: '20231',
+	fmv_currency_code: 'USD',
+	stakeholder_email: 'jane.doe@acme.com',
+	option_grant_issue: '2024-03-01',
+	option_grant_label: 'ISO-2024-031',
+	option_grant_currency: 'USD',
+	option_grant_issue_date: '2026-04-09',
+	option_grant_expiry_date: '2026-04-09',
+	stakeholder_relationship: 'employee',
+	option_grant_strike_price: '1.15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fmv` | `string` | Yes | The fair market value of the equity. |
+| `quantity` | `number` | Yes | The quantity of equity to exercise. Must be a positive number. |
+| `issuer_id` | `string` | Yes | The unique identifier of the issuer. |
+| `worker_id` | `string` | Yes | The public UUID of the worker. Must correspond to an existing worker in the system. |
+| `address_zip` | `string` | Yes | The zip code of the address. |
+| `exercise_id` | `string` | Yes | The unique identifier of the exercise. |
+| `address_city` | `string` | Yes | The city of the address. |
+| `address_state` | `string` | Yes | The state of the address. |
+| `address_street` | `string` | Yes | The street of the address. |
+| `stakeholder_id` | `string` | Yes | The unique identifier of the stakeholder. |
+| `address_country` | `string` | Yes | The country of the address. |
+| `option_grant_id` | `string` | Yes | The numeric identifier of the option grant. Must contain only digits. |
+| `fmv_currency_code` | `string` | Yes | The currency code of the fair market value (ISO 4217). |
+| `stakeholder_email` | `string` | Yes | The email address of the stakeholder. |
+| `option_grant_issue` | `string` | Yes | The issue of the option grant. |
+| `option_grant_label` | `string` | Yes | The label of the option grant. |
+| `option_grant_currency` | `string` | Yes | The currency of the option grant (ISO 4217). |
+| `option_grant_issue_date` | `string` | Yes | The issue date of the option grant (ISO 8601 date). |
+| `option_grant_expiry_date` | `string` | Yes | The expiry date of the option grant (ISO 8601 date). |
+| `stakeholder_relationship` | `string` | Yes | The relationship of the stakeholder. |
+| `option_grant_strike_price` | `string` | Yes | The strike price of the option grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

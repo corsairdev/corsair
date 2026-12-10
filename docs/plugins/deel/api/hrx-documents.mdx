@@ -1,0 +1,99 @@
+---
+title: "Deel API: Hrx Documents"
+sidebarTitle: "Hrx Documents"
+description: "Deel API reference for Hrx Documents: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`hrxDocuments.download`
+
+Generates a pre-signed URL for downloading a specific HRX document as a PDF associated with an EOR contract. The URL expires 15 minutes after generation. Deel answers with a signed link valid for minutes; the plugin downloads the document PDF from it and returns the file itself, never the link. Deel scopes: contracts:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.hrxDocuments.download({ contract_id: 'm7q2v8d', document_id: 'a1afb466-a6ba-599d-a9d5-719d01f7a277' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `document_id` | `string` | Yes | The unique identifier of the document to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`hrxDocuments.list`
+
+Returns a paginated list of HRX documents shared with an employee under a specific EOR contract. Deel scopes: worker:read, contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.hrxDocuments.list({ contract_id: 'm7q2v8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `cursor` | `string` | No | Cursor for pagination. Use the cursor from the previous response to get the next page of results. |
+| `limit` | `number` | No | Number of items to return per page. Maximum is 100, default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of employee documents |
+| `has_more` | `boolean \| null` | No | Indicates if there are more pages available |
+| `next_cursor` | `string \| null \| null` | No | Cursor to use for the next page. Null if there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of documents available across all pages |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  category_id?: string | null,
+  category_type?: string | null,
+  category_description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

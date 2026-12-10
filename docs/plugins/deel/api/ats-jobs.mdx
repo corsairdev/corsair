@@ -1,0 +1,393 @@
+---
+title: "Deel API: Ats Jobs"
+sidebarTitle: "Ats Jobs"
+description: "Deel API reference for Ats Jobs: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`atsJobs.create`
+
+Creates a new job in the ATS. Call it once the interview plan, teams, locations and employment types the job needs exist; their ids come from `GET /rest/ats/teams`, `GET /rest/ats/locations` and `GET /rest/ats/employment-types`. Deel scopes: ats:write, worker:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.atsJobs.create({
+	data: {
+		title: 'Senior Backend Engineer (Payments)',
+		team_ids: ['dd2aa0ed-61f7-508d-a9c0-0014da4782b8'],
+		location_ids: ['32fb4d7c-ffc6-54ab-9b69-1654887cac1a'],
+		interview_plan_id: '94a83827-9653-588e-bbc0-e8dc1ebd2233',
+		employment_type_ids: ['86150a19-284f-5703-b995-3297dfb363c5'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  status?: DRAFT | WAITING_FOR_APPROVAL | APPROVED | NOT_APPROVED | OPEN | CLOSED | ARCHIVED,
+  team_ids: string[],
+  location_ids: string[],
+  department_ids?: string[],
+  is_confidential?: boolean,
+  interview_plan_id: string,
+  employment_type_ids: string[],
+  richtext_description?: string | null,
+  work_arrangement_enum?: ON_SITE | HYBRID | REMOTE | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  job_teams?: {
+    id?: string | null,
+    team?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_locations?: {
+    id?: string | null,
+    location?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  is_confidential?: boolean | null,
+  job_departments?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null | null,
+  approval_rule_id?: string | null | null,
+  approval_request_id?: string | null | null,
+  job_employment_types?: {
+    id?: string | null,
+    employment_type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  richtext_description?: string | null | null,
+  work_arrangement_enum?: string | null | null,
+  created_by_hris_organization_user_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`atsJobs.list`
+
+Lists the jobs of the organization together with every stage of their interview plans. Use it to find a job, or to look up a stage id before filtering applications or interviews by stage, since stage names are customer-defined. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor for pagination |
+| `limit` | `number` | No | Maximum number of records returned in one response |
+| `search` | `string` | No | Text to search for in job records (optional) |
+| `job_ids` | `string[]` | No | Array of job UUIDs (optional). Returns only these jobs, so a caller holding job ids from another endpoint can resolve them in one request instead of paging the whole list. Omitting it leaves the result set unchanged. |
+| `interview_plan_id` | `string` | No | Interview plan UUID (optional) |
+| `location_ids` | `string[]` | No | Array of location UUIDs (optional) |
+| `team_ids` | `string[]` | No | Array of team UUIDs (optional). Matches only jobs filed directly under these teams unless include_sub_teams is true. |
+| `include_sub_teams` | `string` | No | If true, team_ids also matches jobs filed under any team below the given teams, so a parent team such as "R&D" returns the jobs of every team beneath it, archived sub-teams included. The walk stops at a deleted team. Defaults to false. |
+| `employment_type_ids` | `string[]` | No | Array of employment type UUIDs (optional) |
+| `department_ids` | `string[]` | No | Array of department UUIDs (optional) |
+| `updated_after` | `string` | No | Filter jobs updated after this timestamp (ISO 8601 format) |
+| `status` | `(OPEN \| PAUSED \| CLOSED \| DRAFT \| WAITING_FOR_APPROVAL \| APPROVED \| NOT_APPROVED \| ARCHIVED)[]` | No | Array of job status values (optional) |
+| `opened_after` | `string` | No | Return jobs first opened at or after this timestamp (ISO 8601). Jobs that were never opened are excluded. |
+| `opened_before` | `string` | No | Return jobs first opened at or before this timestamp (ISO 8601). Jobs that were never opened are excluded. |
+| `closed_after` | `string` | No | Return jobs closed at or after this timestamp (ISO 8601). Jobs that were never closed are excluded. |
+| `closed_before` | `string` | No | Return jobs closed at or before this timestamp (ISO 8601). Jobs that were never closed are excluded. |
+| `hiring_member_hou_ids` | `string[]` | No | Return only jobs on whose hiring team at least one of these HRIS organization users sits. Only narrows the jobs the caller can already see. Callers without ATS admin rights only ever see themselves in hiring_members, even when filtering by someone else. |
+| `hiring_member_role_ids` | `number[]` | No | Narrow hiring_member_hou_ids to jobs where those people hold one of these roles (up to 100), using the role_id values returned by the hiring members list. Requires hiring_member_hou_ids. |
+| `work_arrangements` | `(ON_SITE \| HYBRID \| REMOTE)[]` | No | Array of work arrangement values to filter by (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of jobs. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page; null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of jobs matching filters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  closed_at?: string | null | null,
+  job_teams?: {
+    id?: string | null,
+    team?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null | null,
+  opened_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_locations?: {
+    id?: string | null,
+    location?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  hiring_members?: {
+    id?: string | null,
+    hris_organization_user_id?: string | null
+  }[] | null | null,
+  is_confidential?: boolean | null,
+  job_departments?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null | null,
+  approval_rule_id?: string | null | null,
+  applications_count?: number | null | null,
+  active_pause_period?: {
+    id?: string | null,
+    paused_at?: string | null
+  } | null | null,
+  approval_request_id?: string | null | null,
+  current_compensation?: {
+    id?: string | null,
+    job_id?: string | null,
+    max_amount?: number | null | null,
+    min_amount?: number | null | null,
+    period_slug?: string | null,
+    currency_iso_code?: string | null
+  } | null | null,
+  job_employment_types?: {
+    id?: string | null,
+    employment_type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  richtext_description?: string | null | null,
+  interview_plan_stages?: {
+    id?: string | null,
+    name?: string | null,
+    position_number?: number | null | null,
+    default_type_slug?: string | null | null,
+    interview_plan_id?: string | null,
+    category_type_slug?: string | null
+  }[] | null | null,
+  work_arrangement_enum?: string | null | null,
+  approval_request_stringified?: string | null | null,
+  created_by_hris_organization_user_id?: string | null | null,
+  hiring_member_job_permissions_by_type_slug?: {
+    hiring_team?: string | null,
+    job_posting?: string | null,
+    compensation?: string | null,
+    interview_plan?: string | null,
+    application_form_submission?: string | null,
+    application_form_submission_sensitive_fields?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`atsJobs.listActivities`
+
+Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job interview plan. Use it to find the activity ids to pass when moving an application between stages, or to spot activities that are not fully configured and block a stage move. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobs.listActivities({ job_id: '35a269cf-0ad3-5833-b4ba-f0dc21e8128e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Job whose activities to list. |
+| `interview_plan_stage_id` | `string` | No | Only return the activities of this interview plan stage. A stage outside the job's interview plan returns an empty list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Activities of the job's interview plan. |
+| `has_more` | `boolean \| null` | No | Always false; the list is not paginated. |
+| `next_cursor` | `string \| null \| null` | No | Always null; the list is not paginated. |
+| `total_count` | `number \| null` | No | Number of activities returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  email?: {
+    delay_unit?: string | null | null,
+    delay_amount?: number | null | null,
+    email_template_id?: string | null | null
+  } | null | null,
+  title?: string | null,
+  document?: {
+    delay_unit?: string | null | null,
+    delay_amount?: number | null | null,
+    email_template_id?: string | null | null
+  } | null | null,
+  is_draft?: boolean | null,
+  questionnaire?: {
+    delay_unit?: string | null | null,
+    delay_amount?: number | null | null,
+    email_template_id?: string | null | null
+  } | null | null,
+  interview_scheduling?: {
+    interviewer_pool_id?: string | null | null,
+    default_participants?: {
+      role_slug?: string | null,
+      participant_hris_organization_user_id?: string | null
+    }[] | null,
+    interview_length_in_minutes?: number | null | null,
+    interviewer_assignment_type?: string | null,
+    is_interview_slot_request_enabled?: boolean | null,
+    interview_booking_link_email_template_id?: string | null | null
+  } | null | null,
+  interview_plan_stage_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInterviewPlanStages
+
+`atsJobs.listInterviewPlanStages`
+
+Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. Use it to read a pipeline snapshot of the job or to find a stage before filtering `GET /rest/ats/applications` or `GET /rest/ats/interviews` by it. Counts cover only the applications the caller may see. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsJobs.listInterviewPlanStages({ job_id: '35a269cf-0ad3-5833-b4ba-f0dc21e8128e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Job whose interview plan stages to list. |
+| `include` | `CURRENT_APPLICATIONS[]` | No | Optional expansions. CURRENT_APPLICATIONS embeds the most recently moved applications currently sitting in each stage. |
+| `applications_per_stage_limit` | `number` | No | Maximum number of current applications embedded per stage when include=CURRENT_APPLICATIONS (1-25). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Stages of the job's interview plan, in pipeline order. |
+| `has_more` | `boolean \| null` | No | Always false; the list is not paginated. |
+| `next_cursor` | `string \| null \| null` | No | Always null; the list is not paginated. |
+| `total_count` | `number \| null` | No | Number of stages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  job_id?: string | null,
+  position_number?: number | null,
+  default_type_slug?: string | null | null,
+  interview_plan_id?: string | null,
+  category_type_slug?: string | null,
+  current_applications?: {
+    id?: string | null,
+    candidate?: {
+      id?: string | null,
+      email?: string | null,
+      last_name?: string | null,
+      first_name?: string | null
+    } | null,
+    created_at?: string | null,
+    numeric_id?: number | null,
+    moved_to_current_stage_at?: string | null
+  }[] | null,
+  current_applications_count?: number | null | null,
+  reached_applications_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

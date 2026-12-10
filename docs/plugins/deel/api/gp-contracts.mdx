@@ -1,0 +1,340 @@
+---
+title: "Deel API: Gp Contracts"
+sidebarTitle: "Gp Contracts"
+description: "Deel API reference for Gp Contracts: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gpContracts.create`
+
+Creates a new Global Payroll contract. Country-specific fields required in the request body vary by country and must be retrieved in advance from `GET /forms/gp/worker-additional-fields/{country_code}`. Returns the created contract including its unique `id`. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpContracts.create({
+	data: {
+		client: {
+			team: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+			legal_entity: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+		},
+		employee: {
+			email: 'jane.doe@acme.com',
+			address: {
+				zip: 'D02 X285',
+				city: 'Dublin',
+				street: '12 Fitzwilliam Square',
+				country: 'AD',
+			},
+			last_name: 'Byrne',
+			first_name: 'Aoife',
+			work_email: 'jane.doe@acme.com',
+		},
+		job_title: 'Payroll Specialist',
+		employment: {
+			type: 'Full-time',
+			holidays: { allowance: 1, start_date: '2026-04-09' },
+			start_date: '2026-04-09',
+		},
+		compensation_details: { scale: 'YEAR', salary: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client: {
+    team: {
+      id: string
+    },
+    legal_entity: {
+      id: string
+    },
+    payroll_group_id?: string
+  },
+  employee: {
+    email: string,
+    address: {
+      zip: string,
+      city: string,
+      state?: string,
+      street: string,
+      country: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | XA | XB | XC | XK | XX | YE | YT | ZA | ZM | ZW
+    },
+    last_name: string,
+    first_name: string,
+    work_email: string,
+    external_id?: string | null,
+    nationality?: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | XA | XB | XC | XK | XX | YE | YT | ZA | ZM | ZW,
+    employee_number?: string
+  },
+  job_title: string,
+  employment: {
+    fte?: number | null,
+    type: Full-time | Part-time,
+    country?: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | XA | XB | XC | XK | XX | YE | YT | ZA | ZM | ZW,
+    holidays: {
+      allowance: number,
+      start_date: string
+    },
+    start_date: string
+  },
+  work_location?: {
+    name?: string,
+    is_wfh: boolean,
+    effective_date?: string
+  },
+  compensation_details: {
+    scale: YEAR | MONTH,
+    salary: number,
+    currency?: string
+  },
+  invite_employee_to_app?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  client?: {
+    legal_entity?: {
+      name?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  employee?: {
+    email?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    employee_number?: string | null | null
+  } | null,
+  job_title?: string | null,
+  created_at?: string | null | null,
+  employment?: {
+    type?: string | null,
+    state?: string | null | null,
+    country?: string | null,
+    end_date?: string | null | null,
+    holidays?: {
+      allowance?: number | null,
+      start_date?: string | null | null
+    } | null,
+    start_date?: string | null | null,
+    work_visa_required?: boolean | null
+  } | null,
+  compensation_details?: {
+    scale?: string | null,
+    salary?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBankGuide
+
+`gpContracts.getBankGuide`
+
+Call this endpoint before rendering a contract's bank account form, to determine which fields must be shown as required for that country. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpContracts.getBankGuide({ contract_id: 'p4n8w2k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Unique identifier for a contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  label?: string | null,
+  is_required?: boolean | null,
+  validations?: {
+    type?: string | null,
+    value?: string | number | null
+  }[] | null,
+  values_allowed?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBanks
+
+`gpContracts.listBanks`
+
+Retrieves the bank accounts configured for a specific contract, including how each account's share of the salary is split via funds_distribution — use this when a worker has multiple accounts under one contract to see how pay is being distributed across them. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.gpContracts.listBanks({ contract_id: 'p4n8w2k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Unique identifier for a contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  city?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  postal?: string | null,
+  bank_code?: string | null,
+  bank_name?: string | null,
+  full_name?: string | null,
+  branch_code?: string | null,
+  account_type?: string | null,
+  country_code?: string | null,
+  address_line1?: string | null,
+  address_line2?: string | null,
+  currency_code?: string | null,
+  original_name?: string | null,
+  province_state?: string | null,
+  bank_branch_name?: string | null,
+  bank_country_code?: string | null,
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  funds_distribution?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmploymentType
+
+`gpContracts.updateEmploymentType`
+
+Changes the employment type of a Global Payroll contract (full-time, part-time or on leave) together with the share of full-time hours the worker is on, taking effect from a date you choose. Use it when a worker changes working pattern. To change the contract end date instead, use `PATCH /rest/gp/contracts/{contract_id}/end-date`. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.gpContracts.updateEmploymentType({
+	contract_id: 'p4n8w2k',
+	data: { fte: 1, effective_date: '2026-04-09', employment_type: 'EMPLOYEE_FT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the GP contract. |
+| `data` | `object` | Yes | Employment-type change details, including the effective date. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fte: number,
+  effective_date: string,
+  employment_type: EMPLOYEE_FT | EMPLOYEE_PT | ON_LEAVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fte?: number | null,
+  contract_id?: string | null,
+  effective_date?: string | null,
+  employment_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

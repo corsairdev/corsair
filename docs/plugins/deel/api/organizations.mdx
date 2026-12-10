@@ -1,0 +1,223 @@
+---
+title: "Deel API: Organizations"
+sidebarTitle: "Organizations"
+description: "Deel API reference for Organizations: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Returns details of the organization associated with the authentication token; the organization is resolved automatically from the token and requires no additional identifier. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`organizations.listRoles`
+
+Retrieves all roles defined within the current organization. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.organizations.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  scope?: string | null,
+  hrisOrgStructureId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`organizations.listTasks`
+
+Returns a paginated list of all tasks for the current organization, not limited to those assigned to the caller; intended for callers with the `organization.manage` permission. Supports both offset/limit and cursor-based pagination, which are mutually exclusive — do not supply `cursor` together with an offset parameter. Deel scope: tasks:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.organizations.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `(PENDING \| COMPLETED \| DISMISSED \| FAILED)[]` | No | Filter by task statuses. |
+| `category` | `SETUP \| EXPENSE_REQUESTS \| EXPENSES_TO_CLARIFY \| DOCUMENT_ACTIONS \| LEGAL_ENTITY_DOCUMENTS \| OTHER_TASKS \| DEEL_IT \| COMPLIANCE \| PAYMENT_METHODS \| ACCOUNTING \| APPROVE_CHILD_ORG_CONTRACT_EDIT` | No | — |
+| `search` | `string` | No | Search string for task display name or description. |
+| `external_id` | `string` | No | Filter by external ID (for tasks created with an external reference). |
+| `cursor` | `string` | No | Opaque cursor for cursor-based pagination. When provided, use with limit only (do not use offset). |
+| `limit` | `number` | No | Maximum number of records to return (1-100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of task objects for the organization. |
+| `has_more` | `boolean \| null` | No | Flag to highlight if there are more items to be fetched. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to request the next page; null if there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of tasks matching the filter. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  category?: string | null,
+  due_date?: string | null | null,
+  assignees?: {
+    id?: string | null,
+    email?: string | null | null,
+    last_name?: string | null | null,
+    first_name?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  expired_at?: string | null | null,
+  description?: string | null | null,
+  external_id?: string | null | null,
+  resolved_at?: string | null | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeams
+
+`organizations.listTeams`
+
+Returns the list of teams within the authenticated user's organization, with each entry including the team's ID and name. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.organizations.listTeams({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkingLocations
+
+`organizations.listWorkingLocations`
+
+Returns the list of available work location labels for the organization. Populate options when creating or editing people or contract records. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.organizations.listWorkingLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

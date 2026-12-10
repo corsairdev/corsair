@@ -1,0 +1,129 @@
+---
+title: "Deel API: Positions"
+sidebarTitle: "Positions"
+description: "Deel API reference for Positions: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyChanges
+
+`positions.applyChanges`
+
+Applies a batch of add, edit, and delete operations to positions within a single request. Multiple operation types may be submitted together; callers should ensure each operation in the batch targets a valid, existing position where applicable. Deel scope: profile:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.positions.applyChanges({
+	data: {
+		profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+		add: [{ team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6', role_id: '675b109d-61f0-5639-9b31-5c0ae141082c' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | The request payload containing the position changes to apply. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  add?: {
+    role_id?: string | null,
+    team_id: string,
+    is_supportive?: boolean
+  }[],
+  edit?: {
+    id: string,
+    role_id?: string | null,
+    is_supportive?: boolean
+  }[],
+  delete?: {
+    id: string
+  }[],
+  profile_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForProfile
+
+`positions.listForProfile`
+
+Returns the positions held by one HRIS profile, optionally within a single organization structure. Use it before editing or removing a profile position with POST /hris/positions/apply_changes, which applies a batch of add, edit and delete operations to positions by the identifiers this call returns. Deel scopes: profile:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.positions.listForProfile({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | HRIS Profile ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    name?: string | null,
+    organization_structure?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  is_supportive?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

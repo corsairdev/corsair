@@ -1,0 +1,199 @@
+---
+title: "Deel API: Time Tracking Timesheets"
+sidebarTitle: "Time Tracking Timesheets"
+description: "Deel API reference for Time Tracking Timesheets: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`timeTrackingTimesheets.get`
+
+Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTrackingTimesheets.get({ timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of the timesheet to fetch file for |
+| `extend` | `string` | No | Optional list of fields to extend in the response. Currently only `file_data` is supported, which includes file details (file_id, file_name) and download URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Timesheet data including validation errors if applicable. When extend=file_data, also includes file_data object with file details and download URL. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  end_date?: string | null,
+  file_data?: {
+    file_id?: string | null,
+    file_name?: string | null,
+    download_url?: string | null
+  } | null | null,
+  created_at?: string | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  review_status?: string | null,
+  submission_status?: string | null,
+  validation_errors?: {
+    row?: number | null | null,
+    type?: string | null,
+    column?: string | null | null,
+    context?: Record<string, any> | null | null,
+    message?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`timeTrackingTimesheets.review`
+
+Approves or rejects a submitted timesheet; only timesheets in `PENDING_REVIEW` status are eligible, and all associated hours are approved or rejected as a single operation. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeTrackingTimesheets.review({
+	timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac',
+	data: { review_status: 'APPROVED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of the timesheet to review |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_reason?: string | null,
+  review_status: APPROVED | REJECTED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Updated timesheet details after review |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  reviewed_at?: string | null,
+  review_reason?: string | null | null,
+  review_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`timeTrackingTimesheets.upload`
+
+Accepts timesheet file metadata and returns a pre-signed `upload_url` together with a new timesheet record `id`. Currently limited to EOR contracts. The plugin asks Deel for an upload form and sends the CSV to it in one call; the answer is the new timesheet record (the signed form is never returned). Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timeTrackingTimesheets.upload({
+	file: { base64: 'ZGF0ZSxob3VycwoyMDI2LTA0LTAxLDgKMjAyNi0wNC0wMiw3LjUK', filename: 'timesheet-2026-04.csv', contentType: 'text/csv' },
+	end_date: '2026-04-30',
+	start_date: '2026-04-01',
+	contract_id: 'm7q2v8d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The timesheet CSV. Its name must end in .csv (`file_name` overrides it). |
+| `file_name` | `string` | No | Name Deel records for the file; must end in .csv. Defaults to the file's own name. |
+| `end_date` | `string` | Yes | End date of the timesheet period. Must be equal to or later than start_date. |
+| `start_date` | `string` | Yes | Start date of the timesheet period. Must be equal to or earlier than end_date. |
+| `contract_id` | `string` | Yes | Id of the worker's contract associated with the timesheet |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

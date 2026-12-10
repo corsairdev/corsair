@@ -1,0 +1,467 @@
+---
+title: "Deel API: Forms"
+sidebarTitle: "Forms"
+description: "Deel API reference for Forms: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEorContractForm
+
+`forms.getEorContractForm`
+
+Returns the country-specific form definition for creating an EOR contract, including its fields, validation rules, and conditional logic, which vary because employment requirements differ by country. Supply the optional `state` parameter for countries that require a province/state to be specified. Deel scope: forms:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.forms.getEorContractForm({ country_code: 'ES' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | Two-letter country code in ISO 3166-1 alpha-2 format |
+| `state` | `string` | No | The selected state code of the contract. This is only required for countries that specify it. |
+| `start_date` | `string` | No | The selected start date of the contract in ISO 8601 formatted date string. |
+| `work_hours_per_week` | `number` | No | The selected number of work hours per week. |
+| `contract_duration_in_days` | `number` | No | The contract duration in days for definite contracts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pages?: {
+    title?: string | null,
+    sections?: {
+      title?: string | null,
+      subtitle?: string | null,
+      questions?: {
+        key?: string | null,
+        type?: string | null,
+        rules?: {
+          title?: string | null,
+          source?: {
+            url?: string | null,
+            definition?: string | null,
+            description?: string | null
+          } | null | null,
+          options?: {
+            title?: string | null,
+            value?: string | null | null
+          }[] | null | null,
+          is_range?: boolean | null,
+          requires?: {
+            key?: string | null,
+            value?: string | number | boolean | null,
+            operator?: string | null | null,
+            compare_key?: string | null | null
+          }[] | null,
+          max_value?: string | number | null,
+          min_value?: string | number | null,
+          max_length?: number | null | null,
+          min_length?: number | null | null,
+          helper_text?: string | null | null,
+          is_disabled?: boolean | null,
+          is_required?: boolean | null,
+          number_type?: string | null,
+          default_value?: string | number | boolean | null,
+          is_only_digits?: boolean | null,
+          date_limitation?: string | null | null,
+          is_multiple_selection?: boolean | null,
+          must_request_validation?: boolean | null
+        }[] | null | null,
+        title?: string | null,
+        source?: {
+          url?: string | null,
+          definition?: string | null,
+          description?: string | null
+        } | null | null,
+        options?: {
+          rules?: {
+          }[] | null | null,
+          title?: string | null,
+          value?: string | null | null,
+          is_disabled?: boolean | null | null
+        }[] | null | null,
+        is_range?: boolean | null,
+        max_value?: string | number | null,
+        min_value?: string | number | null,
+        questions?: {
+        }[] | null | null,
+        time_unit?: string | null | null,
+        max_length?: number | null | null,
+        min_length?: number | null | null,
+        variant_id?: string | null | null,
+        helper_text?: string | null | null,
+        is_disabled?: boolean | null,
+        is_required?: boolean | null,
+        number_type?: string | null,
+        default_value?: string | number | boolean | null,
+        is_only_digits?: boolean | null,
+        additional_info?: {
+          payroll_lock?: number | null,
+          min_value_buffer_in_days?: number | null | null,
+          is_same_month_payment_country?: boolean | null
+        } | {
+          type?: string | null,
+          min_value_buffer_in_days?: number | null | null,
+          maximum_limitation_in_months?: number | null | null
+        } | {
+          max_salary?: number | null | null,
+          min_salary?: number | null | null,
+          additional_payments?: {
+            amount?: number | null | null,
+            payment_name?: string | null,
+            invoicing_type?: string | null | null,
+            invoicing_months?: string[] | null | null,
+            how_its_calculated?: string | null | null,
+            payment_local_name?: string | null | null
+          }[] | null,
+          part_time_holiday_type?: string | null,
+          standard_hours_per_week?: number | null
+        } | {
+          max_holidays?: number | null | null,
+          min_holidays?: number | null,
+          part_time_holiday_type?: string | null,
+          standard_hours_per_week?: number | null
+        } | {
+          specific_calculation_rules?: {
+            time_unit?: string | null,
+            max_probation_for_definite?: number | null,
+            min_probation_for_definite?: number | null,
+            max_probation_type_for_definite?: string | null
+          } | null | null,
+          probation_type_for_definite?: string | null,
+          specific_to_duration_of_contract_rules?: {
+            time_unit?: string | null,
+            probation_period?: number | null,
+            min_probation_period?: number | null,
+            max_employment_duration?: number | null | null,
+            min_employment_duration?: number | null,
+            employment_duration_type?: string | null
+          }[] | null | null
+        } | {
+          notice_period_settings?: {
+            tenure_rules?: {
+              time_unit?: string | null,
+              notice_value?: number | null,
+              max_employment_duration?: number | null | null,
+              min_employment_duration?: number | null,
+              employment_duration_type?: string | null
+            }[] | null,
+            employment_term?: string | null,
+            employment_type?: string | null,
+            type_for_after_probation?: string | null,
+            type_for_during_probation?: string | null,
+            notice_period_after_probation?: {
+              max_value?: number | null | null,
+              min_value?: number | null | null,
+              time_unit?: string | null,
+              default_value?: number | null | null
+            } | null,
+            notice_period_during_probation?: {
+              max_value?: number | null | null,
+              min_value?: number | null | null,
+              time_unit?: string | null,
+              default_value?: number | null | null
+            } | null
+          }[] | null,
+          notice_period_rule_type?: string | null,
+          notice_period_time_unit?: string | null
+        } | null | null,
+        date_limitation?: string | null | null,
+        is_multiple_selection?: boolean | null,
+        must_request_validation?: boolean | null
+      }[] | null,
+      is_disabled?: boolean | null | null
+    }[] | null,
+    is_disabled?: boolean | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEorWorkerFields
+
+`forms.getEorWorkerFields`
+
+Retrieves the additional form fields required when onboarding EOR workers in the specified country. Deel scope: forms:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.forms.getEorWorkerFields({ country_code: 'PL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | Country code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of field configuration objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  ui_guide?: {
+    label?: string | null,
+    order?: number | null,
+    field_type?: string | null,
+    description?: string | null,
+    helper_text?: string | null,
+    local_label?: string | null
+  } | null,
+  validation?: {
+    type?: string | null,
+    value?: string | null,
+    error_message?: string | null
+  }[] | null,
+  is_required?: boolean | null,
+  required_by?: string | null,
+  dependencies?: {
+    key?: string | null,
+    value?: string | {
+      op?: string | null,
+      value?: string | number | null
+    } | string[] | null
+  }[] | null,
+  values_allowed?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGpWorkerFields
+
+`forms.getGpWorkerFields`
+
+Retrieves the country-specific additional fields a Global Payroll worker must provide to stay compliant with local regulations. Call this before creating a GP contract or submitting worker additional information via POST or PATCH `/gp/workers/contracts/{contract_id}/additional-information`, so you know which fields to include and whether each is required. Deel scope: forms:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.forms.getGpWorkerFields({ country_code: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | ISO 3166-1 alpha-2 country code for which to retrieve GP worker additional fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Use this array to build the form UI. Each item defines one field with its type, validation, and display configuration. Items are pre-sorted by EDM display order. An empty array means no additional fields are configured for the requested country. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  ui_guide?: {
+    label?: string | null,
+    order?: number | null,
+    field_type?: string | null,
+    description?: string | null,
+    helper_text?: string | null,
+    local_label?: string | null
+  } | null,
+  validation?: {
+    type?: string | null,
+    value?: string | null,
+    error_message?: string | null
+  }[] | null,
+  is_required?: boolean | null,
+  required_by?: string | null,
+  dependencies?: {
+    key?: string | null,
+    value?: string | number | boolean | {
+      op?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null
+    } | string[] | null
+  }[] | null,
+  values_allowed?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEorContractForms
+
+`forms.listEorContractForms`
+
+Retrieves paginated, versioned form definitions for creating EOR contracts across one or more specified countries. Always use the latest effective version from the response and handle pagination; this endpoint is not intended for reading or updating existing contracts. Deel scope: forms:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.forms.listEorContractForms({
+	data: {
+		countries: [{ country_code: 'ES' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of countries to return in a single response. Defaults to 10. |
+| `cursor` | `string` | No | Pagination cursor for fetching subsequent pages of results. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  countries: {
+    state?: string,
+    country_code: string
+  }[],
+  start_date?: string,
+  work_hours_per_week?: number,
+  contract_duration_in_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of quote forms for the requested countries. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available beyond the current page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for fetching the next page of results. Null if no more results. |
+| `total_count` | `number \| null` | No | Total number of countries in the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pages?: {
+    title?: string | null,
+    sections?: {
+      title?: string | null,
+      subtitle?: string | null,
+      questions?: {
+        key?: string | null,
+        type?: string | null,
+        rules?: {
+          title?: string | null,
+          source?: {
+            url?: string | null,
+            definition?: string | null,
+            description?: string | null
+          } | null | null,
+          options?: {
+            title?: string | null,
+            value?: string | null | null
+          }[] | null | null,
+          is_range?: boolean | null,
+          requires?: {
+            key?: string | null,
+            value?: string | number | boolean | null,
+            operator?: string | null | null,
+            compare_key?: string | null | null
+          }[] | null,
+          max_value?: string | number | null,
+          min_value?: string | number | null,
+          max_length?: number | null | null,
+          min_length?: number | null | null,
+          helper_text?: string | null | null,
+          is_disabled?: boolean | null,
+          is_required?: boolean | null,
+          number_type?: string | null,
+          default_value?: string | number | boolean | null,
+          is_only_digits?: boolean | null,
+          date_limitation?: string | null | null,
+          is_multiple_selection?: boolean | null,
+          must_request_validation?: boolean | null
+        }[] | null | null,
+        title?: string | null,
+        source?: {
+          url?: string | null,
+          definition?: string | null,
+          description?: string | null
+        } | null | null,
+        options?: {
+          title?: string | null,
+          value?: string | null | null
+        }[] | null | null,
+        is_range?: boolean | null,
+        max_value?: string | number | null,
+        min_value?: string | number | null,
+        max_length?: number | null | null,
+        min_length?: number | null | null,
+        helper_text?: string | null | null,
+        is_disabled?: boolean | null,
+        is_required?: boolean | null,
+        number_type?: string | null,
+        default_value?: string | number | boolean | null,
+        is_only_digits?: boolean | null,
+        date_limitation?: string | null | null,
+        is_multiple_selection?: boolean | null,
+        must_request_validation?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  state?: string | null | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

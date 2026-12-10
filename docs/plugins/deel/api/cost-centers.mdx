@@ -1,0 +1,178 @@
+---
+title: "Deel API: Cost Centers"
+sidebarTitle: "Cost Centers"
+description: "Deel API reference for Cost Centers: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignToContract
+
+`costCenters.assignToContract`
+
+Sets how a Global Payroll (GP) employment contract is split across cost centers that already exist for its legal entity, starting from a chosen date. Use it to allocate cost centers to one contract, after reading them with GET /legal-entities/&#123;legal_entity_id&#125;/cost-centers or defining them with POST /legal-entities/&#123;legal_entity_id&#125;/cost-centers/synchronize, since neither of those allocates to contracts. Deel scope: contracts:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.costCenters.assignToContract({
+	contract_id: '3kx9m2p',
+	data: {
+		value: [{ cost_center_id: 1, allocation_percentage: 1 }],
+		effective_date: '2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Employment's contract ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value: {
+    cost_center_id: number,
+    allocation_percentage: number
+  }[],
+  effective_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`costCenters.list`
+
+Returns all cost centers associated with the specified legal_entity_id. Deel scope: legal-entity:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.costCenters.list({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Legal entity id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cost_center_name?: string | null,
+  cost_center_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`costCenters.sync`
+
+Update legal entity cost center's data to replicate the data provided on the request. Deel scope: legal-entity:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.costCenters.sync({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	data: [{ cost_center_name: 'Platform Engineering', cost_center_number: 'CC-4100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Legal entity id |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cost_center_name: string,
+  cost_center_number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cost_center_name?: string | null,
+  cost_center_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

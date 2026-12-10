@@ -1,0 +1,117 @@
+---
+title: "Deel API: Files"
+sidebarTitle: "Files"
+description: "Deel API reference for Files: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`files.getStatus`
+
+Poll the status of a file registered via the upload endpoint. Call this after uploading to check whether the file has cleared virus scanning: pending means the scan is still running, ready means it can be claimed, and failed means the upload was rejected. Deel scopes: files:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.files.getStatus({ fileid: '06a90425-a13b-54f2-80f2-ecf1f6880e61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileid` | `string` | Yes | File UUID from the register response. |
+| `one_time_secret` | `string` | No | One-time secret from the register response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  file_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Register an upload and receive presigned S3 upload target(s) plus a file handle (file_id and one_time_secret). Use the returned upload target(s) to send the file directly, then pass the file handle to domain endpoints to claim ownership once the upload completes. The plugin registers the file and uploads it to the storage target Deel answers with, in one call, and returns the file handle (`file_id` and `one_time_secret`) that adjustments, payroll migration imports, registration documents and the secure vault take. Deel scans the file first: check files.getStatus until it reads `ready`. Deel scopes: files:write, worker:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.files.upload({
+	file: { base64: 'ZW1wbG95ZWVfaWQsZ3Jvc3NfeXRkCkVNUC0xMDQ0Miw0MTI1MC4wMAo=', filename: 'payroll-ytd-2026.csv', contentType: 'text/csv' },
+	filename: 'payroll-ytd-2026.csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload. The plugin sends it to the storage target Deel answers with. |
+| `expiry` | `number` | No | Presigned URL expiry in seconds. |
+| `filename` | `string` | Yes | Original filename with extension; used to detect the content type. |
+| `is_attachment` | `boolean` | No | Whether the file should be served as an attachment (download) rather than inline. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_id?: string | null,
+  one_time_secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

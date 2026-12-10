@@ -1,0 +1,373 @@
+---
+title: "Deel API: Eor Hiring"
+sidebarTitle: "Eor Hiring"
+description: "Deel API reference for Eor Hiring: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateCost
+
+`eorHiring.calculateCost`
+
+Calculates the total employment cost for an EOR arrangement in a specified country, returning a breakdown that includes employer costs, benefits, platform fees, and severance accrual.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.calculateCost({
+	data: { salary: 1, country: 'Germany', currency: 'EUR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string,
+  salary: number,
+  country: string,
+  benefits?: {
+    plan_id?: string | null,
+    provider_id: string
+  }[] | null,
+  currency: string,
+  country_code?: string,
+  salary_period?: ANNUALLY | MONTHLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costs` | `object[] \| null` | No | — |
+| `salary` | `string \| null` | No | The base salary for the employee. |
+| `country` | `string \| null` | No | The country where the employee is based. |
+| `currency` | `string \| null` | No | The currency used for cost calculation. |
+| `deel_fee` | `string \| null` | No | The Deel fee for managing the employee. |
+| `frequency` | `string \| null` | No | Frequency of the salary payment (e.g., monthly). |
+| `total_costs` | `string \| null` | No | Total employment costs. |
+| `country_code` | `string \| null` | No | ISO Alpha-2 code of the country. |
+| `benefits_data` | `object[] \| null` | No | — |
+| `employer_costs` | `string \| null` | No | Costs incurred by the employer. |
+| `additional_data` | `object \| null` | No | — |
+| `severance_accural` | `string \| null` | No | Severance accrual costs. |
+| `employer_costs_usd` | `string \| null` | No | Costs incurred by the employer, converted to USD. |
+| `employer_annual_costs` | `string \| null` | No | Costs incurred by the employer for cost items with an annual payment frequency. |
+| `severance_accural_usd` | `string \| null` | No | Severance accrual costs, converted to USD. |
+
+<AccordionGroup>
+<Accordion title="costs full type">
+
+```text
+{
+  name?: string | null,
+  amount?: string | null,
+  country?: string | null,
+  frequency?: string | null,
+  country_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="benefits_data full type">
+
+```text
+{
+  name?: string | null,
+  plan?: string | null,
+  amount?: string | null,
+  fee_amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  additional_notes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdditionalCosts
+
+`eorHiring.getAdditionalCosts`
+
+Returns the allowances and non-statutory additional costs available for inclusion in an EOR contract quote for the specified country. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.getAdditionalCosts({ country: 'DE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The two-letter ISO code of the country for which to retrieve the EOR additional costs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allowances?: {
+    name?: string | null,
+    value?: number | null,
+    optional?: boolean | null,
+    description?: string | null,
+    is_recurring?: boolean | null,
+    rule_cost_id?: string | null,
+    use_contract_currency?: boolean | null,
+    skipping_confirmation_text?: string | null | null
+  }[] | null,
+  non_statutory?: {
+    name?: string | null,
+    value?: number | null,
+    currency?: string | null,
+    description?: string | null,
+    is_recurring?: boolean | null,
+    rule_cost_id?: string | null,
+    use_contract_currency?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHiringGuide
+
+`eorHiring.getHiringGuide`
+
+Returns country-specific hiring guide data — including salary requirements, holidays, probation terms, health insurance, and currency — for use in creating and validating EOR contract quotes. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.getHiringGuide({ country_code: 'BR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | The two-letter ISO code of the country for which to retrieve the hiring guide. |
+| `include_usd_values` | `boolean` | No | When true, the salary object also includes min_usd and max_usd: the minimum and maximum salary converted to USD at the mid-market exchange rate. The USD values are omitted when no exchange rate is available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  salary?: {
+    max?: string | null | null,
+    min?: string | null | null,
+    max_usd?: string | null | null,
+    min_usd?: string | null | null,
+    frequency?: string | null
+  } | null,
+  holiday?: {
+    max?: string | null | null,
+    min?: string | null | null,
+    mostCommon?: string | null | null
+  } | null,
+  currency?: string | null,
+  probation?: {
+    max?: number | null | null,
+    min?: number | null | null
+  } | null,
+  health_insurance?: {
+    status?: string | null,
+    providers?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStartDate
+
+`eorHiring.getStartDate`
+
+Returns the earliest allowed start date for a new EOR contract quote based on the specified employment country, nationality, and visa requirements. The response also includes payroll timing parameters — `start_date_buffer`, `first_payroll_lock`, and `is_same_month_payment_country` — that govern when the contract can take effect. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.getStartDate({ employment_country: 'FR', team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_country` | `string` | Yes | Employment country in ISO 3166-1 alpha-2 format |
+| `employee_nationality` | `string` | No | Employee nationality in ISO 3166-1 alpha-2 format |
+| `work_visa` | `boolean` | No | Whether a work visa is required |
+| `team_id` | `string` | Yes | Team ID |
+| `legal_entity_id` | `string` | No | Legal entity ID |
+| `employment_state` | `string` | No | State or province of employment |
+| `special_job_id` | `string` | No | Special job ID (if applicable) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  min_start_date?: string | null,
+  start_date_buffer?: number | null,
+  first_payroll_lock?: number | null,
+  is_same_month_payment_country?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBenefits
+
+`eorHiring.listBenefits`
+
+Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. Deel scope: benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.listBenefits({
+	country_code: 'NL',
+	work_visa: true,
+	work_hours_per_week: 1,
+	employment_type: 'Full-time',
+	team_id: '459b42a0-b1fc-5de4-9b3c-825566042e50',
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | Country code. |
+| `work_visa` | `boolean` | Yes | Indicates if work visa is required. |
+| `work_hours_per_week` | `number` | Yes | Working hours per week |
+| `employment_type` | `Full-time \| Part-time` | Yes | — |
+| `team_id` | `string` | Yes | The ID of the team the worker belongs to. |
+| `legal_entity_id` | `string` | Yes | The ID of the legal entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  providers?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      price?: number | null,
+      attachments?: {
+        id?: string | null,
+        url?: string | null,
+        label?: string | null
+      }[] | null
+    }[] | null,
+    country?: string | null,
+    currency?: string | null,
+    is_unisure?: boolean | null,
+    attachments?: {
+      id?: string | null,
+      url?: string | null,
+      label?: string | null
+    }[] | null,
+    client_info?: string | null | null,
+    employee_info?: string | null | null,
+    home_page_url?: string | null,
+    max_contribution?: number | null | null,
+    min_contribution?: number | null | null,
+    contribution_options?: {
+      id?: string | null,
+      amount?: number | null
+    }[] | null
+  }[] | null,
+  description?: string | null,
+  is_mandatory?: boolean | null,
+  is_discriminatory?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

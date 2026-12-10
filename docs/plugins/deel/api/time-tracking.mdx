@@ -1,0 +1,74 @@
+---
+title: "Deel API: Time Tracking"
+sidebarTitle: "Time Tracking"
+description: "Deel API reference for Time Tracking: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listInterpretedHours
+
+`timeTracking.listInterpretedHours`
+
+Returns the interpreted approved hours in one of two forms. Cycle form (contract_ids and payroll_event_id): the shifts of a payroll cycle for the given contracts, one page of whole shifts at a time; pass next_cursor back as cursor to read the next page, which is null on the last page. Shift form (contract_id and shift_ids): the named shifts of one contract in one response. Each shift lists its pay lines (category, amount, unit, rate) and whether it was approved on time or late. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTracking.listInterpretedHours({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_ids` | `string[]` | No | Cycle form: contract IDs, at most 50. Repeat the parameter for each ID; a comma-separated value is also read. All must belong to the caller organization. Use with payroll_event_id. |
+| `payroll_event_id` | `string` | No | Cycle form: payroll cycle ID the interpreted hours belong to. Use with contract_ids. |
+| `limit` | `number` | No | Cycle form: shifts per page, 1 to 100. Defaults to 100. |
+| `cursor` | `string` | No | Cycle form: next_cursor from the previous page; omit for the first page. |
+| `contract_id` | `string` | No | Shift form: the one contract the shifts belong to. Must belong to the caller organization. Use with shift_ids. |
+| `shift_ids` | `string[]` | No | Shift form: time-tracking shift IDs of contract_id, at most 50. Repeat the parameter for each ID; a comma-separated value is also read. IDs that do not belong to contract_id are left out of the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Shifts of this page, in contract and shift order. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lines?: {
+    rate?: number | null | null,
+    rate_type?: string | null | null,
+    time_unit?: string | null,
+    time_amount?: number | null,
+    time_windows?: {
+      end?: string | null,
+      start?: string | null
+    }[] | null,
+    time_category?: string | null
+  }[] | null,
+  errors?: {
+    error_code?: string | null
+  }[] | null,
+  status?: string | null,
+  approval?: string | null,
+  shift_id?: string | null,
+  contract_id?: string | null,
+  payroll_cycle_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

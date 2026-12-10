@@ -1,0 +1,72 @@
+---
+title: "Deel API: Ats Teams"
+sidebarTitle: "Ats Teams"
+description: "Deel API reference for Ats Teams: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsTeams.list`
+
+Lists the active teams in the Applicant Tracking System; archived teams are included only when requested. Use it to find the team ids to filter `GET /rest/ats/jobs` or `GET /rest/ats/openings` by team. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsTeams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The next_cursor of the previous page. Pages apply when search or include_sub_teams is set. |
+| `limit` | `number` | No | Maximum number of teams in one page when search or include_sub_teams is set. Without them the top-level teams are returned in one response. |
+| `include_archived` | `string` | No | If true, archived teams are included in the response; they are excluded by default |
+| `include_sub_teams` | `string` | No | If true, every team is returned, sub-teams included, each with its parent_team_id and path. Teams under a deleted team are left out, as elsewhere in the ATS. By default only top-level teams are returned. |
+| `search` | `string` | No | Case-insensitive text matched against team names at every level, sub-teams included. Teams under a deleted team are left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of resources. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more teams available |
+| `next_cursor` | `string \| null \| null` | No | Cursor for pagination to get the next set of results |
+| `total_count` | `number \| null` | No | Total number of teams available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  parent_team_id?: string | null | null,
+  organization_id?: string | null,
+  department_teams?: {
+    id?: string | null,
+    department?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  richtext_description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

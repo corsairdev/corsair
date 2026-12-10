@@ -1,0 +1,299 @@
+---
+title: "Deel API: Groups"
+sidebarTitle: "Groups"
+description: "Deel API reference for Groups: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`groups.clone`
+
+Creates a new group by copying the structure and settings of an existing group. The cloned group is independent of the source after creation. Deel scope: groups:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.groups.clone({
+	group_id: '46066b44-ebb2-527f-a3fe-87a554a1b2e2',
+	data: { name: 'Engineering Lisbon' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier of the group to be cloned. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  external_metadata?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Creates a new group in the organization. Use it when the group does not exist yet and its name is not already taken by another group in the organization; to change an existing group use PATCH /groups/&#123;group_id&#125;, and to see which groups already exist use GET /groups. Deel scopes: groups:read, groups:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.groups.create({
+	data: { name: 'Engineering Berlin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  external_metadata?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Soft-deletes a group by archiving it. The group is not permanently removed and the response includes the `archived_at` timestamp reflecting when the archive occurred. Deel scope: groups:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.groups.delete({ group_id: '46066b44-ebb2-527f-a3fe-87a554a1b2e2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier of the group to be archived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups available to the caller, including archived ones by default; set the `include_archived_groups` query parameter to false to exclude them. Use it for full group details; use GET /teams when you only need a lightweight list, and GET /groups/&#123;group_id&#125; when you already know which group you want. Deel scope: groups:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of groups to return (between 1 and 100) |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `cursor` | `string` | No | The encoded cursor for paginated results. This is an opaque string that allows fetching the next set of results. |
+| `include_archived_groups` | `boolean` | No | Include archived groups (soft deleted records). Defaults to `true`. |
+| `external_metadata` | `string` | No | Extra information about the group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  managers?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  external_metadata?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Applies a partial update to an existing group's details. Only fields included in the request body are modified; omitted fields retain their current values. Deel scopes: groups:read, groups:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.groups.update({
+	group_id: '46066b44-ebb2-527f-a3fe-87a554a1b2e2',
+	data: { name: 'Engineering DACH' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier of the group to be edited. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  external_metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

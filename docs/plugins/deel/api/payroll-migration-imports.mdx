@@ -1,0 +1,257 @@
+---
+title: "Deel API: Payroll Migration Imports"
+sidebarTitle: "Payroll Migration Imports"
+description: "Deel API reference for Payroll Migration Imports: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payrollMigrationImports.create`
+
+Attach year-to-date payroll files to a legal entity's payroll migration import, created on the first call. Upload each file to the Deel file service first and pass the id and secret it returns. The import stays IN_PROGRESS until submitted; attaching files to a submitted one reopens it. Atomic: one rejected file stores nothing. Deel scope: global-payroll:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.payrollMigrationImports.create({
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	data: {
+		files: [{ file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61', one_time_secret: 'ots_4f9c2a7e1b' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The unique identifier of the legal entity the payroll migration files belong to. |
+| `data` | `object` | Yes | The payroll migration files to attach to the import. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: {
+    file_id: string,
+    one_time_secret: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payrollMigrationImports.get`
+
+Read back one payroll migration import: its state, when it was submitted, and the files attached to it. There is no webhook today, so this is how a caller follows a submission after submitting it. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollMigrationImports.get({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052', import_id: '60475d6d-8a79-5896-a338-fb9d14329da4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The unique identifier of the legal entity the payroll migration import belongs to. |
+| `import_id` | `string` | Yes | The unique identifier of the payroll migration import, as returned when it was submitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The payroll migration import. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  files?: {
+    source?: string | null,
+    file_id?: string | null,
+    file_name?: string | null | null,
+    file_size?: number | null | null,
+    mime_type?: string | null | null,
+    uploaded_at?: string | null
+  }[] | null,
+  status?: string | null,
+  import_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  submitted_at?: string | null | null,
+  legal_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payrollMigrationImports.list`
+
+Use this to check on the status of payroll migration imports for a legal entity before starting a new one — for example, to confirm previously submitted files have been reviewed, or to see files a partner already added before uploading more. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollMigrationImports.list({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The unique identifier of the legal entity whose payroll migration imports to list. |
+| `limit` | `number` | No | The maximum number of imports to return, between 1 and 50. Defaults to 20. |
+| `cursor` | `string` | No | An opaque cursor from the previous page's pagination.next_cursor. Omit it for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The legal entity's payroll migration imports and the payroll data Deel already holds. |
+| `pagination` | `object \| null` | No | Pagination metadata for the page of imports returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period?: {
+    end?: string | null | null,
+    start?: string | null | null
+  } | null,
+  imports?: {
+    type?: string | null,
+    files?: {
+      source?: string | null,
+      file_id?: string | null,
+      file_name?: string | null | null,
+      file_size?: number | null | null,
+      mime_type?: string | null | null,
+      uploaded_at?: string | null
+    }[] | null,
+    status?: string | null,
+    import_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    submitted_at?: string | null | null,
+    legal_entity_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`payrollMigrationImports.submit`
+
+Submit a payroll migration import for review, handing its files to the Deel Payroll Implementation Manager working on the legal entity. An import already submitted is refused rather than submitted twice - treat that as success. Attaching more files reopens an import, so it can be submitted again once it has changed. Deel scope: global-payroll:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.payrollMigrationImports.submit({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052', import_id: '60475d6d-8a79-5896-a338-fb9d14329da4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | The unique identifier of the legal entity the payroll migration import belongs to. |
+| `import_id` | `string` | Yes | The unique identifier of the payroll migration import to submit, as returned when its files were attached. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The payroll migration import. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  files?: {
+    source?: string | null,
+    file_id?: string | null,
+    file_name?: string | null | null,
+    file_size?: number | null | null,
+    mime_type?: string | null | null,
+    uploaded_at?: string | null
+  }[] | null,
+  status?: string | null,
+  import_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  submitted_at?: string | null | null,
+  legal_entity_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
