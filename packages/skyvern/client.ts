@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 
 /**
  * Skyvern's HTTP API (https://www.skyvern.com/docs/api-reference). Every route takes the account's API key in
@@ -104,21 +100,6 @@ export function baseUrlOf(ctx: SkyvernCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeSkyvernPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? SKYVERN_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			'x-api-key': `${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -130,19 +111,90 @@ export const SKYVERN_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function mediaTypeFor(options: SkyvernRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
+function appendQuery(url: URL, key: string, value: unknown): void {
+	if (value === undefined || value === null) return;
+	if (Array.isArray(value)) {
+		for (const item of value) appendQuery(url, key, item);
+	} else if (typeof value === 'object') {
+		for (const [field, item] of Object.entries(value))
+			appendQuery(url, `${key}[${field}]`, item);
+	} else {
+		url.searchParams.append(key, String(value));
 	}
-	return 'application/json';
 }
 
-/**
- * Sends one Skyvern call through core's transport (a 429 is retried by
- * withCappedRateLimitWaits) and raises `ApiError` with the status.
- */
+function retryAfterOf(value: string | null): number | undefined {
+	if (!value) return undefined;
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
+	const delay = Date.parse(value) - Date.now();
+	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+}
+
+/** Skyvern’s custom API key header must never be forwarded across a redirect. */
+async function requestWithoutRedirect(
+	base: string,
+	key: string,
+	options: ApiRequestOptions,
+	timeoutMs: number,
+): Promise<unknown> {
+	const path = options.url.replace(/\{(\w+)\}/g, (_match, field: string) =>
+		encodeSkyvernPathValue(String(options.path?.[field] ?? '')),
+	);
+	const url = new URL(base + path);
+	for (const [field, value] of Object.entries(options.query ?? {}))
+		appendQuery(url, field, value);
+
+	const headers = new Headers(options.headers);
+	headers.set('x-api-key', key);
+	headers.set(
+		'Accept',
+		options.responseType === 'binary' ? '*/*' : 'application/json',
+	);
+	const form = options.body instanceof FormData;
+	if (options.body !== undefined && !form)
+		headers.set('Content-Type', 'application/json');
+
+	const response = await fetch(url.toString(), {
+		method: options.method,
+		headers,
+		body: form ? options.body : JSON.stringify(options.body),
+		redirect: 'manual',
+		signal: AbortSignal.timeout(timeoutMs),
+	});
+	if (response.ok && options.responseType === 'binary') {
+		return {
+			bytes: new Uint8Array(await response.arrayBuffer()),
+			contentType: response.headers.get('content-type'),
+		};
+	}
+
+	const text = await response.text();
+	let body: unknown;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		if (response.ok)
+			throw new Error('Skyvern answered without a valid JSON body');
+		body = text || undefined;
+	}
+	if (!response.ok) {
+		throw new ApiError(
+			options,
+			{
+				url: url.toString(),
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			response.statusText || 'Skyvern request failed',
+			{ retryAfter: retryAfterOf(response.headers.get('Retry-After')) },
+		);
+	}
+	return body;
+}
+
+/** Send the request and retain HTTP status and retry metadata on provider errors. */
 export async function makeSkyvernRequest(
 	ctx: SkyvernCallContext,
 	options: SkyvernRequest,
@@ -151,7 +203,6 @@ export async function makeSkyvernRequest(
 		throw new AuthMissingError('skyvern', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -159,16 +210,18 @@ export async function makeSkyvernRequest(
 		query: options.query,
 		headers: options.headers,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		const rateLimit = SKYVERN_RATE_LIMIT_CONFIG;
 		return await withCappedRateLimitWaits(
 			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
+				requestWithoutRedirect(
+					base,
+					ctx.key,
+					requestOptions,
+					Math.ceil(options.timeoutMs ?? SKYVERN_DEFAULT_TIMEOUT_MS),
+				),
 			rateLimit,
 		);
 	} catch (error) {
@@ -331,9 +384,17 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const length =
+		diagnosticsSize(error.body) + diagnosticsSize(error.statusText);
+	const patterns = sent.reduce((sum, item) => sum + item.text.length + 1, 1);
+	const withinBudget = length <= 32_768 && patterns * length <= 4_000_000;
+	const body = withinBudget
+		? scrubContacts(scrubSent(withoutEchoedValues(error.body), sent))
+		: REDACTED;
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const scrubbedStatus = withinBudget
+		? scrubContacts(scrubSent(error.statusText, sent))
+		: REDACTED;
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = skyvernErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -379,11 +440,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -485,9 +557,28 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function diagnosticsSize(
+	value: unknown,
+	remaining = 32_768,
+	depth = 0,
+): number {
+	if (depth > MAX_ERROR_DEPTH) return 1;
+	if (typeof value === 'string') return value.length + 1;
+	if (value === null || typeof value !== 'object') return 1;
+	let used = 1;
+	for (const [key, child] of Object.entries(value)) {
+		used += key.length + 1;
+		if (used > remaining) return 32_769;
+		used += diagnosticsSize(child, remaining - used, depth + 1);
+		if (used > remaining) return 32_769;
+	}
+	return used;
 }
 
 function escapeRegExp(text: string): string {
@@ -518,14 +609,28 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || field === 'type'
-					? child
-					: scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		const structuralFields = new Set([
+			'detail',
+			'loc',
+			'type',
+			'path',
+			'message',
+			'msg',
+			'error',
+			'code',
+			'status',
+		]);
+		for (const [field, child] of Object.entries(value)) {
+			const safeField =
+				structuralFields.has(field) ||
+				scrubSent(field, sent, depth + 1) === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[safeField] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

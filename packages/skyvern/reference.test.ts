@@ -166,7 +166,7 @@ it('masks HTTP request headers and bodies inside live agent definitions and loop
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(workflow));
 	const result = await api().agents.get({ workflow_permanent_id: 'wpid_123' });
-	const masked = { ...http, headers: { Authorization: '***' }, body: '***' };
+	const masked = { ...http, headers: { Authorization: '***' }, body: null };
 	expect(result.workflow_definition?.blocks).toEqual([
 		masked,
 		{ block_type: 'for_loop', label: 'retry', loop_blocks: [masked] },
@@ -231,4 +231,68 @@ it('retries a short Skyvern browser startup limit', async () => {
 		'pbs_123',
 	);
 	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('does not follow a redirect while sending the organization key', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { Location: 'https://example.com/redirect' },
+		}),
+	);
+	await expect(api().folders.list({})).rejects.toMatchObject({ status: 302 });
+	expect(fetch).toHaveBeenCalledTimes(1);
+	expect(fetch.mock.calls[0]?.[1]?.redirect).toBe('manual');
+});
+
+it('rejects an ordinary success body that is not JSON', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('upstream unavailable'));
+	await expect(api().server.getVersion({})).rejects.toThrow(
+		'without a valid JSON body',
+	);
+});
+
+it('checks known run variants before removing their provider links', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			run_type: 'workflow_run',
+			status: 'completed',
+			attempt: '2',
+		}),
+	);
+	await expect(api().runs.get({ run_id: 'wr_123' })).rejects.toThrow(
+		'did not match',
+	);
+
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			run_type: 'workflow_run',
+			status: 'completed',
+			recording_url: 123,
+		}),
+	);
+	await expect(api().runs.get({ run_id: 'wr_123' })).rejects.toThrow(
+		'did not match',
+	);
+
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			run_type: 'workflow_run',
+			status: 'completed',
+			recording_url: 'https://example.com/private-recording',
+			output: { file_url: 'https://example.com/application-report' },
+		}),
+	);
+	const run = await api().runs.get({ run_id: 'wr_123' });
+	expect(run).not.toHaveProperty('recording_url');
+	expect(run).toHaveProperty(
+		'output.file_url',
+		'https://example.com/application-report',
+	);
 });

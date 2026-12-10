@@ -71,6 +71,9 @@ it('uses the key from the named account for delivery verification', async () => 
 		'skyvern-named-account-key skyvern-named-extra-key',
 	);
 	expect(await resolve({ ...ctx, tenantId: 'default' }, 'webhook')).toBe(
+		'skyvern-named-account-key skyvern-named-extra-key',
+	);
+	expect(await resolve({ tenantId: 'default' }, 'webhook')).toBe(
 		'skyvern-test-signing-key skyvern-default-second-key',
 	);
 });

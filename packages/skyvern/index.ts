@@ -34,7 +34,7 @@ export type SkyvernPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Use the Skyvern API key from the organization Settings page. */
 	key?: string;
-	/** Extra Skyvern API keys used to sign webhooks for the default tenant. */
+	/** Extra signing keys for the unbound default tenant. Connected accounts use their stored signing keys. */
 	webhookKeys?: readonly string[];
 	/**
 	 * Override the Skyvern API URL for the default tenant, including a self-hosted server.
@@ -139,28 +139,22 @@ export function skyvern<const T extends SkyvernPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: SkyvernKeyBuilderContext, source) => {
+			const bound = typeof ctx.keys?.get_api_key === 'function';
+			const primary = bound
+				? await tryGetStoredKey(() => ctx.keys.get_api_key())
+				: ctx.tenantId === 'default'
+					? options.key
+					: undefined;
 			if (source === 'webhook') {
-				if (
-					ctx.tenantId === 'default' &&
-					(options.key || options.webhookKeys?.length)
-				) {
-					return [options.key, ...(options.webhookKeys ?? [])]
-						.filter(Boolean)
-						.join(' ');
-				}
-				const keys = await Promise.all([
-					tryGetStoredKey(() => ctx.keys?.get_api_key()),
-					tryGetStoredKey(() => ctx.keys?.get_webhook_signature()),
-				]);
-				return keys.filter(Boolean).join(' ');
+				const extra = bound
+					? await tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.())
+					: ctx.tenantId === 'default'
+						? options.webhookKeys?.join(' ')
+						: undefined;
+				return [primary, extra].filter(Boolean).join(' ');
 			}
-			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default' && options.key) return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('skyvern', 'api_key');
-			return storedKey;
+			if (!primary) throw new AuthMissingError('skyvern', 'api_key');
+			return primary;
 		},
 	} satisfies InternalSkyvernPlugin;
 }

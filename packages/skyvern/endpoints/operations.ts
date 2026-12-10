@@ -371,15 +371,16 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getSkyvernOutputSchema(id).safeParse(
-			sanitizeSkyvernRead(id, response),
-		);
+		const parsedOutput = getSkyvernOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Skyvern ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
-		return parsedOutput.data as SkyvernOperationOutputs[Id];
+		return sanitizeSkyvernRead(
+			id,
+			parsedOutput.data,
+		) as SkyvernOperationOutputs[Id];
 	};
 }

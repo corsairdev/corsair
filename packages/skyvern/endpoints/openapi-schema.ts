@@ -475,9 +475,47 @@ export function getSkyvernInputSchema(
 	return schema;
 }
 
+function taskRunTypes(): string[] {
+	const properties = skyvernDefinitions.TaskRunResponse?.properties;
+	const runType = isRecord(properties) ? properties.run_type : undefined;
+	return isRecord(runType) && Array.isArray(runType.enum)
+		? runType.enum.filter((name): name is string => typeof name === 'string')
+		: [];
+}
+
 function buildOutputSchema(operation: SkyvernOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return SkyvernEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.id === 'runs.get') {
+		const taskTypes = taskRunTypes();
+		const workflow = z
+			.looseObject({ run_type: z.literal('workflow_run') })
+			.and(
+				schemaFromOpenApi(
+					{ $ref: 'WorkflowRunResponse' },
+					'response',
+					definitionCache,
+				),
+			);
+		const task = z
+			.looseObject({ run_type: z.enum(taskTypes) })
+			.and(
+				schemaFromOpenApi(
+					{ $ref: 'TaskRunResponse' },
+					'response',
+					definitionCache,
+				),
+			);
+		const future = z
+			.looseObject({ run_type: z.string().optional() })
+			.refine(
+				(value) =>
+					value.run_type !== 'workflow_run' &&
+					!taskTypes.some((type) => type === value.run_type),
+			)
+			.and(schemaFromOpenApi(operation.output, 'response', definitionCache));
+		return z.union([workflow, task, future]);
+	}
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	const schema = schemaFromOpenApi(

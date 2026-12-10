@@ -42,7 +42,15 @@ function walk(
 	return Object.fromEntries(
 		Object.entries(data).flatMap(([key, child]) => {
 			const safe = clean(key, child, data, field);
-			return safe === undefined ? [] : [[key, walk(safe, clean, key)]];
+			if (safe === undefined) return [];
+			return [
+				[
+					key,
+					key === 'output' || key === 'extracted_information'
+						? safe
+						: walk(safe, clean, key),
+				],
+			];
 		}),
 	);
 }
@@ -54,7 +62,7 @@ export function sanitizeSkyvernRead(
 	if (agentReads.has(id)) {
 		return walk(value, (key, child, parent) => {
 			if (parent.block_type !== 'http_request' || child == null) return child;
-			if (key === 'body') return '***';
+			if (key === 'body') return null;
 			if (
 				key === 'headers' &&
 				typeof child === 'object' &&
