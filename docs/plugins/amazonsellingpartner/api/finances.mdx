@@ -1,0 +1,385 @@
+---
+title: "Amazon Selling Partner API: Finances"
+sidebarTitle: "Finances"
+description: "Amazon Selling Partner API reference for Finances: 4 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listBalances
+
+`finances.listBalances`
+
+Retrieve a balance. This balance can be a past balances at a specified date, or a current balance. Sub-balances are listed by account type and marketplace. Query: marketplaceIds, balanceType, accountType, asOfDate, nextToken. Amazon allows listBalances 30 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.finances.listBalances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | No | The marketplaces from which to retrieve balances. If omitted, balances from all applicable marketplaces may be returned. To find the marketplace ID for a region, refer to Marketplace IDs. |
+| `balanceType` | `string` | No | The type of balance to include in the response. If omitted, all balance types may be included in the response. Possible values: `AVAILABLE`, `RESERVED`, `TOTAL`, `DEFERRED`, `ACCOUNT_LEVEL_RESERVE` |
+| `accountType` | `string` | No | The type of account to include in the response. |
+| `asOfDate` | `string` | No | The date from which you want to retrieve balances. If provided, the response includes historical balances at the specified date. The value must be in ISO 8601 date format. If omitted, the point in time balance is provided. |
+| `nextToken` | `string` | No | A token that you use to retrieve subsequent pages of results. When there are more than 500 results available, the response will include a `nextToken` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. Repeat this process until the `nextToken` value is null to retrieve all results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balances` | `object[] \| null` | No | A list of balances. |
+| `nextToken` | `string \| null` | No | A token to retrieve the next page of results. If null, no more results are available. |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  partnerMetadata?: {
+    partnerId?: string | null,
+    accountType?: string | null,
+    marketplaceId?: string | null
+  } | null,
+  balanceType?: string | null,
+  amount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  balances?: {
+    partnerMetadata?: {
+      partnerId?: string | null,
+      accountType?: string | null,
+      marketplaceId?: string | null
+    } | null,
+    balanceType?: string | null,
+    amount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    balances?: (recursive)[] | null,
+    asOfDate?: string | null,
+    lastUpdatedTime?: string | null
+  }[] | null,
+  asOfDate?: string | null,
+  lastUpdatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFinancialEventGroups
+
+`finances.listFinancialEventGroups`
+
+Returns financial event groups for a given date range. Orders from the last 48 hours might not be included in financial events. Query: MaxResultsPerPage, FinancialEventGroupStartedBefore, FinancialEventGroupStartedAfter, NextToken. Amazon allows listFinancialEventGroups 30 calls a minute (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.finances.listFinancialEventGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResultsPerPage` | `number` | No | The maximum number of results per page. If the response exceeds the maximum number of transactions or 10 MB, the response is `InvalidInput`. |
+| `FinancialEventGroupStartedBefore` | `string` | No | A date that selects financial event groups that opened before (but not at) a specified date and time, in ISO 8601 format. The date-time must be after `FinancialEventGroupStartedAfter` and more than two minutes before the time of request. If `FinancialEventGroupStartedAfter` and `FinancialEventGroupStartedBefore` are more than 180 days apart, no financial event groups are returned. |
+| `FinancialEventGroupStartedAfter` | `string` | No | A date that selects financial event groups that opened after (or at) a specified date and time, in ISO 8601 format. The date-time must be more than two minutes before you submit the request. |
+| `NextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `listFinancialEventGroups` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `listFinancialEventGroups` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  NextToken?: string | null,
+  FinancialEventGroupList?: {
+    FinancialEventGroupId?: string | null,
+    ProcessingStatus?: string | null,
+    FundTransferStatus?: string | null,
+    OriginalTotal?: {
+      CurrencyCode?: string | null,
+      CurrencyAmount?: number | null
+    } | null,
+    ConvertedTotal?: {
+      CurrencyCode?: string | null,
+      CurrencyAmount?: number | null
+    } | null,
+    FundTransferDate?: string | null,
+    TraceId?: string | null,
+    AccountTail?: string | null,
+    BeginningBalance?: {
+      CurrencyCode?: string | null,
+      CurrencyAmount?: number | null
+    } | null,
+    FinancialEventGroupStart?: string | null,
+    FinancialEventGroupEnd?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummary
+
+`finances.listSummary`
+
+Retrieve the financial summary for the specified time period or settlement period. Query: marketplaceIds, accountType, relatedIdentifierName, relatedIdentifierValue, periodStart, periodEnd, nextToken. Amazon allows listSummary 30 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.finances.listSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | No | The marketplaces from which to retrieve summaries. If omitted, summaries from all applicable marketplaces may be returned. To find the marketplace ID for a region, refer to Marketplace IDs. |
+| `accountType` | `string` | No | The type of account to include in the response. |
+| `relatedIdentifierName` | `string` | No | The name of the `relatedIdentifier`. The only possible value is `SETTLEMENT_ID`, the settlement ID associated with the summary. |
+| `relatedIdentifierValue` | `string` | No | The value of the `relatedIdentifier`. |
+| `periodStart` | `string` | No | The start of the period for which to retrieve summaries. When provided, the response will only include summaries with transactions that occurred on or after the specified date. The value must be formatted in ISO 8601 date format. |
+| `periodEnd` | `string` | No | The end of the period for which to retrieve summaries. When provided, the response will only include summaries with transactions that occurred on or before the specified date. The value must be formatted in ISO 8601 date format. |
+| `nextToken` | `string` | No | A token that you use to retrieve subsequent pages of results. When there are more results available, the response will include a `nextToken` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. Repeat this process until the `nextToken` value is null to retrieve all results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[] \| null` | No | A list of financial summaries. |
+| `nextToken` | `string \| null` | No | A token to retrieve the next page of results. If null, no more results are available. |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  partnerMetadata?: {
+    partnerId?: string | null,
+    accountType?: string | null,
+    marketplaceId?: string | null
+  } | null,
+  netProceeds?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string | null
+  }[] | null,
+  breakdowns?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  periodStart?: string | null,
+  periodEnd?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`finances.listTransactions`
+
+Returns transactions for the given parameters. Financial events might not include orders from the last 48 hours. Note: If you want to retrieve MFN orders in the US store, do not supply the `marketplaceId` parameter. Usage plan:. Query: postedAfter, postedBefore, marketplaceId, transactionStatus, relatedIdentifierName, relatedIdentifierValue, nextToken. Amazon allows listTransactions 30 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.finances.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postedAfter` | `string` | No | The response includes financial events posted on or after this date. This date must be in ISO 8601 date-time format. The date-time must be more than two minutes before the time of the request. This field is required if you do not specify a related identifier. |
+| `postedBefore` | `string` | No | The response includes financial events posted before (but not on) this date. This date must be in ISO 8601 date-time format. The date-time must be later than `PostedAfter` and more than two minutes before the request was submitted. If `PostedAfter` and `PostedBefore` are more than 180 days apart, the response is empty. Default: Two minutes before the time of the request. |
+| `marketplaceId` | `string` | No | The identifier of the marketplace from which you want to retrieve transactions. The marketplace ID is the globally unique identifier of a marketplace. To find the ID for a marketplace, refer to Marketplace IDs. |
+| `transactionStatus` | `string` | No | The status of the transaction. Possible values: * `DEFERRED`: the transaction is currently deferred. * `RELEASED`: the transaction is currently released. * `DEFERRED_RELEASED`: the transaction was deferred in the past, but is now released. The status of a deferred transaction is updated to `DEFERRED_RELEASED` when the transaction is released. |
+| `relatedIdentifierName` | `string` | No | The name of the `relatedIdentifier`. Possible values: * `FINANCIAL_EVENT_GROUP_ID`: the financial event group ID associated with the transaction. * `ORDER_ID`: the order ID associated with the transaction. * `SETTLEMENT_ID`: the settlement group ID associated with the transaction. Note: `FINANCIAL_EVENT_GROUP_ID`, `ORDER_ID`, and `SETTLEMENT_ID` are the only `relatedIdentifier` with filtering capabilities at the moment. While other `relatedIdentifier` values will be included in the response when available, they cannot be used for filtering purposes. |
+| `relatedIdentifierValue` | `string` | No | The value of the `relatedIdentifier`. |
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `listTransactions` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  nextToken?: string | null,
+  transactions?: {
+    sellingPartnerMetadata?: {
+      sellingPartnerId?: string | null,
+      accountType?: string | null,
+      marketplaceId?: string | null
+    } | null,
+    relatedIdentifiers?: {
+      relatedIdentifierName?: string | null,
+      relatedIdentifierValue?: string | null
+    }[] | null,
+    transactionType?: string | null,
+    transactionId?: string | null,
+    transactionStatus?: string | null,
+    description?: string | null,
+    postedDate?: string | null,
+    totalAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    marketplaceDetails?: {
+      marketplaceId?: string | null,
+      marketplaceName?: string | null
+    } | null,
+    items?: {
+      description?: string | null,
+      relatedIdentifiers?: {
+        itemRelatedIdentifierName?: string | null,
+        itemRelatedIdentifierValue?: string | null
+      }[] | null,
+      totalAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: {
+        breakdownType?: string | null,
+        breakdownAmount?: {
+          currencyCode?: string | null,
+          currencyAmount?: number | null
+        } | null,
+        breakdowns?: {
+          breakdownType?: string | null,
+          breakdownAmount?: {
+            currencyCode?: string | null,
+            currencyAmount?: number | null
+          } | null,
+          breakdowns?: (recursive)[] | null
+        }[] | null
+      }[] | null,
+      contexts?: {
+        contextType?: string | null,
+        storeName?: string & string | null,
+        orderType?: string | null,
+        channel?: string | null,
+        asin?: string | null,
+        sku?: string | null,
+        quantityShipped?: number | null,
+        fulfillmentNetwork?: string | null,
+        paymentType?: string | null,
+        paymentMethod?: string | null,
+        paymentReference?: string | null,
+        paymentDate?: string | null,
+        deferralReason?: string | null,
+        maturityDate?: string | null,
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null
+    }[] | null,
+    contexts?: {
+      contextType?: string | null,
+      storeName?: string & string | null,
+      orderType?: string | null,
+      channel?: string | null,
+      asin?: string | null,
+      sku?: string | null,
+      quantityShipped?: number | null,
+      fulfillmentNetwork?: string | null,
+      paymentType?: string | null,
+      paymentMethod?: string | null,
+      paymentReference?: string | null,
+      paymentDate?: string | null,
+      deferralReason?: string | null,
+      maturityDate?: string | null,
+      startTime?: string | null,
+      endTime?: string | null
+    }[] | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: {
+        breakdownType?: string | null,
+        breakdownAmount?: {
+          currencyCode?: string | null,
+          currencyAmount?: number | null
+        } | null,
+        breakdowns?: (recursive)[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

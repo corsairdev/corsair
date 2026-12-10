@@ -1,0 +1,166 @@
+---
+title: "Amazon Selling Partner API: Solicitations"
+sidebarTitle: "Solicitations"
+description: "Amazon Selling Partner API reference for Solicitations: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProductReviewAndSellerFeedbackSolicitation
+
+`solicitations.createProductReviewAndSellerFeedbackSolicitation`
+
+Sends a solicitation to a buyer asking for seller feedback and a product review for the specified order. Send only one productReviewAndSellerFeedback or free form proactive message per order. Query: marketplaceIds (required). Emails the buyer asking for a review; it cannot be unsent. Amazon allows createProductReviewAndSellerFeedbackSolicitation 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.solicitations.createProductReviewAndSellerFeedbackSolicitation({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This specifies the order for which a solicitation is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSolicitationActionsForOrder
+
+`solicitations.getSolicitationActionsForOrder`
+
+Returns a list of solicitation types that are available for an order that you specify. A solicitation type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a solicitation. Currently only the productReviewAndSellerFeedbackSolicitation solicitation type is available. Query: marketplaceIds (required). Amazon allows getSolicitationActionsForOrder 1 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.solicitations.getSolicitationActionsForOrder({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This specifies the order for which you want a list of available solicitation types. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This specifies the marketplace in which the order was placed. Only one marketplace can be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null
+  } | null,
+  actions?: {
+    href?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  actions?: {
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null
+      } | null,
+      schema?: {
+        href?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    _embedded?: {
+      schema?: {
+        _links?: {
+          self?: {
+            href?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        payload?: Record<string, any> | null,
+        errors?: {
+          code?: string | null,
+          message?: string | null,
+          details?: string | null
+        }[] | null
+      } | null
+    } | null,
+    payload?: {
+      name?: string | null
+    } | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,159 @@
+---
+title: "Amazon Selling Partner API: Product Type Definitions"
+sidebarTitle: "Product Type Definitions"
+description: "Amazon Selling Partner API reference for Product Type Definitions: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDefinitionsProductType
+
+`productTypeDefinitions.getDefinitionsProductType`
+
+Retrieve an Amazon product type definition. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Rate limits for some selling partners will vary from the default rate and burst shown in the table above. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. Amazon allows getDefinitionsProductType 5 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productTypeDefinitions.getDefinitionsProductType({
+	productType: 'TENT',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productType` | `string` | Yes | The Amazon product type name. |
+| `sellerId` | `string` | No | A selling partner identifier. When provided, seller-specific requirements and values are populated within the product type definition schema, such as brand names associated with the selling partner. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon marketplace identifiers for the request. Note: This parameter is limited to one marketplaceId at this time. |
+| `productTypeVersion` | `string` | No | The version of the Amazon product type to retrieve. Defaults to "LATEST". Prerelease versions of product type definitions may be retrieved with "RELEASE_CANDIDATE". If no prerelease version is currently available, the "LATEST" live version will be provided. |
+| `requirements` | `LISTING \| LISTING_PRODUCT_ONLY \| LISTING_OFFER_ONLY` | No | The name of the requirements set to retrieve requirements for. |
+| `requirementsEnforced` | `ENFORCED \| NOT_ENFORCED` | No | Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable structural validation of individual attributes without all the required attributes being present (such as for partial updates). |
+| `locale` | `DEFAULT \| ar \| ar_AE \| de \| de_DE \| en \| en_AE \| en_AU \| en_CA \| en_GB \| en_IN \| en_SG \| en_US \| es \| es_ES \| es_MX \| es_US \| fr \| fr_CA \| fr_FR \| it \| it_IT \| ja \| ja_JP \| nl \| nl_NL \| pl \| pl_PL \| pt \| pt_BR \| pt_PT \| sv \| sv_SE \| tr \| tr_TR \| zh \| zh_CN \| zh_TW` | No | Locale for retrieving display labels and other presentation details. Defaults to the default language of the first marketplace in the request. |
+| `parentageLevel` | `NONE \| CHILD \| PARENT` | No | The parentage level of the listing to retrieve a schema for. When provided, the schema is simplified by resolving all conditional logic related to the specified parentage level, resulting in a smaller schema with fewer conditions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metaSchema` | `object \| null` | No | Link to meta-schema describing the vocabulary used by the product type schema. |
+| `schema` | `object \| null` | No | Link to schema describing the attributes and requirements for the product type. |
+| `requirements` | `string \| null` | No | Name of the requirements set represented in this product type definition. |
+| `requirementsEnforced` | `string \| null` | No | Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable structural validation of individual attributes without all of the required attributes being present (such as for partial updates). |
+| `propertyGroups` | `object \| null` | No | Mapping of property group names to property groups. Property groups represent logical groupings of schema properties that can be used for display or informational purposes. |
+| `locale` | `string \| null` | No | Locale of the display elements contained in the product type definition. |
+| `marketplaceIds` | `string[] \| null` | No | Amazon marketplace identifiers for which the product type definition is applicable. |
+| `productType` | `string \| null` | No | The name of the Amazon product type that this product type definition applies to. |
+| `displayName` | `string \| null` | No | Human-readable and localized description of the Amazon product type. |
+| `productTypeVersion` | `object \| null` | No | The version details for the Amazon product type. |
+
+<AccordionGroup>
+<Accordion title="metaSchema full type">
+
+```text
+{
+  link?: {
+    resource?: string | null,
+    verb?: string | null
+  } | null,
+  checksum?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  link?: {
+    resource?: string | null,
+    verb?: string | null
+  } | null,
+  checksum?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="propertyGroups full type">
+
+```text
+Record<string, {
+  title?: string | null,
+  description?: string | null,
+  propertyNames?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="productTypeVersion full type">
+
+```text
+{
+  version?: string | null,
+  latest?: boolean | null,
+  releaseCandidate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchDefinitionsProductTypes
+
+`productTypeDefinitions.searchDefinitionsProductTypes`
+
+Search for and return a list of Amazon product types that have definitions available. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Rate limits for some selling partners will vary from the default rate and burst shown in the table above. Query: keywords, marketplaceIds (required), itemName, locale, searchLocale. Amazon allows searchDefinitionsProductTypes 5 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productTypeDefinitions.searchDefinitionsProductTypes({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | No | A comma-delimited list of keywords to search product types. Note: Cannot be used with `itemName`. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon marketplace identifiers for the request. |
+| `itemName` | `string` | No | Title of ASIN to get product type recommendation. Note: Cannot be used with `keywords`. |
+| `locale` | `string` | No | Locale for display names in response. Defaults to primary locale of the marketplace. |
+| `searchLocale` | `string` | No | Language used for `keywords` or `itemName` parameters. Defaults to primary locale of the marketplace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productTypes` | `object[] \| null` | No | A list of product types. |
+| `productTypeVersion` | `string \| null` | No | Amazon product type version identifier. |
+
+<AccordionGroup>
+<Accordion title="productTypes full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  marketplaceIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

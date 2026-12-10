@@ -52,6 +52,7 @@ export const BaseProviders = [
 	'altoviz',
 	'alttextai',
 	'amara',
+	'amazonsellingpartner',
 	'ambee',
 	'ambientweather',
 	'amcards',
@@ -1149,6 +1150,7 @@ export const ProviderDisplayNames = {
 	altoviz: 'Altoviz',
 	alttextai: 'AltText.ai',
 	amara: 'Amara',
+	amazonsellingpartner: 'Amazon Selling Partner',
 	ambee: 'Ambee',
 	ambientweather: 'Ambient Weather',
 	amcards: 'AMcards',
@@ -2253,6 +2255,7 @@ export type AllProviders =
 	| 'altoviz'
 	| 'alttextai'
 	| 'amara'
+	| 'amazonsellingpartner'
 	| 'ambee'
 	| 'ambientweather'
 	| 'amcards'

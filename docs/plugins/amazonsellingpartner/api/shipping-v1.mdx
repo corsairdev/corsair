@@ -1,0 +1,1047 @@
+---
+title: "Amazon Selling Partner API: Shipping V1"
+sidebarTitle: "Shipping V1"
+description: "Amazon Selling Partner API reference for Shipping V1: 9 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelShipment
+
+`shippingV1.cancelShipment`
+
+Cancel a shipment by the given shipmentId. Cancels the shipment and its purchased label. Amazon allows cancelShipment 5 calls a second (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.cancelShipment({ shipmentId: '89108749065090' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Shipment Id to cancel a shipment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShipment
+
+`shippingV1.createShipment`
+
+Create a new shipment. Body: clientReferenceId (required), shipTo (required), shipFrom (required), containers (required). Amazon allows createShipment 5 calls a second (burst 15).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.createShipment({
+	clientReferenceId: 'TEST_CASE_200',
+	containers: [{
+		containerReferenceId: 'NW-CTR-0042',
+		dimensions: {
+			height: 1,
+			length: 1,
+			unit: 'IN',
+			width: 1,
+		},
+		items: [{
+			quantity: 1,
+			title: 'Northwind 2-Person Tent',
+			unitPrice: { unit: 'inc', value: 2.5 },
+			unitWeight: { unit: 'g', value: 2.5 },
+		}],
+		value: { unit: 'inc', value: 2.5 },
+		weight: { unit: 'g', value: 2.5 },
+	}],
+	shipFrom: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+	shipTo: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientReferenceId` | `string` | Yes | Client reference id. |
+| `shipTo` | `object` | Yes | The address. |
+| `shipFrom` | `object` | Yes | The address. |
+| `containers` | `object[]` | Yes | A list of container. |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  containerType?: PACKAGE,
+  containerReferenceId: string,
+  value: {
+    value: number,
+    unit: string
+  },
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: IN | CM
+  },
+  items: {
+    quantity: number,
+    unitPrice: {
+      value: number,
+      unit: string
+    },
+    unitWeight: {
+      unit: g | kg | oz | lb,
+      value: number
+    },
+    title: string
+  }[],
+  weight: {
+    unit: g | kg | oz | lb,
+    value: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for createShipment operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  eligibleRates?: {
+    rateId?: string | null,
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    billedWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    expirationTime?: string | null,
+    serviceType?: string | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      receiveWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccount
+
+`shippingV1.getAccount`
+
+Verify if the current account is valid. Amazon allows getAccount 5 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.getAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for getAccount operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  accountId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRates
+
+`shippingV1.getRates`
+
+Returns the Amazon Shipping rates for a shipment between the addresses given, with the service types and ship date asked for. Body: shipTo (required), shipFrom (required), serviceTypes (required), shipDate, containerSpecifications (required). Amazon allows getRates 5 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.getRates({
+	containerSpecifications: [{
+		dimensions: {
+			height: 1,
+			length: 1,
+			unit: 'IN',
+			width: 1,
+		},
+		weight: { unit: 'g', value: 2.5 },
+	}],
+	serviceTypes: ['Amazon Shipping Ground'],
+	shipFrom: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+	shipTo: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipTo` | `object` | Yes | The address. |
+| `shipFrom` | `object` | Yes | The address. |
+| `serviceTypes` | `(Amazon Shipping Ground \| Amazon Shipping Standard \| Amazon Shipping Premium)[]` | Yes | A list of service types that can be used to send the shipment. |
+| `shipDate` | `string` | No | The start date and time. This defaults to the current date and time. |
+| `containerSpecifications` | `object[]` | Yes | A list of container specifications. |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="containerSpecifications full type">
+
+```text
+{
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: IN | CM
+  },
+  weight: {
+    unit: g | kg | oz | lb,
+    value: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for getRates operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  serviceRates?: {
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    billableWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    serviceType?: string | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      receiveWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`shippingV1.getShipment`
+
+Return the entire shipment object for the shipmentId. Restricted data (shippingV1 API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShipment 5 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.getShipment({ shipmentId: '89108749065090' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Shipment id to return the entire shipment object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for getShipment operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  clientReferenceId?: string | null,
+  shipFrom?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    stateOrRegion?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    email?: string | null,
+    copyEmails?: string[] | null,
+    phoneNumber?: string | null
+  } | null,
+  shipTo?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    stateOrRegion?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    email?: string | null,
+    copyEmails?: string[] | null,
+    phoneNumber?: string | null
+  } | null,
+  acceptedRate?: {
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    billedWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    serviceType?: string | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      receiveWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null
+  } | null,
+  shipper?: {
+    accountId?: string | null
+  } | null,
+  containers?: {
+    containerType?: string | null,
+    containerReferenceId?: string | null,
+    value?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    dimensions?: {
+      length?: number | null,
+      width?: number | null,
+      height?: number | null,
+      unit?: string | null
+    } | null,
+    items?: {
+      quantity?: number | null,
+      unitPrice?: {
+        value?: number | null,
+        unit?: string | null
+      } | null,
+      unitWeight?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      title?: string | null
+    }[] | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingInformation
+
+`shippingV1.getTrackingInformation`
+
+Return the tracking information of a shipment. Amazon allows getTrackingInformation 1 calls a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.getTrackingInformation({ trackingId: '1Z999AA10123456784' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingId` | `string` | Yes | Tracking Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for getTrackingInformation operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  trackingId?: string | null,
+  summary?: {
+    status?: string | null
+  } | null,
+  promisedDeliveryDate?: string | null,
+  eventHistory?: {
+    eventCode?: string | null,
+    eventTime?: string | null,
+    location?: {
+      stateOrRegion?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseLabels
+
+`shippingV1.purchaseLabels`
+
+Purchase shipping labels based on a given rate. Body: rateId (required), labelSpecification (required). Buys the labels at the rate chosen and charges the seller. Amazon allows purchaseLabels 5 calls a second (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.purchaseLabels({
+	shipmentId: '89108749065090',
+	labelSpecification: { labelFormat: 'PNG', labelStockSize: '4x6' },
+	rateId: 'rate-8a1f0c42',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Shipment id for purchase shipping label |
+| `rateId` | `string` | Yes | An identifier for the rating. |
+| `labelSpecification` | `object` | Yes | The label specification info. |
+
+<AccordionGroup>
+<Accordion title="labelSpecification full type">
+
+```text
+{
+  labelFormat: PNG,
+  labelStockSize: 4x6
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for purchaseLabels operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  clientReferenceId?: string | null,
+  acceptedRate?: {
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    billedWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    serviceType?: string | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      receiveWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null
+  } | null,
+  labelResults?: {
+    containerReferenceId?: string | null,
+    trackingId?: string | null,
+    label?: {
+      labelStream?: string | null,
+      labelSpecification?: {
+        labelFormat?: string | null,
+        labelStockSize?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseShipment
+
+`shippingV1.purchaseShipment`
+
+Purchase shipping labels. Body: clientReferenceId (required), shipTo (required), shipFrom (required), shipDate, serviceType (required), containers (required), labelSpecification (required). Creates the shipment and buys its label in one call, charging the seller. Amazon allows purchaseShipment 5 calls a second (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.purchaseShipment({
+	clientReferenceId: 'TEST_CASE_2000',
+	containers: [{
+		containerReferenceId: 'NW-CTR-0042',
+		dimensions: {
+			height: 1,
+			length: 1,
+			unit: 'IN',
+			width: 1,
+		},
+		items: [{
+			quantity: 1,
+			title: 'Northwind 2-Person Tent',
+			unitPrice: { unit: 'inc', value: 2.5 },
+			unitWeight: { unit: 'g', value: 2.5 },
+		}],
+		value: { unit: 'inc', value: 2.5 },
+		weight: { unit: 'g', value: 2.5 },
+	}],
+	labelSpecification: { labelFormat: 'PNG', labelStockSize: '4x6' },
+	serviceType: 'Amazon Shipping Ground',
+	shipFrom: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+	shipTo: {
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		countryCode: 'US',
+		name: 'Northwind Outdoor',
+		postalCode: '98109',
+		stateOrRegion: 'WA',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientReferenceId` | `string` | Yes | Client reference id. |
+| `shipTo` | `object` | Yes | The address. |
+| `shipFrom` | `object` | Yes | The address. |
+| `shipDate` | `string` | No | The start date and time. This defaults to the current date and time. |
+| `serviceType` | `Amazon Shipping Ground \| Amazon Shipping Standard \| Amazon Shipping Premium` | Yes | The type of shipping service that will be used for the service offering. |
+| `containers` | `object[]` | Yes | A list of container. |
+| `labelSpecification` | `object` | Yes | The label specification info. |
+
+<AccordionGroup>
+<Accordion title="shipTo full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipFrom full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  stateOrRegion: string,
+  city: string,
+  countryCode: string,
+  postalCode: string,
+  email?: string,
+  copyEmails?: string[],
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  containerType?: PACKAGE,
+  containerReferenceId: string,
+  value: {
+    value: number,
+    unit: string
+  },
+  dimensions: {
+    length: number,
+    width: number,
+    height: number,
+    unit: IN | CM
+  },
+  items: {
+    quantity: number,
+    unitPrice: {
+      value: number,
+      unit: string
+    },
+    unitWeight: {
+      unit: g | kg | oz | lb,
+      value: number
+    },
+    title: string
+  }[],
+  weight: {
+    unit: g | kg | oz | lb,
+    value: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="labelSpecification full type">
+
+```text
+{
+  labelFormat: PNG,
+  labelStockSize: 4x6
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for purchaseShipment operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId?: string | null,
+  serviceRate?: {
+    totalCharge?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    billableWeight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    serviceType?: string | null,
+    promise?: {
+      deliveryWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      receiveWindow?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    } | null
+  } | null,
+  labelResults?: {
+    containerReferenceId?: string | null,
+    trackingId?: string | null,
+    label?: {
+      labelStream?: string | null,
+      labelSpecification?: {
+        labelFormat?: string | null,
+        labelStockSize?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveShippingLabel
+
+`shippingV1.retrieveShippingLabel`
+
+Retrieve shipping label based on the shipment id and tracking id. Body: labelSpecification (required). Amazon allows retrieveShippingLabel 5 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.shippingV1.retrieveShippingLabel({
+	shipmentId: '89108749065090',
+	trackingId: '1Z999AA10123456784',
+	labelSpecification: { labelFormat: 'PNG', labelStockSize: '4x6' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Shipment Id to retreive label |
+| `trackingId` | `string` | Yes | Tracking Id |
+| `labelSpecification` | `object` | Yes | The label specification info. |
+
+<AccordionGroup>
+<Accordion title="labelSpecification full type">
+
+```text
+{
+  labelFormat: PNG,
+  labelStockSize: 4x6
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for retrieveShippingLabel operation |
+| `errors` | `object[] \| null` | No | Encountered errors for the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  labelStream?: string | null,
+  labelSpecification?: {
+    labelFormat?: string | null,
+    labelStockSize?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

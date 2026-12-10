@@ -1,0 +1,1762 @@
+---
+title: "Amazon Selling Partner API: External Fulfillment Shipments"
+sidebarTitle: "External Fulfillment Shipments"
+description: "Amazon Selling Partner API reference for External Fulfillment Shipments: 12 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPackages
+
+`externalFulfillmentShipments.createPackages`
+
+Provide details about the packages in the specified shipment. Body: packages (required).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.createPackages({
+	shipmentId: 'nw-ef-0042',
+	packages: [{
+		id: 'nw-pkg-0042',
+		dimensions: {
+			length: { value: 2.5, dimensionUnit: 'CM' },
+			width: { value: 2.5, dimensionUnit: 'CM' },
+			height: { value: 2.5, dimensionUnit: 'CM' },
+		},
+		weight: { value: 2.5, weightUnit: 'G' },
+		packageLineItems: [{ packageLineItemId: '1', quantity: 1 }],
+		status: 'CREATED',
+		packageHandlingRequirements: 'FRAGILE',
+		trackingDetails: { trackingId: 'TBA303940590400', carrier: 'AMZL', shippingService: 'ATS_STANDARD' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment. |
+| `packages` | `object[]` | Yes | A list of packages. |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  id: string,
+  dimensions: {
+    length: {
+      value: number,
+      dimensionUnit: CM | M | IN
+    },
+    width: {
+      value: number,
+      dimensionUnit: CM | M | IN
+    },
+    height: {
+      value: number,
+      dimensionUnit: CM | M | IN
+    }
+  },
+  weight: {
+    value: number,
+    weightUnit: G | KG | LB | OZ
+  },
+  hazmatLabels?: string[],
+  packageLineItems: {
+    packageLineItemId: string,
+    quantity: number,
+    serialNumbers?: string[],
+    pieces?: number,
+    countryOfOrigin?: string,
+    itemValue?: {
+      value: number,
+      currencyCode: string
+    }
+  }[],
+  status?: CREATED | PICKUP_SLOT_RETRIEVED | INVOICE_GENERATED | SHIPLABEL_GENERATED | SHIPPED | DELIVERED | CANCELLED,
+  packageHandlingRequirements?: NORMAL | FRAGILE,
+  trackingDetails?: {
+    trackingId?: string,
+    carrier: string,
+    shippingService?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createSandboxShipment
+
+`externalFulfillmentShipments.createSandboxShipment`
+
+Creates a sandbox shipment to simulate order creation in the test environment. This operation is available only in the sandbox environment. The shipment is created with the specified configuration including shipping type and order type. Body: locationId (required), marketplaceId (required), marketplaceChannel (required), shippingType (required), orderType, lineItemCount, quantityCount. Sandbox only (externalFulfillmentShipments API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.createSandboxShipment({
+	locationId: 'LOC_001',
+	marketplaceId: 'A21TJRUUN4KGV',
+	marketplaceChannel: 'FBA',
+	shippingType: 'SELF',
+	orderType: ['HAZMAT', 'MPS'],
+	lineItemCount: 'MULTIPLE',
+	quantityCount: 'SINGLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | The location identifier for the shipment. |
+| `marketplaceId` | `string` | Yes | The identifier for the marketplace. Refer to Marketplace IDs for the full list of supported marketplace IDs. |
+| `marketplaceChannel` | `FBA \| MFN` | Yes | The marketplace channel. |
+| `shippingType` | `SELF \| MARKETPLACE \| THIRD_PARTY_CARRIER` | Yes | The shipping type for the sandbox shipment. |
+| `orderType` | `(HAZMAT \| GIFT_WRAP \| GIFT_MESSAGE \| MPS \| SERIAL \| CROSS_BORDER \| REPLACEMENT \| EXCHANGE \| PHARMA_NON_PRESCRIPTION \| PHARMA_PRESCRIPTION)[]` | No | The order type attributes for the sandbox shipment. |
+| `lineItemCount` | `SINGLE \| MULTIPLE` | No | The number of line items in the shipment. |
+| `quantityCount` | `SINGLE \| MULTIPLE` | No | The quantity count per line item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string \| null` | No | The identifier of the created sandbox shipment. |
+
+
+
+---
+
+## generateInvoice
+
+`externalFulfillmentShipments.generateInvoice`
+
+Get invoices for the shipment you specify. Generates the shipment's tax invoice for the buyer, as the other invoice submissions do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.generateInvoice({ shipmentId: 'nw-ef-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment whose invoice you want. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The invoice. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  format?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateShipLabels
+
+`externalFulfillmentShipments.generateShipLabels`
+
+Generate and retrieve all shipping labels for one or more packages in the shipment you specify. Query: shippingOptionId, operation (required). Body: packageIds (required), courierSupportedAttributes. Buys the shipment's labels; the answer holds presigned links to them that work for whoever has them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.generateShipLabels({
+	shipmentId: 'nw-ef-0042',
+	operation: 'GENERATE',
+	packageIds: ['TEST_CASE_200_PACKAGE_ID'],
+	courierSupportedAttributes: { carrierName: 'ATS', trackingId: '151958276037' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment whose shipping labels you want to generate and retrieve. |
+| `shippingOptionId` | `string` | No | The ID of the shipping option whose shipping labels you want. |
+| `operation` | `GENERATE \| REGENERATE` | Yes | Specify whether you want to generate or regenerate a label. For retrieving existing labels, set this value to `GENERATE` |
+| `packageIds` | `string[]` | Yes | The subset of package IDs used to generate a label. |
+| `courierSupportedAttributes` | `object` | No | The tracking details of the package if it is shipped by a third party courier. This attribute should only be provided when the value of `shipBy` is `THIRD_PARTY_CARRIER`. |
+
+<AccordionGroup>
+<Accordion title="courierSupportedAttributes full type">
+
+```text
+{
+  carrierName: string,
+  trackingId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageShipLabelList` | `object[] \| null` | No | A list of label documents for each package specified in the request. In case of partial failures when generating labels, the `isErrored` and `errorDetails` attributes detail the cause of failure. |
+
+<AccordionGroup>
+<Accordion title="packageShipLabelList full type">
+
+```text
+{
+  packageId?: string | null,
+  shipLabelMetadata?: {
+    shippingOptionId?: string | null,
+    carrierName?: string | null,
+    trackingId?: string | null,
+    pickupWindow?: {
+      startTime?: number | null,
+      endTime?: number | null,
+      handoverMethod?: string | null
+    } | null,
+    timeSlot?: {
+      startTime?: number | null,
+      endTime?: number | null,
+      handoverMethod?: string | null
+    } | null,
+    handoverLocation?: {
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        district?: string | null,
+        municipality?: string | null,
+        state?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        postalCode?: string | null,
+        email?: string | null,
+        copyEmails?: string[] | null,
+        phoneNumber?: string | null,
+        addressType?: string | null,
+        geocodes?: {
+          latitude?: number | null,
+          longitude?: number | null,
+          elevation?: number | null
+        } | null
+      } | null,
+      distance?: {
+        value?: number | null,
+        distanceUnit?: string | null
+      } | null,
+      mapUrl?: string | null
+    } | null
+  } | null,
+  fileData?: {
+    url?: string | null
+  } | null,
+  status?: string | null,
+  errorDetails?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`externalFulfillmentShipments.getShipment`
+
+Get a single shipment with the ID you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.getShipment({ shipmentId: 'nw-ef-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment you want to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The shipment's ID. |
+| `locationId` | `string \| null` | No | The location identifier of the seller's location in the marketplace channel to which the shipment has been created for fulfillment. |
+| `marketplaceAttributes` | `object \| null` | No | The marketplace attributes from which the shipment has been created for fulfillment. |
+| `shipmentInfo` | `object \| null` | No | High-level details of the shipment. |
+| `invoiceInfo` | `object \| null` | No | Information about the shipment's invoice. |
+| `partyInfoList` | `object[] \| null` | No | All involved party identification and metadata for vendor, buyer, seller. Applicable only for direct-fulfillment sellers. |
+| `shipmentRequirements` | `object \| null` | No | Whether a specific capabilities are enabled/required for the shipment. |
+| `charges` | `object[] \| null` | No | The charges associated with the shipment. The charge amount does not include the tax amount. |
+| `status` | `string \| null` | No | The current status of the shipment. |
+| `subStatus` | `string \| null` | No | The sub status of the shipment. |
+| `reason` | `string \| null` | No | The reason for the sub-status. |
+| `lineItems` | `object[] \| null` | No | The line items in the shipment. |
+| `shippingInfo` | `object \| null` | No | Shipping information for the packages in this shipment. |
+| `packages` | `object[] \| null` | No | The list of packages in the shipment. |
+| `creationDateTime` | `string \| null` | No | The date and time when the shipment was created. |
+| `lastUpdatedDateTime` | `string \| null` | No | The date and time when the shipment was last updated. |
+| `earliestPackDateTime` | `string \| null` | No | The time when the shipment becomes eligible for processing. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAttributes full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  channelName?: string | null,
+  merchantId?: string | null,
+  customAttributes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipmentInfo full type">
+
+```text
+{
+  shipmentType?: string | null,
+  originalShipmentInfo?: {
+    id?: string | null,
+    locationId?: string | null,
+    marketplaceAttributes?: {
+      marketplaceId?: string | null,
+      channelName?: string | null,
+      merchantId?: string | null,
+      customAttributes?: string[] | null
+    } | null,
+    originalLineItems?: {
+      replacingSku?: string | null,
+      originalSku?: string | null,
+      charges?: {
+        baseCharge?: {
+          baseAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discountAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          netAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null,
+        taxBreakup?: {
+          type?: string | null,
+          rate?: number | null,
+          charge?: {
+            baseAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discountAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            netAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          } | null
+        }[] | null,
+        chargeType?: string | null,
+        totalCharge?: {
+          baseAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discountAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          netAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null,
+        totalTax?: {
+          type?: string | null,
+          rate?: number | null,
+          charge?: {
+            baseAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discountAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            netAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  numberOfUnits?: number | null,
+  priority?: string | null,
+  buyerOrderId?: string | null,
+  orderStatesEligibleForRejection?: string[] | null,
+  orderPlacedTimestamp?: number | null,
+  processingSource?: string | null,
+  paymentMethod?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceInfo full type">
+
+```text
+{
+  invoiceId?: string | null,
+  creationDateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partyInfoList full type">
+
+```text
+{
+  partyId?: string | null,
+  partyType?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    district?: string | null,
+    municipality?: string | null,
+    state?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    email?: string | null,
+    copyEmails?: string[] | null,
+    phoneNumber?: string | null,
+    addressType?: string | null,
+    geocodes?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      elevation?: number | null
+    } | null
+  } | null,
+  taxInfo?: {
+    type?: string | null,
+    number?: string | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      district?: string | null,
+      municipality?: string | null,
+      state?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      copyEmails?: string[] | null,
+      phoneNumber?: string | null,
+      addressType?: string | null,
+      geocodes?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        elevation?: number | null
+      } | null
+    } | null,
+    messages?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipmentRequirements full type">
+
+```text
+{
+  pSlip?: {
+    requirement?: string | null,
+    status?: string | null
+  } | null,
+  invoice?: {
+    requirement?: string | null,
+    status?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  baseCharge?: {
+    baseAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    discountAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    netAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null
+  } | null,
+  taxBreakup?: {
+    type?: string | null,
+    rate?: number | null,
+    charge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null
+  }[] | null,
+  chargeType?: string | null,
+  totalCharge?: {
+    baseAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    discountAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    netAmount?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null
+  } | null,
+  totalTax?: {
+    type?: string | null,
+    rate?: number | null,
+    charge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  shipmentLineItemId?: string | null,
+  merchantSku?: string | null,
+  numberOfUnits?: number | null,
+  serialNumbers?: string[] | null,
+  pieceType?: string | null,
+  hazmatLabels?: string[] | null,
+  giftAttributes?: {
+    giftWrapRequirement?: string | null,
+    giftWrapLabel?: string | null,
+    giftMessagePresence?: string | null,
+    giftMessage?: {
+      format?: string | null,
+      content?: string | null
+    } | null
+  } | null,
+  charges?: {
+    baseCharge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null,
+    taxBreakup?: {
+      type?: string | null,
+      rate?: number | null,
+      charge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    }[] | null,
+    chargeType?: string | null,
+    totalCharge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null,
+    totalTax?: {
+      type?: string | null,
+      rate?: number | null,
+      charge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  cancellations?: {
+    cancelledQuantity?: number | null,
+    cancelledTimestamp?: string | null,
+    cancellationType?: string | null,
+    cancellationReason?: string | null
+  }[] | null,
+  hsnCode?: string | null,
+  recommendedCountryOfOrigin?: string | null,
+  countryOfOrigin?: string | null,
+  recommendedCurrencyCode?: string | null,
+  itemValue?: {
+    value?: number | null,
+    currencyCode?: string | null
+  } | null,
+  complianceAttributes?: {
+    hazmatLabelsRequirement?: string | null,
+    hazmatLabelRequirement?: string | null,
+    serialNumberRequirement?: string | null,
+    countryOfOriginRequirement?: string | null,
+    itemValueRequirement?: string | null
+  } | null,
+  customAttributes?: {
+    key?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingInfo full type">
+
+```text
+{
+  recommendedShipMethod?: string | null,
+  expectedShippingDateTime?: string | null,
+  expectedShippingDateTimeInUTC?: string | null,
+  shipToAddress?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    district?: string | null,
+    municipality?: string | null,
+    state?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    postalCode?: string | null,
+    email?: string | null,
+    copyEmails?: string[] | null,
+    phoneNumber?: string | null,
+    addressType?: string | null,
+    geocodes?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      elevation?: number | null
+    } | null
+  } | null,
+  shippingType?: string | null,
+  recommendedPackages?: {
+    dimensions?: {
+      length?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null,
+      width?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null,
+      height?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null
+    } | null,
+    weight?: {
+      value?: number | null,
+      weightUnit?: string | null
+    } | null,
+    lineItems?: {
+      lineItemId?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  dimensions?: {
+    length?: {
+      value?: number | null,
+      dimensionUnit?: string | null
+    } | null,
+    width?: {
+      value?: number | null,
+      dimensionUnit?: string | null
+    } | null,
+    height?: {
+      value?: number | null,
+      dimensionUnit?: string | null
+    } | null
+  } | null,
+  weight?: {
+    value?: number | null,
+    weightUnit?: string | null
+  } | null,
+  hazmatLabels?: string[] | null,
+  packageLineItems?: {
+    packageLineItemId?: string | null,
+    quantity?: number | null,
+    serialNumbers?: string[] | null,
+    pieces?: number | null,
+    countryOfOrigin?: string | null,
+    itemValue?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  packageHandlingRequirements?: string | null,
+  trackingDetails?: {
+    trackingId?: string | null,
+    carrier?: string | null,
+    shippingService?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipments
+
+`externalFulfillmentShipments.getShipments`
+
+Get a list of shipments created for the seller in the status you specify. Shipments can be further filtered based on the fulfillment node or the time of the shipments' last update. Query: locationId, marketplaceId, channelName, status (required), lastUpdatedAfter, lastUpdatedBefore, maxResults, paginationToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.getShipments({ status: 'CREATED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | No | The Amazon channel location identifier for the shipments you want to retrieve. |
+| `marketplaceId` | `string` | No | The marketplace ID associated with the location. To find the ID for your marketplace, refer to Marketplace IDs. |
+| `channelName` | `string` | No | The channel name associated with the location. |
+| `status` | `CREATED \| ACCEPTED \| CONFIRMED \| PACKAGE_CREATED \| PICKUP_SLOT_RETRIEVED \| INVOICE_GENERATED \| SHIPLABEL_GENERATED \| CANCELLED \| SHIPPED \| DELIVERED` | Yes | The status of shipment you want to include in the response. To retrieve all new shipments, set this value to `ACCEPTED`. |
+| `lastUpdatedAfter` | `string` | No | The response includes shipments whose latest update is after the specified time. In ISO 8601 date-time format. |
+| `lastUpdatedBefore` | `string` | No | The response includes shipments whose latest update is before the specified time. In ISO 8601 date-time format. |
+| `maxResults` | `number` | No | The maximum number of shipments to include in the response. |
+| `paginationToken` | `string` | No | A token that you use to retrieve the next page of results. The response includes `nextToken` when there are multiple pages of results. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipments` | `object[] \| null` | No | A list of shipments. |
+| `pagination` | `object \| null` | No | How to manage multiple pages of data. |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  id?: string | null,
+  locationId?: string | null,
+  marketplaceAttributes?: {
+    marketplaceId?: string | null,
+    channelName?: string | null,
+    merchantId?: string | null,
+    customAttributes?: string[] | null
+  } | null,
+  shipmentInfo?: {
+    shipmentType?: string | null,
+    originalShipmentInfo?: {
+      id?: string | null,
+      locationId?: string | null,
+      marketplaceAttributes?: {
+        marketplaceId?: string | null,
+        channelName?: string | null,
+        merchantId?: string | null,
+        customAttributes?: string[] | null
+      } | null,
+      originalLineItems?: {
+        replacingSku?: string | null,
+        originalSku?: string | null,
+        charges?: {
+          baseCharge?: {
+            baseAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discountAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            netAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          } | null,
+          taxBreakup?: {
+            type?: string | null,
+            rate?: number | null,
+            charge?: {
+              baseAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discountAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null,
+              netAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null
+            } | null
+          }[] | null,
+          chargeType?: string | null,
+          totalCharge?: {
+            baseAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            discountAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null,
+            netAmount?: {
+              value?: number | null,
+              currencyCode?: string | null
+            } | null
+          } | null,
+          totalTax?: {
+            type?: string | null,
+            rate?: number | null,
+            charge?: {
+              baseAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null,
+              discountAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null,
+              netAmount?: {
+                value?: number | null,
+                currencyCode?: string | null
+              } | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    numberOfUnits?: number | null,
+    priority?: string | null,
+    buyerOrderId?: string | null,
+    orderStatesEligibleForRejection?: string[] | null,
+    orderPlacedTimestamp?: number | null,
+    processingSource?: string | null,
+    paymentMethod?: string | null
+  } | null,
+  invoiceInfo?: {
+    invoiceId?: string | null,
+    creationDateTime?: string | null
+  } | null,
+  partyInfoList?: {
+    partyId?: string | null,
+    partyType?: string | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      district?: string | null,
+      municipality?: string | null,
+      state?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      copyEmails?: string[] | null,
+      phoneNumber?: string | null,
+      addressType?: string | null,
+      geocodes?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        elevation?: number | null
+      } | null
+    } | null,
+    taxInfo?: {
+      type?: string | null,
+      number?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        district?: string | null,
+        municipality?: string | null,
+        state?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        postalCode?: string | null,
+        email?: string | null,
+        copyEmails?: string[] | null,
+        phoneNumber?: string | null,
+        addressType?: string | null,
+        geocodes?: {
+          latitude?: number | null,
+          longitude?: number | null,
+          elevation?: number | null
+        } | null
+      } | null,
+      messages?: string | null
+    } | null
+  }[] | null,
+  shipmentRequirements?: {
+    pSlip?: {
+      requirement?: string | null,
+      status?: string | null
+    } | null,
+    invoice?: {
+      requirement?: string | null,
+      status?: string | null
+    } | null
+  } | null,
+  charges?: {
+    baseCharge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null,
+    taxBreakup?: {
+      type?: string | null,
+      rate?: number | null,
+      charge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    }[] | null,
+    chargeType?: string | null,
+    totalCharge?: {
+      baseAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      discountAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null,
+      netAmount?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    } | null,
+    totalTax?: {
+      type?: string | null,
+      rate?: number | null,
+      charge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  subStatus?: string | null,
+  reason?: string | null,
+  lineItems?: {
+    shipmentLineItemId?: string | null,
+    merchantSku?: string | null,
+    numberOfUnits?: number | null,
+    serialNumbers?: string[] | null,
+    pieceType?: string | null,
+    hazmatLabels?: string[] | null,
+    giftAttributes?: {
+      giftWrapRequirement?: string | null,
+      giftWrapLabel?: string | null,
+      giftMessagePresence?: string | null,
+      giftMessage?: {
+        format?: string | null,
+        content?: string | null
+      } | null
+    } | null,
+    charges?: {
+      baseCharge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null,
+      taxBreakup?: {
+        type?: string | null,
+        rate?: number | null,
+        charge?: {
+          baseAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discountAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          netAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      }[] | null,
+      chargeType?: string | null,
+      totalCharge?: {
+        baseAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        discountAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null,
+        netAmount?: {
+          value?: number | null,
+          currencyCode?: string | null
+        } | null
+      } | null,
+      totalTax?: {
+        type?: string | null,
+        rate?: number | null,
+        charge?: {
+          baseAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          discountAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null,
+          netAmount?: {
+            value?: number | null,
+            currencyCode?: string | null
+          } | null
+        } | null
+      } | null
+    }[] | null,
+    cancellations?: {
+      cancelledQuantity?: number | null,
+      cancelledTimestamp?: string | null,
+      cancellationType?: string | null,
+      cancellationReason?: string | null
+    }[] | null,
+    hsnCode?: string | null,
+    recommendedCountryOfOrigin?: string | null,
+    countryOfOrigin?: string | null,
+    recommendedCurrencyCode?: string | null,
+    itemValue?: {
+      value?: number | null,
+      currencyCode?: string | null
+    } | null,
+    complianceAttributes?: {
+      hazmatLabelsRequirement?: string | null,
+      hazmatLabelRequirement?: string | null,
+      serialNumberRequirement?: string | null,
+      countryOfOriginRequirement?: string | null,
+      itemValueRequirement?: string | null
+    } | null,
+    customAttributes?: {
+      key?: string | null,
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  shippingInfo?: {
+    recommendedShipMethod?: string | null,
+    expectedShippingDateTime?: string | null,
+    expectedShippingDateTimeInUTC?: string | null,
+    shipToAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      district?: string | null,
+      municipality?: string | null,
+      state?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      copyEmails?: string[] | null,
+      phoneNumber?: string | null,
+      addressType?: string | null,
+      geocodes?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        elevation?: number | null
+      } | null
+    } | null,
+    shippingType?: string | null,
+    recommendedPackages?: {
+      dimensions?: {
+        length?: {
+          value?: number | null,
+          dimensionUnit?: string | null
+        } | null,
+        width?: {
+          value?: number | null,
+          dimensionUnit?: string | null
+        } | null,
+        height?: {
+          value?: number | null,
+          dimensionUnit?: string | null
+        } | null
+      } | null,
+      weight?: {
+        value?: number | null,
+        weightUnit?: string | null
+      } | null,
+      lineItems?: {
+        lineItemId?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  packages?: {
+    id?: string | null,
+    dimensions?: {
+      length?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null,
+      width?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null,
+      height?: {
+        value?: number | null,
+        dimensionUnit?: string | null
+      } | null
+    } | null,
+    weight?: {
+      value?: number | null,
+      weightUnit?: string | null
+    } | null,
+    hazmatLabels?: string[] | null,
+    packageLineItems?: {
+      packageLineItemId?: string | null,
+      quantity?: number | null,
+      serialNumbers?: string[] | null,
+      pieces?: number | null,
+      countryOfOrigin?: string | null,
+      itemValue?: {
+        value?: number | null,
+        currencyCode?: string | null
+      } | null
+    }[] | null,
+    status?: string | null,
+    packageHandlingRequirements?: string | null,
+    trackingDetails?: {
+      trackingId?: string | null,
+      carrier?: string | null,
+      shippingService?: string | null
+    } | null
+  }[] | null,
+  creationDateTime?: string | null,
+  lastUpdatedDateTime?: string | null,
+  earliestPackDateTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## processShipment
+
+`externalFulfillmentShipments.processShipment`
+
+Confirm or reject the specified shipment. Query: operation (required). Body: referenceId, lineItems (required). Confirms the shipment, or rejects it, which cancels the buyer's order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.processShipment({
+	shipmentId: 'nw-ef-0042',
+	operation: 'CONFIRM',
+	referenceId: 'cancellation-reference-identifier1',
+	lineItems: [{
+		lineItem: { id: '1', quantity: 0 },
+		reason: 'OUT_OF_STOCK',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment you want to confirm or reject. |
+| `operation` | `CONFIRM \| REJECT` | Yes | The status of the shipment. |
+| `referenceId` | `string` | No | A unique identifier for every shipment rejection. |
+| `lineItems` | `object[]` | Yes | Details about the line items from the shipment that are being rejected by the seller. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  lineItem: {
+    id: string,
+    quantity?: number
+  },
+  reason?: OUT_OF_STOCK | CUSTOMER_REQUESTED
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## retrieveInvoice
+
+`externalFulfillmentShipments.retrieveInvoice`
+
+Retrieve invoices for the shipment you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.retrieveInvoice({ shipmentId: 'nw-ef-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment whose invoice you want to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | The invoice. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  format?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveShippingOptions
+
+`externalFulfillmentShipments.retrieveShippingOptions`
+
+Get a list of shipping options for a package in a shipment given the shipment's marketplace and channel. If the marketplace and channel have a pre-determined shipping option, then this operation returns an empty response. Query: packageId (required).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.retrieveShippingOptions({ shipmentId: 'nw-ef-0042', packageId: 'nw-pkg-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment to which the package belongs. |
+| `packageId` | `string` | Yes | The ID of the package for which you want to retrieve shipping options. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingOptions` | `object[] \| null` | No | A list of shipping options. |
+| `recommendedShippingOption` | `object \| null` | No | The recommended shipping options that a marketplace channel provides to the seller. |
+
+<AccordionGroup>
+<Accordion title="shippingOptions full type">
+
+```text
+{
+  shippingOptionId?: string | null,
+  shipBy?: string | null,
+  carrierName?: string | null,
+  pickupWindow?: {
+    startTime?: number | null,
+    endTime?: number | null,
+    handoverMethod?: string | null
+  } | null,
+  timeSlot?: {
+    startTime?: number | null,
+    endTime?: number | null,
+    handoverMethod?: string | null
+  } | null,
+  handoverLocation?: {
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      district?: string | null,
+      municipality?: string | null,
+      state?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      copyEmails?: string[] | null,
+      phoneNumber?: string | null,
+      addressType?: string | null,
+      geocodes?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        elevation?: number | null
+      } | null
+    } | null,
+    distance?: {
+      value?: number | null,
+      distanceUnit?: string | null
+    } | null,
+    mapUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recommendedShippingOption full type">
+
+```text
+{
+  shippingOptionId?: string | null,
+  shipBy?: string | null,
+  carrierName?: string | null,
+  pickupWindow?: {
+    startTime?: number | null,
+    endTime?: number | null,
+    handoverMethod?: string | null
+  } | null,
+  timeSlot?: {
+    startTime?: number | null,
+    endTime?: number | null,
+    handoverMethod?: string | null
+  } | null,
+  handoverLocation?: {
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      district?: string | null,
+      municipality?: string | null,
+      state?: string | null,
+      city?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      copyEmails?: string[] | null,
+      phoneNumber?: string | null,
+      addressType?: string | null,
+      geocodes?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        elevation?: number | null
+      } | null
+    } | null,
+    distance?: {
+      value?: number | null,
+      distanceUnit?: string | null
+    } | null,
+    mapUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePackage
+
+`externalFulfillmentShipments.updatePackage`
+
+Updates the details about the packages that will be used to fulfill the specified shipment. Body: id (required), dimensions (required), weight (required), hazmatLabels, packageLineItems (required), status, packageHandlingRequirements, trackingDetails.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.updatePackage({
+	shipmentId: 'nw-ef-0042',
+	packageId: 'nw-pkg-0042',
+	id: 'nw-pkg-0042',
+	dimensions: {
+		length: { value: 2.5, dimensionUnit: 'CM' },
+		width: { value: 2.5, dimensionUnit: 'CM' },
+		height: { value: 2.5, dimensionUnit: 'CM' },
+	},
+	weight: { value: 2.5, weightUnit: 'G' },
+	packageLineItems: [{ packageLineItemId: '1', quantity: 1 }],
+	status: 'CREATED',
+	packageHandlingRequirements: 'FRAGILE',
+	trackingDetails: { trackingId: 'TBA303940590400', carrier: 'AMZL', shippingService: 'ATS_STANDARD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment to which the package belongs. |
+| `packageId` | `string` | Yes | The ID of the package whose information you want to update. |
+| `id` | `string` | Yes | The ID of the package whose information you want to update. |
+| `dimensions` | `object` | Yes | The dimensions of the package. |
+| `weight` | `object` | Yes | The weight of the package. The package must weigh at least 5 grams. |
+| `hazmatLabels` | `string[]` | No | The optional list of HAZMAT labels applied to the package. |
+| `packageLineItems` | `object[]` | Yes | The list of line items in a package. |
+| `status` | `CREATED \| PICKUP_SLOT_RETRIEVED \| INVOICE_GENERATED \| SHIPLABEL_GENERATED \| SHIPPED \| DELIVERED \| CANCELLED` | No | The current status of the package. |
+| `packageHandlingRequirements` | `NORMAL \| FRAGILE` | No | Whether the package requires standard handling or extra care. |
+| `trackingDetails` | `object` | No | The carrier and tracking details of the package. This field is returned in responses only, and is ignored if it is provided in a request. |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  length: {
+    value: number,
+    dimensionUnit: CM | M | IN
+  },
+  width: {
+    value: number,
+    dimensionUnit: CM | M | IN
+  },
+  height: {
+    value: number,
+    dimensionUnit: CM | M | IN
+  }
+}
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value: number,
+  weightUnit: G | KG | LB | OZ
+}
+```
+</Accordion>
+
+<Accordion title="packageLineItems full type">
+
+```text
+{
+  packageLineItemId: string,
+  quantity: number,
+  serialNumbers?: string[],
+  pieces?: number,
+  countryOfOrigin?: string,
+  itemValue?: {
+    value: number,
+    currencyCode: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  trackingId?: string,
+  carrier: string,
+  shippingService?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePackageStatus
+
+`externalFulfillmentShipments.updatePackageStatus`
+
+Updates the status of the packages. Query: status. Body: deliveryStatus, subStatus, reason. Marks packages shipped or delivered: Amazon tells the buyer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.updatePackageStatus({
+	shipmentId: 'nw-ef-0042',
+	packageId: 'nw-pkg-0042',
+	status: 'SHIPPED',
+	subStatus: 'DELIVERED',
+	reason: 'Delivered Successfully',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The ID of the shipment to which the package belongs. |
+| `packageId` | `string` | Yes | The ID of the package whose status you want to update. |
+| `status` | `SHIPPED` | No | This field is only used for the Seller Flex program. For the Self Delivery program, package statuses are defined in the body parameter. |
+| `deliveryStatus` | `SHIPPED \| DELIVERED` | No | The status of the package. |
+| `subStatus` | `OUT_FOR_DELIVERY \| DELIVERED \| NOT_DELIVERED \| UNDELIVERABLE` | No | The sub-status of the package. |
+| `reason` | `string` | No | The reason for the sub-status. Refer table for possible values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSandboxShipment
+
+`externalFulfillmentShipments.updateSandboxShipment`
+
+Updates a sandbox shipment on marketplace behalf. Supports status changes, invoice availability, and transport capacity updates. Body: updateType (required), updates.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.externalFulfillmentShipments.updateSandboxShipment({
+	shipmentId: 'nw-ef-0042',
+	updateType: 'SHIPMENT_STATUS_CHANGE',
+	updates: { status: 'SHIPPED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | The unique identifier of the shipment to update. |
+| `updateType` | `SHIPMENT_STATUS_CHANGE \| INVOICE_AVAILABILITY_CHANGE \| TRANSPORT_CAPACITY_CHANGE` | Yes | The type of update to apply to the shipment. |
+| `updates` | `object` | No | The update details for the sandbox shipment. For `SHIPMENT_STATUS_CHANGE`, provide either `status` or `subStatus` (mutually exclusive). For `TRANSPORT_CAPACITY_CHANGE`, provide `timestamp` as the Expected Pickup Date (EPD). |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  status?: SHIPPED | DELIVERED | CANCELLED,
+  subStatus?: OUT_FOR_DELIVERY,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+

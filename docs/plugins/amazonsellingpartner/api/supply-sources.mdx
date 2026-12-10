@@ -1,0 +1,1082 @@
+---
+title: "Amazon Selling Partner API: Supply Sources"
+sidebarTitle: "Supply Sources"
+description: "Amazon Selling Partner API reference for Supply Sources: 6 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveSupplySource
+
+`supplySources.archiveSupplySource`
+
+Archive a supply source, making it inactive. Cannot be undone. The supply source stops fulfilling orders; archiving cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.archiveSupplySource({ supplySourceId: 'f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string` | Yes | The unique identifier of a supply source. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSupplySource
+
+`supplySources.createSupplySource`
+
+Create a new supply source. Body: supplySourceCode (required), alias (required), address (required).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.createSupplySource({
+	address: {
+		name: 'Northwind Outdoor',
+		addressLine1: '2201 Westlake Ave',
+		countryCode: 'US',
+		stateOrRegion: 'WA',
+	},
+	supplySourceCode: 'NW-SEA-1',
+	alias: 'Seattle store',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceCode` | `string` | Yes | The seller-provided unique supply source code. |
+| `alias` | `string` | Yes | The custom alias for this supply source |
+| `address` | `object` | Yes | A physical address. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  city?: string,
+  county?: string,
+  district?: string,
+  stateOrRegion: string,
+  postalCode?: string,
+  countryCode: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string \| null` | No | An Amazon generated unique supply source ID. |
+| `supplySourceCode` | `string \| null` | No | The seller-provided unique supply source code. |
+
+
+
+---
+
+## getSupplySource
+
+`supplySources.getSupplySource`
+
+Retrieve a supply source.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.getSupplySource({ supplySourceId: 'f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string` | Yes | The unique identifier of a supply source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string \| null` | No | An Amazon generated unique supply source ID. |
+| `supplySourceCode` | `string \| null` | No | The seller-provided unique supply source code. |
+| `alias` | `string \| null` | No | The custom alias for this supply source |
+| `status` | `string \| null` | No | The `SupplySource` status. |
+| `address` | `object \| null` | No | A physical address. |
+| `configuration` | `object \| null` | No | Includes configuration and timezone of a supply source. |
+| `capabilities` | `object \| null` | No | The capabilities of a supply source. |
+| `createdAt` | `string \| null` | No | A date and time in the rfc3339 format. |
+| `updatedAt` | `string \| null` | No | A date and time in the rfc3339 format. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  name?: string | null,
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  addressLine3?: string | null,
+  city?: string | null,
+  county?: string | null,
+  district?: string | null,
+  stateOrRegion?: string | null,
+  postalCode?: string | null,
+  countryCode?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  operationalConfiguration?: {
+    contactDetails?: {
+      primary?: {
+        email?: string | null,
+        phone?: string | null
+      } | null
+    } | null,
+    throughputConfig?: {
+      throughputCap?: {
+        value?: number | null,
+        timeUnit?: string | null
+      } | null,
+      throughputUnit?: string | null
+    } | null,
+    operatingHoursByDay?: {
+      monday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      tuesday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      wednesday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      thursday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      friday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      saturday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null,
+      sunday?: {
+        startTime?: string | null,
+        endTime?: string | null
+      }[] | null
+    } | null,
+    handlingTime?: {
+      value?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  outbound?: {
+    isSupported?: boolean | null,
+    operationalConfiguration?: {
+      contactDetails?: {
+        primary?: {
+          email?: string | null,
+          phone?: string | null
+        } | null
+      } | null,
+      throughputConfig?: {
+        throughputCap?: {
+          value?: number | null,
+          timeUnit?: string | null
+        } | null,
+        throughputUnit?: string | null
+      } | null,
+      operatingHoursByDay?: {
+        monday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        tuesday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        wednesday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        thursday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        friday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        saturday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        sunday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null
+      } | null,
+      handlingTime?: {
+        value?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    returnLocation?: {
+      supplySourceId?: string | null,
+      addressWithContact?: {
+        contactDetails?: {
+          primary?: {
+            email?: string | null,
+            phone?: string | null
+          } | null
+        } | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          county?: string | null,
+          district?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null
+        } | null
+      } | null
+    } | null,
+    deliveryChannel?: {
+      isSupported?: boolean | null,
+      operationalConfiguration?: {
+        contactDetails?: {
+          primary?: {
+            email?: string | null,
+            phone?: string | null
+          } | null
+        } | null,
+        throughputConfig?: {
+          throughputCap?: {
+            value?: number | null,
+            timeUnit?: string | null
+          } | null,
+          throughputUnit?: string | null
+        } | null,
+        operatingHoursByDay?: {
+          monday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          tuesday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          wednesday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          thursday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          friday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          saturday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          sunday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null
+        } | null,
+        handlingTime?: {
+          value?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    pickupChannel?: {
+      inventoryHoldPeriod?: {
+        value?: number | null,
+        timeUnit?: string | null
+      } | null,
+      isSupported?: boolean | null,
+      operationalConfiguration?: {
+        contactDetails?: {
+          primary?: {
+            email?: string | null,
+            phone?: string | null
+          } | null
+        } | null,
+        throughputConfig?: {
+          throughputCap?: {
+            value?: number | null,
+            timeUnit?: string | null
+          } | null,
+          throughputUnit?: string | null
+        } | null,
+        operatingHoursByDay?: {
+          monday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          tuesday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          wednesday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          thursday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          friday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          saturday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null,
+          sunday?: {
+            startTime?: string | null,
+            endTime?: string | null
+          }[] | null
+        } | null,
+        handlingTime?: {
+          value?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      inStorePickupConfiguration?: {
+        isSupported?: boolean | null,
+        parkingConfiguration?: {
+          parkingCostType?: string | null,
+          parkingSpotIdentificationType?: string | null,
+          numberOfParkingSpots?: number | null
+        } | null
+      } | null,
+      curbsidePickupConfiguration?: {
+        isSupported?: boolean | null,
+        operationalConfiguration?: {
+          contactDetails?: {
+            primary?: {
+              email?: string | null,
+              phone?: string | null
+            } | null
+          } | null,
+          throughputConfig?: {
+            throughputCap?: {
+              value?: number | null,
+              timeUnit?: string | null
+            } | null,
+            throughputUnit?: string | null
+          } | null,
+          operatingHoursByDay?: {
+            monday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            tuesday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            wednesday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            thursday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            friday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            saturday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null,
+            sunday?: {
+              startTime?: string | null,
+              endTime?: string | null
+            }[] | null
+          } | null,
+          handlingTime?: {
+            value?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        parkingWithAddressConfiguration?: {
+          parkingCostType?: string | null,
+          parkingSpotIdentificationType?: string | null,
+          numberOfParkingSpots?: number | null,
+          address?: {
+            name?: string | null,
+            addressLine1?: string | null,
+            addressLine2?: string | null,
+            addressLine3?: string | null,
+            city?: string | null,
+            county?: string | null,
+            district?: string | null,
+            stateOrRegion?: string | null,
+            postalCode?: string | null,
+            countryCode?: string | null,
+            phone?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  services?: {
+    isSupported?: boolean | null,
+    operationalConfiguration?: {
+      contactDetails?: {
+        primary?: {
+          email?: string | null,
+          phone?: string | null
+        } | null
+      } | null,
+      throughputConfig?: {
+        throughputCap?: {
+          value?: number | null,
+          timeUnit?: string | null
+        } | null,
+        throughputUnit?: string | null
+      } | null,
+      operatingHoursByDay?: {
+        monday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        tuesday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        wednesday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        thursday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        friday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        saturday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null,
+        sunday?: {
+          startTime?: string | null,
+          endTime?: string | null
+        }[] | null
+      } | null,
+      handlingTime?: {
+        value?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSupplySources
+
+`supplySources.getSupplySources`
+
+The path to retrieve paginated supply sources. Query: nextPageToken, pageSize.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.getSupplySources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | The pagination token to retrieve a specific page of results. |
+| `pageSize` | `number` | No | The number of supply sources to return per paginated request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySources` | `object[] \| null` | No | The list of `SupplySource`s. |
+| `nextPageToken` | `string \| null` | No | If present, use this pagination token to retrieve the next page of supply sources. |
+
+<AccordionGroup>
+<Accordion title="supplySources full type">
+
+```text
+{
+  alias?: string | null,
+  supplySourceId?: string | null,
+  supplySourceCode?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    county?: string | null,
+    district?: string | null,
+    stateOrRegion?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSupplySource
+
+`supplySources.updateSupplySource`
+
+Update the configuration and capabilities of a supply source. Body: alias, configuration, capabilities.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.updateSupplySource({ supplySourceId: 'f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33', alias: 'Seattle store' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string` | Yes | The unique identitier of a supply source. |
+| `alias` | `string` | No | The custom alias for this supply source |
+| `configuration` | `object` | No | Includes configuration and timezone of a supply source. |
+| `capabilities` | `object` | No | The capabilities of a supply source. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  operationalConfiguration?: {
+    contactDetails?: {
+      primary?: {
+        email?: string,
+        phone?: string
+      }
+    },
+    throughputConfig?: {
+      throughputCap?: {
+        value?: number,
+        timeUnit?: Hours | Minutes | Days
+      },
+      throughputUnit: Order
+    },
+    operatingHoursByDay?: {
+      monday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      tuesday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      wednesday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      thursday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      friday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      saturday?: {
+        startTime?: string,
+        endTime?: string
+      }[],
+      sunday?: {
+        startTime?: string,
+        endTime?: string
+      }[]
+    },
+    handlingTime?: {
+      value?: number,
+      timeUnit?: Hours | Minutes | Days
+    }
+  },
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  outbound?: {
+    isSupported?: boolean,
+    operationalConfiguration?: {
+      contactDetails?: {
+        primary?: {
+          email?: string,
+          phone?: string
+        }
+      },
+      throughputConfig?: {
+        throughputCap?: {
+          value?: number,
+          timeUnit?: Hours | Minutes | Days
+        },
+        throughputUnit: Order
+      },
+      operatingHoursByDay?: {
+        monday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        tuesday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        wednesday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        thursday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        friday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        saturday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        sunday?: {
+          startTime?: string,
+          endTime?: string
+        }[]
+      },
+      handlingTime?: {
+        value?: number,
+        timeUnit?: Hours | Minutes | Days
+      }
+    },
+    returnLocation?: {
+      supplySourceId?: string,
+      addressWithContact?: {
+        contactDetails?: {
+          primary?: {
+            email?: string,
+            phone?: string
+          }
+        },
+        address?: {
+          name: string,
+          addressLine1: string,
+          addressLine2?: string,
+          addressLine3?: string,
+          city?: string,
+          county?: string,
+          district?: string,
+          stateOrRegion: string,
+          postalCode?: string,
+          countryCode: string,
+          phone?: string
+        }
+      }
+    },
+    deliveryChannel?: {
+      isSupported?: boolean,
+      operationalConfiguration?: {
+        contactDetails?: {
+          primary?: {
+            email?: string,
+            phone?: string
+          }
+        },
+        throughputConfig?: {
+          throughputCap?: {
+            value?: number,
+            timeUnit?: Hours | Minutes | Days
+          },
+          throughputUnit: Order
+        },
+        operatingHoursByDay?: {
+          monday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          tuesday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          wednesday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          thursday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          friday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          saturday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          sunday?: {
+            startTime?: string,
+            endTime?: string
+          }[]
+        },
+        handlingTime?: {
+          value?: number,
+          timeUnit?: Hours | Minutes | Days
+        }
+      }
+    },
+    pickupChannel?: {
+      inventoryHoldPeriod?: {
+        value?: number,
+        timeUnit?: Hours | Minutes | Days
+      },
+      isSupported?: boolean,
+      operationalConfiguration?: {
+        contactDetails?: {
+          primary?: {
+            email?: string,
+            phone?: string
+          }
+        },
+        throughputConfig?: {
+          throughputCap?: {
+            value?: number,
+            timeUnit?: Hours | Minutes | Days
+          },
+          throughputUnit: Order
+        },
+        operatingHoursByDay?: {
+          monday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          tuesday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          wednesday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          thursday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          friday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          saturday?: {
+            startTime?: string,
+            endTime?: string
+          }[],
+          sunday?: {
+            startTime?: string,
+            endTime?: string
+          }[]
+        },
+        handlingTime?: {
+          value?: number,
+          timeUnit?: Hours | Minutes | Days
+        }
+      },
+      inStorePickupConfiguration?: {
+        isSupported?: boolean,
+        parkingConfiguration?: {
+          parkingCostType?: Free | Other,
+          parkingSpotIdentificationType?: Numbered | Other,
+          numberOfParkingSpots?: number
+        }
+      },
+      curbsidePickupConfiguration?: {
+        isSupported?: boolean,
+        operationalConfiguration?: {
+          contactDetails?: {
+            primary?: {
+              email?: string,
+              phone?: string
+            }
+          },
+          throughputConfig?: {
+            throughputCap?: {
+              value?: number,
+              timeUnit?: Hours | Minutes | Days
+            },
+            throughputUnit: Order
+          },
+          operatingHoursByDay?: {
+            monday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            tuesday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            wednesday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            thursday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            friday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            saturday?: {
+              startTime?: string,
+              endTime?: string
+            }[],
+            sunday?: {
+              startTime?: string,
+              endTime?: string
+            }[]
+          },
+          handlingTime?: {
+            value?: number,
+            timeUnit?: Hours | Minutes | Days
+          }
+        },
+        parkingWithAddressConfiguration?: {
+          parkingCostType?: Free | Other,
+          parkingSpotIdentificationType?: Numbered | Other,
+          numberOfParkingSpots?: number,
+          address?: {
+            name: string,
+            addressLine1: string,
+            addressLine2?: string,
+            addressLine3?: string,
+            city?: string,
+            county?: string,
+            district?: string,
+            stateOrRegion: string,
+            postalCode?: string,
+            countryCode: string,
+            phone?: string
+          }
+        }
+      }
+    }
+  },
+  services?: {
+    isSupported?: boolean,
+    operationalConfiguration?: {
+      contactDetails?: {
+        primary?: {
+          email?: string,
+          phone?: string
+        }
+      },
+      throughputConfig?: {
+        throughputCap?: {
+          value?: number,
+          timeUnit?: Hours | Minutes | Days
+        },
+        throughputUnit: Order
+      },
+      operatingHoursByDay?: {
+        monday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        tuesday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        wednesday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        thursday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        friday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        saturday?: {
+          startTime?: string,
+          endTime?: string
+        }[],
+        sunday?: {
+          startTime?: string,
+          endTime?: string
+        }[]
+      },
+      handlingTime?: {
+        value?: number,
+        timeUnit?: Hours | Minutes | Days
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSupplySourceStatus
+
+`supplySources.updateSupplySourceStatus`
+
+Update the status of a supply source. Body: status.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.supplySources.updateSupplySourceStatus({ supplySourceId: 'f9a2b6d4-0c1e-4d3a-9b7c-2e5f8a1d6c33', status: 'Active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplySourceId` | `string` | Yes | The unique identifier of a supply source. |
+| `status` | `Active \| Inactive` | No | The `SupplySource` status |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

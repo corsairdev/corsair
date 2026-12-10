@@ -1,0 +1,210 @@
+---
+title: "Amazon Selling Partner API: Support"
+sidebarTitle: "Support"
+description: "Amazon Selling Partner API reference for Support: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCase
+
+`support.getCase`
+
+Retrieve a specific support case. Amazon allows getCase 6 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.support.getCase({ caseId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseId` | `string` | Yes | The case identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseId` | `string \| null` | No | A globally unique identifier for the case |
+| `status` | `string \| null` | No | The current status of the case. |
+| `subject` | `string \| null` | No | The subject of the case. |
+| `primaryEmail` | `string \| null` | No | The primary email associated with the case. |
+| `ccEmails` | `string[] \| null` | No | Additional emails that are attached to the case. |
+| `appointments` | `object[] \| null` | No | All appointments for the case. |
+| `createdDate` | `string \| null` | No | The time when the case was created. In ISO 8601 format. |
+| `lastUpdatedDate` | `string \| null` | No | The time when the case was last updated, which includes updates to the case details and new contacts added to the case. In ISO 8601 format. |
+| `resolvedDate` | `string \| null` | No | The time when the case was resolved. In ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="appointments full type">
+
+```text
+{
+  appointmentId?: string | null,
+  phoneNumber?: {
+    countryCode?: string | null,
+    number?: string | null,
+    extension?: string | null
+  } | null,
+  answeringParty?: string | null,
+  callbackTiming?: {
+    earliestCallbackTime?: string | null,
+    latestCallbackTime?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCases
+
+`support.listCases`
+
+Retrieve support cases for a selling partner. Body: sortOrder, maxResults, nextToken. Amazon allows listCases 6 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.support.listCases({ sortOrder: 'ASC', maxResults: 2, nextToken: 'SampleToken' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortOrder` | `ASC \| DESC` | No | The sort direction. Defaults to DESC when absent. |
+| `maxResults` | `number` | No | Maximum number of results to return. |
+| `nextToken` | `string` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `cases` | `object[] \| null` | No | A paginated list of support cases. |
+
+<AccordionGroup>
+<Accordion title="cases full type">
+
+```text
+{
+  caseId?: string | null,
+  status?: string | null,
+  subject?: string | null,
+  primaryEmail?: string | null,
+  ccEmails?: string[] | null,
+  appointments?: {
+    appointmentId?: string | null,
+    phoneNumber?: {
+      countryCode?: string | null,
+      number?: string | null,
+      extension?: string | null
+    } | null,
+    answeringParty?: string | null,
+    callbackTiming?: {
+      earliestCallbackTime?: string | null,
+      latestCallbackTime?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  resolvedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`support.listContacts`
+
+Retrieve contacts for a specific support case. Query: maxResults, nextToken, sortOrder. Amazon allows listContacts 6 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.support.listContacts({ caseId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseId` | `string` | Yes | The case identifier. |
+| `maxResults` | `number` | No | The maximum number of results to include in the response. |
+| `nextToken` | `string` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `sortOrder` | `ASC \| DESC` | No | Sort the returned contacts by `createdDate` in either ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `contacts` | `object[] \| null` | No | A list of contacts. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contactId?: string | null,
+  channel?: string | null,
+  emailContent?: {
+    sender?: {
+      displayName?: string | null,
+      role?: string | null
+    } | null,
+    message?: string | null,
+    attachments?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  phoneContent?: {
+    callNotes?: string | null
+  } | null,
+  chatContent?: {
+    events?: {
+      timestamp?: string | null,
+      type?: string | null,
+      message?: string | null,
+      participant?: {
+        displayName?: string | null,
+        role?: string | null
+      } | null,
+      attachments?: {
+        name?: string | null
+      }[] | null
+    }[] | null,
+    transcript?: string | null
+  } | null,
+  createdDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1609 @@
+---
+title: "Amazon Selling Partner API: Product Pricing"
+sidebarTitle: "Product Pricing"
+description: "Amazon Selling Partner API reference for Product Pricing: 8 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompetitivePricing
+
+`productPricing.getCompetitivePricing`
+
+Returns competitive pricing information for a seller's offer listings based on seller SKU or ASIN. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. Query: MarketplaceId (required), Asins, Skus, ItemType (required), CustomerType. Amazon allows getCompetitivePricing 30 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getCompetitivePricing({ MarketplaceId: 'ATVPDKIKX0DER', ItemType: 'Asin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace for which prices are returned. |
+| `Asins` | `string[]` | No | A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace. |
+| `Skus` | `string[]` | No | A list of up to twenty seller SKU values used to identify items in the given marketplace. |
+| `ItemType` | `Asin \| Sku` | Yes | Indicates whether ASIN values or seller SKU values are used to identify items. If you specify Asin, the information in the response will be dependent on the list of Asins you provide in the Asins parameter. If you specify Sku, the information in the response will be dependent on the list of Skus you provide in the Skus parameter. Possible values: Asin, Sku. |
+| `CustomerType` | `Consumer \| Business` | No | Indicates whether to request pricing information from the point of view of Consumer or Business buyers. Default is Consumer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object[] \| null` | No | The payload for the getPricing and getCompetitivePricing operations. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  status?: string | null,
+  SellerSKU?: string | null,
+  ASIN?: string | null,
+  Product?: {
+    Identifiers?: {
+      MarketplaceASIN?: {
+        MarketplaceId?: string | null,
+        ASIN?: string | null
+      } | null,
+      SKUIdentifier?: {
+        MarketplaceId?: string | null,
+        SellerId?: string | null,
+        SellerSKU?: string | null
+      } | null
+    } | null,
+    AttributeSets?: {
+    }[] | null,
+    Relationships?: {
+    }[] | null,
+    CompetitivePricing?: {
+      CompetitivePrices?: {
+        CompetitivePriceId?: string | null,
+        Price?: {
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null
+        } | null,
+        condition?: string | null,
+        subcondition?: string | null,
+        offerType?: string | null,
+        quantityTier?: number | null,
+        quantityDiscountType?: string | null,
+        sellerId?: string | null,
+        belongsToRequester?: boolean | null
+      }[] | null,
+      NumberOfOfferListings?: {
+        Count?: number | null,
+        condition?: string | null
+      }[] | null,
+      TradeInValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    } | null,
+    SalesRankings?: {
+      ProductCategoryId?: string | null,
+      Rank?: number | null
+    }[] | null,
+    Offers?: {
+      offerType?: string | null,
+      BuyingPrice?: {
+        LandedPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null
+      } | null,
+      RegularPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      businessPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      quantityDiscountPrices?: {
+        quantityTier?: number | null,
+        quantityDiscountType?: string | null,
+        listingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      FulfillmentChannel?: string | null,
+      ItemCondition?: string | null,
+      ItemSubCondition?: string | null,
+      SellerSKU?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompetitiveSummary
+
+`productPricing.getCompetitiveSummary`
+
+Returns the competitive summary response, including featured buying options for the ASIN and `marketplaceId` combination. Body: requests (required). Amazon allows getCompetitiveSummary 2 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getCompetitiveSummary({
+	requests: [{
+		uri: '/products/pricing/2022-05-01/items/competitiveSummary',
+		method: 'GET',
+		asin: 'B07N4M94X4',
+		marketplaceId: 'ATVPDKIKX0DER',
+		includedData: ['featuredBuyingOptions', 'lowestPricedOffers'],
+		lowestPricedOffersInputs: [{ itemCondition: 'New', offerType: 'Consumer' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | A batched list of `competitiveSummary` requests. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  asin: string,
+  marketplaceId: string,
+  includedData: (featuredBuyingOptions | referencePrices | lowestPricedOffers | similarItems)[],
+  lowestPricedOffersInputs?: {
+    itemCondition: New | Used | Collectible | Refurbished | Club,
+    offerType: Consumer
+  }[],
+  method: GET | PUT | PATCH | DELETE | POST,
+  uri: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | The response list for the `competitiveSummaryBatch` operation. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  status?: {
+    statusCode?: number | null,
+    reasonPhrase?: string | null
+  } | null,
+  body?: {
+    asin?: string | null,
+    marketplaceId?: string | null,
+    featuredBuyingOptions?: {
+      buyingOptionType?: string | null,
+      segmentedFeaturedOffers?: {
+        sellerId?: string | null,
+        condition?: string | null,
+        subCondition?: string | null,
+        fulfillmentType?: string | null,
+        listingPrice?: {
+          currencyCode?: string | null,
+          amount?: number | null
+        } | null,
+        shippingOptions?: {
+          shippingOptionType?: string | null,
+          price?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null
+        }[] | null,
+        points?: {
+          pointsNumber?: number | null,
+          pointsMonetaryValue?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null
+        } | null,
+        primeDetails?: {
+          eligibility?: string | null
+        } | null,
+        promotions?: {
+          promotionType?: string | null,
+          promotionSavings?: {
+            discount?: {
+              type?: string | null,
+              amountOff?: {
+                currencyCode?: string | null,
+                amount?: number | null
+              } | null,
+              percentOff?: number | null
+            } | null,
+            discountedPrice?: {
+              currencyCode?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          purchaseRequirements?: {
+            condition?: {
+              quantityThreshold?: {
+                type?: string | null,
+                quantity?: number | null
+              } | null,
+              amountThreshold?: {
+                type?: string | null,
+                currency?: {
+                  currencyCode?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          } | null
+        }[] | null,
+        featuredOfferSegments?: {
+          customerMembership?: string | null,
+          segmentDetails?: {
+            glanceViewWeightPercentage?: number | null,
+            sampleLocation?: {
+              postalCode?: {
+                countryCode?: string | null,
+                value?: string | null
+              } | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    lowestPricedOffers?: {
+      lowestPricedOffersInput?: {
+        itemCondition?: string | null,
+        offerType?: string | null
+      } | null,
+      offers?: {
+        sellerId?: string | null,
+        condition?: string | null,
+        subCondition?: string | null,
+        fulfillmentType?: string | null,
+        listingPrice?: {
+          currencyCode?: string | null,
+          amount?: number | null
+        } | null,
+        shippingOptions?: {
+          shippingOptionType?: string | null,
+          price?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null
+        }[] | null,
+        points?: {
+          pointsNumber?: number | null,
+          pointsMonetaryValue?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null
+        } | null,
+        primeDetails?: {
+          eligibility?: string | null
+        } | null,
+        promotions?: {
+          promotionType?: string | null,
+          promotionSavings?: {
+            discount?: {
+              type?: string | null,
+              amountOff?: {
+                currencyCode?: string | null,
+                amount?: number | null
+              } | null,
+              percentOff?: number | null
+            } | null,
+            discountedPrice?: {
+              currencyCode?: string | null,
+              amount?: number | null
+            } | null
+          } | null,
+          purchaseRequirements?: {
+            condition?: {
+              quantityThreshold?: {
+                type?: string | null,
+                quantity?: number | null
+              } | null,
+              amountThreshold?: {
+                type?: string | null,
+                currency?: {
+                  currencyCode?: string | null,
+                  amount?: number | null
+                } | null
+              } | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    referencePrices?: {
+      name?: string | null,
+      price?: {
+        currencyCode?: string | null,
+        amount?: number | null
+      } | null
+    }[] | null,
+    similarItems?: {
+      items?: {
+        asin?: string | null
+      }[] | null
+    }[] | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeaturedOfferExpectedPriceBatch
+
+`productPricing.getFeaturedOfferExpectedPriceBatch`
+
+Returns the set of responses that correspond to the batched list of up to 40 requests defined in the request body. The response for each successful (HTTP status code 200) request in the set includes the computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions). This is called the featured offer expected price (FOEP). Featured offer is not guaranteed because competing offers might change. Other offers might be featured based on factors such as fulfillment capabilities to a specific customer. The response to an unsuccessful request includes the available error text. Body: requests. Amazon allows getFeaturedOfferExpectedPriceBatch 2 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getFeaturedOfferExpectedPriceBatch({
+	requests: [{
+		uri: '/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice',
+		method: 'GET',
+		marketplaceId: 'ATVPDKIKX0DER',
+		sku: 'NW-TENT-2P-GRN',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | No | A batched list of FOEP requests. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  uri: string,
+  method: GET | PUT | PATCH | DELETE | POST,
+  body?: Record<string, any>,
+  headers?: Record<string, string>,
+  marketplaceId: string,
+  sku: string,
+  segment?: {
+    segmentDetails?: {
+      glanceViewWeightPercentage?: number,
+      sampleLocation?: {
+        postalCode?: {
+          countryCode?: string,
+          value?: string
+        }
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | A batched list of FOEP responses. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  status?: {
+    statusCode?: number | null,
+    reasonPhrase?: string | null
+  } | null,
+  request?: {
+    marketplaceId?: string | null,
+    sku?: string | null,
+    segment?: {
+      segmentDetails?: {
+        glanceViewWeightPercentage?: number | null,
+        sampleLocation?: {
+          postalCode?: {
+            countryCode?: string | null,
+            value?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  body?: {
+    offerIdentifier?: {
+      marketplaceId?: string | null,
+      sellerId?: string | null,
+      sku?: string | null,
+      asin?: string | null,
+      fulfillmentType?: string | null
+    } | null,
+    featuredOfferExpectedPriceResults?: {
+      featuredOfferExpectedPrice?: {
+        listingPrice?: {
+          currencyCode?: string | null,
+          amount?: number | null
+        } | null,
+        points?: {
+          pointsNumber?: number | null,
+          pointsMonetaryValue?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null
+        } | null
+      } | null,
+      resultStatus?: string | null,
+      competingFeaturedOffer?: {
+        offerIdentifier?: {
+          marketplaceId?: string | null,
+          sellerId?: string | null,
+          sku?: string | null,
+          asin?: string | null,
+          fulfillmentType?: string | null
+        } | null,
+        condition?: string | null,
+        price?: {
+          listingPrice?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null,
+          shippingPrice?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null,
+          points?: {
+            pointsNumber?: number | null,
+            pointsMonetaryValue?: {
+              currencyCode?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        } | null
+      } | null,
+      currentFeaturedOffer?: {
+        offerIdentifier?: {
+          marketplaceId?: string | null,
+          sellerId?: string | null,
+          sku?: string | null,
+          asin?: string | null,
+          fulfillmentType?: string | null
+        } | null,
+        condition?: string | null,
+        price?: {
+          listingPrice?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null,
+          shippingPrice?: {
+            currencyCode?: string | null,
+            amount?: number | null
+          } | null,
+          points?: {
+            pointsNumber?: number | null,
+            pointsMonetaryValue?: {
+              currencyCode?: string | null,
+              amount?: number | null
+            } | null
+          } | null
+        } | null
+      } | null
+    }[] | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItemOffers
+
+`productPricing.getItemOffers`
+
+Returns the lowest priced offers for a single item based on ASIN. Query: MarketplaceId (required), ItemCondition (required), CustomerType. Amazon allows getItemOffers 30 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getItemOffers({ MarketplaceId: 'ATVPDKIKX0DER', ItemCondition: 'New', Asin: 'B07N4M94X4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace for which prices are returned. |
+| `ItemCondition` | `New \| Used \| Collectible \| Refurbished \| Club` | Yes | Filters the offer listings to be considered based on item condition. Possible values: New, Used, Collectible, Refurbished, Club. |
+| `Asin` | `string` | Yes | The Amazon Standard Identification Number (ASIN) of the item. |
+| `CustomerType` | `Consumer \| Business` | No | Indicates whether to request Consumer or Business offers. Default is Consumer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getListingOffers` and `getItemOffers` operations. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  ASIN?: string | null,
+  SKU?: string | null,
+  ItemCondition?: string | null,
+  status?: string | null,
+  Identifier?: {
+    MarketplaceId?: string | null,
+    ASIN?: string | null,
+    SellerSKU?: string | null,
+    ItemCondition?: string | null
+  } | null,
+  Summary?: {
+    TotalOfferCount?: number | null,
+    NumberOfOffers?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      OfferCount?: number | null
+    }[] | null,
+    LowestPrices?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      offerType?: string | null,
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      LandedPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      ListingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Shipping?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Points?: {
+        PointsNumber?: number | null,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    }[] | null,
+    BuyBoxPrices?: {
+      condition?: string | null,
+      offerType?: string | null,
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      LandedPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      ListingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Shipping?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Points?: {
+        PointsNumber?: number | null,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null,
+      sellerId?: string | null
+    }[] | null,
+    ListPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    CompetitivePriceThreshold?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    SuggestedLowerPricePlusShipping?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    SalesRankings?: {
+      ProductCategoryId?: string | null,
+      Rank?: number | null
+    }[] | null,
+    BuyBoxEligibleOffers?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      OfferCount?: number | null
+    }[] | null,
+    OffersAvailableTime?: string | null
+  } | null,
+  Offers?: {
+    MyOffer?: boolean | null,
+    offerType?: string | null,
+    SubCondition?: string | null,
+    SellerId?: string | null,
+    ConditionNotes?: string | null,
+    SellerFeedbackRating?: {
+      SellerPositiveFeedbackRating?: number | null,
+      FeedbackCount?: number | null
+    } | null,
+    ShippingTime?: {
+      minimumHours?: number | null,
+      maximumHours?: number | null,
+      availableDate?: string | null,
+      availabilityType?: string | null
+    } | null,
+    ListingPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    quantityDiscountPrices?: {
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      listingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    }[] | null,
+    Points?: {
+      PointsNumber?: number | null,
+      PointsMonetaryValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    } | null,
+    Shipping?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    ShipsFrom?: {
+      State?: string | null,
+      Country?: string | null
+    } | null,
+    IsFulfilledByAmazon?: boolean | null,
+    PrimeInformation?: {
+      IsPrime?: boolean | null,
+      IsNationalPrime?: boolean | null
+    } | null,
+    IsBuyBoxWinner?: boolean | null,
+    IsFeaturedMerchant?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItemOffersBatch
+
+`productPricing.getItemOffersBatch`
+
+Returns the lowest priced offers for a batch of items based on ASIN. Body: requests. Amazon allows getItemOffersBatch 6 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getItemOffersBatch({
+	requests: [{
+		method: 'GET',
+		MarketplaceId: 'ATVPDKIKX0DER',
+		ItemCondition: 'New',
+		uri: '/products/pricing/v0/items/B07N4M94X4/offers',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | No | A list of `getListingOffers` batched requests to run. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  uri: string,
+  method: GET | PUT | PATCH | DELETE | POST,
+  headers?: Record<string, string>,
+  MarketplaceId: string,
+  ItemCondition: New | Used | Collectible | Refurbished | Club,
+  CustomerType?: Consumer | Business
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | A list of `getItemOffers` batched responses. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  headers?: {
+    Date?: string | null,
+    x-amzn-RequestId?: string | null
+  } | null,
+  status?: {
+    statusCode?: number | null,
+    reasonPhrase?: string | null
+  } | null,
+  body?: {
+    payload?: {
+      marketplaceId?: string | null,
+      ASIN?: string | null,
+      SKU?: string | null,
+      ItemCondition?: string | null,
+      status?: string | null,
+      Identifier?: {
+        MarketplaceId?: string | null,
+        ASIN?: string | null,
+        SellerSKU?: string | null,
+        ItemCondition?: string | null
+      } | null,
+      Summary?: {
+        TotalOfferCount?: number | null,
+        NumberOfOffers?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          OfferCount?: number | null
+        }[] | null,
+        LowestPrices?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          offerType?: string | null,
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null
+        }[] | null,
+        BuyBoxPrices?: {
+          condition?: string | null,
+          offerType?: string | null,
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null,
+          sellerId?: string | null
+        }[] | null,
+        ListPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        CompetitivePriceThreshold?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        SuggestedLowerPricePlusShipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        SalesRankings?: {
+          ProductCategoryId?: string | null,
+          Rank?: number | null
+        }[] | null,
+        BuyBoxEligibleOffers?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          OfferCount?: number | null
+        }[] | null,
+        OffersAvailableTime?: string | null
+      } | null,
+      Offers?: {
+        MyOffer?: boolean | null,
+        offerType?: string | null,
+        SubCondition?: string | null,
+        SellerId?: string | null,
+        ConditionNotes?: string | null,
+        SellerFeedbackRating?: {
+          SellerPositiveFeedbackRating?: number | null,
+          FeedbackCount?: number | null
+        } | null,
+        ShippingTime?: {
+          minimumHours?: number | null,
+          maximumHours?: number | null,
+          availableDate?: string | null,
+          availabilityType?: string | null
+        } | null,
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        quantityDiscountPrices?: {
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          listingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        }[] | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        ShipsFrom?: {
+          State?: string | null,
+          Country?: string | null
+        } | null,
+        IsFulfilledByAmazon?: boolean | null,
+        PrimeInformation?: {
+          IsPrime?: boolean | null,
+          IsNationalPrime?: boolean | null
+        } | null,
+        IsBuyBoxWinner?: boolean | null,
+        IsFeaturedMerchant?: boolean | null
+      }[] | null
+    } | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  request?: {
+    MarketplaceId?: string | null,
+    ItemCondition?: string | null,
+    CustomerType?: string | null,
+    Asin?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListingOffers
+
+`productPricing.getListingOffers`
+
+Returns the lowest priced offers for a single SKU listing. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. Query: MarketplaceId (required), ItemCondition (required), CustomerType. Amazon allows getListingOffers 1 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getListingOffers({ MarketplaceId: 'ATVPDKIKX0DER', ItemCondition: 'New', SellerSKU: 'NW-TENT-2P-GRN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace for which prices are returned. |
+| `ItemCondition` | `New \| Used \| Collectible \| Refurbished \| Club` | Yes | Filters the offer listings based on item condition. Possible values: New, Used, Collectible, Refurbished, Club. |
+| `SellerSKU` | `string` | Yes | Identifies an item in the given marketplace. SellerSKU is qualified by the seller's SellerId, which is included with every operation that you submit. |
+| `CustomerType` | `Consumer \| Business` | No | Indicates whether to request Consumer or Business offers. Default is Consumer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getListingOffers` and `getItemOffers` operations. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  ASIN?: string | null,
+  SKU?: string | null,
+  ItemCondition?: string | null,
+  status?: string | null,
+  Identifier?: {
+    MarketplaceId?: string | null,
+    ASIN?: string | null,
+    SellerSKU?: string | null,
+    ItemCondition?: string | null
+  } | null,
+  Summary?: {
+    TotalOfferCount?: number | null,
+    NumberOfOffers?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      OfferCount?: number | null
+    }[] | null,
+    LowestPrices?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      offerType?: string | null,
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      LandedPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      ListingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Shipping?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Points?: {
+        PointsNumber?: number | null,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null
+    }[] | null,
+    BuyBoxPrices?: {
+      condition?: string | null,
+      offerType?: string | null,
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      LandedPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      ListingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Shipping?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      Points?: {
+        PointsNumber?: number | null,
+        PointsMonetaryValue?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      } | null,
+      sellerId?: string | null
+    }[] | null,
+    ListPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    CompetitivePriceThreshold?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    SuggestedLowerPricePlusShipping?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    SalesRankings?: {
+      ProductCategoryId?: string | null,
+      Rank?: number | null
+    }[] | null,
+    BuyBoxEligibleOffers?: {
+      condition?: string | null,
+      fulfillmentChannel?: string | null,
+      OfferCount?: number | null
+    }[] | null,
+    OffersAvailableTime?: string | null
+  } | null,
+  Offers?: {
+    MyOffer?: boolean | null,
+    offerType?: string | null,
+    SubCondition?: string | null,
+    SellerId?: string | null,
+    ConditionNotes?: string | null,
+    SellerFeedbackRating?: {
+      SellerPositiveFeedbackRating?: number | null,
+      FeedbackCount?: number | null
+    } | null,
+    ShippingTime?: {
+      minimumHours?: number | null,
+      maximumHours?: number | null,
+      availableDate?: string | null,
+      availabilityType?: string | null
+    } | null,
+    ListingPrice?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    quantityDiscountPrices?: {
+      quantityTier?: number | null,
+      quantityDiscountType?: string | null,
+      listingPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    }[] | null,
+    Points?: {
+      PointsNumber?: number | null,
+      PointsMonetaryValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    } | null,
+    Shipping?: {
+      CurrencyCode?: string | null,
+      Amount?: number | null
+    } | null,
+    ShipsFrom?: {
+      State?: string | null,
+      Country?: string | null
+    } | null,
+    IsFulfilledByAmazon?: boolean | null,
+    PrimeInformation?: {
+      IsPrime?: boolean | null,
+      IsNationalPrime?: boolean | null
+    } | null,
+    IsBuyBoxWinner?: boolean | null,
+    IsFeaturedMerchant?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListingOffersBatch
+
+`productPricing.getListingOffersBatch`
+
+Returns the lowest priced offers for a batch of listings by SKU. Body: requests. Amazon allows getListingOffersBatch 30 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getListingOffersBatch({
+	requests: [{
+		method: 'GET',
+		MarketplaceId: 'ATVPDKIKX0DER',
+		ItemCondition: 'New',
+		uri: '/products/pricing/v0/listings/NW-TENT-2P-GRN/offers',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | No | A list of `getListingOffers` batched requests to run. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  uri: string,
+  method: GET | PUT | PATCH | DELETE | POST,
+  headers?: Record<string, string>,
+  MarketplaceId: string,
+  ItemCondition: New | Used | Collectible | Refurbished | Club,
+  CustomerType?: Consumer | Business
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | A list of `getListingOffers` batched responses. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  headers?: {
+    Date?: string | null,
+    x-amzn-RequestId?: string | null
+  } | null,
+  status?: {
+    statusCode?: number | null,
+    reasonPhrase?: string | null
+  } | null,
+  body?: {
+    payload?: {
+      marketplaceId?: string | null,
+      ASIN?: string | null,
+      SKU?: string | null,
+      ItemCondition?: string | null,
+      status?: string | null,
+      Identifier?: {
+        MarketplaceId?: string | null,
+        ASIN?: string | null,
+        SellerSKU?: string | null,
+        ItemCondition?: string | null
+      } | null,
+      Summary?: {
+        TotalOfferCount?: number | null,
+        NumberOfOffers?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          OfferCount?: number | null
+        }[] | null,
+        LowestPrices?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          offerType?: string | null,
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null
+        }[] | null,
+        BuyBoxPrices?: {
+          condition?: string | null,
+          offerType?: string | null,
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null,
+          sellerId?: string | null
+        }[] | null,
+        ListPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        CompetitivePriceThreshold?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        SuggestedLowerPricePlusShipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        SalesRankings?: {
+          ProductCategoryId?: string | null,
+          Rank?: number | null
+        }[] | null,
+        BuyBoxEligibleOffers?: {
+          condition?: string | null,
+          fulfillmentChannel?: string | null,
+          OfferCount?: number | null
+        }[] | null,
+        OffersAvailableTime?: string | null
+      } | null,
+      Offers?: {
+        MyOffer?: boolean | null,
+        offerType?: string | null,
+        SubCondition?: string | null,
+        SellerId?: string | null,
+        ConditionNotes?: string | null,
+        SellerFeedbackRating?: {
+          SellerPositiveFeedbackRating?: number | null,
+          FeedbackCount?: number | null
+        } | null,
+        ShippingTime?: {
+          minimumHours?: number | null,
+          maximumHours?: number | null,
+          availableDate?: string | null,
+          availabilityType?: string | null
+        } | null,
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        quantityDiscountPrices?: {
+          quantityTier?: number | null,
+          quantityDiscountType?: string | null,
+          listingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        }[] | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        ShipsFrom?: {
+          State?: string | null,
+          Country?: string | null
+        } | null,
+        IsFulfilledByAmazon?: boolean | null,
+        PrimeInformation?: {
+          IsPrime?: boolean | null,
+          IsNationalPrime?: boolean | null
+        } | null,
+        IsBuyBoxWinner?: boolean | null,
+        IsFeaturedMerchant?: boolean | null
+      }[] | null
+    } | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  request?: {
+    MarketplaceId?: string | null,
+    ItemCondition?: string | null,
+    CustomerType?: string | null,
+    SellerSKU?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPricing
+
+`productPricing.getPricing`
+
+Returns pricing information for a seller's offer listings based on seller SKU or ASIN. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. Query: MarketplaceId (required), Asins, Skus, ItemType (required), ItemCondition, OfferType. Amazon allows getPricing 30 calls a minute (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.productPricing.getPricing({ MarketplaceId: 'ATVPDKIKX0DER', ItemType: 'Asin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace for which prices are returned. |
+| `Asins` | `string[]` | No | A list of up to twenty Amazon Standard Identification Number (ASIN) values used to identify items in the given marketplace. |
+| `Skus` | `string[]` | No | A list of up to twenty seller SKU values used to identify items in the given marketplace. |
+| `ItemType` | `Asin \| Sku` | Yes | Indicates whether ASIN values or seller SKU values are used to identify items. If you specify Asin, the information in the response will be dependent on the list of Asins you provide in the Asins parameter. If you specify Sku, the information in the response will be dependent on the list of Skus you provide in the Skus parameter. |
+| `ItemCondition` | `New \| Used \| Collectible \| Refurbished \| Club` | No | Filters the offer listings based on item condition. Possible values: New, Used, Collectible, Refurbished, Club. |
+| `OfferType` | `B2C \| B2B` | No | Indicates whether to request pricing information for the seller's B2C or B2B offers. Default is B2C. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object[] \| null` | No | The payload for the getPricing and getCompetitivePricing operations. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  status?: string | null,
+  SellerSKU?: string | null,
+  ASIN?: string | null,
+  Product?: {
+    Identifiers?: {
+      MarketplaceASIN?: {
+        MarketplaceId?: string | null,
+        ASIN?: string | null
+      } | null,
+      SKUIdentifier?: {
+        MarketplaceId?: string | null,
+        SellerId?: string | null,
+        SellerSKU?: string | null
+      } | null
+    } | null,
+    AttributeSets?: {
+    }[] | null,
+    Relationships?: {
+    }[] | null,
+    CompetitivePricing?: {
+      CompetitivePrices?: {
+        CompetitivePriceId?: string | null,
+        Price?: {
+          LandedPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          ListingPrice?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Shipping?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null,
+          Points?: {
+            PointsNumber?: number | null,
+            PointsMonetaryValue?: {
+              CurrencyCode?: string | null,
+              Amount?: number | null
+            } | null
+          } | null
+        } | null,
+        condition?: string | null,
+        subcondition?: string | null,
+        offerType?: string | null,
+        quantityTier?: number | null,
+        quantityDiscountType?: string | null,
+        sellerId?: string | null,
+        belongsToRequester?: boolean | null
+      }[] | null,
+      NumberOfOfferListings?: {
+        Count?: number | null,
+        condition?: string | null
+      }[] | null,
+      TradeInValue?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null
+    } | null,
+    SalesRankings?: {
+      ProductCategoryId?: string | null,
+      Rank?: number | null
+    }[] | null,
+    Offers?: {
+      offerType?: string | null,
+      BuyingPrice?: {
+        LandedPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        ListingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Shipping?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null,
+        Points?: {
+          PointsNumber?: number | null,
+          PointsMonetaryValue?: {
+            CurrencyCode?: string | null,
+            Amount?: number | null
+          } | null
+        } | null
+      } | null,
+      RegularPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      businessPrice?: {
+        CurrencyCode?: string | null,
+        Amount?: number | null
+      } | null,
+      quantityDiscountPrices?: {
+        quantityTier?: number | null,
+        quantityDiscountType?: string | null,
+        listingPrice?: {
+          CurrencyCode?: string | null,
+          Amount?: number | null
+        } | null
+      }[] | null,
+      FulfillmentChannel?: string | null,
+      ItemCondition?: string | null,
+      ItemSubCondition?: string | null,
+      SellerSKU?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

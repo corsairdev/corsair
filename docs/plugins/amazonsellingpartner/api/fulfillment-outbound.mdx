@@ -1,0 +1,2759 @@
+---
+title: "Amazon Selling Partner API: Fulfillment Outbound"
+sidebarTitle: "Fulfillment Outbound"
+description: "Amazon Selling Partner API reference for Fulfillment Outbound: 23 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelFulfillmentOrder
+
+`fulfillmentOutbound.cancelFulfillmentOrder`
+
+Requests that Amazon stop attempting to fulfill the fulfillment order indicated by the specified order identifier. Stops Amazon from fulfilling the order. Amazon allows cancelFulfillmentOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.cancelFulfillmentOrder({ sellerFulfillmentOrderId: 'NW-MCF-20261205-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerFulfillmentOrderId` | `string` | Yes | The identifier assigned to the item by the seller when the fulfillment order was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `cancelFulfillmentOrder` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelOrder
+
+`fulfillmentOutbound.cancelOrder`
+
+Request that Amazon stop attempting to fulfill a fulfillment order. Stops Amazon from fulfilling the order. Amazon allows cancelOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.cancelOrder({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order that you want to cancel. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createFulfillmentOrder
+
+`fulfillmentOutbound.createFulfillmentOrder`
+
+Requests that Amazon ship items from the seller's inventory in Amazon's fulfillment network to a destination address. Body: marketplaceId, sellerFulfillmentOrderId (required), displayableOrderId (required), displayableOrderDate (required), displayableOrderComment (required), shippingSpeedCategory (required), deliveryWindow, destinationAddress (required), deliveryPreferences, fulfillmentAction, and more. Amazon ships the items from the seller's FBA inventory to the address given, with fulfillment fees. Amazon allows createFulfillmentOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.createFulfillmentOrder({
+	marketplaceId: 'ATVPDKIKX0DER',
+	sellerFulfillmentOrderId: 'NW-MCF-20261205-0042',
+	displayableOrderId: 'NW-MCF-20261205-0042',
+	displayableOrderDate: '2026-12-05T17:00:00Z',
+	displayableOrderComment: 'Thanks for shopping with Northwind Outdoor',
+	shippingSpeedCategory: 'Standard',
+	destinationAddress: {
+		name: 'Northwind Outdoor',
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		stateOrRegion: 'WA',
+		postalCode: '98109',
+		countryCode: 'US',
+	},
+	items: [{ sellerSku: 'NW-TENT-2P-GRN', sellerFulfillmentOrderItemId: 'NW-MCF-ITEM-1', quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | No | The marketplace the fulfillment order is placed against. |
+| `sellerFulfillmentOrderId` | `string` | Yes | A fulfillment order identifier that the seller creates to track their fulfillment order. The `sellerFulfillmentOrderId` must be unique for each fulfillment order that a seller creates. If the seller's system already creates unique order identifiers, then these might be good values for them to use. |
+| `displayableOrderId` | `string` | Yes | A fulfillment order identifier that the seller creates. This value displays as the order identifier in recipient-facing materials such as the outbound shipment packing slip. The value of `displayableOrderId` should match the order identifier that the seller provides to the recipient. The seller can use the SellerFulfillmentOrderId for this value or they can specify an alternate value if they want the recipient to reference an alternate order identifier. The value must be an alpha-numeric or ISO 8859-1 compliant string from one to 40 characters in length. Cannot contain two spaces in a row. Leading and trailing white space is removed. |
+| `displayableOrderDate` | `string` | Yes | The date and time of the fulfillment order. Displays as the order date in recipient-facing materials such as the outbound shipment packing slip. |
+| `displayableOrderComment` | `string` | Yes | Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip. |
+| `shippingSpeedCategory` | `Standard \| Expedited \| Priority \| ScheduledDelivery` | Yes | The shipping method for the fulfillment order. When this value is `ScheduledDelivery`, choose Ship for the `fulfillmentAction`. Hold is not a valid `fulfillmentAction` value when the `shippingSpeedCategory` value is `ScheduledDelivery`. Note: Shipping method service level agreements vary by marketplace. Sellers can refer to Seller Central for shipping method service-level agreements and multi-channel fulfillment fees. |
+| `deliveryWindow` | `object` | No | The time range within which a Scheduled Delivery fulfillment order should be delivered. This is only available in the JP marketplace. |
+| `destinationAddress` | `object` | Yes | The destination address for the fulfillment order. |
+| `deliveryPreferences` | `object` | No | The delivery preferences applied to the destination address. These preferences are applied when possible and are best effort. For eligible orders, the default delivery preference is to leave the package unattended at the front door. This feature is currently supported only in the JP marketplace and not applicable for other marketplaces. For eligible orders, the default delivery preference will be to deliver the package unattended at the front door, unless you specify otherwise. |
+| `fulfillmentAction` | `Ship \| Hold` | No | Specifies whether the fulfillment order should ship now or have an order hold put on it. |
+| `fulfillmentPolicy` | `FillOrKill \| FillAll \| FillAllAvailable` | No | The `FulfillmentPolicy` value specified when you called the `createFulfillmentOrder` operation. |
+| `codSettings` | `object` | No | The COD (Cash On Delivery) charges that you associate with a COD fulfillment order. |
+| `shipFromCountryCode` | `string` | No | The two-character country code for the country from which the fulfillment order ships. Must be in ISO 3166-1 alpha-2 format. |
+| `notificationEmails` | `string[]` | No | A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the seller. |
+| `featureConstraints` | `object[]` | No | A list of features and their fulfillment policies to apply to the order. |
+| `items` | `object[]` | Yes | A list of items to include in the fulfillment order preview, including quantity. Maximum of 100 line items with a maximum of 250 units per order. |
+| `paymentInformation` | `object[]` | No | An array of various payment attributes related to this fulfillment order. This property is required if the order is placed against the India marketplace. |
+
+<AccordionGroup>
+<Accordion title="deliveryWindow full type">
+
+```text
+{
+  startDate: string,
+  endDate: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationAddress full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  city?: string,
+  districtOrCounty?: string,
+  stateOrRegion?: string,
+  postalCode: string,
+  countryCode: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="deliveryPreferences full type">
+
+```text
+{
+  deliveryInstructions?: string,
+  dropOffLocation?: {
+    type: FRONT_DOOR | DELIVERY_BOX | GAS_METER_BOX | BICYCLE_BASKET | GARAGE | RECEPTIONIST | FALLBACK_NEIGHBOR_DELIVERY | DO_NOT_LEAVE_UNATTENDED,
+    attributes?: Record<string, string>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="codSettings full type">
+
+```text
+{
+  isCodRequired: boolean,
+  codCharge?: {
+    currencyCode: string,
+    value: string
+  },
+  codChargeTax?: {
+    currencyCode: string,
+    value: string
+  },
+  shippingCharge?: {
+    currencyCode: string,
+    value: string
+  },
+  shippingChargeTax?: {
+    currencyCode: string,
+    value: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="featureConstraints full type">
+
+```text
+{
+  featureName?: string,
+  featureFulfillmentPolicy?: Required | NotRequired
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  sellerSku: string,
+  sellerFulfillmentOrderItemId: string,
+  quantity: number,
+  giftMessage?: string,
+  displayableComment?: string,
+  fulfillmentNetworkSku?: string,
+  perUnitDeclaredValue?: {
+    currencyCode: string,
+    value: string
+  },
+  perUnitPrice?: {
+    currencyCode: string,
+    value: string
+  },
+  perUnitTax?: {
+    currencyCode: string,
+    value: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  paymentTransactionId: string,
+  paymentMode: string,
+  paymentDate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `createFulfillmentOrder` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFulfillmentReturn
+
+`fulfillmentOutbound.createFulfillmentReturn`
+
+Creates a fulfillment return. Body: items (required). Authorizes the buyer's return of the items to Amazon. Amazon allows createFulfillmentReturn 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.createFulfillmentReturn({
+	sellerFulfillmentOrderId: 'NW-MCF-20261205-0042',
+	items: [{
+		amazonShipmentId: 'DBA-8F3K2L9Q',
+		returnReasonCode: 'NoLongerWanted',
+		sellerFulfillmentOrderItemId: 'NW-MCF-ITEM-1',
+		sellerReturnItemId: 'NW-RET-1',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerFulfillmentOrderId` | `string` | Yes | An identifier the seller assigns to the fulfillment order at the time it was created. The seller uses their own records to find the correct `sellerFulfillmentOrderId` value based on the buyer's request to return items. |
+| `items` | `object[]` | Yes | An array of items to be returned. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sellerReturnItemId: string,
+  sellerFulfillmentOrderItemId: string,
+  amazonShipmentId: string,
+  returnReasonCode: string,
+  returnComment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `createFulfillmentReturn` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `createFulfillmentReturn` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  returnItems?: {
+    sellerReturnItemId?: string | null,
+    sellerFulfillmentOrderItemId?: string | null,
+    amazonShipmentId?: string | null,
+    sellerReturnReasonCode?: string | null,
+    returnComment?: string | null,
+    amazonReturnReasonCode?: string | null,
+    status?: string | null,
+    statusChangedDate?: string | null,
+    returnAuthorizationId?: string | null,
+    returnReceivedCondition?: string | null,
+    fulfillmentCenterId?: string | null
+  }[] | null,
+  invalidReturnItems?: {
+    sellerReturnItemId?: string | null,
+    sellerFulfillmentOrderItemId?: string | null,
+    invalidItemReason?: {
+      invalidItemReasonCode?: string | null,
+      description?: string | null
+    } | null
+  }[] | null,
+  returnAuthorizations?: {
+    returnAuthorizationId?: string | null,
+    fulfillmentCenterId?: string | null,
+    returnToAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    amazonRmaId?: string | null,
+    rmaPageURL?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrder
+
+`fulfillmentOutbound.createOrder`
+
+Request that Amazon ship items from the seller's inventory in Amazon's fulfillment network to a destination address. Body: orderId (required), channel, fulfillmentConfiguration, origin, destination (required), lineItems (required), paymentInformation. Amazon ships the items from the seller's FBA inventory to the address given, with fulfillment fees. Amazon allows createOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.createOrder({
+	orderId: 'someorderId',
+	channel: 'SHOPIFY',
+	origin: { countryCode: 'US' },
+	destination: {
+		deliveryAddress: {
+			name: 'Shopper Name',
+			addressLine1: '1000 Winthrop Ave N',
+			city: 'Seattle',
+			countryCode: 'US',
+			postalCode: '98103',
+			stateOrRegion: 'WA',
+			phone: '123-456-7890',
+			email: 'shopper@email.com',
+		},
+	},
+	lineItems: [{
+		lineItemId: 'someLineItemId',
+		product: {
+			productIdentifier: { amazonSku: 'BOOK-123-HC' },
+			perUnitDeclaredValue: { currencyCode: 'USD', amount: '14.99' },
+		},
+		amount: { unit: 'EACHES', value: '1.0' },
+		fulfillmentConfiguration: {
+			services: {
+				packaging: {
+					packingSlip: {
+						templateName: 'templateName',
+						templateAttributes: { giftMessage: 'Happy Birthday!', lineItemText: 'Item 1 of 2' },
+					},
+				},
+				delivery: {
+					paymentOnDelivery: {
+						perUnitServicePrice: { currencyCode: 'USD', amount: '14.99' },
+					},
+				},
+			},
+		},
+	}],
+	paymentInformation: {
+		payments: [{ paymentId: 'PAY-12345', paymentMethod: 'CREDIT_CARD', paymentTime: '2019-10-13T13:53:49Z' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | A fulfillment order identifier that the seller creates to track their fulfillment order. The `orderId` must be unique for each fulfillment order that a seller creates. If the seller's system already creates unique order identifiers, then these might be good values for them to use. |
+| `channel` | `string` | No | The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console. |
+| `fulfillmentConfiguration` | `object` | No | The fulfillment configuration of the order. |
+| `origin` | `object` | No | The origin of the fulfillment order. |
+| `destination` | `object` | Yes | The destination of the fulfillment order. |
+| `lineItems` | `object[]` | Yes | A list of items to include in the fulfillment order, including quantity. |
+| `paymentInformation` | `object` | No | Payment information for the order. Currently only available in India. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentConfiguration full type">
+
+```text
+{
+  serviceLevel?: {
+    serviceTiers?: string[],
+    deliveryInterval?: {
+      startTime: string,
+      endTime: string
+    }
+  },
+  action?: string,
+  policy?: string,
+  services?: {
+    packaging?: {
+      packagingOption?: string,
+      overbox?: string,
+      packingSlip?: {
+        templateName?: string,
+        templateAttributes?: Record<string, string>
+      }
+    },
+    delivery?: {
+    },
+    additional?: Record<string, string>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  countryCode: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  deliveryAddress: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    districtOrCounty?: string,
+    stateOrRegion?: string,
+    postalCode: string,
+    countryCode: string,
+    phone?: string,
+    email?: string
+  },
+  deliveryNotes?: string,
+  dropOffLocation?: {
+    type?: string,
+    attributes?: Record<string, any>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  lineItemId: string,
+  product: {
+    productIdentifier: {
+      amazonSku: string
+    },
+    perUnitDeclaredValue?: {
+      currencyCode: string,
+      amount: string
+    }
+  },
+  amount: {
+    unit?: string,
+    value: string
+  },
+  fulfillmentConfiguration?: {
+    services?: {
+      packaging?: {
+        packingSlip?: {
+          templateName?: string,
+          templateAttributes?: Record<string, string>
+        }
+      },
+      delivery?: {
+        paymentOnDelivery?: {
+          perUnitServicePrice?: {
+            currencyCode: string,
+            amount: string
+          }
+        }
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payments?: {
+    paymentId?: string,
+    paymentMethod?: string,
+    paymentTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  order?: {
+    orderId?: string | null,
+    channel?: string | null,
+    receiveTime?: string | null,
+    status?: string | null,
+    statusUpdateTime?: string | null,
+    fulfillmentConfiguration?: {
+      serviceLevel?: {
+        serviceTiers?: string[] | null,
+        deliveryInterval?: {
+          startTime?: string | null,
+          endTime?: string | null
+        } | null
+      } | null,
+      action?: string | null,
+      policy?: string | null,
+      services?: {
+        packaging?: {
+          packagingOption?: string | null,
+          overbox?: string | null,
+          packingSlip?: {
+            templateName?: string | null,
+            templateAttributes?: Record<string, string> | null
+          } | null
+        } | null,
+        delivery?: {
+        } | null,
+        additional?: Record<string, string> | null
+      } | null
+    } | null,
+    origin?: {
+      countryCode?: string | null
+    } | null,
+    destination?: {
+      deliveryAddress?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        districtOrCounty?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null,
+        email?: string | null
+      } | null,
+      deliveryNotes?: string | null,
+      dropOffLocation?: {
+        type?: string | null,
+        attributes?: Record<string, any> | null
+      } | null
+    } | null,
+    lineItems?: {
+      lineItemId?: string | null,
+      product?: {
+        productIdentifier?: {
+          amazonSku?: string | null
+        } | null,
+        perUnitDeclaredValue?: {
+          currencyCode?: string | null,
+          amount?: string | null
+        } | null
+      } | null,
+      amount?: {
+        unit?: string | null,
+        value?: string | null
+      } | null,
+      cancelledAmount?: {
+        unit?: string | null,
+        value?: string | null
+      } | null,
+      unfulfillableAmount?: {
+        unit?: string | null,
+        value?: string | null
+      } | null,
+      fulfillmentConfiguration?: {
+        services?: {
+          packaging?: {
+            packingSlip?: {
+              templateName?: string | null,
+              templateAttributes?: Record<string, string> | null
+            } | null
+          } | null,
+          delivery?: {
+            paymentOnDelivery?: {
+              perUnitServicePrice?: {
+                currencyCode?: string | null,
+                amount?: string | null
+              } | null
+            } | null
+          } | null
+        } | null
+      } | null
+    }[] | null,
+    shipments?: {
+      amazonShipmentId?: string | null,
+      amazonFacility?: {
+        facilityId?: string | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          districtOrCounty?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null,
+          email?: string | null
+        } | null
+      } | null,
+      status?: string | null,
+      shipTime?: string | null,
+      deliveryTime?: string | null,
+      shippingNotes?: string[] | null,
+      items?: {
+        productIdentifier?: {
+          amazonSku?: string | null
+        } | null,
+        lineItemId?: string | null,
+        amount?: {
+          unit?: string | null,
+          value?: string | null
+        } | null,
+        packageId?: string | null,
+        unitIdentifiers?: Record<string, string[]> | null,
+        shipmentItemId?: string | null
+      }[] | null,
+      packages?: {
+        packageId?: string | null,
+        deliveryTime?: string | null,
+        status?: string | null,
+        tracking?: {
+          carrier?: {
+            trackingNumber?: string | null,
+            carrierCode?: string | null,
+            trackingUrl?: string | null
+          } | null,
+          amazon?: {
+            trackingNumber?: string | null,
+            trackingUrl?: string | null
+          } | null,
+          dropOffLocation?: {
+            type?: string | null,
+            attributes?: Record<string, any> | null
+          } | null,
+          proofOfDelivery?: {
+            deliveryPhotoUrl?: string | null,
+            receivedBy?: string | null
+          } | null
+        } | null,
+        shipmentItemIds?: string[] | null
+      }[] | null,
+      serviceLevel?: {
+        serviceTier?: string | null
+      } | null
+    }[] | null,
+    paymentInformation?: {
+      payments?: {
+        paymentId?: string | null,
+        paymentMethod?: string | null,
+        paymentTime?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  orderId?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deliveryOffers
+
+`fulfillmentOutbound.deliveryOffers`
+
+Returns delivery options that include an estimated delivery date and offer expiration, based on criteria that you specify. Body: product (required), terms (required). Amazon allows deliveryOffers 5 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.deliveryOffers({
+	product: {
+		productIdentifier: { merchantSku: 'NW-TENT-2P-GRN' },
+	},
+	terms: {
+		origin: { countryCode: 'US' },
+		destination: {
+			deliveryAddress: {
+				addressLine1: '2201 Westlake Ave',
+				city: 'Seattle',
+				stateOrRegion: 'WA',
+				postalCode: '98109',
+				countryCode: 'US',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | The product details for the delivery offer. |
+| `terms` | `object` | Yes | The terms for the delivery offer. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  productIdentifier: {
+    merchantSku: string
+  },
+  amount?: {
+    unitOfMeasure: Eaches,
+    value: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  origin: {
+    countryCode: string
+  },
+  destination: {
+    deliveryAddress?: {
+      addressLine1?: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      districtOrCounty?: string,
+      stateOrRegion?: string,
+      postalCode: string,
+      countryCode: string
+    },
+    ipAddress?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The response payload for the `getDeliveryOffers` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getDeliveryOffers` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  deliveryOffers?: {
+    expiresAt?: string | null,
+    dateRange?: {
+      earliest?: string | null,
+      latest?: string | null
+    } | null,
+    policy?: {
+      message?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatureInventory
+
+`fulfillmentOutbound.getFeatureInventory`
+
+Returns a list of inventory items that are eligible for the fulfillment feature you specify. Query: marketplaceId (required), nextToken, queryStartDate. Amazon allows getFeatureInventory 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getFeatureInventory({ marketplaceId: 'ATVPDKIKX0DER', featureName: 'BLANK_BOX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace for which to return a list of the inventory that is eligible for the specified feature. |
+| `featureName` | `string` | Yes | The name of the feature for which to return a list of eligible inventory. |
+| `nextToken` | `string` | No | A string token returned in the response to your previous request that is used to return the next response page. A value of `null` will return the first page. |
+| `queryStartDate` | `string` | No | A date that you can use to select inventory that has been updated since a specified date. An update is defined as any change in feature-enabled inventory availability. The date must be in the format `yyyy-MM-ddTHH:mm:ss.sssZ` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getEligibleInventory` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the getFeatureInventory operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  featureName?: string | null,
+  nextToken?: string | null,
+  featureSkus?: {
+    sellerSku?: string | null,
+    fnSku?: string | null,
+    asin?: string | null,
+    skuCount?: number | null,
+    overlappingSkus?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatures
+
+`fulfillmentOutbound.getFeatures`
+
+Returns a list of features available for Multi-Channel Fulfillment orders in the marketplace you specify, and whether the seller for which you made the call is enrolled for each feature. Query: marketplaceId (required). Amazon allows getFeatures 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getFeatures({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace for which to return the list of features. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getFeatures` operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  features?: {
+    featureName?: string | null,
+    featureDescription?: string | null,
+    sellerEligible?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatureSKU
+
+`fulfillmentOutbound.getFeatureSKU`
+
+Returns the number of items with the `sellerSku` you specify that can have orders fulfilled using the specified feature. Note that if the `sellerSku` isn't eligible, the response will contain an empty `skuInfo` object. The parameters for this operation may contain special characters that require URL encoding. Query: marketplaceId (required). Amazon allows getFeatureSKU 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getFeatureSKU({ marketplaceId: 'ATVPDKIKX0DER', featureName: 'BLANK_BOX', sellerSku: 'NW-TENT-2P-GRN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace for which to return the count. |
+| `featureName` | `string` | Yes | The name of the feature. |
+| `sellerSku` | `string` | Yes | Used to identify an item in the given marketplace. `sellerSku` is qualified by the seller's `sellerId`, which is included with every operation that you submit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getFeatureSKU` operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  featureName?: string | null,
+  isEligible?: boolean | null,
+  ineligibleReasons?: string[] | null,
+  sellerSku?: string | null,
+  fnSku?: string | null,
+  asin?: string | null,
+  skuCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFulfillmentOrder
+
+`fulfillmentOutbound.getFulfillmentOrder`
+
+Returns the fulfillment order indicated by the specified order identifier. Amazon allows getFulfillmentOrder 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getFulfillmentOrder({ sellerFulfillmentOrderId: 'NW-MCF-20261205-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerFulfillmentOrderId` | `string` | Yes | The identifier assigned to the item by the seller when the fulfillment order was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getFulfillmentOrder` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getFulfillmentOrder` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  fulfillmentOrder?: {
+    sellerFulfillmentOrderId?: string | null,
+    marketplaceId?: string | null,
+    displayableOrderId?: string | null,
+    displayableOrderDate?: string | null,
+    displayableOrderComment?: string | null,
+    shippingSpeedCategory?: string | null,
+    deliveryWindow?: {
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    destinationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    fulfillmentAction?: string | null,
+    fulfillmentPolicy?: string | null,
+    codSettings?: {
+      isCodRequired?: boolean | null,
+      codCharge?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      codChargeTax?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      shippingCharge?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      shippingChargeTax?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    receivedDate?: string | null,
+    fulfillmentOrderStatus?: string | null,
+    statusUpdatedDate?: string | null,
+    notificationEmails?: string[] | null,
+    featureConstraints?: {
+      featureName?: string | null,
+      featureFulfillmentPolicy?: string | null
+    }[] | null
+  } | null,
+  fulfillmentOrderItems?: {
+    sellerSku?: string | null,
+    sellerFulfillmentOrderItemId?: string | null,
+    quantity?: number | null,
+    giftMessage?: string | null,
+    displayableComment?: string | null,
+    fulfillmentNetworkSku?: string | null,
+    orderItemDisposition?: string | null,
+    cancelledQuantity?: number | null,
+    unfulfillableQuantity?: number | null,
+    estimatedShipDate?: string | null,
+    estimatedArrivalDate?: string | null,
+    perUnitPrice?: {
+      currencyCode?: string | null,
+      value?: string | null
+    } | null,
+    perUnitTax?: {
+      currencyCode?: string | null,
+      value?: string | null
+    } | null,
+    perUnitDeclaredValue?: {
+      currencyCode?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  fulfillmentShipments?: {
+    amazonShipmentId?: string | null,
+    fulfillmentCenterId?: string | null,
+    fulfillmentShipmentStatus?: string | null,
+    shippingDate?: string | null,
+    estimatedArrivalDate?: string | null,
+    shippingNotes?: string[] | null,
+    fulfillmentShipmentItem?: {
+      sellerSku?: string | null,
+      sellerFulfillmentOrderItemId?: string | null,
+      quantity?: number | null,
+      packageNumber?: number | null,
+      serialNumber?: string | null,
+      manufacturerLotCodes?: string[] | null
+    }[] | null,
+    fulfillmentShipmentPackage?: {
+      packageNumber?: number | null,
+      carrierCode?: string | null,
+      trackingNumber?: string | null,
+      amazonFulfillmentTrackingNumber?: string | null,
+      estimatedArrivalDate?: string | null,
+      lockerDetails?: {
+        lockerNumber?: string | null,
+        lockerAccessCode?: string | null
+      } | null,
+      deliveryInformation?: {
+        deliveryDocumentList?: {
+          documentType?: string | null,
+          url?: string | null
+        }[] | null,
+        dropOffLocation?: {
+          type?: string | null,
+          attributes?: Record<string, string> | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  returnItems?: {
+    sellerReturnItemId?: string | null,
+    sellerFulfillmentOrderItemId?: string | null,
+    amazonShipmentId?: string | null,
+    sellerReturnReasonCode?: string | null,
+    returnComment?: string | null,
+    amazonReturnReasonCode?: string | null,
+    status?: string | null,
+    statusChangedDate?: string | null,
+    returnAuthorizationId?: string | null,
+    returnReceivedCondition?: string | null,
+    fulfillmentCenterId?: string | null
+  }[] | null,
+  returnAuthorizations?: {
+    returnAuthorizationId?: string | null,
+    fulfillmentCenterId?: string | null,
+    returnToAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    amazonRmaId?: string | null,
+    rmaPageURL?: string | null
+  }[] | null,
+  paymentInformation?: {
+    paymentTransactionId?: string | null,
+    paymentMode?: string | null,
+    paymentDate?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFulfillmentPreview
+
+`fulfillmentOutbound.getFulfillmentPreview`
+
+Returns a list of fulfillment order previews based on shipping criteria that you specify. Body: marketplaceId, address (required), items (required), shippingSpeedCategories, includeCODFulfillmentPreview, includeDeliveryWindows, featureConstraints. Amazon allows getFulfillmentPreview 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getFulfillmentPreview({
+	marketplaceId: 'ATVPDKIKX0DER',
+	address: {
+		name: 'Northwind Outdoor',
+		addressLine1: '2201 Westlake Ave',
+		city: 'Seattle',
+		stateOrRegion: 'WA',
+		postalCode: '98109',
+		countryCode: 'US',
+	},
+	items: [{ sellerSku: 'NW-TENT-2P-GRN', quantity: 1, sellerFulfillmentOrderItemId: 'NW-MCF-ITEM-1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | No | The marketplace the fulfillment order is placed against. |
+| `address` | `object` | Yes | The destination address for the fulfillment order preview. |
+| `items` | `object[]` | Yes | Identifying information and quantity information for the items in the fulfillment order preview. Maximum of 100 line items with a maximum of 250 units per order. |
+| `shippingSpeedCategories` | `(Standard \| Expedited \| Priority \| ScheduledDelivery)[]` | No | A list of shipping methods used for creating fulfillment order previews. Possible values: * `Standard`: Standard shipping method. * `Expedited`: Expedited shipping method. * `Priority`: Priority shipping method. * `ScheduledDelivery`: Scheduled Delivery shipping method. Note: Shipping method service level agreements vary by marketplace. Sellers should see the Seller Central website in their marketplace for shipping method service level agreements and fulfillment fees. |
+| `includeCODFulfillmentPreview` | `boolean` | No | When true, returns all fulfillment order previews both for COD and not for COD. Otherwise, returns only fulfillment order previews that are not for COD. |
+| `includeDeliveryWindows` | `boolean` | No | When true, returns the `ScheduledDeliveryInfo` response object, which contains the available delivery windows for a Scheduled Delivery. The `ScheduledDeliveryInfo` response object can only be returned for fulfillment order previews with `ShippingSpeedCategories` equal to `ScheduledDelivery`. |
+| `featureConstraints` | `object[]` | No | A list of features and their fulfillment policies to apply to the order. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  city?: string,
+  districtOrCounty?: string,
+  stateOrRegion?: string,
+  postalCode: string,
+  countryCode: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  sellerSku: string,
+  quantity: number,
+  perUnitDeclaredValue?: {
+    currencyCode: string,
+    value: string
+  },
+  sellerFulfillmentOrderItemId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="featureConstraints full type">
+
+```text
+{
+  featureName?: string,
+  featureFulfillmentPolicy?: Required | NotRequired
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The response payload for the `getFulfillmentPreview` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getFulfillmentPreview` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  fulfillmentPreviews?: {
+    shippingSpeedCategory?: string | null,
+    scheduledDeliveryInfo?: {
+      deliveryTimeZone?: string | null,
+      deliveryWindows?: {
+        startDate?: string | null,
+        endDate?: string | null
+      }[] | null
+    } | null,
+    isFulfillable?: boolean | null,
+    isCODCapable?: boolean | null,
+    estimatedShippingWeight?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    estimatedFees?: {
+      name?: string | null,
+      amount?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    fulfillmentPreviewShipments?: {
+      earliestShipDate?: string | null,
+      latestShipDate?: string | null,
+      earliestArrivalDate?: string | null,
+      latestArrivalDate?: string | null,
+      shippingNotes?: string[] | null,
+      fulfillmentPreviewItems?: {
+        sellerSku?: string | null,
+        quantity?: number | null,
+        sellerFulfillmentOrderItemId?: string | null,
+        estimatedShippingWeight?: {
+          unit?: string | null,
+          value?: string | null
+        } | null,
+        shippingWeightCalculationMethod?: string | null
+      }[] | null
+    }[] | null,
+    unfulfillablePreviewItems?: {
+      sellerSku?: string | null,
+      quantity?: number | null,
+      sellerFulfillmentOrderItemId?: string | null,
+      itemUnfulfillableReasons?: string[] | null
+    }[] | null,
+    orderUnfulfillableReasons?: string[] | null,
+    marketplaceId?: string | null,
+    featureConstraints?: {
+      featureName?: string | null,
+      featureFulfillmentPolicy?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOffers
+
+`fulfillmentOutbound.getOffers`
+
+Retrieve delivery options that include an estimated delivery date and offer expiration, based on criteria that you specify. Body: fulfillmentConfiguration, origin (required), destination, items (required). Amazon allows getOffers 5 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getOffers({
+	fulfillmentConfiguration: {
+		serviceLevel: {
+			serviceTiers: ['STANDARD', 'EXPEDITED'],
+		},
+	},
+	origin: { countryCode: 'US' },
+	destination: {
+		deliveryAddress: { countryCode: 'US', postalCode: '98103' },
+		ipAddress: '192.168.0.1',
+	},
+	items: [{
+		productIdentifier: { amazonSku: 'FRN-DSK-MCM-WAL-001' },
+	}, {
+		productIdentifier: { amazonSku: 'FRN-DSK-MCM-CHR-001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `fulfillmentConfiguration` | `object` | No | The fulfillment configuration of the offers request. |
+| `origin` | `object` | Yes | The origin of the fulfillment order. |
+| `destination` | `object` | No | The destination of the fulfillment. |
+| `items` | `object[]` | Yes | A list of items for which to get offers. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentConfiguration full type">
+
+```text
+{
+  serviceLevel?: {
+    serviceTiers?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  countryCode: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  deliveryAddress?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    districtOrCounty?: string,
+    stateOrRegion?: string,
+    postalCode: string,
+    countryCode: string
+  },
+  ipAddress?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  productIdentifier?: {
+    amazonSku: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerResults` | `object[] \| null` | No | Per-item offer results. Each entry contains the item, its available offers, and any constraints that prevented offers. |
+
+<AccordionGroup>
+<Accordion title="offerResults full type">
+
+```text
+{
+  item?: {
+    productIdentifier?: {
+      amazonSku?: string | null
+    } | null
+  } | null,
+  offers?: {
+    expiryTime?: string | null,
+    fulfillmentConfiguration?: {
+      serviceLevel?: {
+        serviceTier?: string | null,
+        deliveryInterval?: {
+          startTime?: string | null,
+          endTime?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  constraints?: {
+    message?: string | null,
+    type?: string | null,
+    code?: string | null,
+    details?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`fulfillmentOutbound.getOrder`
+
+Retrieve a fulfillment order. Query: shipments. Amazon allows getOrder 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getOrder({ orderId: '902-3159896-1390916' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order you want to retrieve. |
+| `shipments` | `INCLUDE \| EXCLUDE` | No | Whether to include shipment data in the response. Included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | General information about a fulfillment order, including its status. |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  orderId?: string | null,
+  channel?: string | null,
+  receiveTime?: string | null,
+  status?: string | null,
+  statusUpdateTime?: string | null,
+  fulfillmentConfiguration?: {
+    serviceLevel?: {
+      serviceTiers?: string[] | null,
+      deliveryInterval?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    } | null,
+    action?: string | null,
+    policy?: string | null,
+    services?: {
+      packaging?: {
+        packagingOption?: string | null,
+        overbox?: string | null,
+        packingSlip?: {
+          templateName?: string | null,
+          templateAttributes?: Record<string, string> | null
+        } | null
+      } | null,
+      delivery?: {
+      } | null,
+      additional?: Record<string, string> | null
+    } | null
+  } | null,
+  origin?: {
+    countryCode?: string | null
+  } | null,
+  destination?: {
+    deliveryAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null,
+      email?: string | null
+    } | null,
+    deliveryNotes?: string | null,
+    dropOffLocation?: {
+      type?: string | null,
+      attributes?: Record<string, any> | null
+    } | null
+  } | null,
+  lineItems?: {
+    lineItemId?: string | null,
+    product?: {
+      productIdentifier?: {
+        amazonSku?: string | null
+      } | null,
+      perUnitDeclaredValue?: {
+        currencyCode?: string | null,
+        amount?: string | null
+      } | null
+    } | null,
+    amount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    cancelledAmount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    unfulfillableAmount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    fulfillmentConfiguration?: {
+      services?: {
+        packaging?: {
+          packingSlip?: {
+            templateName?: string | null,
+            templateAttributes?: Record<string, string> | null
+          } | null
+        } | null,
+        delivery?: {
+          paymentOnDelivery?: {
+            perUnitServicePrice?: {
+              currencyCode?: string | null,
+              amount?: string | null
+            } | null
+          } | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  shipments?: {
+    amazonShipmentId?: string | null,
+    amazonFacility?: {
+      facilityId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        districtOrCounty?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null,
+        email?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    shipTime?: string | null,
+    deliveryTime?: string | null,
+    shippingNotes?: string[] | null,
+    items?: {
+      productIdentifier?: {
+        amazonSku?: string | null
+      } | null,
+      lineItemId?: string | null,
+      amount?: {
+        unit?: string | null,
+        value?: string | null
+      } | null,
+      packageId?: string | null,
+      unitIdentifiers?: Record<string, string[]> | null,
+      shipmentItemId?: string | null
+    }[] | null,
+    packages?: {
+      packageId?: string | null,
+      deliveryTime?: string | null,
+      status?: string | null,
+      tracking?: {
+        carrier?: {
+          trackingNumber?: string | null,
+          carrierCode?: string | null,
+          trackingUrl?: string | null
+        } | null,
+        amazon?: {
+          trackingNumber?: string | null,
+          trackingUrl?: string | null
+        } | null,
+        dropOffLocation?: {
+          type?: string | null,
+          attributes?: Record<string, any> | null
+        } | null,
+        proofOfDelivery?: {
+          deliveryPhotoUrl?: string | null,
+          receivedBy?: string | null
+        } | null
+      } | null,
+      shipmentItemIds?: string[] | null
+    }[] | null,
+    serviceLevel?: {
+      serviceTier?: string | null
+    } | null
+  }[] | null,
+  paymentInformation?: {
+    payments?: {
+      paymentId?: string | null,
+      paymentMethod?: string | null,
+      paymentTime?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderPreview
+
+`fulfillmentOutbound.getOrderPreview`
+
+Retrieve a list of fulfillment order previews based on shipping criteria that you specify. Body: channel, fulfillmentConfiguration, origin, destination (required), lineItems (required), excludeEstimatedFees, includePaymentOnDelivery. Amazon allows getOrderPreview 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getOrderPreview({
+	channel: 'SHOPIFY',
+	origin: { countryCode: 'US' },
+	destination: {
+		deliveryAddress: {
+			name: 'Shopper Name',
+			addressLine1: '1000 Winthrop Ave N',
+			city: 'Seattle',
+			countryCode: 'US',
+			postalCode: '98103',
+			stateOrRegion: 'WA',
+			phone: '123-456-7890',
+			email: 'shopper@email.com',
+		},
+	},
+	excludeEstimatedFees: true,
+	lineItems: [{
+		product: {
+			productIdentifier: { amazonSku: 'NW-TENT-2P-GRN' },
+		},
+		amount: { value: '2.5' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `channel` | `string` | No | The sales channel for the fulfillment request. This value is required if the channel has compliance requirements for accepted carriers or carrier dispatch speed. Supported channels include the following: `TIKTOK`, `WALMART`, `TEMU`, `EBAY`, `SHEIN`, `ETSY`, `MACYS`, `LOWES`, `NORDSTROM`, `BESTBUY`, `BLOOMINGDALES`, `NEWEGG`, `ALIEXPRESS`, `SHOPIFY`. Other values are also accepted without special characters and are available for speed performance tracking in Seller Central or the ASCS console. |
+| `fulfillmentConfiguration` | `object` | No | Fulfillment configuration for the preview. |
+| `origin` | `object` | No | The origin of the fulfillment order. |
+| `destination` | `object` | Yes | The destination of the fulfillment. |
+| `lineItems` | `object[]` | Yes | A list of items to include in the fulfillment preview, including quantity. |
+| `excludeEstimatedFees` | `boolean` | No | When `true`, excludes estimated fees from the preview response for latency optimization. Default: `false`. |
+| `includePaymentOnDelivery` | `boolean` | No | When `true`, includes payment on delivery information in the preview response. Default: `false`. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentConfiguration full type">
+
+```text
+{
+  serviceLevel?: {
+    serviceTiers?: string[]
+  },
+  services?: {
+    packaging?: {
+      packagingOption?: string,
+      overbox?: string
+    },
+    additional?: Record<string, string>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  countryCode: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  deliveryAddress: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    districtOrCounty?: string,
+    stateOrRegion?: string,
+    postalCode: string,
+    countryCode: string,
+    phone?: string,
+    email?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  product: {
+    productIdentifier: {
+      amazonSku: string
+    },
+    perUnitDeclaredValue?: {
+      currencyCode: string,
+      amount: string
+    }
+  },
+  amount: {
+    unit?: string,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plannedShipments` | `object[] \| null` | No | An array of planned shipment information. |
+| `constraints` | `object[] \| null` | No | An array of constraints that may affect the fulfillment order. |
+
+<AccordionGroup>
+<Accordion title="plannedShipments full type">
+
+```text
+{
+  estimatedShippingWeight?: {
+    unit?: string | null,
+    value?: string | null
+  } | null,
+  items?: {
+    productIdentifier?: {
+      amazonSku?: string | null
+    } | null,
+    amount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  offers?: {
+    estimatedPrice?: {
+      rollupPrices?: {
+        type?: string | null,
+        value?: {
+          currencyCode?: string | null,
+          amount?: string | null
+        } | null
+      }[] | null,
+      totalPrice?: {
+        currencyCode?: string | null,
+        amount?: string | null
+      } | null
+    } | null,
+    fulfillmentConfiguration?: {
+      serviceLevel?: {
+        serviceTier?: string | null,
+        deliveryInterval?: {
+          startTime?: string | null,
+          endTime?: string | null
+        } | null,
+        shipInterval?: {
+          startTime?: string | null,
+          endTime?: string | null
+        } | null
+      } | null,
+      services?: {
+        packaging?: {
+          packagingOption?: string | null,
+          overbox?: string | null
+        } | null,
+        delivery?: {
+          paymentOnDelivery?: string | null
+        } | null,
+        additional?: Record<string, string> | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="constraints full type">
+
+```text
+{
+  message?: string | null,
+  type?: string | null,
+  code?: string | null,
+  details?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackageTrackingDetails
+
+`fulfillmentOutbound.getPackageTrackingDetails`
+
+Returns delivery tracking information for a package in an outbound shipment for a Multi-Channel Fulfillment order. Query: packageNumber (required). Amazon allows getPackageTrackingDetails 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.getPackageTrackingDetails({ packageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageNumber` | `number` | Yes | The unencrypted package identifier. You can obtain this value from the `getFulfillmentOrder` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getPackageTrackingDetails` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getPackageTrackingDetails` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  packageNumber?: number | null,
+  trackingNumber?: string | null,
+  customerTrackingLink?: string | null,
+  carrierCode?: string | null,
+  carrierPhoneNumber?: string | null,
+  carrierURL?: string | null,
+  shipDate?: string | null,
+  estimatedArrivalDate?: string | null,
+  shipToAddress?: {
+    city?: string | null,
+    state?: string | null,
+    country?: string | null
+  } | null,
+  currentStatus?: string | null,
+  currentStatusDescription?: string | null,
+  deliveryWindow?: {
+    earliest?: string | null,
+    latest?: string | null
+  } | null,
+  signedForBy?: string | null,
+  additionalLocationInfo?: string | null,
+  trackingEvents?: {
+    eventDate?: string | null,
+    eventAddress?: {
+      city?: string | null,
+      state?: string | null,
+      country?: string | null
+    } | null,
+    eventCode?: string | null,
+    eventDescription?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllFulfillmentOrders
+
+`fulfillmentOutbound.listAllFulfillmentOrders`
+
+Returns a list of fulfillment orders fulfilled after (or at) a specified date-time, or indicated by the `nextToken` parameter. Query: queryStartDate, nextToken. Amazon allows listAllFulfillmentOrders 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.listAllFulfillmentOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryStartDate` | `string` | No | A date used to select fulfillment orders that were last updated after (or at) a specified time. An update is defined as any change in fulfillment order status, including the creation of a new fulfillment order. |
+| `nextToken` | `string` | No | A string token returned in the response to your previous request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `listAllFulfillmentOrders` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `listAllFulfillmentOrders` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  nextToken?: string | null,
+  fulfillmentOrders?: {
+    sellerFulfillmentOrderId?: string | null,
+    marketplaceId?: string | null,
+    displayableOrderId?: string | null,
+    displayableOrderDate?: string | null,
+    displayableOrderComment?: string | null,
+    shippingSpeedCategory?: string | null,
+    deliveryWindow?: {
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    destinationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    fulfillmentAction?: string | null,
+    fulfillmentPolicy?: string | null,
+    codSettings?: {
+      isCodRequired?: boolean | null,
+      codCharge?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      codChargeTax?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      shippingCharge?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null,
+      shippingChargeTax?: {
+        currencyCode?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    receivedDate?: string | null,
+    fulfillmentOrderStatus?: string | null,
+    statusUpdatedDate?: string | null,
+    notificationEmails?: string[] | null,
+    featureConstraints?: {
+      featureName?: string | null,
+      featureFulfillmentPolicy?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`fulfillmentOutbound.listOrders`
+
+Retrieve a list of fulfillment orders that match the criteria you specify. Query: updatedAfter, pageToken, shipments. Amazon allows listOrders 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.listOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `updatedAfter` | `string` | No | The response includes orders updated after this time. Must be in ISO 8601 format. |
+| `pageToken` | `string` | No | A token that you use to retrieve the next page of results. The response includes `pageToken` when the number of results exceeds the page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `pageToken` is `null`. |
+| `shipments` | `INCLUDE \| EXCLUDE` | No | Whether to include shipment data in the response. Included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | A list of fulfillment orders. |
+| `pagination` | `object \| null` | No | A token that you use to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the page size. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is `null`. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  orderId?: string | null,
+  channel?: string | null,
+  receiveTime?: string | null,
+  status?: string | null,
+  statusUpdateTime?: string | null,
+  fulfillmentConfiguration?: {
+    serviceLevel?: {
+      serviceTiers?: string[] | null,
+      deliveryInterval?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    } | null,
+    action?: string | null,
+    policy?: string | null,
+    services?: {
+      packaging?: {
+        packagingOption?: string | null,
+        overbox?: string | null,
+        packingSlip?: {
+          templateName?: string | null,
+          templateAttributes?: Record<string, string> | null
+        } | null
+      } | null,
+      delivery?: {
+      } | null,
+      additional?: Record<string, string> | null
+    } | null
+  } | null,
+  origin?: {
+    countryCode?: string | null
+  } | null,
+  destination?: {
+    deliveryAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      districtOrCounty?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null,
+      email?: string | null
+    } | null,
+    deliveryNotes?: string | null,
+    dropOffLocation?: {
+      type?: string | null,
+      attributes?: Record<string, any> | null
+    } | null
+  } | null,
+  lineItems?: {
+    lineItemId?: string | null,
+    product?: {
+      productIdentifier?: {
+        amazonSku?: string | null
+      } | null,
+      perUnitDeclaredValue?: {
+        currencyCode?: string | null,
+        amount?: string | null
+      } | null
+    } | null,
+    amount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    cancelledAmount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    unfulfillableAmount?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    fulfillmentConfiguration?: {
+      services?: {
+        packaging?: {
+          packingSlip?: {
+            templateName?: string | null,
+            templateAttributes?: Record<string, string> | null
+          } | null
+        } | null,
+        delivery?: {
+          paymentOnDelivery?: {
+            perUnitServicePrice?: {
+              currencyCode?: string | null,
+              amount?: string | null
+            } | null
+          } | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  shipments?: {
+    amazonShipmentId?: string | null,
+    amazonFacility?: {
+      facilityId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        districtOrCounty?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null,
+        email?: string | null
+      } | null
+    } | null,
+    status?: string | null,
+    shipTime?: string | null,
+    deliveryTime?: string | null,
+    shippingNotes?: string[] | null,
+    items?: {
+      productIdentifier?: {
+        amazonSku?: string | null
+      } | null,
+      lineItemId?: string | null,
+      amount?: {
+        unit?: string | null,
+        value?: string | null
+      } | null,
+      packageId?: string | null,
+      unitIdentifiers?: Record<string, string[]> | null,
+      shipmentItemId?: string | null
+    }[] | null,
+    packages?: {
+      packageId?: string | null,
+      deliveryTime?: string | null,
+      status?: string | null,
+      tracking?: {
+        carrier?: {
+          trackingNumber?: string | null,
+          carrierCode?: string | null,
+          trackingUrl?: string | null
+        } | null,
+        amazon?: {
+          trackingNumber?: string | null,
+          trackingUrl?: string | null
+        } | null,
+        dropOffLocation?: {
+          type?: string | null,
+          attributes?: Record<string, any> | null
+        } | null,
+        proofOfDelivery?: {
+          deliveryPhotoUrl?: string | null,
+          receivedBy?: string | null
+        } | null
+      } | null,
+      shipmentItemIds?: string[] | null
+    }[] | null,
+    serviceLevel?: {
+      serviceTier?: string | null
+    } | null
+  }[] | null,
+  paymentInformation?: {
+    payments?: {
+      paymentId?: string | null,
+      paymentMethod?: string | null,
+      paymentTime?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReturnReasonCodes
+
+`fulfillmentOutbound.listReturnReasonCodes`
+
+Returns a list of return reason codes for a seller SKU in a given marketplace. The parameters for this operation may contain special characters that require URL encoding. Query: sellerSku (required), marketplaceId, sellerFulfillmentOrderId, language. Amazon allows listReturnReasonCodes 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.listReturnReasonCodes({ sellerSku: 'NW-TENT-2P-GRN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerSku` | `string` | Yes | The seller SKU for which return reason codes are required. |
+| `marketplaceId` | `string` | No | The marketplace for which the seller wants return reason codes. |
+| `sellerFulfillmentOrderId` | `string` | No | The identifier assigned to the item by the seller when the fulfillment order was created. The service uses this value to determine the marketplace for which the seller wants return reason codes. |
+| `language` | `string` | No | The language that the `TranslatedDescription` property of the `ReasonCodeDetails` response object should be translated into. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `listReturnReasonCodes` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `listReturnReasonCodes` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  reasonCodeDetails?: {
+    returnReasonCode?: string | null,
+    description?: string | null,
+    translatedDescription?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitFulfillmentOrderStatusUpdate
+
+`fulfillmentOutbound.submitFulfillmentOrderStatusUpdate`
+
+Requests that Amazon update the status of an order in the sandbox testing environment. Refer to Fulfillment Outbound Dynamic Sandbox Guide and Selling Partner API sandbox for more information. Body: fulfillmentOrderStatus. Sandbox only (fulfillmentOutbound API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.submitFulfillmentOrderStatusUpdate({ sellerFulfillmentOrderId: 'NW-MCF-20261205-0042', fulfillmentOrderStatus: 'New' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerFulfillmentOrderId` | `string` | Yes | The identifier assigned to the item by the seller when the fulfillment order was created. |
+| `fulfillmentOrderStatus` | `New \| Received \| Planning \| Processing \| Cancelled \| Complete \| CompletePartialled \| Unfulfillable \| Invalid` | No | The current status of the fulfillment order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `SubmitFulfillmentOrderStatusUpdate` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFulfillmentOrder
+
+`fulfillmentOutbound.updateFulfillmentOrder`
+
+Updates and/or requests shipment for a fulfillment order with an order hold on it. Body: marketplaceId, displayableOrderId, displayableOrderDate, displayableOrderComment, shippingSpeedCategory, destinationAddress, fulfillmentAction, fulfillmentPolicy, shipFromCountryCode, notificationEmails, and more. Can release a held order for shipping or change it. Amazon allows updateFulfillmentOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.updateFulfillmentOrder({
+	sellerFulfillmentOrderId: 'NW-MCF-20261205-0042',
+	marketplaceId: 'ATVPDKIKX0DER',
+	displayableOrderId: 'NW-MCF-20261205-0042',
+	displayableOrderComment: 'Thanks for shopping with Northwind Outdoor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerFulfillmentOrderId` | `string` | Yes | The identifier assigned to the item by the seller when the fulfillment order was created. |
+| `marketplaceId` | `string` | No | The marketplace the fulfillment order is placed against. |
+| `displayableOrderId` | `string` | No | A fulfillment order identifier that the seller creates. This value displays as the order identifier in recipient-facing materials such as the outbound shipment packing slip. The value of `DisplayableOrderId` should match the order identifier that the seller provides to the recipient. The seller can use the `SellerFulfillmentOrderId` for this value or they can specify an alternate value if they want the recipient to reference an alternate order identifier. |
+| `displayableOrderDate` | `string` | No | The date and time of the fulfillment order. Displays as the order date in recipient-facing materials such as the outbound shipment packing slip. |
+| `displayableOrderComment` | `string` | No | Order-specific text that appears in recipient-facing materials such as the outbound shipment packing slip. |
+| `shippingSpeedCategory` | `Standard \| Expedited \| Priority \| ScheduledDelivery` | No | The shipping method used for the fulfillment order. When this value is `ScheduledDelivery`, choose `Ship` for the `fulfillmentAction`. `Hold` is not a valid `fulfillmentAction` value when the `shippingSpeedCategory` value is `ScheduledDelivery`. Note: Shipping method service level agreements vary by marketplace. Sellers should refer to the Seller Central website in their marketplace for shipping method service level agreements and fulfillment fees. |
+| `destinationAddress` | `object` | No | The destination address for the fulfillment order. |
+| `fulfillmentAction` | `Ship \| Hold` | No | Specifies whether the fulfillment order should ship now or have an order hold put on it. |
+| `fulfillmentPolicy` | `FillOrKill \| FillAll \| FillAllAvailable` | No | The `FulfillmentPolicy` value specified when you called the `createFulfillmentOrder` operation. |
+| `shipFromCountryCode` | `string` | No | The two-character country code for the country from which the fulfillment order ships. Must be in ISO 3166-1 alpha-2 format. |
+| `notificationEmails` | `string[]` | No | A list of email addresses that the seller provides that are used by Amazon to send ship-complete notifications to recipients on behalf of the seller. |
+| `featureConstraints` | `object[]` | No | A list of features and their fulfillment policies to apply to the order. |
+| `items` | `object[]` | No | A list of items to include in the fulfillment order preview, including quantity. |
+
+<AccordionGroup>
+<Accordion title="destinationAddress full type">
+
+```text
+{
+  name: string,
+  addressLine1: string,
+  addressLine2?: string,
+  addressLine3?: string,
+  city?: string,
+  districtOrCounty?: string,
+  stateOrRegion?: string,
+  postalCode: string,
+  countryCode: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="featureConstraints full type">
+
+```text
+{
+  featureName?: string,
+  featureFulfillmentPolicy?: Required | NotRequired
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  sellerSku?: string,
+  sellerFulfillmentOrderItemId: string,
+  quantity: number,
+  giftMessage?: string,
+  displayableComment?: string,
+  fulfillmentNetworkSku?: string,
+  orderItemDisposition?: string,
+  perUnitDeclaredValue?: {
+    currencyCode: string,
+    value: string
+  },
+  perUnitPrice?: {
+    currencyCode: string,
+    value: string
+  },
+  perUnitTax?: {
+    currencyCode: string,
+    value: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `updateFulfillmentOrder` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrder
+
+`fulfillmentOutbound.updateOrder`
+
+Update and/or request shipment for a fulfillment order with an order hold on it. Body: fulfillmentConfiguration. Can release a held order for shipping or change it. Amazon allows updateOrder 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.updateOrder({
+	orderId: '902-3159896-1390916',
+	fulfillmentConfiguration: { action: 'SHIP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order that you want to update and/or request shipment of. |
+| `fulfillmentConfiguration` | `object` | No | Fulfillment configuration to update. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentConfiguration full type">
+
+```text
+{
+  action?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateOrderStatus
+
+`fulfillmentOutbound.updateOrderStatus`
+
+Request that Amazon update the status of an order in the sandbox testing environment. Refer to Fulfillment Outbound Dynamic Sandbox Guide and Selling Partner API sandbox for more information. Body: status (required). Sandbox only (fulfillmentOutbound API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.updateOrderStatus({ orderId: '902-3159896-1390916', status: 'PROCESSING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order that you want to update. |
+| `status` | `string` | Yes | The status of the fulfillment order to apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePackage
+
+`fulfillmentOutbound.updatePackage`
+
+Update package information for a specific package in a fulfillment order. Refer to Fulfillment Outbound Dynamic Sandbox Guide and Selling Partner API sandbox for more information. Body: status (required), deliveryTime, tracking. Sandbox only (fulfillmentOutbound API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.updatePackage({
+	orderId: '902-3159896-1390916',
+	packageId: '1',
+	status: 'DELIVERED',
+	deliveryTime: '2025-04-21T12:34:56Z',
+	tracking: {
+		carrier: { trackingNumber: '1Z50V7420354708051', carrierCode: 'UPS', trackingUrl: 'https://www.swiship.com/track?id=SampleTrackingNumber1' },
+		amazon: { trackingNumber: '1Z50V7420354708051', trackingUrl: 'https://www.swiship.com/track?id=SampleTrackingNumber1' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order that contains the package that you want to update. |
+| `packageId` | `string` | Yes | The ID of the package that you want to update. |
+| `status` | `string` | Yes | The current status of a package. Possible values: `PROCESSING`, `IN_TRANSIT`, `DELAYED`, `OUT_FOR_DELIVERY`, `DELIVERED`, `UNDELIVERABLE`, `EXPIRED`. |
+| `deliveryTime` | `string` | No | The estimated delivery date and time of the package, in ISO 8601 date time format. |
+| `tracking` | `object` | No | Tracking information for the package. |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  carrier?: {
+    trackingNumber?: string,
+    carrierCode: string,
+    trackingUrl?: string
+  },
+  amazon?: {
+    trackingNumber?: string,
+    trackingUrl?: string
+  },
+  dropOffLocation?: {
+    type?: string,
+    attributes?: Record<string, any>
+  },
+  proofOfDelivery?: {
+    deliveryPhotoUrl?: string,
+    receivedBy?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+

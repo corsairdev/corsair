@@ -1,0 +1,1019 @@
+---
+title: "Amazon Selling Partner API: Messaging"
+sidebarTitle: "Messaging"
+description: "Amazon Selling Partner API reference for Messaging: 15 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmCustomizationDetails
+
+`messaging.confirmCustomizationDetails`
+
+Sends a message asking a buyer to provide or verify customization details such as name spelling, images, initials, etc. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows confirmCustomizationDetails 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.confirmCustomizationDetails({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+	attachments: [{ uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }, { uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text to be sent to the buyer. Only links related to customization details are allowed. Do not include HTML or email addresses. The text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+| `attachments` | `object[]` | No | Attachments to include in the message to the buyer. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploadDestinationId: string,
+  fileName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAutomationConfiguration
+
+`messaging.createAutomationConfiguration`
+
+Creates a new automation configuration for automated buyer-seller messaging. The configuration is `ACTIVE` as soon as it is created. The response returns the full automation configuration resource, including the server-generated `automationId`. Query: marketplaceIds (required). Body: automationDisplayName (required), automationType (required), automationSubType, marketplaceAutomations (required). Amazon sends the configured messages to buyers automatically from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createAutomationConfiguration({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	automationDisplayName: 'Holiday Auto Response',
+	automationType: 'AUTO_RESPONSE',
+	automationSubType: 'AUTO_RESPONSE',
+	marketplaceAutomations: [{
+		marketplaceId: 'ATVPDKIKX0DER',
+		automationDetails: { autoResponseText: 'Thank you for reaching out. We typically respond within 24 hours.' },
+		triggerConditions: {
+			asinList: ['B07F6271HL', 'B07X3XLYS3'],
+			buyerContactTopics: ['SHIPPING', 'WHERES_MY_STUFF'],
+			buyerContactType: 'POST_ORDER',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. Required for store-scoped operations and authorization. Your application must have permission to operate in the specified stores before processing the request body. |
+| `automationDisplayName` | `string` | Yes | A display name for the automation configuration. The name must be unique (case-insensitive) among the seller's automation configurations. |
+| `automationType` | `AUTO_RESPONSE` | Yes | The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met. |
+| `automationSubType` | `AUTO_RESPONSE` | No | The sub-type of automation configuration. Used in combination with `automationType` to support future automation categories (for example, different types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`. |
+| `marketplaceAutomations` | `object[]` | Yes | A list of store-specific automation entries. Each entry specifies the store, the response content, and the trigger conditions for that store. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAutomations full type">
+
+```text
+{
+  marketplaceId: string,
+  automationDetails: {
+    autoResponseText: string,
+    autoResponseAttachmentUrl?: string
+  },
+  triggerConditions: {
+    asinList: string[],
+    buyerContactTopics: (PRODUCT_DETAILS | WARRANTY | PRICING | SHIPPING | TROUBLESHOOTING | WHERES_MY_STUFF | RETURN_POLICY)[],
+    buyerContactType: PRE_ORDER | POST_ORDER | ANY
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationId` | `string \| null` | No | The unique identifier of the automation configuration. |
+| `automationType` | `string \| null` | No | The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met. |
+| `automationSubType` | `string \| null` | No | The sub-type of automation configuration. Used in combination with `automationType` to support future automation categories (for example, different types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`. |
+| `automationStatus` | `string \| null` | No | The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it. |
+| `automationDisplayName` | `string \| null` | No | The seller-provided display name for the automation configuration. |
+| `currentAutomationVersion` | `number \| null` | No | The version number of the automation configuration that is currently serving buyer messages. The version number increases by one with each update. |
+| `latestAutomationVersion` | `number \| null` | No | The most recent version number of the automation configuration. Because updates take effect immediately, this value always equals `currentAutomationVersion`. |
+| `marketplaceAutomations` | `object[] \| null` | No | A list of store-specific automation entries. Each entry contains the response content and trigger conditions for a specific Amazon store. Populated only for the `listAutomationConfigurations` operation when the `includeMarketplaceAutomations` query parameter is set to `true`. |
+| `createdDateTime` | `string \| null` | No | The date and time when the automation configuration was created, in ISO 8601 format. |
+| `lastUpdatedDateTime` | `string \| null` | No | The date and time when the automation configuration was last updated, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAutomations full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  automationDetails?: {
+    autoResponseText?: string | null,
+    autoResponseAttachmentUrl?: string | null
+  } | null,
+  triggerConditions?: {
+    asinList?: string[] | null,
+    buyerContactTopics?: string[] | null,
+    buyerContactType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConfirmDeliveryDetails
+
+`messaging.createConfirmDeliveryDetails`
+
+Sends a message to a buyer to arrange a delivery or to confirm contact information for making a delivery. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmDeliveryDetails 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createConfirmDeliveryDetails({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text to be sent to the buyer. Only links related to order delivery are allowed. Do not include HTML or email addresses. The text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConfirmOrderDetails
+
+`messaging.createConfirmOrderDetails`
+
+Sends a message to ask a buyer an order-related question prior to shipping their order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmOrderDetails 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createConfirmOrderDetails({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text to be sent to the buyer. Only links related to order completion are allowed. Do not include HTML or email addresses. The text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConfirmServiceDetails
+
+`messaging.createConfirmServiceDetails`
+
+Sends a message to contact a Home Service customer to arrange a service call or to gather information prior to a service call. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmServiceDetails 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createConfirmServiceDetails({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text to be sent to the buyer. Only links related to Home Service calls are allowed. Do not include HTML or email addresses. The text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDigitalAccessKey
+
+`messaging.createDigitalAccessKey`
+
+Sends a buyer a message to share a digital access key that is required to utilize digital content in their order. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createDigitalAccessKey 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createDigitalAccessKey({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+	attachments: [{ uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }, { uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text that is sent to the buyer. Only links that are related to the digital access key are allowed. Do not include HTML or email addresses. The text must be written in the buyer's preferred language, which you can retrieve from the `GetAttributes` operation. |
+| `attachments` | `object[]` | No | Attachments that you want to include in the message to the buyer. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploadDestinationId: string,
+  fileName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLegalDisclosure
+
+`messaging.createLegalDisclosure`
+
+Sends a critical message that contains documents that a seller is legally obligated to provide to the buyer. This message should only be used to deliver documents that are required by law. Query: marketplaceIds (required). Body: attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createLegalDisclosure 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createLegalDisclosure({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	attachments: [{ uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }, { uploadDestinationId: '4e936e26-7b72-4b84-af27-e6baee1d546d', fileName: 'AmazonMotors.txt' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `attachments` | `object[]` | No | Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploadDestinationId: string,
+  fileName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUnexpectedProblem
+
+`messaging.createUnexpectedProblem`
+
+Sends a critical message to a buyer that an unexpected problem was encountered affecting the completion of the order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createUnexpectedProblem 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createUnexpectedProblem({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	text: 'My Message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `text` | `string` | No | The text to be sent to the buyer. Only links related to unexpected problem calls are allowed. Do not include HTML or email addresses. The text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWarranty
+
+`messaging.createWarranty`
+
+Sends a message to a buyer to provide details about warranty information on a purchase in their order. Query: marketplaceIds (required). Body: attachments, coverageStartDate, coverageEndDate. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createWarranty 1 calls a second (burst 5).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.createWarranty({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	attachments: [{ uploadDestinationId: '8634452c-4d4f-4703-8cea-2ecc9dcb3279', fileName: 'warranty.txt' }],
+	coverageStartDate: '2004-12-13T21:39:45.618-08:00',
+	coverageEndDate: '2005-12-13T21:39:45.618-08:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `attachments` | `object[]` | No | Attachments to include in the message to the buyer. If any text is included in the attachment, the text must be written in the buyer's language of preference, which can be retrieved from the GetAttributes operation. |
+| `coverageStartDate` | `string` | No | The start date of the warranty coverage to include in the message to the buyer. |
+| `coverageEndDate` | `string` | No | The end date of the warranty coverage to include in the message to the buyer. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploadDestinationId: string,
+  fileName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttributes
+
+`messaging.getAttributes`
+
+Returns a response containing attributes related to an order. This includes buyer preferences. Query: marketplaceIds (required). Amazon allows getAttributes 1 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.getAttributes({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buyer` | `object \| null` | No | The list of attributes related to the buyer. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="buyer full type">
+
+```text
+{
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutomationConfiguration
+
+`messaging.getAutomationConfiguration`
+
+Returns the details of a specific automation configuration, including its store-specific automation entries with response content and trigger conditions. Query: marketplaceIds (required).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.getAutomationConfiguration({
+	automationId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationId` | `string` | Yes | The unique identifier of the automation configuration. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. Required for store-scoped operations and authorization. Your application must have permission to operate in the specified stores before processing the request body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationId` | `string \| null` | No | The unique identifier of the automation configuration. |
+| `automationType` | `string \| null` | No | The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met. |
+| `automationSubType` | `string \| null` | No | The sub-type of automation configuration. Used in combination with `automationType` to support future automation categories (for example, different types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`. |
+| `automationStatus` | `string \| null` | No | The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it. |
+| `automationDisplayName` | `string \| null` | No | The seller-provided display name for the automation configuration. |
+| `currentAutomationVersion` | `number \| null` | No | The version number of the automation configuration that is currently serving buyer messages. The version number increases by one with each update. |
+| `latestAutomationVersion` | `number \| null` | No | The most recent version number of the automation configuration. Because updates take effect immediately, this value always equals `currentAutomationVersion`. |
+| `marketplaceAutomations` | `object[] \| null` | No | A list of store-specific automation entries. Each entry contains the response content and trigger conditions for a specific Amazon store. Populated only for the `listAutomationConfigurations` operation when the `includeMarketplaceAutomations` query parameter is set to `true`. |
+| `createdDateTime` | `string \| null` | No | The date and time when the automation configuration was created, in ISO 8601 format. |
+| `lastUpdatedDateTime` | `string \| null` | No | The date and time when the automation configuration was last updated, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAutomations full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  automationDetails?: {
+    autoResponseText?: string | null,
+    autoResponseAttachmentUrl?: string | null
+  } | null,
+  triggerConditions?: {
+    asinList?: string[] | null,
+    buyerContactTopics?: string[] | null,
+    buyerContactType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessagingActionsForOrder
+
+`messaging.getMessagingActionsForOrder`
+
+Returns a list of message types that are available for an order that you specify. A message type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a message. Query: marketplaceIds (required). Amazon allows getMessagingActionsForOrder 1 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.getMessagingActionsForOrder({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This specifies the order for which you want a list of available message types. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | The links response that is associated with the specified `amazonOrderId`. |
+| `_embedded` | `object \| null` | No | The messaging actions response that is associated with the specified `amazonOrderId`. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null
+  } | null,
+  actions?: {
+    href?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  actions?: {
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null
+      } | null,
+      schema?: {
+        href?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    _embedded?: {
+      schema?: {
+        _links?: {
+          self?: {
+            href?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        payload?: Record<string, any> | null,
+        errors?: {
+          code?: string | null,
+          message?: string | null,
+          details?: string | null
+        }[] | null
+      } | null
+    } | null,
+    payload?: {
+      name?: string | null
+    } | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      details?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAutomationConfigurations
+
+`messaging.listAutomationConfigurations`
+
+Returns a list of automation configurations that include the specified Amazon store. Results may include configurations that also apply to other stores, since a single configuration can span multiple stores. Query: marketplaceIds (required), automationType, automationSubType, includeMarketplaceAutomations, pageSize, paginationToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.listAutomationConfigurations({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. Required for store-scoped operations and authorization. Your application must have permission to operate in the specified stores before processing the request body. |
+| `automationType` | `AUTO_RESPONSE` | No | Filters results by automation type. |
+| `automationSubType` | `AUTO_RESPONSE` | No | Filters results by automation sub-type. |
+| `includeMarketplaceAutomations` | `TRUE \| FALSE` | No | When set to `true`, the response includes the full, store-level automation details for each configuration, including response text, attachment URL, and the trigger conditions that define when the automation activates for that store. When false or omitted, only the top-level configuration metadata (identifier, status, display name, timestamps) is returned. |
+| `pageSize` | `number` | No | The number of results to return per page. Minimum: 1. Maximum: 50. Default: 10. |
+| `paginationToken` | `string` | No | A token to fetch the next page of results. Use the `nextToken` value returned in the previous response's `pagination` object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationConfigurations` | `object[] \| null` | No | A list of automation configurations. |
+| `pagination` | `object \| null` | No | Contains a token for retrieving the next page of results. Only present when additional pages are available. |
+
+<AccordionGroup>
+<Accordion title="automationConfigurations full type">
+
+```text
+{
+  automationId?: string | null,
+  automationType?: string | null,
+  automationSubType?: string | null,
+  automationStatus?: string | null,
+  automationDisplayName?: string | null,
+  currentAutomationVersion?: number | null,
+  latestAutomationVersion?: number | null,
+  marketplaceAutomations?: {
+    marketplaceId?: string | null,
+    automationDetails?: {
+      autoResponseText?: string | null,
+      autoResponseAttachmentUrl?: string | null
+    } | null,
+    triggerConditions?: {
+      asinList?: string[] | null,
+      buyerContactTopics?: string[] | null,
+      buyerContactType?: string | null
+    } | null
+  }[] | null,
+  createdDateTime?: string | null,
+  lastUpdatedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInvoice
+
+`messaging.sendInvoice`
+
+Sends a message providing the buyer an invoice. Query: marketplaceIds (required). Body: attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.sendInvoice({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon order identifier. This identifies the order for which a message is sent. |
+| `marketplaceIds` | `string[]` | Yes | A marketplace identifier. This identifies the marketplace in which the order was placed. You can only specify one marketplace. |
+| `attachments` | `object[]` | No | Attachments to include in the message to the buyer. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  uploadDestinationId: string,
+  fileName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutomationConfiguration
+
+`messaging.updateAutomationConfiguration`
+
+Updates an existing automation configuration. This is a full replacement operation using `PUT` semantics; you must provide the complete desired state, including `automationDisplayName`, `automationStatus`, and `marketplaceAutomations`. The `marketplaceAutomations` entries you provide replace all of the configuration's existing Amazon store entries; any store that you omit is removed from the configuration. To deactivate a configuration, send its complete current state with `automationStatus` set to `DEACTIVATED`. Query: marketplaceIds (required). Body: automationDisplayName (required), automationStatus (required), marketplaceAutomations (required). Changes the messages Amazon sends to buyers automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.messaging.updateAutomationConfiguration({
+	automationId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	automationDisplayName: 'Updated Holiday Auto Response',
+	automationStatus: 'ACTIVE',
+	marketplaceAutomations: [{
+		marketplaceId: 'ATVPDKIKX0DER',
+		automationDetails: { autoResponseText: 'Thank you for your message. Our team is currently on holiday break and will respond by January 2nd.' },
+		triggerConditions: {
+			asinList: ['B07F6271HL', 'B07X3XLYS3'],
+			buyerContactTopics: ['SHIPPING', 'WHERES_MY_STUFF', 'RETURN_POLICY'],
+			buyerContactType: 'POST_ORDER',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationId` | `string` | Yes | The unique identifier of the automation configuration to update. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon store identifiers for the request. Required for store-scoped operations and authorization. Your application must have permission to operate in the specified stores before processing the request body. |
+| `automationDisplayName` | `string` | Yes | An updated display name for the automation configuration. To keep the current name, provide the existing value. |
+| `automationStatus` | `ACTIVE \| DEACTIVATED` | Yes | The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it. |
+| `marketplaceAutomations` | `object[]` | Yes | The complete list of store-specific automation entries for the configuration. This list replaces all existing entries; any store you omit is removed from the configuration. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAutomations full type">
+
+```text
+{
+  marketplaceId: string,
+  automationDetails: {
+    autoResponseText: string,
+    autoResponseAttachmentUrl?: string
+  },
+  triggerConditions: {
+    asinList: string[],
+    buyerContactTopics: (PRODUCT_DETAILS | WARRANTY | PRICING | SHIPPING | TROUBLESHOOTING | WHERES_MY_STUFF | RETURN_POLICY)[],
+    buyerContactType: PRE_ORDER | POST_ORDER | ANY
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationId` | `string \| null` | No | The unique identifier of the automation configuration. |
+| `automationType` | `string \| null` | No | The primary category of the automation configuration. Determines the kind of automated action performed when trigger conditions are met. |
+| `automationSubType` | `string \| null` | No | The sub-type of automation configuration. Used in combination with `automationType` to support future automation categories (for example, different types of auto-responses or refund automations). Currently, the only supported value is `AUTO_RESPONSE`. |
+| `automationStatus` | `string \| null` | No | The current status of the automation configuration. A configuration is `ACTIVE` as soon as it is created. The auto-response text is validated when you create a configuration or update it with `automationStatus` set to `ACTIVE`. A request that contains text that is not permitted is rejected with a `422` error. Set the status to `DEACTIVATED` to stop the configuration from activating without deleting it, and reset it to `ACTIVE` to resume it. |
+| `automationDisplayName` | `string \| null` | No | The seller-provided display name for the automation configuration. |
+| `currentAutomationVersion` | `number \| null` | No | The version number of the automation configuration that is currently serving buyer messages. The version number increases by one with each update. |
+| `latestAutomationVersion` | `number \| null` | No | The most recent version number of the automation configuration. Because updates take effect immediately, this value always equals `currentAutomationVersion`. |
+| `marketplaceAutomations` | `object[] \| null` | No | A list of store-specific automation entries. Each entry contains the response content and trigger conditions for a specific Amazon store. Populated only for the `listAutomationConfigurations` operation when the `includeMarketplaceAutomations` query parameter is set to `true`. |
+| `createdDateTime` | `string \| null` | No | The date and time when the automation configuration was created, in ISO 8601 format. |
+| `lastUpdatedDateTime` | `string \| null` | No | The date and time when the automation configuration was last updated, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="marketplaceAutomations full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  automationDetails?: {
+    autoResponseText?: string | null,
+    autoResponseAttachmentUrl?: string | null
+  } | null,
+  triggerConditions?: {
+    asinList?: string[] | null,
+    buyerContactTopics?: string[] | null,
+    buyerContactType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

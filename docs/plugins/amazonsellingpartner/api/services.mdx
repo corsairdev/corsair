@@ -1,0 +1,1442 @@
+---
+title: "Amazon Selling Partner API: Services"
+sidebarTitle: "Services"
+description: "Amazon Selling Partner API reference for Services: 17 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAppointmentForServiceJobByServiceJobId
+
+`services.addAppointmentForServiceJobByServiceJobId`
+
+Adds an appointment to the service job indicated by the service job identifier specified. Body: appointmentTime (required). Books an appointment with the customer. Amazon allows addAppointmentForServiceJobByServiceJobId 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.addAppointmentForServiceJobByServiceJobId({
+	serviceJobId: 'sj-4f2c9e1a7b',
+	appointmentTime: { startTime: '2021-01-01T10:00:00.000Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon defined service job identifier. |
+| `appointmentTime` | `object` | Yes | Input appointment time details. |
+
+<AccordionGroup>
+<Accordion title="appointmentTime full type">
+
+```text
+{
+  startTime: string,
+  durationInMinutes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string \| null` | No | New appointment identifier generated during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+| `warnings` | `object[] \| null` | No | Warnings generated during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+| `errors` | `object[] \| null` | No | Errors occurred during during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignAppointmentResources
+
+`services.assignAppointmentResources`
+
+Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment. Body: resources (required). Amazon allows assignAppointmentResources 1 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.services.assignAppointmentResources({
+	serviceJobId: 'sj-4f2c9e1a7b',
+	appointmentId: 'validAppointmentId-1-9cb9bc29-3d7d-5e49-5709-efb693t25687_87b9d5f2-839d-y13e-sd4d-dae1c3996s3d',
+	resources: [{ resourceId: 'validResourceId-A8B3M999LMHF2' }, { resourceId: 'validResourceId-AMIDIAX1H5V' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API. |
+| `appointmentId` | `string` | Yes | An Amazon-defined identifier of active service job appointment. |
+| `resources` | `object[]` | Yes | List of resource objects to be assigned. |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  resourceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `assignAppointmentResource` operation. |
+| `errors` | `object[] \| null` | No | Errors occurred during during the `assignAppointmentResources` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelReservation
+
+`services.cancelReservation`
+
+Cancel a reservation. Query: marketplaceIds (required). Frees the reserved capacity. Amazon allows cancelReservation 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.cancelReservation({
+	reservationId: 'validReservationId-9c156c44-8315-4aeb-bb36-e056fa827e36',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string` | Yes | Reservation Identifier |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null,
+    errorLevel?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelServiceJobByServiceJobId
+
+`services.cancelServiceJobByServiceJobId`
+
+Cancels the service job indicated by the service job identifier specified. Query: cancellationReasonCode (required). Cancels the customer's service job. Amazon allows cancelServiceJobByServiceJobId 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.cancelServiceJobByServiceJobId({ serviceJobId: 'sj-4f2c9e1a7b', cancellationReasonCode: 'V1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon defined service job identifier. |
+| `cancellationReasonCode` | `string` | Yes | A cancel reason code that specifies the reason for cancelling a service job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Encountered errors for the `cancelServiceJobByServiceJobId` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeServiceJobByServiceJobId
+
+`services.completeServiceJobByServiceJobId`
+
+Completes the service job indicated by the service job identifier specified. Marks the customer's service job done. Amazon allows completeServiceJobByServiceJobId 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.completeServiceJobByServiceJobId({ serviceJobId: 'sj-4f2c9e1a7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon defined service job identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Encountered errors for the `completeServiceJobByServiceJobId` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReservation
+
+`services.createReservation`
+
+Create a reservation. Query: marketplaceIds (required). Body: resourceId (required), reservation (required). Amazon allows createReservation 5 calls a second (burst 20).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.services.createReservation({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	resourceId: 'validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36',
+	reservation: {
+		availability: { startTime: '2020-04-01T10:00:00.00-07', endTime: '2020-04-01T11:00:00.00-07' },
+		type: 'BREAK',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `resourceId` | `string` | Yes | Resource (store) identifier. |
+| `reservation` | `object` | Yes | `Reservation` object to reduce the capacity of a resource. |
+
+<AccordionGroup>
+<Accordion title="reservation full type">
+
+```text
+{
+  reservationId?: string,
+  type: APPOINTMENT | TRAVEL | VACATION | BREAK | TRAINING,
+  availability: {
+    startTime: string,
+    endTime: string,
+    recurrence?: {
+      endTime: string,
+      daysOfWeek?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[],
+      daysOfMonth?: number[]
+    },
+    capacity?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | `CreateReservationRecord` contains only the new `reservationId` if the operation was successful. Otherwise it will contain the reservation entity with warnings/errors. |
+| `errors` | `object[] \| null` | No | Errors encountered, if any. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  reservation?: {
+    reservationId?: string | null,
+    type?: string | null,
+    availability?: {
+      startTime?: string | null,
+      endTime?: string | null,
+      recurrence?: {
+        endTime?: string | null,
+        daysOfWeek?: string[] | null,
+        daysOfMonth?: number[] | null
+      } | null,
+      capacity?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null,
+    errorLevel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createServiceDocumentUploadDestination
+
+`services.createServiceDocumentUploadDestination`
+
+Creates an upload destination. Body: contentType (required), contentLength (required), contentMD5. The answer holds a presigned upload URL and its encryption key, which write the document for whoever has them. Amazon allows createServiceDocumentUploadDestination 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.createServiceDocumentUploadDestination({ contentType: 'PNG', contentLength: 1386437, contentMD5: '97WrSKv9ffHkDopCdB32mw==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `TIFF \| JPG \| PNG \| JPEG \| GIF \| PDF` | Yes | The content type of the to-be-uploaded file |
+| `contentLength` | `number` | Yes | The content length of the to-be-uploaded file |
+| `contentMD5` | `string` | No | An MD5 hash of the content to be submitted to the upload destination. This value is used to determine if the data has been corrupted or tampered with during transit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | Information about an upload destination. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  uploadDestinationId?: string | null,
+  url?: string | null,
+  encryptionDetails?: {
+    standard?: string | null,
+    initializationVector?: string | null,
+    key?: string | null
+  } | null,
+  headers?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppointmentSlots
+
+`services.getAppointmentSlots`
+
+Gets appointment slots as per the service context specified. Query: asin (required), storeId (required), marketplaceIds (required), startTime, endTime. Amazon allows getAppointmentSlots 20 calls a second (burst 40).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getAppointmentSlots({
+	asin: 'B07N4M94X4',
+	storeId: '53694163-6dc8-4f80-b6b1-ec47b7b9747e',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `string` | Yes | ASIN associated with the service. |
+| `storeId` | `string` | Yes | Store identifier defining the region scope to retrive appointment slots. |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace for which appointment slots are queried |
+| `startTime` | `string` | No | A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `startTime` is provided, `endTime` should also be provided. Default value is as per business configuration. |
+| `endTime` | `string` | No | A time up to which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `endTime` is provided, `startTime` should also be provided. Default value is as per business configuration. Maximum range of appointment slots can be 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The appointment slots fetched based on service context. |
+| `errors` | `object[] \| null` | No | Errors occurred in getting schedule. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  schedulingType?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  appointmentSlots?: {
+    startTime?: string | null,
+    endTime?: string | null,
+    capacity?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppointmmentSlotsByJobId
+
+`services.getAppointmmentSlotsByJobId`
+
+Gets appointment slots for the service associated with the service job id specified. Query: marketplaceIds (required), startTime, endTime. Amazon allows getAppointmmentSlotsByJobId 5 calls a second (burst 20).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getAppointmmentSlotsByJobId({
+	serviceJobId: 'sj-4f2c9e1a7b',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | A service job identifier to retrive appointment slots for associated service. |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `startTime` | `string` | No | A time from which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `startTime` is provided, `endTime` should also be provided. Default value is as per business configuration. |
+| `endTime` | `string` | No | A time up to which the appointment slots will be retrieved. The specified time must be in ISO 8601 format. If `endTime` is provided, `startTime` should also be provided. Default value is as per business configuration. Maximum range of appointment slots can be 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The appointment slots fetched based on service context. |
+| `errors` | `object[] \| null` | No | Errors occurred in getting schedule. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  schedulingType?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  appointmentSlots?: {
+    startTime?: string | null,
+    endTime?: string | null,
+    capacity?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFixedSlotCapacity
+
+`services.getFixedSlotCapacity`
+
+Provides capacity in fixed-size slots. Query: marketplaceIds (required), nextPageToken. Body: capacityTypes, slotDuration, startDateTime (required), endDateTime (required). Amazon allows getFixedSlotCapacity 5 calls a second (burst 20).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getFixedSlotCapacity({
+	resourceId: 'validResourceId-9e378g66-9537-6ggq-dd48-f167gb969f48',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	capacityTypes: ['SCHEDULED_CAPACITY', 'RESERVED_CAPACITY'],
+	startDateTime: '2021-04-04T00:00:00Z',
+	endDateTime: '2021-04-04T02:00:00Z',
+	slotDuration: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string` | Yes | Resource Identifier. |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `nextPageToken` | `string` | No | Next page token returned in the response of your previous request. |
+| `capacityTypes` | `(SCHEDULED_CAPACITY \| AVAILABLE_CAPACITY \| ENCUMBERED_CAPACITY \| RESERVED_CAPACITY)[]` | No | An array of capacity types which are being requested. Default value is `[SCHEDULED_CAPACITY]`. |
+| `slotDuration` | `number` | No | Size in which slots are being requested. This value should be a multiple of 5 and fall in the range: 5 &lt;= `slotDuration` &lt;= 360. |
+| `startDateTime` | `string` | Yes | Start date time from which the capacity slots are being requested in ISO 8601 format. |
+| `endDateTime` | `string` | Yes | End date time up to which the capacity slots are being requested in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| null` | No | Resource Identifier. |
+| `slotDuration` | `number \| null` | No | The duration of each slot which is returned. This value will be a multiple of 5 and fall in the following range: 5 &lt;= `slotDuration` &lt;= 360. |
+| `capacities` | `object[] \| null` | No | Array of capacity slots in fixed slot format. |
+| `nextPageToken` | `string \| null` | No | Next page token, if there are more pages. |
+
+<AccordionGroup>
+<Accordion title="capacities full type">
+
+```text
+{
+  startDateTime?: string | null,
+  scheduledCapacity?: number | null,
+  availableCapacity?: number | null,
+  encumberedCapacity?: number | null,
+  reservedCapacity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRangeSlotCapacity
+
+`services.getRangeSlotCapacity`
+
+Provides capacity slots in a format similar to availability records. Query: marketplaceIds (required), nextPageToken. Body: capacityTypes, startDateTime (required), endDateTime (required). Amazon allows getRangeSlotCapacity 5 calls a second (burst 20).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getRangeSlotCapacity({
+	resourceId: 'validResourceId-9d267d55-9426-5bfp-cc47-f167gb969f48',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	capacityTypes: ['SCHEDULED_CAPACITY', 'AVAILABLE_CAPACITY'],
+	startDateTime: '2021-04-04T00:00:00Z',
+	endDateTime: '2021-04-04T02:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string` | Yes | Resource Identifier. |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `nextPageToken` | `string` | No | Next page token returned in the response of your previous request. |
+| `capacityTypes` | `(SCHEDULED_CAPACITY \| AVAILABLE_CAPACITY \| ENCUMBERED_CAPACITY \| RESERVED_CAPACITY)[]` | No | An array of capacity types which are being requested. Default value is `[SCHEDULED_CAPACITY]`. |
+| `startDateTime` | `string` | Yes | Start date time from which the capacity slots are being requested in ISO 8601 format. |
+| `endDateTime` | `string` | Yes | End date time up to which the capacity slots are being requested in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| null` | No | Resource Identifier. |
+| `capacities` | `object[] \| null` | No | Array of range capacities where each entry is for a specific capacity type. |
+| `nextPageToken` | `string \| null` | No | Next page token, if there are more pages. |
+
+<AccordionGroup>
+<Accordion title="capacities full type">
+
+```text
+{
+  capacityType?: string | null,
+  slots?: {
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    capacity?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceJobByServiceJobId
+
+`services.getServiceJobByServiceJobId`
+
+Gets details of service job indicated by the provided `serviceJobID`. Amazon allows getServiceJobByServiceJobId 20 calls a second (burst 40).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getServiceJobByServiceJobId({ serviceJobId: 'sj-4f2c9e1a7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | A service job identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getServiceJobByServiceJobId` operation. |
+| `errors` | `object[] \| null` | No | An unexpected condition occurred during the `getServiceJobByServiceJobId` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  createTime?: string | null,
+  serviceJobId?: string | null,
+  serviceJobStatus?: string | null,
+  scopeOfWork?: {
+    asin?: string | null,
+    title?: string | null,
+    quantity?: number | null,
+    requiredSkills?: string[] | null
+  } | null,
+  seller?: {
+    sellerId?: string | null
+  } | null,
+  serviceJobProvider?: {
+    serviceJobProviderId?: string | null,
+    providerServiceJobReferenceId?: string | null
+  } | null,
+  preferredAppointmentTimes?: {
+    startTime?: string | null,
+    durationInMinutes?: number | null
+  }[] | null,
+  appointments?: {
+    appointmentId?: string | null,
+    appointmentStatus?: string | null,
+    appointmentTime?: {
+      startTime?: string | null,
+      durationInMinutes?: number | null
+    } | null,
+    assignedTechnicians?: {
+      technicianId?: string | null,
+      name?: string | null
+    }[] | null,
+    rescheduledAppointmentId?: string | null,
+    poa?: {
+      appointmentTime?: {
+        startTime?: string | null,
+        durationInMinutes?: number | null
+      } | null,
+      technicians?: {
+        technicianId?: string | null,
+        name?: string | null
+      }[] | null,
+      uploadingTechnician?: string | null,
+      uploadTime?: string | null,
+      poaType?: string | null
+    } | null
+  }[] | null,
+  serviceOrderId?: string | null,
+  productOrderIds?: string[] | null,
+  trackingIds?: string[] | null,
+  marketplaceId?: string | null,
+  storeId?: string | null,
+  buyer?: {
+    buyerId?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    isPrimeMember?: boolean | null
+  } | null,
+  associatedItems?: {
+    asin?: string | null,
+    title?: string | null,
+    quantity?: number | null,
+    orderId?: string | null,
+    itemStatus?: string | null,
+    brandName?: string | null,
+    itemDelivery?: {
+      estimatedDeliveryDate?: string | null,
+      itemDeliveryPromise?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    } | null,
+    linkedAssets?: {
+      assetType?: string | null,
+      assetName?: string | null,
+      additionalAttributes?: Record<string, string> | null
+    }[] | null
+  }[] | null,
+  serviceLocation?: {
+    serviceLocationType?: string | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null
+  } | null,
+  payments?: {
+    amount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null,
+    instrument?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceJobs
+
+`services.getServiceJobs`
+
+Gets service job details for the specified filter query. Query: serviceOrderIds, productOrderIds, trackingIds, serviceJobStatus, pageToken, pageSize, sortField, sortOrder, createdAfter, createdBefore, and more. Amazon allows getServiceJobs 10 calls a second (burst 40).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.services.getServiceJobs({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceOrderIds` | `string[]` | No | List of service order ids for the query you want to perform.Max values supported 20. |
+| `productOrderIds` | `string[]` | No | A list of up to 20 associated product order IDs. You can use these IDs to query service jobs. |
+| `trackingIds` | `string[]` | No | A list of up to 20 associated product tracking IDs. You can use these IDs to query service jobs. |
+| `serviceJobStatus` | `(NOT_SERVICED \| CANCELLED \| COMPLETED \| PENDING_SCHEDULE \| NOT_FULFILLABLE \| HOLD \| PAYMENT_DECLINED)[]` | No | A list of one or more job status by which to filter the list of jobs. |
+| `pageToken` | `string` | No | String returned in the response of your previous request. |
+| `pageSize` | `number` | No | A non-negative integer that indicates the maximum number of jobs to return in the list, Value must be 1 - 20. Default 20. |
+| `sortField` | `JOB_DATE \| JOB_STATUS` | No | Sort fields on which you want to sort the output. |
+| `sortOrder` | `ASC \| DESC` | No | Sort order for the query you want to perform. |
+| `createdAfter` | `string` | No | A date used for selecting jobs created at or after a specified time. Must be in ISO 8601 format. Required if `LastUpdatedAfter` is not specified. Specifying both `CreatedAfter` and `LastUpdatedAfter` returns an error. |
+| `createdBefore` | `string` | No | A date used for selecting jobs created at or before a specified time. Must be in ISO 8601 format. |
+| `lastUpdatedAfter` | `string` | No | A date used for selecting jobs updated at or after a specified time. Must be in ISO 8601 format. Required if `createdAfter` is not specified. Specifying both `CreatedAfter` and `LastUpdatedAfter` returns an error. |
+| `lastUpdatedBefore` | `string` | No | A date used for selecting jobs updated at or before a specified time. Must be in ISO 8601 format. |
+| `scheduleStartDate` | `string` | No | A date used for filtering jobs schedules at or after a specified time. Must be in ISO 8601 format. Schedule end date should not be earlier than schedule start date. |
+| `scheduleEndDate` | `string` | No | A date used for filtering jobs schedules at or before a specified time. Must be in ISO 8601 format. Schedule end date should not be earlier than schedule start date. |
+| `marketplaceIds` | `string[]` | Yes | Used to select jobs that were placed in the specified marketplaces. |
+| `asins` | `string[]` | No | List of Amazon Standard Identification Numbers (ASIN) of the items. Max values supported is 20. |
+| `requiredSkills` | `string[]` | No | A defined set of related knowledge, skills, experience, tools, materials, and work processes common to service delivery for a set of products and/or service scenarios. Max values supported is 20. |
+| `storeIds` | `string[]` | No | List of Amazon-defined identifiers for the region scope. Max values supported is 50. |
+| `providerServiceJobReferenceIds` | `string[]` | No | A list of up to 20 reference IDs for the service jobs assigned to the provider. You can use these IDs to query service jobs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getServiceJobs` operation. |
+| `errors` | `object[] \| null` | No | An unexpected condition occurred during the `getServiceJobs` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  totalResultSize?: number | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string | null,
+  jobs?: {
+    createTime?: string | null,
+    serviceJobId?: string | null,
+    serviceJobStatus?: string | null,
+    scopeOfWork?: {
+      asin?: string | null,
+      title?: string | null,
+      quantity?: number | null,
+      requiredSkills?: string[] | null
+    } | null,
+    seller?: {
+      sellerId?: string | null
+    } | null,
+    serviceJobProvider?: {
+      serviceJobProviderId?: string | null,
+      providerServiceJobReferenceId?: string | null
+    } | null,
+    preferredAppointmentTimes?: {
+      startTime?: string | null,
+      durationInMinutes?: number | null
+    }[] | null,
+    appointments?: {
+      appointmentId?: string | null,
+      appointmentStatus?: string | null,
+      appointmentTime?: {
+        startTime?: string | null,
+        durationInMinutes?: number | null
+      } | null,
+      assignedTechnicians?: {
+        technicianId?: string | null,
+        name?: string | null
+      }[] | null,
+      rescheduledAppointmentId?: string | null,
+      poa?: {
+        appointmentTime?: {
+          startTime?: string | null,
+          durationInMinutes?: number | null
+        } | null,
+        technicians?: {
+          technicianId?: string | null,
+          name?: string | null
+        }[] | null,
+        uploadingTechnician?: string | null,
+        uploadTime?: string | null,
+        poaType?: string | null
+      } | null
+    }[] | null,
+    serviceOrderId?: string | null,
+    productOrderIds?: string[] | null,
+    trackingIds?: string[] | null,
+    marketplaceId?: string | null,
+    storeId?: string | null,
+    buyer?: {
+      buyerId?: string | null,
+      name?: string | null,
+      phone?: string | null,
+      isPrimeMember?: boolean | null
+    } | null,
+    associatedItems?: {
+      asin?: string | null,
+      title?: string | null,
+      quantity?: number | null,
+      orderId?: string | null,
+      itemStatus?: string | null,
+      brandName?: string | null,
+      itemDelivery?: {
+        estimatedDeliveryDate?: string | null,
+        itemDeliveryPromise?: {
+          startTime?: string | null,
+          endTime?: string | null
+        } | null
+      } | null,
+      linkedAssets?: {
+        assetType?: string | null,
+        assetName?: string | null,
+        additionalAttributes?: Record<string, string> | null
+      }[] | null
+    }[] | null,
+    serviceLocation?: {
+      serviceLocationType?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null
+    } | null,
+    payments?: {
+      amount?: {
+        value?: number | null,
+        currency?: string | null
+      } | null,
+      instrument?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rescheduleAppointmentForServiceJobByServiceJobId
+
+`services.rescheduleAppointmentForServiceJobByServiceJobId`
+
+Reschedules an appointment for the service job indicated by the service job identifier specified. Body: appointmentTime (required), rescheduleReasonCode (required). Moves the customer's appointment. Amazon allows rescheduleAppointmentForServiceJobByServiceJobId 5 calls a second (burst 20).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.services.rescheduleAppointmentForServiceJobByServiceJobId({
+	serviceJobId: 'sj-4f2c9e1a7b',
+	appointmentId: 'validJobId-1-9cb9bc29-3d7d-5e49-5709-efb693d34468_00b9d5f2-839d-c13e-b8cd-dae1c3995b2a',
+	appointmentTime: { startTime: '2021-01-01T10:00:00.000Z' },
+	rescheduleReasonCode: 'R1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon defined service job identifier. |
+| `appointmentId` | `string` | Yes | An existing appointment identifier for the Service Job. |
+| `appointmentTime` | `object` | Yes | Input appointment time details. |
+| `rescheduleReasonCode` | `string` | Yes | Input appointment reschedule reason. |
+
+<AccordionGroup>
+<Accordion title="appointmentTime full type">
+
+```text
+{
+  startTime: string,
+  durationInMinutes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string \| null` | No | New appointment identifier generated during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+| `warnings` | `object[] \| null` | No | Warnings generated during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+| `errors` | `object[] \| null` | No | Errors occurred during during the `addAppointmentForServiceJobByServiceJobId` or `rescheduleAppointmentForServiceJobByServiceJobId` operations. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAppointmentFulfillmentData
+
+`services.setAppointmentFulfillmentData`
+
+Updates the appointment fulfillment data related to a given `jobID` and `appointmentID`. Body: estimatedArrivalTime, fulfillmentTime, appointmentResources, fulfillmentDocuments. Amazon allows setAppointmentFulfillmentData 5 calls a second (burst 20).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.services.setAppointmentFulfillmentData({
+	serviceJobId: 'sj-4f2c9e1a7b',
+	appointmentId: 'validAppointmentId-1-9cb9bc29-3d7d-5e49-5709-efb693t25687_87b9d5f2-839d-y13e-sd4d-dae1c3996s3d',
+	fulfillmentTime: { startTime: '2020-01-02T13:18:10.668Z', endTime: '2022-01-03T13:18:10.668Z' },
+	appointmentResources: [{ resourceId: 'validResourceId-20334421900' }, { resourceId: 'validResourceId-82309484378' }],
+	fulfillmentDocuments: [{ uploadDestinationId: 'validUploadDesitnationID348293-2384982-239847982379', contentSha256: 'z06EuBzgzc7GiDNVqcxMqYEr7n0BCS9EtNN7szHe0RT=' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceJobId` | `string` | Yes | An Amazon-defined service job identifier. Get this value by calling the `getServiceJobs` operation of the Services API. |
+| `appointmentId` | `string` | Yes | An Amazon-defined identifier of active service job appointment. |
+| `estimatedArrivalTime` | `object` | No | The range of time when the technician is expected to arrive at the fulfillment location. |
+| `fulfillmentTime` | `object` | No | Input appointment time details. |
+| `appointmentResources` | `object[]` | No | Resources involved in appointment fulfillment. |
+| `fulfillmentDocuments` | `object[]` | No | Documents specific to appointment fulfillment. |
+
+<AccordionGroup>
+<Accordion title="estimatedArrivalTime full type">
+
+```text
+{
+  startTime: string,
+  endTime: string
+}
+```
+</Accordion>
+
+<Accordion title="fulfillmentTime full type">
+
+```text
+{
+  startTime?: string,
+  endTime?: string
+}
+```
+</Accordion>
+
+<Accordion title="appointmentResources full type">
+
+```text
+{
+  resourceId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fulfillmentDocuments full type">
+
+```text
+{
+  uploadDestinationId?: string,
+  contentSha256?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReservation
+
+`services.updateReservation`
+
+Update a reservation. Query: marketplaceIds (required). Body: resourceId (required), reservation (required). Amazon allows updateReservation 5 calls a second (burst 20).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.services.updateReservation({
+	reservationId: '456',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	resourceId: 'validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36',
+	reservation: {
+		availability: { startTime: '2020-04-01T10:00:00.00-07', endTime: '2020-04-01T11:00:00.00-07' },
+		type: 'BREAK',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string` | Yes | Reservation Identifier |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `resourceId` | `string` | Yes | Resource (store) identifier. |
+| `reservation` | `object` | Yes | `Reservation` object to reduce the capacity of a resource. |
+
+<AccordionGroup>
+<Accordion title="reservation full type">
+
+```text
+{
+  reservationId?: string,
+  type: APPOINTMENT | TRAVEL | VACATION | BREAK | TRAINING,
+  availability: {
+    startTime: string,
+    endTime: string,
+    recurrence?: {
+      endTime: string,
+      daysOfWeek?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[],
+      daysOfMonth?: number[]
+    },
+    capacity?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | `UpdateReservationRecord` contains only the new `reservationId` if the operation was successful. Otherwise it will contain the reservation entity with warnings/errors. |
+| `errors` | `object[] \| null` | No | Errors encountered, if any. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  reservation?: {
+    reservationId?: string | null,
+    type?: string | null,
+    availability?: {
+      startTime?: string | null,
+      endTime?: string | null,
+      recurrence?: {
+        endTime?: string | null,
+        daysOfWeek?: string[] | null,
+        daysOfMonth?: number[] | null
+      } | null,
+      capacity?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null,
+    errorLevel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`services.updateSchedule`
+
+Update the schedule of the given resource. Query: marketplaceIds (required). Body: schedules (required). Amazon allows updateSchedule 5 calls a second (burst 20).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.services.updateSchedule({
+	resourceId: 'validResourceId-9c156c44-8315-4aeb-bb36-e056fa827e36',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	schedules: [{
+		startTime: '2020-01-01T00:00:00.00-07',
+		endTime: '2020-01-01T23:59:00.00-07',
+		recurrence: {
+			endTime: '2020-01-06T23:59:00.00-07',
+			daysOfWeek: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+		},
+	}, {
+		startTime: '2020-01-11T00:00:00.00-07',
+		endTime: '2020-01-11T23:59:00.00-07',
+		recurrence: {
+			endTime: '2020-01-16T23:59:00.00-07',
+			daysOfWeek: ['MONDAY', 'TUESDAY', 'WEDNESDAY'],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string` | Yes | Resource (store) Identifier |
+| `marketplaceIds` | `string[]` | Yes | An identifier for the marketplace in which the resource operates. |
+| `schedules` | `object[]` | Yes | List of schedule objects to define the normal working hours of a resource. |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  startTime: string,
+  endTime: string,
+  recurrence?: {
+    endTime: string,
+    daysOfWeek?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[],
+    daysOfMonth?: number[]
+  },
+  capacity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object[] \| null` | No | Contains the `UpdateScheduleRecords` for which the error/warning has occurred. |
+| `errors` | `object[] \| null` | No | Errors encountered, if any. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  availability?: {
+    startTime?: string | null,
+    endTime?: string | null,
+    recurrence?: {
+      endTime?: string | null,
+      daysOfWeek?: string[] | null,
+      daysOfMonth?: number[] | null
+    } | null,
+    capacity?: number | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  }[] | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null,
+    errorLevel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null,
+  errorLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

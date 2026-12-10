@@ -1,0 +1,418 @@
+---
+title: "Amazon Selling Partner API: Replenishment"
+sidebarTitle: "Replenishment"
+description: "Amazon Selling Partner API reference for Replenishment: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSellingPartnerMetrics
+
+`replenishment.getSellingPartnerMetrics`
+
+Returns aggregated replenishment program metrics for a selling partner. Body: aggregationFrequency, timeInterval (required), metrics, filters, timePeriodType (required), marketplaceId (required), programTypes (required). Amazon allows getSellingPartnerMetrics 1 calls a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.replenishment.getSellingPartnerMetrics({
+	aggregationFrequency: 'YEAR',
+	timeInterval: { startDate: '2022-01-01T00:00:00Z', endDate: '2022-12-31T00:00:00Z' },
+	metrics: ['TOTAL_SUBSCRIPTIONS_REVENUE', 'REVENUE_PENETRATION'],
+	timePeriodType: 'PERFORMANCE',
+	marketplaceId: 'ATVPDKIKX0DER',
+	programTypes: ['SUBSCRIBE_AND_SAVE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationFrequency` | `DAY \| WEEK \| MONTH \| QUARTER \| YEAR` | No | The time period used to group data in the response. Note that this is only valid for the `PERFORMANCE` time period type. |
+| `timeInterval` | `object` | Yes | A time interval used to compute metrics. |
+| `metrics` | `(SHIPPED_SUBSCRIPTION_UNITS \| TOTAL_SUBSCRIPTIONS_REVENUE \| ACTIVE_SUBSCRIPTIONS \| NOT_DELIVERED_DUE_TO_OOS \| SUBSCRIBER_NON_SUBSCRIBER_AVERAGE_REVENUE \| LOST_REVENUE_DUE_TO_OOS \| SUBSCRIBER_NON_SUBSCRIBER_AVERAGE_REORDERS \| COUPONS_REVENUE_PENETRATION \| REVENUE_BY_DELIVERIES \| SUBSCRIBER_RETENTION \| REVENUE_PENETRATION_BY_SELLER_FUNDING \| SHARE_OF_COUPON_SUBSCRIPTIONS \| SUBSCRIBER_LIFETIME_VALUE_BY_CUSTOMER_SEGMENT \| SIGNUP_CONVERSION_BY_SELLER_FUNDING \| REVENUE_PENETRATION)[]` | No | The list of metrics requested. If no metric value is provided, data for all metrics will be returned. |
+| `filters` | `object` | No | Use these parameters to filter results. Any result must match all provided parameters. For parameters that accept multiple values (arrays), the API returns results that match at least one value in the array. |
+| `timePeriodType` | `PERFORMANCE \| FORECAST` | Yes | The time period type that determines whether the metrics requested are backward-looking (performance) or forward-looking (forecast). |
+| `marketplaceId` | `string` | Yes | The marketplace identifier. The supported marketplaces for both sellers and vendors are US, CA, ES, UK, FR, IT, IN, DE, and JP. The supported marketplaces for vendors only are BR, AU, MX, AE, and NL. Refer to Marketplace IDs to find the identifier for the marketplace. |
+| `programTypes` | `SUBSCRIBE_AND_SAVE[]` | Yes | The list of replenishment program types for which to return metrics. |
+
+<AccordionGroup>
+<Accordion title="timeInterval full type">
+
+```text
+{
+  startDate: string,
+  endDate: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  asins?: string[],
+  skus?: string[],
+  fulfillmentChannelTypes?: (AMAZON | MERCHANT)[],
+  brandNames?: string[],
+  productGroups?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | A list of metrics data for the selling partner. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  notDeliveredDueToOOS?: number | null,
+  totalSubscriptionsRevenue?: number | null,
+  shippedSubscriptionUnits?: number | null,
+  activeSubscriptions?: number | null,
+  subscriberAverageRevenue?: number | null,
+  nonSubscriberAverageRevenue?: number | null,
+  lostRevenueDueToOOS?: number | null,
+  subscriberAverageReorders?: number | null,
+  nonSubscriberAverageReorders?: number | null,
+  couponsRevenuePenetration?: number | null,
+  revenueFromSubscriptionsWithMultipleDeliveries?: number | null,
+  revenueFromActiveSubscriptionsWithSingleDelivery?: number | null,
+  revenueFromCancelledSubscriptionsAfterSingleDelivery?: number | null,
+  subscriberRetentionFor30Days?: number | null,
+  subscriberRetentionFor90Days?: number | null,
+  revenuePenetrationFor0PercentSellerFunding?: number | null,
+  revenuePenetrationFor5PercentSellerFunding?: number | null,
+  revenuePenetrationFor10PercentSellerFunding?: number | null,
+  revenuePenetrationFor5PlusPercentSellerFunding?: number | null,
+  shareOfCouponSubscriptions?: number | null,
+  nonSubscriberLifeTimeValueFromOTP?: number | null,
+  lostSubscriberLifeTimeValueFromOTP?: number | null,
+  lostSubscriberLifeTimeValueFromSNS?: number | null,
+  growingSubscriberLifeTimeValueFromOTP?: number | null,
+  growingSubscriberLifeTimeValueFromSNS?: number | null,
+  establishedSubscriberLifeTimeValueFromOTP?: number | null,
+  establishedSubscriberLifeTimeValueFromSNS?: number | null,
+  signupConversionFor0PercentSellerFunding?: number | null,
+  signupConversionFor5PercentSellerFunding?: number | null,
+  signupConversionFor10PercentSellerFunding?: number | null,
+  signupConversionFor5PlusPercentSellerFunding?: number | null,
+  revenuePenetration?: number | null,
+  timeInterval?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  currencyCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfferMetrics
+
+`replenishment.listOfferMetrics`
+
+Returns aggregated replenishment program metrics for a selling partner's offers. Body: pagination (required), sort, filters (required). Amazon allows listOfferMetrics 1 calls a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.replenishment.listOfferMetrics({
+	filters: {
+		aggregationFrequency: 'YEAR',
+		timeInterval: { startDate: '2022-01-01T00:00:00Z', endDate: '2022-12-31T00:00:00Z' },
+		marketplaceId: 'ATVPDKIKX0DER',
+		programTypes: ['SUBSCRIBE_AND_SAVE'],
+		timePeriodType: 'PERFORMANCE',
+		asins: ['B07CYBR5GZ', 'B07CYJJW8H'],
+	},
+	pagination: { limit: 2, offset: 0 },
+	sort: { order: 'ASC', key: 'TOTAL_SUBSCRIPTIONS_REVENUE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | Yes | Use these parameters to paginate through the response. |
+| `sort` | `object` | No | Use these parameters to sort the response. |
+| `filters` | `object` | Yes | Use these parameters to filter results. Any result must match all provided parameters. For parameters that accept multiple values (arrays), the API returns results that match at least one value in the array. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  order: ASC | DESC,
+  key: SHIPPED_SUBSCRIPTION_UNITS | TOTAL_SUBSCRIPTIONS_REVENUE | ACTIVE_SUBSCRIPTIONS | NEXT_90DAYS_SHIPPED_SUBSCRIPTION_UNITS | NEXT_60DAYS_SHIPPED_SUBSCRIPTION_UNITS | NEXT_30DAYS_SHIPPED_SUBSCRIPTION_UNITS | NEXT_90DAYS_TOTAL_SUBSCRIPTIONS_REVENUE | NEXT_60DAYS_TOTAL_SUBSCRIPTIONS_REVENUE | NEXT_30DAYS_TOTAL_SUBSCRIPTIONS_REVENUE
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  aggregationFrequency?: DAY | WEEK | MONTH | QUARTER | YEAR,
+  timeInterval: {
+    startDate: string,
+    endDate: string
+  },
+  timePeriodType: PERFORMANCE | FORECAST,
+  marketplaceId: string,
+  programTypes: SUBSCRIBE_AND_SAVE[],
+  asins?: string[],
+  skus?: string[],
+  fulfillmentChannelTypes?: (AMAZON | MERCHANT)[],
+  brandNames?: string[],
+  productGroups?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | A list of offers and associated metrics. |
+| `pagination` | `object \| null` | No | Use these parameters to paginate through the response. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  asin?: string | null,
+  sku?: string | null,
+  fulfillmentChannelType?: string | null,
+  brandName?: string | null,
+  productGroup?: string | null,
+  notDeliveredDueToOOS?: number | null,
+  totalSubscriptionsRevenue?: number | null,
+  shippedSubscriptionUnits?: number | null,
+  activeSubscriptions?: number | null,
+  revenuePenetration?: number | null,
+  lostRevenueDueToOOS?: number | null,
+  couponsRevenuePenetration?: number | null,
+  shareOfCouponSubscriptions?: number | null,
+  next30DayTotalSubscriptionsRevenue?: number | null,
+  next60DayTotalSubscriptionsRevenue?: number | null,
+  next90DayTotalSubscriptionsRevenue?: number | null,
+  next30DayShippedSubscriptionUnits?: number | null,
+  next60DayShippedSubscriptionUnits?: number | null,
+  next90DayShippedSubscriptionUnits?: number | null,
+  timeInterval?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  currencyCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOffers
+
+`replenishment.listOffers`
+
+Returns the details of a selling partner's replenishment program offers. Body: pagination (required), filters (required), sort. Amazon allows listOffers 1 calls a second (burst 1).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.replenishment.listOffers({
+	filters: {
+		eligibilities: ['ELIGIBLE'],
+		marketplaceId: 'ATVPDKIKX0DER',
+		programTypes: ['SUBSCRIBE_AND_SAVE'],
+		preferences: {
+			autoEnrollment: ['OPTED_IN', 'OPTED_OUT'],
+		},
+		promotions: {
+			sellingPartnerFundedTieredDiscount: {
+				percentage: [0, 5, 10],
+			},
+		},
+	},
+	pagination: { limit: 25, offset: 0 },
+	sort: { order: 'ASC', key: 'ASIN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | Yes | Use these parameters to paginate through the response. |
+| `filters` | `object` | Yes | Use these parameters to filter results. Any result must match all provided parameters. For parameters that accept multiple values (arrays), the API returns results that match at least one value in the array. |
+| `sort` | `object` | No | Use these parameters to sort the response. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  marketplaceId: string,
+  skus?: string[],
+  asins?: string[],
+  eligibilities?: (ELIGIBLE | INELIGIBLE | SUSPENDED | REPLENISHMENT_ONLY_ORDERING)[],
+  preferences?: {
+    autoEnrollment?: (OPTED_IN | OPTED_OUT)[]
+  },
+  promotions?: {
+    sellingPartnerFundedBaseDiscount?: {
+      percentage?: number[]
+    },
+    sellingPartnerFundedTieredDiscount?: {
+      percentage?: number[]
+    },
+    amazonFundedBaseDiscount?: {
+      percentage?: number[]
+    },
+    amazonFundedTieredDiscount?: {
+      percentage?: number[]
+    }
+  },
+  programTypes: SUBSCRIBE_AND_SAVE[],
+  deliveriesConditions?: (NEXT_30_DAYS_DELIVERIES_PAUSED_PRICING | NEXT_30_DAYS_DELIVERIES_PAUSED_NON_BUYABLE | NEXT_30_DAYS_DELIVERIES_AT_LOW_INVENTORY_RISK_ONLY | NEXT_30_DAYS_DELIVERIES_AT_LOW_INVENTORY_RISK | NO_ISSUES_FOR_NEXT_30_DAYS_DELIVERIES)[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  order: ASC | DESC,
+  key: ASIN | SELLING_PARTNER_FUNDED_BASE_DISCOUNT_PERCENTAGE | SELLING_PARTNER_FUNDED_TIERED_DISCOUNT_PERCENTAGE | AMAZON_FUNDED_BASE_DISCOUNT_PERCENTAGE | AMAZON_FUNDED_TIERED_DISCOUNT_PERCENTAGE | INVENTORY | PRICE | SUBSCRIPTION_COUNT | FULFILLMENT_NETWORK_ID_TYPE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | A list of offers. |
+| `pagination` | `object \| null` | No | Use these parameters to paginate through the response. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  sku?: string | null,
+  asin?: string | null,
+  marketplaceId?: string | null,
+  eligibility?: string | null,
+  offerProgramConfiguration?: {
+    preferences?: {
+      autoEnrollment?: string | null
+    } | null,
+    promotions?: {
+      sellingPartnerFundedBaseDiscount?: {
+        percentage?: number | null
+      } | null,
+      sellingPartnerFundedTieredDiscount?: {
+        percentage?: number | null
+      } | null,
+      amazonFundedBaseDiscount?: {
+        percentage?: number | null
+      } | null,
+      amazonFundedTieredDiscount?: {
+        percentage?: number | null
+      } | null
+    } | null,
+    enrollmentMethod?: string | null
+  } | null,
+  programType?: string | null,
+  vendorCodes?: string[] | null,
+  price?: number | null,
+  priceCurrencyCode?: string | null,
+  inventory?: number | null,
+  stockRisk?: string | null,
+  deliveriesConditions?: {
+    condition?: string | null,
+    next30DaysDeliveries?: number | null
+  }[] | null,
+  subscriptions?: number | null,
+  fulfillmentNetworkIDType?: string | null,
+  forecastDeliveries?: {
+    next15DaysDeliveries?: number | null,
+    next30DaysDeliveries?: number | null,
+    next60DaysDeliveries?: number | null,
+    next90DaysDeliveries?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

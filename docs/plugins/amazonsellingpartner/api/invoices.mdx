@@ -1,0 +1,569 @@
+---
+title: "Amazon Selling Partner API: Invoices"
+sidebarTitle: "Invoices"
+description: "Amazon Selling Partner API reference for Invoices: 10 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGovernmentInvoice
+
+`invoices.createGovernmentInvoice`
+
+Submit an asynchronous request to create a government invoice. Body: contexts, inboundPlanId, invoiceType (required), marketplaceId (required), shipmentId (required), transactionType (required). Asks Amazon to issue a government (fiscal) invoice for the shipment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.createGovernmentInvoice({
+	contexts: [{
+		name: 'testCarrier',
+		address: 'An address',
+		contextType: 'CarrierDetailsContext',
+		federalTaxId: '46204217000177',
+		regionCode: 'SP',
+		regionTaxId: '503348865972',
+		vehicleLicensePlate: 'AAA0A00',
+		vehicleRegistrationRegionCode: 'SP',
+	}],
+	inboundPlanId: 'wf44e473-3f4d-4c6d-a80b-230e644b0c39',
+	invoiceType: 'REMITTANCE',
+	marketplaceId: 'A2Q3Y263D00KWC',
+	shipmentId: 'sh109b72-7b27-4e97-9fd1-3b56915fbc95',
+	transactionType: 'INBOUND_SHIPMENT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contexts` | `object[]` | No | Additional information for invoice creation. |
+| `inboundPlanId` | `string` | No | The unique inbound plan identifier in which the shipment is contained and for which the invoice will be created. |
+| `invoiceType` | `string` | Yes | The marketplace-specific classification of the invoice type. Check `invoiceType` options using the `getInvoicesAttributes` operation. |
+| `marketplaceId` | `string` | Yes | The marketplace of the national authoritative source that will be on the government invoice creation request. |
+| `shipmentId` | `string` | Yes | The unique shipment identifier for which to get an invoice. |
+| `transactionType` | `string` | Yes | The marketplace-specific classification of the transaction type that originated the invoice. Check `transactionType` options using the `getInvoicesAttributes` operation. |
+
+<AccordionGroup>
+<Accordion title="contexts full type">
+
+```text
+{
+  name?: string,
+  address?: string,
+  contextType?: string,
+  federalTaxId?: string,
+  regionCode?: string,
+  regionTaxId?: string,
+  vehicleLicensePlate?: string,
+  vehicleRegistrationRegionCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createInvoicesExport
+
+`invoices.createInvoicesExport`
+
+Creates an invoice export request. Body: dateEnd, dateStart, externalInvoiceId, fileFormat, invoiceType, marketplaceId (required), series, statuses, transactionIdentifier, transactionType, and more.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.createInvoicesExport({
+	dateEnd: '2024-07-30T23:59:59',
+	dateStart: '2024-07-01T00:00:00',
+	externalInvoiceId: '1283743',
+	fileFormat: 'XML',
+	invoiceType: 'SYMBOLIC_RETURN',
+	marketplaceId: 'A2Q3Y263D00KWC',
+	series: '32',
+	statuses: ['AUTHORIZED'],
+	transactionIdentifier: { name: 'BUSINESS_TRANSACTION_ID', id: '94cd4e1a-5cc5-486d-b592-045a95a168e1' },
+	transactionType: 'CUSTOMER_SALES',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateEnd` | `string` | No | The latest invoice creation date for invoices that you want to include in the response. Dates are in ISO 8601 date-time format. The default is the time of the request. |
+| `dateStart` | `string` | No | The earliest invoice creation date for invoices that you want to include in the response. Dates are in ISO 8601 date-time format. The default is 24 hours prior to the time of the request. |
+| `externalInvoiceId` | `string` | No | The external ID of the invoices you want included in the response. |
+| `fileFormat` | `XML` | No | Supported invoice file extensions. |
+| `invoiceType` | `string` | No | The marketplace-specific classification of the invoice type. Use the `getInvoicesAttributes` operation to check `invoiceType` options. |
+| `marketplaceId` | `string` | Yes | The ID of the marketplace from which you want the invoices. |
+| `series` | `string` | No | The series number of the invoices you want included in the response. |
+| `statuses` | `string[]` | No | A list of statuses that you can use to filter invoices. Use the `getInvoicesAttributes` operation to check invoice status options. Min count: 1 |
+| `transactionIdentifier` | `object` | No | The identifier for a transaction. |
+| `transactionType` | `string` | No | The marketplace-specific classification of the transaction type for which the invoice was created. Use the `getInvoicesAttributes` operation to check `transactionType` options |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+<AccordionGroup>
+<Accordion title="transactionIdentifier full type">
+
+```text
+{
+  name?: string,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string \| null` | No | The export identifier. |
+
+
+
+---
+
+## getGovernmentInvoiceDocument
+
+`invoices.getGovernmentInvoiceDocument`
+
+Retrieve the URL of an invoice document. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat. The answer holds a presigned link to the document that works for whoever has it until it expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getGovernmentInvoiceDocument({
+	marketplaceId: 'ATVPDKIKX0DER',
+	transactionType: 'INBOUND_SHIPMENT',
+	shipmentId: 'nw-inv-0042',
+	invoiceType: 'REMITTANCE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace of the invoice. |
+| `transactionType` | `string` | Yes | The marketplace-specific classification of the transaction type that originated the invoice. Check `transactionType` options using the `getInvoicesAttributes` operation. |
+| `shipmentId` | `string` | Yes | The unique shipment identifier for which to get an invoice. |
+| `invoiceType` | `string` | Yes | The marketplace-specific classification of the invoice type. Check `invoiceType` options using the `getInvoicesAttributes` operation. |
+| `inboundPlanId` | `string` | No | The unique inbound plan identifier in which the shipment is contained and for which the invoice will be created. |
+| `fileFormat` | `string` | No | The file format of the invoice. The default is XML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceDocument` | `object \| null` | No | The `documentId` and an S3 pre-signed URL that you can use to download the specified document file. |
+
+<AccordionGroup>
+<Accordion title="invoiceDocument full type">
+
+```text
+{
+  invoiceDocumentUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGovernmentInvoiceStatus
+
+`invoices.getGovernmentInvoiceStatus`
+
+Retrieve the status of an invoice generation request. Query: marketplaceId (required), transactionType (required), shipmentId (required), invoiceType (required), inboundPlanId.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getGovernmentInvoiceStatus({
+	marketplaceId: 'ATVPDKIKX0DER',
+	transactionType: 'INBOUND_SHIPMENT',
+	shipmentId: 'nw-inv-0042',
+	invoiceType: 'REMITTANCE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace of the invoice request. |
+| `transactionType` | `string` | Yes | The marketplace-specific classification of the transaction type that originated the invoice. Check `transactionType` options using the `getInvoicesAttributes` operation. |
+| `shipmentId` | `string` | Yes | The unique shipment identifier for which to get an invoice. |
+| `invoiceType` | `string` | Yes | The marketplace-specific classification of the invoice type. Check `invoiceType` options using the `getInvoicesAttributes` operation. |
+| `inboundPlanId` | `string` | No | The unique inbound plan identifier in which the shipment is contained and for which the invoice will be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceErrors` | `object[] \| null` | No | The errors that occurred during invoice creation. |
+| `invoiceExternalDocumentId` | `string \| null` | No | The Government Invoice ID of a successfully authorized invoice. |
+| `status` | `string \| null` | No | The current status of a government invoice creation request. |
+
+<AccordionGroup>
+<Accordion title="invoiceErrors full type">
+
+```text
+{
+  description?: string | null,
+  errorCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoice
+
+`invoices.getInvoice`
+
+Returns invoice data for the specified invoice. This operation returns only a subset of the invoices data; refer to the response definition to get all the possible attributes. To get the full invoice, use the `createInvoicesExport` operation to start an export request. Query: marketplaceId (required), warehouseCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoice({ marketplaceId: 'ATVPDKIKX0DER', invoiceId: 'ad5b9dcd-6981-4dc4-a3d7-dd2568298a94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace from which you want the invoice. |
+| `invoiceId` | `string` | Yes | The invoice identifier. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | Provides detailed information about an invoice. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  date?: string | null,
+  errorCode?: string | null,
+  externalInvoiceId?: string | null,
+  govResponse?: string | null,
+  id?: string | null,
+  invoiceType?: string | null,
+  series?: string | null,
+  status?: string | null,
+  transactionIds?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  transactionType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoices
+
+`invoices.getInvoices`
+
+Returns invoice details for the invoices that match the filters that you specify. Query: transactionIdentifierName, pageSize, dateEnd, marketplaceId (required), transactionType, transactionIdentifierId, dateStart, series, nextToken, sortOrder, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoices({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionIdentifierName` | `string` | No | The name of the transaction identifier filter. If you provide a value for this field, you must also provide a value for the `transactionIdentifierId` field.Use the `getInvoicesAttributes` operation to check `transactionIdentifierName` options. |
+| `pageSize` | `number` | No | The maximum number of invoices you want to return in a single call. Minimum: 1 Maximum: 200 |
+| `dateEnd` | `string` | No | The latest invoice creation date for invoices that you want to include in the response. Dates are in ISO 8601 date-time format. The default is the current date-time. |
+| `marketplaceId` | `string` | Yes | The response includes only the invoices that match the specified marketplace. |
+| `transactionType` | `string` | No | The marketplace-specific classification of the transaction type for which the invoice was created. Use the `getInvoicesAttributes` operation to check `transactionType` options. |
+| `transactionIdentifierId` | `string` | No | The ID of the transaction identifier filter. If you provide a value for this field, you must also provide a value for the `transactionIdentifierName` field. |
+| `dateStart` | `string` | No | The earliest invoice creation date for invoices that you want to include in the response. Dates are in ISO 8601 date-time format. The default is 24 hours prior to the time of the request. |
+| `series` | `string` | No | Return invoices with the specified series number. |
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `sortOrder` | `DESC \| ASC` | No | Sort the invoices in the response in ascending or descending order. |
+| `invoiceType` | `string` | No | The marketplace-specific classification of the invoice type. Use the `getInvoicesAttributes` operation to check `invoiceType` options. |
+| `statuses` | `string[]` | No | A list of statuses that you can use to filter invoices. Use the `getInvoicesAttributes` operation to check invoice status options. Min count: 1 |
+| `externalInvoiceId` | `string` | No | Return invoices that match this external ID. This is typically the Government Invoice ID. |
+| `sortBy` | `START_DATE_TIME` | No | The attribute by which you want to sort the invoices in the response. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | A list of invoices. |
+| `nextToken` | `string \| null` | No | This token is returned when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the `getInvoices` operation and include this token with the previous call parameters. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  date?: string | null,
+  errorCode?: string | null,
+  externalInvoiceId?: string | null,
+  govResponse?: string | null,
+  id?: string | null,
+  invoiceType?: string | null,
+  series?: string | null,
+  status?: string | null,
+  transactionIds?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  transactionType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicesAttributes
+
+`invoices.getInvoicesAttributes`
+
+Returns marketplace-dependent schemas and their respective set of possible values. Query: marketplaceId (required), warehouseCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoicesAttributes({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace identifier. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoicesAttributes` | `object \| null` | No | An object that contains the invoice attributes definition. |
+
+<AccordionGroup>
+<Accordion title="invoicesAttributes full type">
+
+```text
+{
+  invoiceStatusOptions?: {
+    description?: string | null,
+    value?: string | null
+  }[] | null,
+  invoiceTypeOptions?: {
+    description?: string | null,
+    value?: string | null
+  }[] | null,
+  transactionIdentifierNameOptions?: {
+    description?: string | null,
+    value?: string | null
+  }[] | null,
+  transactionTypeOptions?: {
+    description?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicesDocument
+
+`invoices.getInvoicesDocument`
+
+Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding `createInvoicesExport` request. Query: warehouseCode. The answer holds a presigned link to the document that works for whoever has it until it expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoicesDocument({ invoicesDocumentId: '18c598f5-75db-4c1a-bd3e-4c64b36781c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoicesDocumentId` | `string` | Yes | The export document identifier. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoicesDocument` | `object \| null` | No | An object that contains the `documentId` and an S3 pre-signed URL that you can use to download the specified file. |
+
+<AccordionGroup>
+<Accordion title="invoicesDocument full type">
+
+```text
+{
+  invoicesDocumentId?: string | null,
+  invoicesDocumentUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicesExport
+
+`invoices.getInvoicesExport`
+
+Returns invoice export details (including the `exportDocumentId`, if available) for the export that you specify. Query: warehouseCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoicesExport({ exportId: '4bdd8293-0cd7-4208-bed5-78b2c6ecefef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | The unique identifier for the export. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Detailed information about the export. |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  errorMessage?: string | null,
+  exportId?: string | null,
+  generateExportFinishedAt?: string | null,
+  generateExportStartedAt?: string | null,
+  invoicesDocumentIds?: string[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicesExports
+
+`invoices.getInvoicesExports`
+
+Returns invoice exports details for exports that match the filters that you specify. Query: marketplaceId (required), dateStart, nextToken, pageSize, dateEnd, status, warehouseCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.getInvoicesExports({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The returned exports match the specified marketplace. |
+| `dateStart` | `string` | No | The earliest export creation date and time for exports that you want to include in the response. Values are in ISO 8601 date-time format. The default is 30 days ago. |
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `pageSize` | `number` | No | The maximum number of invoices to return in a single call. Minimum: 1 Maximum: 100 |
+| `dateEnd` | `string` | No | The latest export creation date and time for exports that you want to include in the response. Values are in ISO 8601 date-time format. The default value is the time of the request. |
+| `status` | `REQUESTED \| PROCESSING \| DONE \| ERROR` | No | Return exports matching the status specified. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `object[] \| null` | No | A list of exports. |
+| `nextToken` | `string \| null` | No | This token is returned when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the `getInvoices` operation and include this token with the previous call parameters. |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  errorMessage?: string | null,
+  exportId?: string | null,
+  generateExportFinishedAt?: string | null,
+  generateExportStartedAt?: string | null,
+  invoicesDocumentIds?: string[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

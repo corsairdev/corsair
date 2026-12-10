@@ -1,0 +1,573 @@
+---
+title: "Amazon Selling Partner API: Easy Ship"
+sidebarTitle: "Easy Ship"
+description: "Amazon Selling Partner API reference for Easy Ship: 5 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createScheduledPackage
+
+`easyShip.createScheduledPackage`
+
+Schedules an Easy Ship order and returns the scheduled package information. This operation does the following: * Specifies the time slot and handover method for the order to be scheduled for delivery. * Updates the Easy Ship order status. * Generates a shipping label and an invoice. Calling `createScheduledPackage` also generates a warranty document if you specify a `SerialNumber` value. To get these documents, see How to get invoice, shipping label, and warranty documents. * Shows the status of Easy Ship orders when you call the `getOrders` operation of the Selling Partner API for Orders and examine the `EasyShipShipmentStatus` property in the response body. See the Shipping Label, Invoice, and Warranty columns in the Marketplace Support Table to see which documents are supported in each marketplace. Body: amazonOrderId (required), marketplaceId (required), packageDetails (required). Books the Amazon carrier pickup or drop-off slot and creates the label. Amazon allows createScheduledPackage 1 calls a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.easyShip.createScheduledPackage({
+	amazonOrderId: '902-3159896-1390916',
+	marketplaceId: 'ATVPDKIKX0DER',
+	packageDetails: {
+		packageTimeSlot: { slotId: 'sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship. |
+| `marketplaceId` | `string` | Yes | A string of up to 255 characters. |
+| `packageDetails` | `object` | Yes | Package details. Includes `packageItems`, `packageTimeSlot`, and `packageIdentifier`. |
+
+<AccordionGroup>
+<Accordion title="packageDetails full type">
+
+```text
+{
+  packageItems?: {
+    orderItemId?: string,
+    orderItemSerialNumbers?: string[]
+  }[],
+  packageTimeSlot: {
+    slotId: string,
+    startTime?: string,
+    endTime?: string,
+    handoverMethod?: PICKUP | DROPOFF
+  },
+  packageIdentifier?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledPackageId` | `object \| null` | No | Identifies the scheduled package to be updated. |
+| `packageDimensions` | `object \| null` | No | The dimensions of the scheduled package. |
+| `packageWeight` | `object \| null` | No | The weight of the scheduled package |
+| `packageItems` | `object[] \| null` | No | A list of items contained in the package. |
+| `packageTimeSlot` | `object \| null` | No | A time window to hand over an Easy Ship package to Amazon Logistics. |
+| `packageIdentifier` | `string \| null` | No | Optional seller-created identifier that is printed on the shipping label to help the seller identify the package. |
+| `invoice` | `object \| null` | No | Invoice number and date. |
+| `packageStatus` | `string \| null` | No | The status of the package. |
+| `trackingDetails` | `object \| null` | No | Representation of tracking metadata. |
+
+<AccordionGroup>
+<Accordion title="scheduledPackageId full type">
+
+```text
+{
+  amazonOrderId?: string | null,
+  packageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageDimensions full type">
+
+```text
+{
+  length?: number | null,
+  width?: number | null,
+  height?: number | null,
+  unit?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageWeight full type">
+
+```text
+{
+  value?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageItems full type">
+
+```text
+{
+  orderItemId?: string | null,
+  orderItemSerialNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packageTimeSlot full type">
+
+```text
+{
+  slotId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  handoverMethod?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  trackingId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createScheduledPackageBulk
+
+`easyShip.createScheduledPackageBulk`
+
+This operation automatically schedules a time slot for all the `amazonOrderId`s given as input, generating the associated shipping labels, along with other compliance documents according to the marketplace (refer to the marketplace document support table). Developers calling this operation may optionally assign a `packageDetails` object, allowing them to input a preferred time slot for each order in ther request. In this case, Amazon will try to schedule the respective packages using their optional settings. On the other hand, *i.e.*, if the time slot is not provided, Amazon will then pick the earliest time slot possible. Regarding the shipping label's file format, external developers are able to choose between PDF or ZPL, and Amazon will create the label accordingly. This operation returns an array composed of the scheduled packages, and a short-lived URL pointing to a zip file containing the generated shipping labels and the other documents enabled for your marketplace. If at least an order couldn't be scheduled, then Amazon adds the `rejectedOrders` list into the response, which contains an entry for each order Amazon couldn't process. Each entry is composed of an error message describing the reason of the failure, so that sellers can take action. The table below displays the supported request and burst maximum rates:. Body: marketplaceId (required), orderScheduleDetailsList (required), labelFormat (required). Restricted data (easyShip API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Books a carrier slot and creates labels for every order given; the answer holds a presigned link to the labels that works for whoever has it. Amazon allows createScheduledPackageBulk 1 calls a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.easyShip.createScheduledPackageBulk({
+	marketplaceId: 'ATVPDKIKX0DER',
+	orderScheduleDetailsList: [{ amazonOrderId: '902-3159896-1390916' }],
+	labelFormat: 'PDF',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | A string of up to 255 characters. |
+| `orderScheduleDetailsList` | `object[]` | Yes | An array allowing users to specify orders to be scheduled. |
+| `labelFormat` | `PDF \| ZPL` | Yes | The file format in which the shipping label will be created. |
+
+<AccordionGroup>
+<Accordion title="orderScheduleDetailsList full type">
+
+```text
+{
+  amazonOrderId: string,
+  packageDetails?: {
+    packageItems?: {
+      orderItemId?: string,
+      orderItemSerialNumbers?: string[]
+    }[],
+    packageTimeSlot: {
+      slotId: string,
+      startTime?: string,
+      endTime?: string,
+      handoverMethod?: PICKUP | DROPOFF
+    },
+    packageIdentifier?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledPackages` | `object[] \| null` | No | A list of packages. Refer to the `Package` object. |
+| `rejectedOrders` | `object[] \| null` | No | A list of orders Amazon couldn't scheduled on your behalf. Each element contains the reason and details on the error. |
+| `printableDocumentsUrl` | `string \| null` | No | A pre-signed URL for the zip document containing the shipping labels and the documents enabled for your marketplace. |
+
+<AccordionGroup>
+<Accordion title="scheduledPackages full type">
+
+```text
+{
+  scheduledPackageId?: {
+    amazonOrderId?: string | null,
+    packageId?: string | null
+  } | null,
+  packageDimensions?: {
+    length?: number | null,
+    width?: number | null,
+    height?: number | null,
+    unit?: string | null,
+    identifier?: string | null
+  } | null,
+  packageWeight?: {
+    value?: number | null,
+    unit?: string | null
+  } | null,
+  packageItems?: {
+    orderItemId?: string | null,
+    orderItemSerialNumbers?: string[] | null
+  }[] | null,
+  packageTimeSlot?: {
+    slotId?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    handoverMethod?: string | null
+  } | null,
+  packageIdentifier?: string | null,
+  invoice?: {
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null
+  } | null,
+  packageStatus?: string | null,
+  trackingDetails?: {
+    trackingId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rejectedOrders full type">
+
+```text
+{
+  amazonOrderId?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduledPackage
+
+`easyShip.getScheduledPackage`
+
+Returns information about a package, including dimensions, weight, time slot information for handover, invoice and item information, and status. Query: amazonOrderId (required), marketplaceId (required). Amazon allows getScheduledPackage 1 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.easyShip.getScheduledPackage({ amazonOrderId: '902-3159896-1390916', marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string` | Yes | An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship. |
+| `marketplaceId` | `string` | Yes | An identifier for the marketplace in which the seller is selling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledPackageId` | `object \| null` | No | Identifies the scheduled package to be updated. |
+| `packageDimensions` | `object \| null` | No | The dimensions of the scheduled package. |
+| `packageWeight` | `object \| null` | No | The weight of the scheduled package |
+| `packageItems` | `object[] \| null` | No | A list of items contained in the package. |
+| `packageTimeSlot` | `object \| null` | No | A time window to hand over an Easy Ship package to Amazon Logistics. |
+| `packageIdentifier` | `string \| null` | No | Optional seller-created identifier that is printed on the shipping label to help the seller identify the package. |
+| `invoice` | `object \| null` | No | Invoice number and date. |
+| `packageStatus` | `string \| null` | No | The status of the package. |
+| `trackingDetails` | `object \| null` | No | Representation of tracking metadata. |
+
+<AccordionGroup>
+<Accordion title="scheduledPackageId full type">
+
+```text
+{
+  amazonOrderId?: string | null,
+  packageId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageDimensions full type">
+
+```text
+{
+  length?: number | null,
+  width?: number | null,
+  height?: number | null,
+  unit?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageWeight full type">
+
+```text
+{
+  value?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packageItems full type">
+
+```text
+{
+  orderItemId?: string | null,
+  orderItemSerialNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packageTimeSlot full type">
+
+```text
+{
+  slotId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  handoverMethod?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  trackingId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHandoverSlots
+
+`easyShip.listHandoverSlots`
+
+Returns time slots available for Easy Ship orders to be scheduled based on the package weight and dimensions that the seller specifies. This operation is available for scheduled and unscheduled orders based on marketplace support. See Get Time Slots in the Marketplace Support Table. This operation can return time slots that have either pickup or drop-off handover methods - see Supported Handover Methods in the Marketplace Support Table. Body: marketplaceId (required), amazonOrderId (required), packageDimensions (required), packageWeight (required). Amazon allows listHandoverSlots 1 calls a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.easyShip.listHandoverSlots({
+	marketplaceId: 'ATVPDKIKX0DER',
+	amazonOrderId: '902-3159896-1390916',
+	packageDimensions: {
+		length: 1,
+		width: 1,
+		height: 1,
+		unit: 'cm',
+		identifier: '0887276302195',
+	},
+	packageWeight: { value: 11, unit: 'grams' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | A string of up to 255 characters. |
+| `amazonOrderId` | `string` | Yes | An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship. |
+| `packageDimensions` | `object` | Yes | The dimensions of the scheduled package. |
+| `packageWeight` | `object` | Yes | The weight of the scheduled package |
+
+<AccordionGroup>
+<Accordion title="packageDimensions full type">
+
+```text
+{
+  length?: number,
+  width?: number,
+  height?: number,
+  unit?: cm,
+  identifier?: string
+}
+```
+</Accordion>
+
+<Accordion title="packageWeight full type">
+
+```text
+{
+  value?: number,
+  unit?: grams | g
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonOrderId` | `string \| null` | No | An Amazon-defined order identifier. Identifies the order that the seller wants to deliver using Amazon Easy Ship. |
+| `timeSlots` | `object[] \| null` | No | A list of time slots. |
+
+<AccordionGroup>
+<Accordion title="timeSlots full type">
+
+```text
+{
+  slotId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  handoverMethod?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateScheduledPackages
+
+`easyShip.updateScheduledPackages`
+
+Updates the time slot for handing over the package indicated by the specified `scheduledPackageId`. You can get the new `slotId` value for the time slot by calling the `listHandoverSlots` operation before making another `patch` call. See the Update Package column in the Marketplace Support Table to see which marketplaces this operation is supported in. Body: marketplaceId (required), updatePackageDetailsList (required). Moves the carrier pickup or drop-off to the new slot. Amazon allows updateScheduledPackages 1 calls a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.easyShip.updateScheduledPackages({
+	marketplaceId: 'ATVPDKIKX0DER',
+	updatePackageDetailsList: [{
+		packageTimeSlot: { slotId: 'sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69' },
+		scheduledPackageId: { amazonOrderId: '902-3159896-1390916' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | A string of up to 255 characters. |
+| `updatePackageDetailsList` | `object[]` | Yes | A list of package update details. |
+
+<AccordionGroup>
+<Accordion title="updatePackageDetailsList full type">
+
+```text
+{
+  scheduledPackageId: {
+    amazonOrderId: string,
+    packageId?: string
+  },
+  packageTimeSlot: {
+    slotId: string,
+    startTime?: string,
+    endTime?: string,
+    handoverMethod?: PICKUP | DROPOFF
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packages` | `object[] \| null` | No | A list of packages. |
+
+<AccordionGroup>
+<Accordion title="packages full type">
+
+```text
+{
+  scheduledPackageId?: {
+    amazonOrderId?: string | null,
+    packageId?: string | null
+  } | null,
+  packageDimensions?: {
+    length?: number | null,
+    width?: number | null,
+    height?: number | null,
+    unit?: string | null,
+    identifier?: string | null
+  } | null,
+  packageWeight?: {
+    value?: number | null,
+    unit?: string | null
+  } | null,
+  packageItems?: {
+    orderItemId?: string | null,
+    orderItemSerialNumbers?: string[] | null
+  }[] | null,
+  packageTimeSlot?: {
+    slotId?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    handoverMethod?: string | null
+  } | null,
+  packageIdentifier?: string | null,
+  invoice?: {
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null
+  } | null,
+  packageStatus?: string | null,
+  trackingDetails?: {
+    trackingId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

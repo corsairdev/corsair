@@ -1,0 +1,273 @@
+---
+title: "Amazon Selling Partner API: Fba Inventory"
+sidebarTitle: "Fba Inventory"
+description: "Amazon Selling Partner API reference for Fba Inventory: 4 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInventory
+
+`fbaInventory.addInventory`
+
+Requests that Amazon add items to the Sandbox Inventory with desired amount of quantity in the sandbox environment. Refer to Selling Partner API sandbox for more information. Body: inventoryItems. Sandbox only (fbaInventory API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fbaInventory.addInventory({
+	inventoryItems: [{ sellerSku: 'NW-TENT-2P-GRN', marketplaceId: 'ATVPDKIKX0DER', quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyToken` | `string` | No | A unique token/requestId provided with each call to ensure idempotency. |
+| `inventoryItems` | `object[]` | No | List of Inventory to be added |
+
+<AccordionGroup>
+<Accordion title="inventoryItems full type">
+
+```text
+{
+  sellerSku: string,
+  marketplaceId: string,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the AddInventory operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInventoryItem
+
+`fbaInventory.createInventoryItem`
+
+Requests that Amazon create product-details in the Sandbox Inventory in the sandbox environment. Refer to Selling Partner API sandbox for more information. Body: sellerSku (required), marketplaceId (required), productName (required). Sandbox only (fbaInventory API): answers only with environment sandbox; the plugin refuses it in production.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fbaInventory.createInventoryItem({ sellerSku: 'NW-TENT-2P-GRN', marketplaceId: 'ATVPDKIKX0DER', productName: 'Northwind 2-person tent, green' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerSku` | `string` | Yes | The seller SKU of the item. |
+| `marketplaceId` | `string` | Yes | The marketplaceId. |
+| `productName` | `string` | Yes | The name of the item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the CreateInventoryItem operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteInventoryItem
+
+`fbaInventory.deleteInventoryItem`
+
+Requests that Amazon Deletes an item from the Sandbox Inventory in the sandbox environment. Refer to Selling Partner API sandbox for more information. Query: marketplaceId (required). Sandbox only (fbaInventory API): answers only with environment sandbox; the plugin refuses it in production. Sandbox inventory only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fbaInventory.deleteInventoryItem({ sellerSku: 'NW-TENT-2P-GRN', marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerSku` | `string` | Yes | A single seller SKU used for querying the specified seller SKU inventory summaries. |
+| `marketplaceId` | `string` | Yes | The marketplace ID for the marketplace for which the sellerSku is to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the DeleteInventoryItem operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventorySummaries
+
+`fbaInventory.getInventorySummaries`
+
+Returns a list of inventory summaries. The summaries returned depend on the presence or absence of the startDateTime, sellerSkus and sellerSku parameters: - All inventory summaries with available details are returned when the startDateTime, sellerSkus and sellerSku parameters are omitted. - When startDateTime is provided, the operation returns inventory summaries that have had changes after the date and time specified. The sellerSkus and sellerSku parameters are ignored. Important: To avoid errors, use both startDateTime and nextToken to get the next page of inventory summaries that have changed after the date and time specified. - When the sellerSkus parameter is provided, the operation returns inventory summaries for only the specified sellerSkus. The sellerSku parameter is ignored. - When the sellerSku parameter is provided, the operation returns inventory summaries for only the specified sellerSku. Note: The parameters associated with this operation may contain special characters that must be encoded to successfully call the API. Usage Plan: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation, when available. The table above indicates the default rate and burst values for this operation. Query: details, granularityType (required), granularityId (required), startDateTime, sellerSkus, sellerSku, nextToken, marketplaceIds (required). Amazon allows getInventorySummaries 2 calls a second (burst 2).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fbaInventory.getInventorySummaries({
+	granularityType: 'Marketplace',
+	granularityId: 'ATVPDKIKX0DER',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `boolean` | No | true to return inventory summaries with additional summarized inventory details and quantities. Otherwise, returns inventory summaries only (default value). |
+| `granularityType` | `Marketplace` | Yes | The granularity type for the inventory aggregation level. |
+| `granularityId` | `string` | Yes | The granularity ID for the inventory aggregation level. |
+| `startDateTime` | `string` | No | A start date and time in ISO8601 format. If specified, all inventory summaries that have changed since then are returned. You must specify a date and time that is no earlier than 18 months prior to the date and time when you call the API. Note: Changes in inboundWorkingQuantity, inboundShippedQuantity and inboundReceivingQuantity are not detected. |
+| `sellerSkus` | `string[]` | No | A list of seller SKUs for which to return inventory summaries. You may specify up to 50 SKUs. |
+| `sellerSku` | `string` | No | A single seller SKU used for querying the specified seller SKU inventory summaries. |
+| `nextToken` | `string` | No | String token returned in the response of your previous request. The string token will expire 30 seconds after being created. |
+| `marketplaceIds` | `string[]` | Yes | The marketplace ID for the marketplace for which to return inventory summaries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getInventorySummaries operation. |
+| `pagination` | `object \| null` | No | The process of returning the results to a request in batches of a defined size called pages. This is done to exercise some control over result size and overall throughput. It's a form of traffic management. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the getInventorySummaries operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  granularity?: {
+    granularityType?: string | null,
+    granularityId?: string | null
+  } | null,
+  inventorySummaries?: {
+    asin?: string | null,
+    fnSku?: string | null,
+    sellerSku?: string | null,
+    condition?: string | null,
+    inventoryDetails?: {
+      fulfillableQuantity?: number | null,
+      inboundWorkingQuantity?: number | null,
+      inboundShippedQuantity?: number | null,
+      inboundReceivingQuantity?: number | null,
+      reservedQuantity?: {
+        totalReservedQuantity?: number | null,
+        pendingCustomerOrderQuantity?: number | null,
+        pendingTransshipmentQuantity?: number | null,
+        fcProcessingQuantity?: number | null
+      } | null,
+      researchingQuantity?: {
+        totalResearchingQuantity?: number | null,
+        researchingQuantityBreakdown?: {
+          name?: string | null,
+          quantity?: number | null
+        }[] | null
+      } | null,
+      unfulfillableQuantity?: {
+        totalUnfulfillableQuantity?: number | null,
+        customerDamagedQuantity?: number | null,
+        warehouseDamagedQuantity?: number | null,
+        distributorDamagedQuantity?: number | null,
+        carrierDamagedQuantity?: number | null,
+        defectiveQuantity?: number | null,
+        expiredQuantity?: number | null
+      } | null
+    } | null,
+    lastUpdatedTime?: string | null,
+    productName?: string | null,
+    totalQuantity?: number | null,
+    stores?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
