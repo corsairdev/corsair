@@ -7540,8 +7540,15 @@ export type ClioOperationInputs = {
 	'billableClients.list': {
 		/** The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableClient records with the matching property. */
 		client_id?: number;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter BillableClient records to those that have Matters with unbilled Activities on or before this date (Expects an ISO-8601 date). */
 		end_date?: string;
 		/** The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). */
@@ -7566,8 +7573,15 @@ export type ClioOperationInputs = {
 	'billableMatters.list': {
 		/** The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. */
 		client_id?: number;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter BillableMatter records to those that have matters with unbilled activities on or before this date (Expects an ISO-8601 date). */
 		end_date?: string;
 		/** The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). */
@@ -7592,8 +7606,15 @@ export type ClioOperationInputs = {
 	'billableMatters.listIds': {
 		/** The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableMatter records with the matching property. */
 		client_id?: number;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter BillableMatter records to those that have matters with unbilled activities on or before this date (Expects an ISO-8601 date). */
 		end_date?: string;
 		/** The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). */
@@ -7644,8 +7665,15 @@ export type ClioOperationInputs = {
 		created_since?: string;
 		/** Filter Bill records to those of a specific currency. */
 		currency_id?: number;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter Bill records to those that have a `due_date` after the one provided (Expects an ISO-8601 date). */
 		due_after?: string;
 		/** Filter Bill records to those that have a specific `due_date` (Expects an ISO-8601 date). */
@@ -8665,8 +8693,15 @@ export type ClioOperationInputs = {
 		created_since?: string;
 		/** Filter Contact's custom_field_values to only include values for the given custom field unique identifiers. */
 		custom_field_ids?: Array<number>;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter Contact records to those that have email addresses. */
 		email_only?: boolean;
 		/** Filter Contact records to those who are not included in the given list of unique identifiers. */
@@ -11010,15 +11045,22 @@ export type ClioOperationInputs = {
 		/** The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the Matter records with the matching property. */
 		client_id?: number;
 		/** Filter Matter records by the close date. The date should be provided in the format YYYY-MM-DD. e.g. `?close_date==2020-01-01`, `?close_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and appending… */
-		close_date?: Array<'>DATE' | '>=DATE' | '=DATE' | '<=DATE' | '<DATE'>;
+		close_date?: Array<string>;
 		/** Filter Matter records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). */
 		created_since?: string;
 		/** Filter Matter records to those of a specific currency. */
 		currency_id?: number;
 		/** Filter Matter's custom_field_values to only include values for the given custom field unique identifiers. */
 		custom_field_ids?: Array<number>;
-		/** Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom… */
-		custom_field_values?: '=' | '<' | '>' | '<=' | '>=';
+		/** Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). */
+		custom_field_values?: Array<{
+			/** The custom field id. */
+			id: number;
+			/** The comparison (default `=`). */
+			op?: '=' | '<' | '>' | '<=' | '>=';
+			/** The value to compare with. */
+			value: string | number;
+		}>;
 		/** Filter Matter records by whether evergreen trust auto-generation is enabled. */
 		evergreen_retainer_filter?: boolean;
 		/** The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). */
@@ -11034,7 +11076,7 @@ export type ClioOperationInputs = {
 		/** The unique identifier for a single NotificationEventSubscriber. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. */
 		notification_event_subscriber_user_id?: number;
 		/** Filter Matter records by the open date. The date should be provided in the format YYYY-MM-DD. e.g. `?open_date==2020-01-01`, `?open_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and appending `[]`… */
-		open_date?: Array<'>DATE' | '>=DATE' | '=DATE' | '<=DATE' | '<DATE'>;
+		open_date?: Array<string>;
 		/** Orders the Matter records by the given field. Default: `id(asc)`. */
 		order?:
 			| 'display_number(asc)'
@@ -11076,7 +11118,7 @@ export type ClioOperationInputs = {
 		/** A token specifying which page to return. */
 		page_token?: string;
 		/** Filter Matter records by the pending date. The date should be provided in the format YYYY-MM-DD. e.g. `?pending_date==2020-01-01`, `?pending_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and… */
-		pending_date?: Array<'>DATE' | '>=DATE' | '=DATE' | '<=DATE' | '<DATE'>;
+		pending_date?: Array<string>;
 		/** The unique identifier for a single PracticeArea. The keyword `null` is not valid for this field. The list will be filtered to include only the Matter records with the matching property. */
 		practice_area_id?: number;
 		/** Wildcard search for `display_number`, `number` or `description` matching a given string, as well as the `first_name`, `last_name` or `name` of the associated client. */

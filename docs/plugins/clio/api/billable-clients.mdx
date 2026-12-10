@@ -25,7 +25,7 @@ await corsair.clio.api.billableClients.list({ fields: 'id,unbilled_hours,unbille
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `client_id` | `number` | No | The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the BillableClient records with the matching property. |
-| `custom_field_values` | `= \| < \| > \| <= \| >=` | No | Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom field value filter is the custom_field.id. e.g. `custom_field_values[12345]` If an operator is used for a type that does not support it, an `400 Bad Request` is returned. *Supported operators:* * `checkbox`, `contact`, `matter`, `picklist` : `=` e.g. `?custom_field_values[1]=42` * `currency`, `date`, `time`, `numeric` : `=`, `<`, `>`, `<=`, `>=` e.g. `?custom_field_values[1]=>=105.4` * `email`, `text_area`, `text_line`, `url` : `=` e.g. `?custom_field_values[1]=url_encoded` *Multiple conditions for the same custom field:* If you want to use more than one operator to filter a custom field, you can do so by passing in an array of values. e.g. `?custom_field_values[1]=[<=50, >=45]` |
+| `custom_field_values` | `object[]` | No | Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). |
 | `end_date` | `string` | No | Filter BillableClient records to those that have Matters with unbilled Activities on or before this date (Expects an ISO-8601 date). |
 | `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
 | `limit` | `number` | No | A limit on the number of BillableClient records to be returned. Limit can range between 1 and 25. Default: `25`. |
@@ -36,6 +36,19 @@ await corsair.clio.api.billableClients.list({ fields: 'id,unbilled_hours,unbille
 | `responsible_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a BillableClient. The list will be filtered to include only the BillableClient records with the matching property. |
 | `start_date` | `string` | No | Filter BillableClient records to those that have Matters with unbilled Activities on or after this date (Expects an ISO-8601 date). |
 | `status` | `open \| closed \| pending` | No | Filter BillableClient records to those having a specific status. |
+
+<AccordionGroup>
+<Accordion title="custom_field_values full type">
+
+```text
+{
+  id: number,
+  op?: = | < |> | <= |>=,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

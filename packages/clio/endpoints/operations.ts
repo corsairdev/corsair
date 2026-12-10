@@ -319,6 +319,38 @@ async function regionOf(ctx: ClioContext): Promise<ClioRegion> {
 	);
 }
 
+/** Routes that hand back an upload slot the caller then uses: a new document or a new version. */
+const UPLOAD_ROUTES = new Set(['documents.create', 'documents.update']);
+
+/**
+ * Credentials in Clio's answers: a calendar entry's meeting password, and a
+ * document upload's signed URL and headers (`put_url`, `put_headers`), which
+ * only the upload routes return for use. Masked at any depth before the
+ * answer is parsed or returned raw (Y84, Y110).
+ */
+// `unknown` because the answer is untrusted provider JSON.
+export function withoutClioCredentials(
+	id: string,
+	value: unknown,
+	depth = 0,
+): unknown {
+	if (depth > 32 || typeof value !== 'object' || value === null) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutClioCredentials(id, item, depth + 1));
+	}
+	const out: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		const masked =
+			key === 'conference_password' ||
+			((key === 'put_url' || key === 'put_headers') && !UPLOAD_ROUTES.has(id));
+		out[key] =
+			masked && inner !== null && inner !== undefined
+				? '[REDACTED]'
+				: withoutClioCredentials(id, inner, depth + 1);
+	}
+	return out;
+}
+
 export function createClioOperation<Id extends ClioOperationId>(
 	id: Id,
 ): ClioOperationEndpoint<Id> {
@@ -334,6 +366,22 @@ export function createClioOperation<Id extends ClioOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		// Clio filters custom fields as `custom_field_values[<field id>]=<op><value>`
+		// (`custom_field_values[105]=>=105.4`): the list of {id, op, value} becomes that map.
+		if (Array.isArray(valid.custom_field_values)) {
+			valid.custom_field_values = Object.fromEntries(
+				(
+					valid.custom_field_values as {
+						id: number;
+						op?: string;
+						value: string | number;
+					}[]
+				).map((entry) => [
+					String(entry.id),
+					`${entry.op ?? '='}${entry.value}`,
+				]),
+			);
+		}
 		const fields = clioInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -455,6 +503,7 @@ export function createClioOperation<Id extends ClioOperationId>(
 		if (id === 'webhooks.create') {
 			await keepWebhookSecret(ctx, request.region ?? 'us', response);
 		}
+		response = withoutClioCredentials(id, response);
 		if (id.startsWith('webhooks.')) response = withoutWebhookSecrets(response);
 
 		// The output schema is built from the documented response; a body that

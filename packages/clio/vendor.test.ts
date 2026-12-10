@@ -268,3 +268,88 @@ describe('Clio rate limits', () => {
 		expect(sent).toHaveLength(1);
 	});
 });
+
+describe('review 7', () => {
+	it('masks a meeting password and an upload URL outside the upload routes', async () => {
+		answers(
+			{
+				status: 200,
+				body: {
+					data: {
+						id: 5,
+						conference_meeting: { conference_password: 'zoom-4417' },
+					},
+				},
+			},
+			{
+				status: 200,
+				body: {
+					data: {
+						id: 3001,
+						latest_document_version: {
+							put_url: 'https://s3.amazonaws.com/clio/doc?X-Amz-Signature=abc',
+						},
+					},
+				},
+			},
+			{
+				status: 201,
+				body: {
+					data: {
+						id: 3002,
+						latest_document_version: {
+							put_url: 'https://s3.amazonaws.com/clio/new?X-Amz-Signature=def',
+						},
+					},
+				},
+			},
+		);
+		const entry = await createClioOperation('calendarEntries.get')(context(), {
+			id: 5,
+			fields: 'id,conference_meeting',
+		});
+		const doc = await createClioOperation('documents.get')(context(), {
+			id: 3001,
+			fields: 'id,latest_document_version',
+		});
+		const created = await createClioOperation('documents.create')(context(), {
+			fields: 'id,latest_document_version',
+			data: {
+				name: 'Engagement letter.pdf',
+				parent: { id: 17, type: 'Folder' },
+			},
+		} as never);
+		expect(JSON.stringify(entry)).not.toContain('zoom-4417');
+		expect(JSON.stringify(doc)).not.toContain('X-Amz-Signature=abc');
+		expect(JSON.stringify(created)).toContain('X-Amz-Signature=def');
+	});
+
+	it('takes date filters as an ISO date with a comparison, sent as Rails list keys', async () => {
+		answers({
+			status: 200,
+			body: { data: [], meta: { paging: {}, records: 0 } },
+		});
+		await createClioOperation('matters.list')(context(), {
+			close_date: ['>=2026-01-01', '<2026-12-31'],
+		});
+		expect(sent[0]?.url).toBe(
+			'https://app.clio.com/api/v4/matters.json?close_date%5B%5D=%3E%3D2026-01-01&close_date%5B%5D=%3C2026-12-31',
+		);
+	});
+
+	it('sends custom field filters as custom_field_values[<id>]=<op><value>', async () => {
+		answers({
+			status: 200,
+			body: { data: [], meta: { paging: {}, records: 0 } },
+		});
+		await createClioOperation('contacts.list')(context(), {
+			custom_field_values: [
+				{ id: 105, op: '>=', value: 105.4 },
+				{ id: 106, value: 'Harbor' },
+			],
+		});
+		expect(sent[0]?.url).toBe(
+			'https://app.clio.com/api/v4/contacts.json?custom_field_values%5B105%5D=%3E%3D105.4&custom_field_values%5B106%5D=%3DHarbor',
+		);
+	});
+});

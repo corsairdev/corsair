@@ -168,17 +168,15 @@ export function clio<const T extends ClioPluginOptions>(
 		keyBuilder: async (ctx: ClioKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				if (isDefaultTenant && options.webhookSecret) {
-					return options.webhookSecret;
-				}
 				const keys = ctx.keys;
-				if (keys && 'get_webhook_signature' in keys) {
-					return (
-						(await tryGetStoredKey(async () => keys.get_webhook_signature())) ??
-						''
-					);
-				}
-				return '';
+				const stored =
+					keys && 'get_webhook_signature' in keys
+						? await tryGetStoredKey(async () => keys.get_webhook_signature())
+						: undefined;
+				// The default tenant's option and the secrets webhooks.create stored are
+				// both accepted (one per line), so an agent-created webhook still verifies.
+				const option = isDefaultTenant ? options.webhookSecret : undefined;
+				return [option, stored].filter(Boolean).join('\n');
 			}
 			if (source !== 'endpoint') return '';
 			if (isDefaultTenant && options.key) return options.key;

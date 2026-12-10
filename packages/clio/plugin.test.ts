@@ -88,6 +88,22 @@ describe('clio plugin', () => {
 		).resolves.toBe('stored-hook-secret');
 	});
 
+	it('accepts both the option and the secrets webhooks.create stored, for the default tenant', async () => {
+		const plugin = clio({ webhookSecret: 'option-hook-secret' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					tenantId: 'default',
+					authType: 'oauth_2',
+					keys: {
+						get_webhook_signature: () => Promise.resolve('created-hook-secret'),
+					},
+				},
+				'webhook',
+			),
+		).resolves.toBe('option-hook-secret\ncreated-hook-secret');
+	});
+
 	it("signs in on the option's region for every OAuth tenant", () => {
 		const plugin = clio({ region: 'au' });
 		expect(plugin.oauthConfig?.authUrl).toBe(
