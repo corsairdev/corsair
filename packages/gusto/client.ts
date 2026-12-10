@@ -755,7 +755,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if ((secret || value.length >= SHORT_TEXT_BELOW) && !found.has(value)) {
+			if (
+				value.length > 0 &&
+				(secret || value.length >= SHORT_TEXT_BELOW) &&
+				!found.has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			// A list sent as one joined query value (`a,b`): an error can quote
@@ -763,7 +767,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!sentBody && value.includes(',')) {
 				for (const item of value.split(',')) {
 					const part = item.trim();
-					if ((secret || part.length >= SHORT_TEXT_BELOW) && !found.has(part)) {
+					if (
+						part.length > 0 &&
+						(secret || part.length >= SHORT_TEXT_BELOW) &&
+						!found.has(part)
+					) {
 						found.set(part, part.length < WHOLE_WORD_BELOW);
 					}
 				}
@@ -854,6 +862,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string matches at every index and never advances (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
