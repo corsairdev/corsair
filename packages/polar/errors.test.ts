@@ -261,6 +261,49 @@ describe("Polar's documented errors", () => {
 		);
 	});
 
+	it('keeps an amount the call sent; numbers are scrubbed only as ids (Y98)', async () => {
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'prices', 0, 'price_amount'],
+					msg: 'Value error, 40000 is more than the 25000 limit for usd',
+				},
+			],
+		});
+		const error = await failure('products.create', {
+			name: 'Pro plan',
+			recurring_interval: 'month',
+			prices: [
+				{ amount_type: 'fixed', price_amount: 40000, price_currency: 'usd' },
+			],
+		});
+		expect(error.message).toBe(
+			'Polar 422: prices.0.price_amount: Value error, 40000 is more than the 25000 limit for usd',
+		);
+	});
+
+	it("keeps Polar's own address and links when the call sent a word inside them (Y97)", async () => {
+		// `polar` was sent as a metadata value: it goes where it stands alone,
+		// never out of polar.sh, and support@polar.sh isn't a person's email.
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'metadata', 'source'],
+					msg: 'Value error, source polar is reserved; see https://polar.sh/docs/api or write to support@polar.sh',
+				},
+			],
+		});
+		const error = await failure('customers.update', {
+			id: CUSTOMER,
+			metadata: { source: 'polar' },
+		});
+		expect(error.message).toBe(
+			'Polar 422: metadata.source: Value error, source [REDACTED] is reserved; see https://polar.sh/docs/api or write to support@polar.sh',
+		);
+	});
+
 	it("keeps Polar's own words the call sent (an enum value in loc) and scrubs the rest (Y11)", async () => {
 		answer(422, {
 			detail: [
