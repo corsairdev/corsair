@@ -38,6 +38,8 @@ export type RedditAdsRequest = {
 	body?: unknown;
 	/** Enum values and field names the caller sent: left in error bodies, so the vendor's reason survives (Y49). */
 	plain?: readonly string[];
+	/** A replay can't double-act, so a 502/503/504 is retried (Y61, Y67). */
+	retrySafe?: boolean;
 };
 
 /** A 2xx answer: the body (undefined when empty, text when not JSON) and the headers. */
@@ -75,31 +77,53 @@ export function redditAdsRequestUrl(
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-/** How many times a 429 is retried. */
+/** How many times a call is retried. */
 export const REDDIT_ADS_MAX_RETRIES = 3;
 
-/** The longest wait before a retry; a longer one fails at once (X59). */
+/** The longest total wait across every retry of one call (Y64); a longer wait fails at once (X59). */
 export const REDDIT_ADS_MAX_RETRY_WAIT_MS = 60_000;
+
+/** Server errors that mean "try again" (overloaded, gateway timeout). */
+const TRANSIENT_STATUS = new Set([502, 503, 504]);
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, or a wait past a minute. Core sleeps any
- * wait in full, however long, so the error handlers send no 429 back to it
+ * retried: a 429 (unless the route's quota is long), or a 502/503/504 on a
+ * route a replay can't double-act on; never past three retries or once the
+ * waits would add up to more than a minute. Core sleeps any wait in full,
+ * however long, so the error handlers send nothing back to core's retry
  * (`maxRetries: 0`) and the client retries here instead.
  */
 export function redditAdsRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	request: Pick<RedditAdsRequest, 'retrySafe'>,
+	waitedMs = 0,
 ): number | undefined {
-	if (error.status !== 429 || attempt > REDDIT_ADS_MAX_RETRIES)
+	if (attempt > REDDIT_ADS_MAX_RETRIES) return undefined;
+	const rateLimited = error.status === 429;
+	if (
+		!rateLimited &&
+		!(request.retrySafe && TRANSIENT_STATUS.has(error.status))
+	) {
 		return undefined;
+	}
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > REDDIT_ADS_MAX_RETRY_WAIT_MS ? undefined : wait;
+	return waitedMs + wait > REDDIT_ADS_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
-function retryAfterHeaderMs(value: string | null): number | undefined {
+/**
+ * `Retry-After` as seconds or an HTTP date (RFC 9110); a number of a billion
+ * or more is a Unix time (some vendors send the reset time there, Y72).
+ */
+export function retryAfterHeaderMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+	if (/^\d+$/.test(value.trim())) {
+		const number = Number(value);
+		return number >= 1e9
+			? Math.max(0, number * 1000 - Date.now())
+			: number * 1000;
+	}
 	const date = Date.parse(value);
 	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
@@ -129,6 +153,7 @@ export async function makeRedditAdsRequest(
 		body: request.body,
 		mediaType: request.body === undefined ? undefined : 'application/json',
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: request.method,
@@ -165,8 +190,9 @@ export async function makeRedditAdsRequest(
 			statusDescription(response.status),
 			retryAfter === undefined ? undefined : { retryAfter },
 		);
-		const wait = redditAdsRetryWaitMs(error, attempt);
+		const wait = redditAdsRetryWaitMs(error, attempt, request, waited);
 		if (wait !== undefined) {
+			waited += wait;
 			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}

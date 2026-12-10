@@ -9198,10 +9198,19 @@ export type RedditAdsOperationOutputs = {
 	};
 	'catalogImports.getReport': {
 		data?: {
-			/** The catalog import report URL. */
-			url?: string | null;
 			/** When the report URL expires. */
 			expires_at?: string | null;
+		} | null;
+	} & {
+		/** The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. */
+		report?: {
+			contentBase64?: string | null;
+			text?: string | null;
+			contentType?: string | null;
+			byteLength?: number | null;
+			filename?: string | null;
+			contentOmitted?: string | null;
+			fileId?: string | null;
 		} | null;
 	};
 	'forecasts.getChannelReach': {

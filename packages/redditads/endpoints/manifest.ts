@@ -21,7 +21,7 @@ const OperationSchema = z
 	.object({
 		id: z.string().regex(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*){1,2}$/),
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
-		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
+		path: z.string().regex(/^\/[A-Za-z0-9_/{}.:-]*$/),
 		tag: z.string(),
 		summary: z.string(),
 		/** `json`: a JSON body. `none`: no body. */
@@ -30,6 +30,11 @@ const OperationSchema = z
 		response: z.enum(['json', 'empty']),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
+		/**
+		 * A replay can't double-act: GETs, and POSTs that only read or calculate.
+		 * Only these are retried after a 5xx (Y61, Y67); risk levels don't decide it.
+		 */
+		retrySafe: z.literal(true).optional(),
 		/** The OAuth scopes the spec lists for the route. */
 		scopes: z.array(z.string()).optional(),
 	})

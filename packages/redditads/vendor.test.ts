@@ -2,6 +2,7 @@
 // body written out by hand from the v3 reference, answers from the spec's
 // documented examples and error schemas (components_errors_*).
 import type { ApiError } from 'corsair/http';
+import { retryAfterHeaderMs } from './client';
 import { createRedditAdsOperation } from './endpoints';
 import { redditAdsEndpointMeta } from './endpoints/catalog';
 import type { RedditAdsContext } from './index';
@@ -504,5 +505,138 @@ describe('plugin', () => {
 			'products.deleteMany',
 			'structuredPostJobs.create',
 		]);
+	});
+});
+
+describe('retries (Y61, Y64, Y67, Y72)', () => {
+	it('retries a 503 on a GET and never on a write', async () => {
+		const sent = reply(
+			{
+				status: 503,
+				body: { error: { code: 500, message: 'Internal Server Error' } },
+				headers: { 'retry-after': '0' },
+			},
+			{ body: { data: { id: 'a2_abcdefg', name: 'Main account' } } },
+		);
+		await createRedditAdsOperation('adAccounts.get')(context(), {
+			ad_account_id: 'a2_abcdefg',
+		});
+		expect(sent).toHaveLength(2);
+		const once = reply({
+			status: 503,
+			body: { error: { code: 500, message: 'Internal Server Error' } },
+			headers: { 'retry-after': '0' },
+		});
+		await expect(
+			createRedditAdsOperation('businesses.update')(context(), {
+				business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2',
+				data: { name: 'Acme Ads' },
+			}),
+		).rejects.toMatchObject({ status: 503 });
+		expect(once).toHaveLength(1);
+	});
+
+	it('stops once the waits would pass a minute in all', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		try {
+			const sent = reply(
+				{
+					status: 429,
+					body: { error: { code: 429, message: 'Too Many Requests' } },
+					headers: { 'retry-after': '40' },
+				},
+				{
+					status: 429,
+					body: { error: { code: 429, message: 'Too Many Requests' } },
+					headers: { 'retry-after': '40' },
+				},
+			);
+			const call = createRedditAdsOperation('adAccounts.get')(context(), {
+				ad_account_id: 'a2_abcdefg',
+			}).catch((caught: unknown) => caught);
+			await jest.advanceTimersByTimeAsync(40_000);
+			const error = (await call) as { status: number; retryAfter?: number };
+			expect(sent).toHaveLength(2);
+			expect(error.status).toBe(429);
+			expect(error.retryAfter).toBe(40_000);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('reads a Unix-time Retry-After as a time, not seconds', () => {
+		jest.spyOn(Date, 'now').mockReturnValue(1_796_875_000_000);
+		expect(retryAfterHeaderMs('1796875030')).toBe(30_000);
+		expect(retryAfterHeaderMs('30')).toBe(30_000);
+	});
+});
+
+describe('catalog import report (Y32, Y54, Y55)', () => {
+	const LINK =
+		'https://storage.googleapis.com/reddit-catalog-reports/import-123.csv?X-Goog-Signature=abc123&X-Goog-Expires=3600';
+
+	it('fetches the report itself, without the Reddit token, and never returns the link', async () => {
+		const sent: Sent[] = reply({
+			body: { data: { url: LINK, expires_at: '2023-03-27T21:18:39Z' } },
+		});
+		jest
+			.mocked(globalThis.fetch)
+			.mockImplementationOnce(async (input, init) => {
+				sent.push({ url: String(input), init: init ?? {} });
+				return new Response('product_id,status\n1234,ACTIVE\n', {
+					status: 200,
+					headers: { 'content-type': 'text/csv' },
+				});
+			});
+		const result = await createRedditAdsOperation('catalogImports.getReport')(
+			context(),
+			{ import_id: '00000000-0000-0000-0000-000000000000' },
+		);
+		expect(sent[0]?.url).toBe(
+			'https://ads-api.reddit.com/api/v3/catalog_imports/00000000-0000-0000-0000-000000000000/report',
+		);
+		expect(sent[1]?.url).toBe(LINK);
+		expect(sent[1]?.init.headers).toBeUndefined();
+		expect(result.report?.text).toBe('product_id,status\n1234,ACTIVE\n');
+		expect(result.report?.filename).toBe('import-123.csv');
+		expect(result.data?.expires_at).toBe('2023-03-27T21:18:39Z');
+		expect(JSON.stringify(result)).not.toContain('X-Goog-Signature');
+		expect(redditAdsEndpointMeta['catalogImports.getReport'].riskLevel).toBe(
+			'read',
+		);
+	});
+
+	it('says an expired link is expired, without the link', async () => {
+		reply({
+			body: { data: { url: LINK, expires_at: '2023-03-27T21:18:39Z' } },
+		});
+		jest
+			.mocked(globalThis.fetch)
+			.mockImplementationOnce(
+				async () =>
+					new Response('<Error>AccessDenied</Error>', { status: 403 }),
+			);
+		const error = (await createRedditAdsOperation('catalogImports.getReport')(
+			context(),
+			{ import_id: '00000000-0000-0000-0000-000000000000' },
+		).catch((caught) => caught)) as Error;
+		expect(error.message).toContain('refused (HTTP 403): it has expired');
+		expect(error.message).not.toContain('X-Goog-Signature');
+	});
+
+	it('refuses a report over the 25 MiB file limit before reading it', async () => {
+		reply({ body: { data: { url: LINK } } });
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response('x', {
+					status: 200,
+					headers: { 'content-length': String(26 * 1024 * 1024) },
+				}),
+		);
+		await expect(
+			createRedditAdsOperation('catalogImports.getReport')(context(), {
+				import_id: '00000000-0000-0000-0000-000000000000',
+			}),
+		).rejects.toThrow('over the 25 MiB file limit');
 	});
 });

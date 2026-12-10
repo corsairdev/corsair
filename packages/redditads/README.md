@@ -35,7 +35,7 @@ pnpm add @corsair-dev/redditads
 | `campaigns.get` | `redditads.api.campaigns.get` | `read` | Retrieve a campaign. |
 | `campaigns.list` | `redditads.api.campaigns.list` | `read` | Retrieve campaigns by ad account. |
 | `campaigns.update` | `redditads.api.campaigns.update` | `destructive` | Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval. |
-| `catalogImports.getReport` | `redditads.api.catalogImports.getReport` | `read` | Retrieve metadata for a specific catalog import. Access the URL to download details on product processing statuses and issues. |
+| `catalogImports.getReport` | `redditads.api.catalogImports.getReport` | `read` | Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned. |
 | `catalogImports.list` | `redditads.api.catalogImports.list` | `read` | Retrieve all imports for a catalog. |
 | `catalogImports.listIssues` | `redditads.api.catalogImports.listIssues` | `read` | Retrieve a list of the catalog's import issues. See [troubleshooting](https://business.reddithelp.com/s/article/troubleshoot-catalogs) and [catalog requirements](https://business.reddithelp.com/s/article/catalog-requirements) for more details. |
 | `creativeAssets.delete` | `redditads.api.creativeAssets.delete` | `destructive` | Delete a creative asset from the asset library. |

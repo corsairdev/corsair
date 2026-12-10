@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { redditAdsEndpointMeta } from './endpoints/catalog';
-import { redditAdsOperations } from './endpoints/manifest';
 
 // Reddit Ads errors keep the vendor's reason and drop the request data. The
 // status is the signal; the message text is a fallback for an error that lost it.
@@ -13,23 +11,6 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	redditAdsOperations
-		.filter(
-			(operation) =>
-				redditAdsEndpointMeta[
-					operation.id as keyof typeof redditAdsEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	return READ_ROUTES.has(`${error.request?.method} ${error.request?.url}`);
-}
-
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
@@ -38,9 +19,9 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// The client has already retried this 429 (up to three times, when the
-		// wait is a minute or less) before it reaches a handler. Retrying the
-		// endpoint again would multiply the attempts.
+		// The client has already retried this 429 (up to three times, a minute
+		// of waiting in all) before it reaches a handler. Retrying the endpoint
+		// again would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
@@ -75,11 +56,10 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened.
-		handler: async (error: Error) =>
-			isRead(error)
-				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 },
+		// The client has already retried a 502/503/504 on routes a replay can't
+		// double-act on (`retrySafe`, Y61, Y67), within the same one-minute
+		// budget as 429s (Y64). Writes are never replayed: one may have landed.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {
 		match: () => true,

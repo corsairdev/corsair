@@ -120,6 +120,7 @@ export function createRedditAdsOperation<Id extends RedditAdsOperationId>(
 			pathParameters,
 			query,
 			plain: plainSentValues(operation.input, parsedInput.data),
+			retrySafe: operation.retrySafe === true,
 		};
 		if (operation.request === 'json') {
 			// `unknown` because each body field keeps its validated type.
@@ -147,7 +148,11 @@ export function createRedditAdsOperation<Id extends RedditAdsOperationId>(
 				// The body itself stays out of the message: it can hold user data.
 				throw new Error(`Reddit Ads ${id} answered without a valid JSON body`);
 			}
-			response = sanitizeRedditAdsResponse(id, answer.body, answer.headers);
+			response = await sanitizeRedditAdsResponse(
+				id,
+				answer.body,
+				answer.headers,
+			);
 		}
 
 		// The output schema is built from the documented response; a body that

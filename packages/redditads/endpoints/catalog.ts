@@ -429,7 +429,7 @@ export const redditAdsEndpointMeta = {
 	'catalogImports.getReport': {
 		riskLevel: 'read',
 		description:
-			'Retrieve metadata for a specific catalog import. Access the URL to download details on product processing statuses and issues.',
+			"Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned.",
 	},
 	'catalogImports.list': {
 		riskLevel: 'read',

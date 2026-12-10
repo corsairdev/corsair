@@ -12,7 +12,7 @@ Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists ever
 
 `catalogImports.getReport`
 
-Retrieve metadata for a specific catalog import. Access the URL to download details on product processing statuses and issues.
+Fetches a catalog import's report: the plugin reads the report link Reddit returns (it expires at `expires_at`) and returns the report file itself in `report`, with details on each product's processing status and issues. The link is not returned.
 
 **Risk:** `read`
 
@@ -33,14 +33,29 @@ await corsair.redditads.api.catalogImports.getReport({ import_id: '00000000-0000
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object \| null` | No | — |
+| `report` | `object \| null` | No | The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  url?: string | null,
   expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+  contentBase64?: string | null,
+  text?: string | null,
+  contentType?: string | null,
+  byteLength?: number | null,
+  filename?: string | null,
+  contentOmitted?: string | null,
+  fileId?: string | null
 } | null
 ```
 </Accordion>

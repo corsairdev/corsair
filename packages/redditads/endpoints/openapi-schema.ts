@@ -121,6 +121,14 @@ function resolve(value: unknown): unknown {
 	return current;
 }
 
+/** A schema's declared `type` (after its reference), as text, for comparing two declarations. */
+// `unknown` because the schema is raw provider JSON Schema.
+function typeOf(value: unknown): string | undefined {
+	const schema = resolve(value);
+	if (!isRecord(schema) || schema.type === undefined) return undefined;
+	return JSON.stringify(schema.type);
+}
+
 /**
  * allOf members that are all objects merge into one object (a spec uses allOf
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
@@ -146,8 +154,16 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither
 				// member's constraints (a minimum, an enum) are lost.
+				const earlier = properties[name];
 				properties[name] =
-					name in properties ? { allOf: [properties[name], schema] } : schema;
+					earlier === undefined
+						? schema
+						: typeOf(earlier) !== undefined &&
+								typeOf(schema) !== undefined &&
+								typeOf(earlier) !== typeOf(schema)
+							? // Two members that type the field differently: either may come (Y74).
+								{ anyOf: [earlier, schema] }
+							: { allOf: [earlier, schema] };
 			}
 		}
 		if (Array.isArray(part.required)) {
