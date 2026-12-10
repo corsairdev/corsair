@@ -105,7 +105,10 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 			}
 			if (field.in === 'body') body[field.wire] = value;
 		}
-		const output = await sendBlitzApi(
+		// feedback.send is BlitzAPI's only write; every other POST is a search or
+		// an enrichment read, which still refuses an unusable answer.
+		const write = id === 'feedback.send';
+		const answer = await sendBlitzApi(
 			ctx.key,
 			operation.method,
 			operation.path,
@@ -113,21 +116,32 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 			operation.request === 'json' ? body : undefined,
 			errorEchoInput(args, operation.input),
 			operation.retryOnServerError ?? false,
+			write,
 		);
-		if (id === 'feedback.send') {
+		// Feedback BlitzAPI answered with a 2xx has landed: an answer of another
+		// shape comes back as `{ status, raw }` (credentials already dropped)
+		// instead of an error that invites a second send (Y90/Y110).
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		const asLanded = () =>
+			({
+				status: answer.status,
+				raw: answer.data,
+			}) as unknown as BlitzApiOperationOutputs[Id];
+		if (answer.landed) return asLanded();
+		const output = answer.data;
+		if (write) {
 			const acknowledgement =
 				typeof output === 'object' && output !== null && 'success' in output
 					? output.success
 					: undefined;
+			// `success: false` is BlitzAPI refusing the feedback, not a landed write.
 			if (acknowledgement === false)
 				throw new Error('BlitzAPI declined the feedback');
-			if (acknowledgement !== true)
-				throw new Error(
-					'BlitzAPI returned an invalid feedback acknowledgement',
-				);
+			if (acknowledgement !== true) return asLanded();
 		}
 		const result = getBlitzApiOutputSchema(id).safeParse(output);
 		if (!result.success) {
+			if (write) return asLanded();
 			const field = maskedIssuePath(
 				id,
 				result.error.issues[0]?.path ?? [],

@@ -1,3 +1,4 @@
+import { FREE_ROUTES } from './client';
 import { blitzapiEndpointMeta } from './endpoints/catalog';
 import {
 	BlitzApiManifestSchema,
@@ -148,4 +149,17 @@ it('requires a positive acknowledgement in the exported feedback output schema',
 	expect(schema.safeParse({ message: 'Missing acknowledgement' }).success).toBe(
 		false,
 	);
+});
+
+it('lists exactly the routes documented as costing 0 records as free', () => {
+	const free = blitzapiOperations
+		.filter((operation) =>
+			/Costs? ?:? (?:0|zero) records/.test(
+				blitzapiEndpointMeta[operation.id as keyof typeof blitzapiEndpointMeta]
+					.description,
+			),
+		)
+		.map((operation) => operation.path)
+		.sort();
+	expect(free).toEqual([...FREE_ROUTES].sort());
 });

@@ -41,6 +41,15 @@ function cleanResponse(value: unknown, key: string): unknown {
 	);
 }
 
+/** Routes BlitzAPI documents as costing 0 records (schema.test.ts pins this to the catalog). */
+export const FREE_ROUTES = [
+	'/v2/account/key-info',
+	'/changelog',
+	'/v2/feedback',
+	'/v2/privacy/opt-outs',
+	'/v2/utils/current-date',
+];
+
 export async function sendBlitzApi(
 	key: string,
 	method: 'GET' | 'POST',
@@ -49,7 +58,8 @@ export async function sendBlitzApi(
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
 	retryable: boolean,
-): Promise<unknown> {
+	write = false,
+): Promise<{ status: number; data: unknown; landed?: true }> {
 	if (route !== PUBLIC_ROUTE && !key)
 		throw new AuthMissingError('blitzapi', 'api_key');
 	const url = new URL(route, BASE_URL);
@@ -71,12 +81,7 @@ export async function sendBlitzApi(
 				signal: AbortSignal.timeout(60_000),
 			});
 		} catch {
-			const free = [
-				'/v2/account/key-info',
-				'/changelog',
-				'/v2/feedback',
-				'/v2/utils/current-date',
-			].includes(route);
+			const free = FREE_ROUTES.includes(route);
 			throw new Error(
 				'BlitzAPI request failed before receiving a response.' +
 					(free
@@ -93,10 +98,28 @@ export async function sendBlitzApi(
 			await delay(wait);
 			continue;
 		}
-		const data: unknown = await response.json().catch(() => undefined);
+		const text = await response.text().catch(() => '');
+		let data: unknown;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			data = undefined;
+		}
 		if (response.ok) {
-			if (data === undefined) throw new Error('BlitzAPI returned invalid JSON');
-			return cleanResponse(data, key);
+			if (data === undefined) {
+				// The feedback has landed: report it instead of an error that
+				// invites a second send (Y90).
+				if (write)
+					return {
+						status: response.status,
+						data: key
+							? text.slice(0, 2000).replaceAll(key, '[REDACTED]')
+							: text.slice(0, 2000),
+						landed: true,
+					};
+				throw new Error('BlitzAPI returned invalid JSON');
+			}
+			return { status: response.status, data: cleanResponse(data, key) };
 		}
 		const failure = asErrorRecord(data);
 		const redact = redactProviderText(key, input, 'blitz-api.ai');

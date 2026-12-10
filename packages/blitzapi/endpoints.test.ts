@@ -289,9 +289,8 @@ it('sends a plain geographic filter list to the documented search route', async 
 
 it.each([
 	[{ success: false, message: 'Not recorded' }, 'declined the feedback'],
-	[{ message: 'Missing success flag' }, 'invalid feedback acknowledgement'],
 ])(
-	'rejects unexpected feedback acknowledgements without retry (%j)',
+	'rejects a declined feedback acknowledgement without retry (%j)',
 	async (body, reason) => {
 		fetchMock.mockResolvedValueOnce(json(body));
 		await expect(
@@ -414,9 +413,86 @@ it('keeps the vendor support address when the submitted company matches the supp
 			company_domain: 'blitz-api.ai',
 		}),
 	).rejects.toThrow(
-		'BlitzAPI HTTP 400: Write to support@blitz-api.ai about [REDACTED].',
+		// The bare host is BlitzAPI's own (Y97 addendum); the person's name is not.
+		'BlitzAPI HTTP 400: Write to support@blitz-api.ai about blitz-api.ai.',
 	);
 });
+
+it('keeps the BlitzAPI docs URL but masks the rest of an overlapping value', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				message:
+					'Antoine Blitz at blitz-api.ai is unknown: see https://docs.blitz-api.ai/errors.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		blitzapiEndpointsNested.people.match(context, {
+			first_name: 'Antoine',
+			last_name: 'Blitz',
+			company_domain: 'blitz-api.ai',
+		}),
+	).rejects.toThrow(
+		'BlitzAPI HTTP 400: [REDACTED] [REDACTED] at blitz-api.ai is unknown: see https://docs.blitz-api.ai/errors.',
+	);
+});
+
+it.each([
+	[{ message: 'Missing success flag' }],
+	['<html><body>Thanks</body></html>'],
+	[''],
+])('returns landed feedback with an unexpected answer (%j)', async (body) => {
+	fetchMock.mockResolvedValueOnce(
+		typeof body === 'string'
+			? new Response(body, { status: 200 })
+			: Response.json(body),
+	);
+	await expect(
+		blitzapiEndpointsNested.feedback.send(context, {
+			subject: 'Incorrect company name',
+			message: 'Please check the displayed name.',
+			contact: 'support@example.com',
+		}),
+	).resolves.toEqual({ status: 200, raw: body });
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	[
+		'a last name',
+		() =>
+			blitzapiEndpointsNested.people.match(context, {
+				first_name: 'Jane',
+				last_name: ' ',
+				company_domain: 'acme.com',
+			}),
+	],
+	[
+		'a person name',
+		() =>
+			blitzapiEndpointsNested.people.match(context, {
+				first_name: ' ',
+				last_name: 'Doe',
+				company_domain: 'acme.com',
+			}),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Invalid company_domain: (acme) - use a bare domain.' },
+				{ status: 422 },
+			),
+		);
+		await expect(call()).rejects.toThrow(
+			'BlitzAPI HTTP 422: Invalid company_domain: (acme) - use a bare domain.',
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
 
 it('reports possible quota usage only for metered network failures', async () => {
 	fetchMock.mockRejectedValueOnce(new Error('Network connection closed'));
@@ -435,5 +511,11 @@ it('reports possible quota usage only for metered network failures', async () =>
 	).rejects.toMatchObject({
 		message:
 			'BlitzAPI request failed before receiving a response. The provider may have counted the request against the record quota.',
+	});
+	fetchMock.mockRejectedValueOnce(new Error('Network connection closed'));
+	await expect(
+		blitzapiEndpointsNested.privacy.listOptOuts(context, {}),
+	).rejects.toMatchObject({
+		message: 'BlitzAPI request failed before receiving a response.',
 	});
 });
