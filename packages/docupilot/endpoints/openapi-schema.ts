@@ -178,6 +178,26 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+const deliveryReferences: Record<string, string> = {
+	email: 'EmailDelivery',
+	webhook: 'WebhookDelivery',
+	signature: 'SignatureDelivery',
+	dropbox: 'DropboxDelivery',
+	one_drive: 'OneDriveDelivery',
+	sharepoint: 'SharepointDelivery',
+	sign_now: 'SignNowDelivery',
+	google_drive: 'GoogleDriveDelivery',
+	aws_s3: 'S3Delivery',
+	hellosign: 'HelloSignDelivery',
+	docu_sign: 'DocuSignDelivery',
+	eversign: 'EversignDelivery',
+	signable: 'SignableDelivery',
+	yousign: 'YouSignDelivery',
+	sftp: 'SftpDelivery',
+	azure_blob_storage: 'AzureBlobStorageDelivery',
+	box_drive: 'BoxDriveDelivery',
+};
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -214,6 +234,22 @@ function schemaFromOpenApi(
 				);
 			} finally {
 				building.delete(cacheKey);
+			}
+			if (!strict && reference === 'PolymorphicDelivery') {
+				const variants = Object.entries(deliveryReferences).map(
+					([type, component]) =>
+						z
+							.looseObject({ type: z.literal(type) })
+							.and(schemaFromOpenApi({ $ref: component }, mode, cache)),
+				);
+				const fallback = z
+					.looseObject({ type: z.string().nullish() })
+					.refine(
+						(input) =>
+							!input.type || !Object.hasOwn(deliveryReferences, input.type),
+					)
+					.and(schema);
+				schema = unionOf([...variants, fallback]);
 			}
 			cache.set(cacheKey, schema);
 		}
@@ -472,12 +508,40 @@ export function docupilotOperationFor(
 }
 
 function buildInputSchema(operation: DocupilotOperationDefinition): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const cache = new Map<string, z.ZodType>();
+	let schema = schemaFromOpenApi(operation.input, 'request', cache);
+	if (operation.request === 'none' && schema instanceof z.ZodObject)
+		return schema.strict();
+
+	if (
+		operation.id === 'deliveries.create' ||
+		operation.id === 'deliveries.update'
+	) {
+		schema = schema.superRefine((input, context) => {
+			if (!isRecord(input) || typeof input.type !== 'string') return;
+			const component = Object.hasOwn(deliveryReferences, input.type)
+				? deliveryReferences[input.type]
+				: undefined;
+			if (!component) return;
+			const data = Object.fromEntries(
+				Object.entries(input).filter(
+					([field]) =>
+						field !== 'workspaceId' &&
+						field !== 'template_id' &&
+						field !== 'id',
+				),
+			);
+			const result = schemaFromOpenApi(
+				{ $ref: component },
+				'request',
+				cache,
+			).safeParse(data);
+			if (!result.success) {
+				for (const issue of result.error.issues) context.addIssue({ ...issue });
+			}
+		});
+	}
+	return schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -495,11 +559,18 @@ export function getDocupilotInputSchema(
 	return schema;
 }
 
+export const docupilotConversionLinkSchema = z.looseObject({
+	file_url: z.string().min(1),
+	file_name: z.string().min(1),
+});
+
 function buildOutputSchema(operation: DocupilotOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return DocupilotEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.
 	if (operation.response === 'text') return DocupilotTextResponseSchema;
+	if (operation.id === 'files.convert')
+		return docupilotConversionLinkSchema.or(FileOutputSchema);
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',

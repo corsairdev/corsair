@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { FileOutputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { DocupilotRequest } from '../client';
 import {
 	DOCUPILOT_UPLOAD_MAX_BYTES,
@@ -10,6 +10,7 @@ import {
 import type { DocupilotContext } from '../index';
 import type { DocupilotOperationDefinition } from './manifest';
 import {
+	docupilotConversionLinkSchema,
 	docupilotInputFields,
 	docupilotOperationFor,
 	getDocupilotInputSchema,
@@ -262,13 +263,24 @@ const privateOutputFields = new Set([
 	'webhook_secret',
 ]);
 
-function withoutCredentials(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(withoutCredentials);
+function withoutCredentials(
+	value: unknown,
+	preserveMergeData = false,
+): unknown {
+	if (preserveMergeData) return value;
+	if (Array.isArray(value))
+		return value.map((item) => withoutCredentials(item));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => !privateOutputFields.has(key))
-			.map(([key, child]) => [key, withoutCredentials(child)]),
+			.map(([key, child]) => [
+				key,
+				withoutCredentials(
+					child,
+					['merge_data', 'test_data', 'payload', 'metadata'].includes(key),
+				),
+			]),
 	);
 }
 
@@ -282,7 +294,20 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 ): DocupilotOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = docupilotOperationFor(id);
-		const parsedInput = getDocupilotInputSchema(id).safeParse(input ?? {});
+		const fields = docupilotInputFields(id);
+		const pathFields = new Set(
+			fields.filter((field) => field.in === 'path').map((field) => field.name),
+		);
+		const serverSetFields = new Set(
+			operation.serverSetFields?.filter((name) => !pathFields.has(name)),
+		);
+		const args =
+			input && serverSetFields.size > 0
+				? Object.fromEntries(
+						Object.entries(input).filter(([key]) => !serverSetFields.has(key)),
+					)
+				: input;
+		const parsedInput = getDocupilotInputSchema(id).safeParse(args ?? {});
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
 			throw new Error(
@@ -294,12 +319,11 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		if (
 			operation.input.properties &&
-			Object.hasOwn(operation.input.properties, 'workspaceId') &&
-			valid.workspaceId === undefined
+			Object.hasOwn(operation.input.properties, 'workspaceId')
 		) {
 			const idFromFactory =
 				ctx.tenantId === 'default' ? ctx.options.workspaceId : undefined;
-			valid.workspaceId =
+			valid.workspaceId ??=
 				idFromFactory ??
 				(await tryGetStoredKey(() => ctx.keys?.get_workspace_id()));
 			if (typeof valid.workspaceId !== 'string' || !valid.workspaceId.trim()) {
@@ -309,7 +333,6 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 			}
 		}
 
-		const fields = docupilotInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
 
@@ -371,6 +394,7 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		let outputSchema = getDocupilotOutputSchema(id);
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeDocupilotRequest(ctx, request);
@@ -411,15 +435,34 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 			const result = await makeDocupilotRequest(ctx, request);
 			if (!isBinaryResponse(result))
 				throw new Error('Docupilot returned no data');
-			if (result.contentType?.toLowerCase().includes('json')) {
-				response = JSON.parse(new TextDecoder().decode(result.bytes));
+			const media = (result.contentType ?? '')
+				.split(';')[0]
+				?.trim()
+				.toLowerCase();
+			const isJson = media === 'application/json' || media?.endsWith('+json');
+			if (isJson && query.response_type !== 'stream') {
+				try {
+					response = JSON.parse(new TextDecoder().decode(result.bytes));
+				} catch {
+					throw new Error(`Docupilot ${id} answered without valid JSON`);
+				}
+				if (id === 'files.convert')
+					outputSchema = docupilotConversionLinkSchema;
 			} else {
-				if (!isUsableFile(operation, result.bytes, result.contentType)) {
-					throw new Error(`Docupilot ${id} answered without a file`);
+				if (
+					query.response_type === 'url' ||
+					!media ||
+					!operation.fileTypes.includes(media) ||
+					!isUsableFile(operation, result.bytes, result.contentType)
+				) {
+					throw new Error(
+						`Docupilot ${id} did not return the requested conversion format`,
+					);
 				}
 				response = toFileOutput(result.bytes, result.contentType, {
 					filename: fileNameFor(id, result.contentType),
 				});
+				outputSchema = FileOutputSchema;
 			}
 		} else {
 			const result = await makeDocupilotRequest(ctx, request);
@@ -436,15 +479,17 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getDocupilotOutputSchema(id).safeParse(
-			operation.response === 'json' ? withoutCredentials(response) : response,
-		);
+		const parsedOutput = outputSchema.safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Docupilot ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
-		return parsedOutput.data as DocupilotOperationOutputs[Id];
+		return (
+			operation.response === 'json'
+				? withoutCredentials(parsedOutput.data, id === 'documents.getTestData')
+				: parsedOutput.data
+		) as DocupilotOperationOutputs[Id];
 	};
 }

@@ -68,7 +68,7 @@ describe('docupilot-manifest.json', () => {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
+			for (const match of operation.path.matchAll(/\{([^{}]+)\}/g)) {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
@@ -121,6 +121,12 @@ describe('schemas', () => {
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
 			const parsed = getDocupilotOutputSchema(operation.id).safeParse({
+				...(operation.id === 'files.convert'
+					? {
+							file_url: 'https://example.com/order.pdf',
+							file_name: 'Order.pdf',
+						}
+					: {}),
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
@@ -172,4 +178,12 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('requires destructive approval for sends and paid generation', () => {
+	expect(docupilotEndpointMeta['envelopes.send'].riskLevel).toBe('destructive');
+	expect(docupilotEndpointMeta['documents.generate'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(docupilotEndpointMeta['files.convert'].riskLevel).toBe('destructive');
 });

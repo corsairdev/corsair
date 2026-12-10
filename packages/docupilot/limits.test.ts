@@ -83,13 +83,14 @@ describe('contact details in errors', () => {
 		expect(text).toContain('has no access');
 	});
 
-	it('scans a long error body in linear time', () => {
+	it('drops oversized diagnostics before scanning them', () => {
 		const filler = 'a'.repeat(200_000);
 		const started = Date.now();
 		const clean = withoutRequestData(
 			failed(400, undefined, { detail: `${filler}@ ${filler} x@y` }),
 		);
 		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2_000);
-		expect(JSON.stringify(clean.body)).toContain('x@y');
+		expect(clean.status).toBe(400);
+		expect(clean.body).toBe('[REDACTED]');
 	});
 });

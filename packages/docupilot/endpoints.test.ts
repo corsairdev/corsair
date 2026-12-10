@@ -111,7 +111,12 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
+			if (id === 'files.convert') {
+				reply(200, {
+					file_url: 'https://example.com/order.pdf',
+					file_name: 'Order.pdf',
+				});
+			} else if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
@@ -150,7 +155,7 @@ describe('every operation', () => {
 					name,
 				]),
 			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			const route = operation.path.replace(/\{([^{}]+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
 			);
 			expect(url.host).toBe(base.host);

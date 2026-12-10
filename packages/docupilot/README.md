@@ -127,7 +127,7 @@ pnpm add @corsair-dev/docupilot
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Configure a Docupilot API key and secret before calling the API. Set the key option to base64(apiKey:apiSecret) and configure the workspace ID for workspace-scoped operations.
 
 ## Webhooks
 

@@ -204,7 +204,8 @@ export async function withCappedRateLimitWaits<T>(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
 				) ||
-				attempt >= rateLimit.maxRetries
+				attempt >= rateLimit.maxRetries ||
+				isPlanQuotaError(error)
 			) {
 				throw error;
 			}
@@ -215,6 +216,20 @@ export async function withCappedRateLimitWaits<T>(
 			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	}
+}
+
+function isPlanQuotaError(error: ApiError): boolean {
+	if (error.status !== 429 || !error.body || typeof error.body !== 'object')
+		return false;
+	const body = error.body as Record<string, unknown>;
+	const message =
+		textOf(body.detail) ?? textOf(body.error) ?? textOf(body.message);
+	return (
+		message !== undefined &&
+		/\b(?:daily|monthly)\s+(?:quota|limit)\b|\b(?:quota|limit)\b.{0,40}\b(?:this|per) (?:day|month)\b/i.test(
+			message,
+		)
+	);
 }
 
 const REDACTED = '[REDACTED]';
@@ -331,9 +346,17 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const length =
+		diagnosticsSize(error.body) + diagnosticsSize(error.statusText);
+	const patterns = sent.reduce((sum, item) => sum + item.text.length + 1, 1);
+	const withinBudget = length <= 32_768 && length * patterns <= 4_000_000;
+	const body = withinBudget
+		? scrubContacts(scrubSent(withoutEchoedValues(error.body), sent))
+		: REDACTED;
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const scrubbedStatus = withinBudget
+		? scrubContacts(scrubSent(error.statusText, sent))
+		: REDACTED;
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = docupilotErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -379,11 +402,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -448,7 +482,12 @@ type SentString = { text: string; wholeWord: boolean };
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		dynamicFields = false,
+	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -463,7 +502,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret);
+			for (const item of value) visit(item, depth + 1, secret, dynamicFields);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
@@ -479,17 +518,47 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				if (dynamicFields) visit(key, depth + 1, false);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+					dynamicFields || ['data', 'payload', 'metadata'].includes(key),
+				);
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	visit(
+		request.body,
+		0,
+		false,
+		/(?:\/generate\/|\/execute\/)$/.test(request.url),
+	);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	visit(request.headers, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function diagnosticsSize(
+	value: unknown,
+	remaining = 32_768,
+	depth = 0,
+): number {
+	if (depth > MAX_ERROR_DEPTH) return 1;
+	if (typeof value === 'string') return value.length + 1;
+	if (value === null || typeof value !== 'object') return 1;
+	let used = 1;
+	for (const [key, child] of Object.entries(value)) {
+		used += key.length + 1;
+		if (used > remaining) return 32_769;
+		used += diagnosticsSize(child, remaining - used, depth + 1);
+		if (used > remaining) return 32_769;
+	}
+	return used;
 }
 
 function escapeRegExp(text: string): string {
@@ -523,9 +592,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || field === 'type'
-					? child
-					: scrubSent(child, sent, depth + 1),
+				field === 'type' ? child : scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

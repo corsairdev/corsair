@@ -1311,16 +1311,14 @@ export type DocupilotOperationInputs = {
 		failure_email_recipients?: string | null;
 		account?: number | null | number;
 		name: string;
-		type?:
+		type:
 			| 'azure_blob_storage'
 			| 'box_drive'
 			| 'signature'
 			| 'docu_sign'
 			| 'sign_now'
-			| 'zoho_crm'
 			| 'dropbox'
 			| 'google_drive'
-			| 'podio'
 			| 'one_drive'
 			| 'sharepoint'
 			| 'eversign'
@@ -1523,16 +1521,14 @@ export type DocupilotOperationInputs = {
 		failure_email_recipients?: string | null;
 		account?: number | null | number;
 		name: string;
-		type?:
+		type:
 			| 'azure_blob_storage'
 			| 'box_drive'
 			| 'signature'
 			| 'docu_sign'
 			| 'sign_now'
-			| 'zoho_crm'
 			| 'dropbox'
 			| 'google_drive'
-			| 'podio'
 			| 'one_drive'
 			| 'sharepoint'
 			| 'eversign'
@@ -2465,8 +2461,8 @@ export type DocupilotOperationOutputs = {
 		| FileOutput;
 	'files.convert':
 		| {
-				file_url?: string | null;
-				file_name?: string | null;
+				file_url: string;
+				file_name: string;
 		  }
 		| FileOutput;
 	'files.transformPdf':

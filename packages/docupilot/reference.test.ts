@@ -9,6 +9,14 @@ const api = () =>
 	}).docupilot.api;
 const order = { order_number: 'ORD-1001', order_total: 350 };
 
+function mockFetch() {
+	return jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(
+			new Error('Unexpected Docupilot request in a mocked test'),
+		);
+}
+
 afterEach(() => jest.restoreAllMocks());
 
 it('queues the documented workflow JSON and returns its run identifier', async () => {
@@ -16,9 +24,9 @@ it('queues the documented workflow JSON and returns its run identifier', async (
 		run_id: '8b8d7d6e-6a5c-4a5f-91d7-8f91e2b0f3d2',
 		status: 'queued',
 	};
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(result, { status: 201 }));
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json(result, { status: 201 }),
+	);
 	expect(
 		await api().workflows.run({
 			workspace_unique: 'workspace_test',
@@ -40,7 +48,7 @@ it('queues the documented workflow JSON and returns its run identifier', async (
 });
 
 it('generates a document with the scoped workspace and forwards its merge fields', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		Response.json(
 			{
 				file_name: 'Order confirmation.pdf',
@@ -68,7 +76,7 @@ it('generates a document with the scoped workspace and forwards its merge fields
 });
 
 it('returns a conversion streamed as PDF bytes', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		new Response('PDF', {
 			status: 201,
 			headers: { 'content-type': 'application/pdf' },
@@ -96,7 +104,7 @@ it('returns a conversion streamed as PDF bytes', async () => {
 });
 
 it('appends PDF files as repeated multipart file fields', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		new Response('PDF', {
 			status: 201,
 			headers: { 'content-type': 'application/pdf' },
@@ -127,7 +135,7 @@ it('forwards the named tenant’s selected workspace and removes stored password
 		key,
 		workspaceId: 'workspace_default',
 	});
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		Response.json({
 			id: 42,
 			title: 'Order confirmation',
@@ -156,7 +164,7 @@ it('forwards the named tenant’s selected workspace and removes stored password
 });
 
 it('keeps the documented authentication detail', async () => {
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	mockFetch().mockResolvedValueOnce(
 		Response.json(
 			{
 				detail: 'Authentication credentials were not provided.',
@@ -172,5 +180,121 @@ it('keeps the documented authentication detail', async () => {
 		message: expect.stringContaining(
 			'Authentication credentials were not provided.',
 		),
+	});
+});
+
+it('sends the selected delivery variant and leaves its server-assigned ID out of the create body', async () => {
+	const callback = 'https://example.com/docupilot-delivery';
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json({
+			id: 7,
+			name: 'Customer orders',
+			type: 'webhook',
+			url: callback,
+		}),
+	);
+	const input = {
+		id: 8,
+		template_id: 1,
+		name: 'Customer orders',
+		type: 'webhook' as const,
+		url: callback,
+	};
+	expect(await api().deliveries.create(input)).toHaveProperty('id', 7);
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(url).toBe(
+		'https://api-us1.docupilot.app/dashboard/api/v2/templates/1/deliveries/',
+	);
+	expect(JSON.parse(String(init?.body))).toEqual({
+		name: 'Customer orders',
+		type: 'webhook',
+		url: callback,
+	});
+});
+
+it('validates signers for a known DocuSign delivery response', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({
+			id: 7,
+			type: 'docu_sign',
+			name: 'Signature',
+			signers: 'unexpected',
+		}),
+	);
+	await expect(
+		api().deliveries.get({ id: '7', template_id: 1 }),
+	).rejects.toThrow('did not match');
+});
+
+it('retains template-defined merge fields named headers', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({ headers: ['Item', 'Price'], an_order: 19 }),
+	);
+	await expect(api().documents.getTestData({ id: '7' })).resolves.toEqual({
+		headers: ['Item', 'Price'],
+		an_order: 19,
+	});
+});
+
+it('validates workspace arguments before any request', async () => {
+	const fetch = mockFetch();
+	await expect(
+		api().documents.generate({
+			id: '7',
+			workspaceId: '',
+			data: { amount: 42 },
+		}),
+	).rejects.toThrow('Supply workspaceId');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects a non-JSON proxy response and masks malformed JSON conversion content', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(
+			new Response('maintenance', {
+				headers: { 'content-type': 'text/plain' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('private-response-body', {
+				headers: { 'content-type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				file_name: 1,
+				contentType: 'application/pdf',
+				byteLength: 3,
+			}),
+		);
+	const input = {
+		file: { url: 'https://example.com/order.docx', type: 'docx' as const },
+		output_file_name: 'order',
+		output_type: 'pdf' as const,
+		response_type: 'url' as const,
+	};
+	await expect(api().files.convert(input)).rejects.toThrow(
+		'did not return the requested conversion format',
+	);
+	await expect(api().files.convert(input)).rejects.toThrow(
+		'answered without valid JSON',
+	);
+	await expect(api().files.convert(input)).rejects.toThrow('did not match');
+});
+
+it('keeps the folder path ID and excludes copied server-owned properties', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json({ id: 7, name: 'Customer orders' }),
+	);
+	const input = {
+		id: '7',
+		name: 'Customer orders',
+		created_by: 1,
+		created_time: '2026-12-01T10:00:00Z',
+	};
+	await api().folders.update(input);
+	expect(String(fetch.mock.calls[0]?.[0])).toContain('/folders/7/');
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		name: 'Customer orders',
 	});
 });
