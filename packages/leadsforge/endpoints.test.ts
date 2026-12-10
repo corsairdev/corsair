@@ -469,3 +469,37 @@ it('keeps enum guidance and a bare ten-digit code in a vendor reason', async () 
 		api.enrichment.listJobs(context, { limit: 10, status: 'completed' }),
 	).rejects.toThrow('Status may be completed or failed. Reference 1234567890.');
 });
+
+it('preserves whole numbers and the support address in provider reasons', async () => {
+	reply(
+		{
+			message: 'Radius must be between 0 and 40,000 meters; got 5000 at 40.0.',
+		},
+		400,
+	);
+	await expect(
+		api.maps.startSearch(context, {
+			lat: 40,
+			lng: -74,
+			radiusKm: 5,
+			limit: 10,
+			categories: ['dentist'],
+		}),
+	).rejects.toThrow(
+		'Leadsforge HTTP 400: Radius must be between 0 and 40,000 meters; got 5000 at 40.0.',
+	);
+	reply({ message: 'Contact hey@salesforge.ai about salesforge.ai.' }, 400);
+	await expect(
+		api.enrichment.startEmails(context, {
+			people: [
+				{
+					firstName: 'Jane',
+					lastName: 'Smith',
+					companyDomain: 'salesforge.ai',
+				},
+			],
+		}),
+	).rejects.toThrow(
+		'Leadsforge HTTP 400: Contact hey@salesforge.ai about [REDACTED].',
+	);
+});

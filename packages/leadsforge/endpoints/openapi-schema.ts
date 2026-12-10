@@ -385,8 +385,7 @@ function schemaFromOpenApi(
 								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// Response objects retain provider fields beyond the published schema.
 			let objectSchema = strict
 				? z.object(shape).strict()
 				: z.object(shape).passthrough();

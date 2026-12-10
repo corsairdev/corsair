@@ -195,7 +195,7 @@ export const leadsforgeEndpointMeta = {
 	'followers.getJob': {
 		riskLevel: 'read',
 		description:
-			'Returns the status and counters of a company followers job: status is in_progress, then completed, failed or no_results. Poll it until the status is final, then read GET /company-followers/jobs/{jobID}/results. Requires the job ID returned when the job was created.',
+			'Returns the status and counters of a company followers job: status is in_progress, then completed, failed or no_results. Poll it until the status is final, then read followers.listResults. Requires the job ID returned when the job was created.',
 	},
 	'followers.listCountries': {
 		riskLevel: 'read',
@@ -270,12 +270,12 @@ export const leadsforgeEndpointMeta = {
 	'lookalikes.listDepartments': {
 		riskLevel: 'read',
 		description:
-			'Returns the department values that search.findPeople accepts in leadDepartments (the same list as GET /search/filters/departments), to target people at lookalike companies.',
+			'Returns the department values that search.findPeople accepts in leadDepartments (the same list as search.listDepartments), to target people at lookalike companies.',
 	},
 	'lookalikes.listEmployeeRanges': {
 		riskLevel: 'read',
 		description:
-			'Returns the employee range values accepted by employeeRanges on POST /lookalikes/search and POST /lookalikes/preview.',
+			'Returns the employee range values accepted by employeeRanges on lookalikes.search and lookalikes.preview.',
 	},
 	'lookalikes.listFundingStages': {
 		riskLevel: 'read',
@@ -285,12 +285,12 @@ export const leadsforgeEndpointMeta = {
 	'lookalikes.listLocations': {
 		riskLevel: 'read',
 		description:
-			'Returns the country ISO 3166-1 alpha-2 codes and region IDs accepted by locations on POST /lookalikes/search and POST /lookalikes/preview; send each as {"type": "country" or "region", "id": ...}. The order of the list is not significant.',
+			'Returns the country ISO 3166-1 alpha-2 codes and region IDs accepted by locations on lookalikes.search and lookalikes.preview; send each as {"type": "country" or "region", "id": ...}. The order of the list is not significant.',
 	},
 	'lookalikes.listSeniorities': {
 		riskLevel: 'read',
 		description:
-			'Returns the seniority values that search.findPeople accepts in leadSeniorities (the same list as GET /search/filters/seniorities), to target people at lookalike companies.',
+			'Returns the seniority values that search.findPeople accepts in leadSeniorities (the same list as search.listSeniorities), to target people at lookalike companies.',
 	},
 	'lookalikes.preview': {
 		riskLevel: 'read',

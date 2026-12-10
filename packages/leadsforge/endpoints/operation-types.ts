@@ -201,7 +201,7 @@ export type LeadsforgeCompanyFollowersJobResponse = {
 	followerCount?: number | null;
 	jobID?: string | null;
 	linkedinUrl?: string | null;
-	/** Processed is the number of followers collected so far. It is live on GET /company-followers/jobs/{jobID}; in GET /company-followers/jobs it stays 0 until the job ends. */
+	/** Processed is the number of followers collected so far. It is live on followers.getJob; in followers.listJobs it stays 0 until the job ends. */
 	processed?: number | null;
 	reservedCredits?: number | null;
 	resultsURL?: string | null;
@@ -490,7 +490,7 @@ export type LeadsforgeMapsOwnerJobResponse = {
 	jobID?: string | null;
 	maxResults?: number | null;
 	ownersFound?: number | null;
-	/** Processed is the number of accepted businesses whose owner search has finished; it never exceeds accepted. It is live on GET /maps-discovery/owner-jobs/{jobID}; in GET /maps-discovery/owner-jobs it stays 0 until the job ends. Use status, not processed, to tell when the job is done. */
+	/** Processed is the number of accepted businesses whose owner search has finished; it never exceeds accepted. It is live on maps.getOwnerJob; in maps.listOwnerJobs it stays 0 until the job ends. Use status, not processed, to tell when the job is done. */
 	processed?: number | null;
 	reservedCredits?: number | null;
 	resultsURL?: string | null;
@@ -815,7 +815,7 @@ export type LeadsforgeOperationInputs = {
 		companyUrl: string;
 		countries?: Array<string>;
 		departments?: Array<string>;
-		/** ICPFilters takes any filter from GET /v2/company-followers/filters, by LinkedIn id (or free text for titles), with exclude to drop a value. */
+		/** ICPFilters takes any filter from followersV2.listFilters, by LinkedIn id (or free text for titles), with exclude to drop a value. */
 		icpFilters?: Array<LeadsforgeFollowersICPFilterInput>;
 		jobTitles?: Array<string>;
 		levels?: Array<string>;
@@ -833,11 +833,11 @@ export type LeadsforgeOperationInputs = {
 		categories?: Array<string>;
 		/** Company domains without scheme or path, e.g. salesforge.ai. */
 		domains: Array<string>;
-		/** Values from GET /lookalikes/filters/employee-ranges. */
+		/** Values from lookalikes.listEmployeeRanges. */
 		employeeRanges?: Array<string>;
 		/** One of seed, angel, venture, debt_financing, series_a ... series_h, other. */
 		fundingStages?: Array<string>;
-		/** Country codes and region IDs from GET /lookalikes/filters/locations. */
+		/** Country codes and region IDs from lookalikes.listLocations. */
 		locations?: Array<LeadsforgeCompanyLookalikesLocationInput>;
 	};
 	'lookalikes.search': {
@@ -847,11 +847,11 @@ export type LeadsforgeOperationInputs = {
 		categories?: Array<string>;
 		/** Company domains without scheme or path, e.g. salesforge.ai. */
 		domains: Array<string>;
-		/** Values from GET /lookalikes/filters/employee-ranges. */
+		/** Values from lookalikes.listEmployeeRanges. */
 		employeeRanges?: Array<string>;
 		/** One of seed, angel, venture, debt_financing, series_a ... series_h, other. */
 		fundingStages?: Array<string>;
-		/** Country codes and region IDs from GET /lookalikes/filters/locations. */
+		/** Country codes and region IDs from lookalikes.listLocations. */
 		locations?: Array<LeadsforgeCompanyLookalikesLocationInput>;
 		page: number;
 		pageSize: number;
@@ -921,7 +921,7 @@ export type LeadsforgeOperationInputs = {
 	'maps.startSearch': {
 		/** Idempotency key - if a job with this key already exists in your account, the existing job is returned as is; use a new key to start a new job */
 		idempotencyKey?: string;
-		/** Categories restrict results to Google Maps categories (GET /maps-discovery/filters/categories). Without keywords, a value that is not a Google category is searched as a keyword; with keywords it is rejected with 400. */
+		/** Categories restrict results to Google Maps categories (maps.listCategories). Without keywords, a value that is not a Google category is searched as a keyword; with keywords it is rejected with 400. */
 		categories?: Array<string>;
 		clientRequestID?: string;
 		/** Keywords are free-text Google Maps searches; every place Google returns for them is kept. At least one keyword or category is required. */
