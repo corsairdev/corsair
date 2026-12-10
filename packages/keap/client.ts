@@ -982,17 +982,20 @@ export function withoutHookSecrets(answer: unknown, depth = 0): unknown {
 }
 
 /**
- * The URL a REST hook subscription registers: the caller's URL with the tenant's webhook secret
- * as its `secret` query value (any `secret` the caller put there is replaced). Keap signs no
- * delivery, so this value is how Corsair's webhook route tells Keap's posts from anyone else's.
- * The URL also names the call's tenant (`tenantId`, set for any tenant but the default one and
- * replacing a caller's value): a hook of another tenant would otherwise run as the default
- * tenant and fail Keap's check with its secret (review 6 #4).
+ * The URL a REST hook subscription registers. It names the call's tenant (`tenantId`, set for any
+ * tenant but the default one and replacing a caller's value): a hook of another tenant would
+ * otherwise run as the default tenant and fail Keap's check with its secret (review 6 #4).
+ * Keap signs no delivery, so the tenant's webhook secret, as the `secret` query value, is how
+ * Corsair's webhook route tells Keap's posts from anyone else's. It goes only to the origin of
+ * `corsairUrl` (the plugin's `webhookUrl` option, set by the app): a host holding the secret
+ * could post forged deliveries to Corsair, so a hook to any other host, or any hook when the
+ * option is unset, is registered without it (and without a `secret` the caller put there).
  */
 export function keapHookUrl(
 	url: string,
 	secret: string,
 	tenantId = 'default',
+	corsairUrl?: string,
 ): string {
 	let parsed: URL;
 	try {
@@ -1005,8 +1008,26 @@ export function keapHookUrl(
 	}
 	if (tenantId === 'default') parsed.searchParams.delete('tenantId');
 	else parsed.searchParams.set('tenantId', tenantId);
-	parsed.searchParams.set('secret', secret);
+	if (corsairUrl && parsed.origin === keapCorsairOrigin(corsairUrl)) {
+		parsed.searchParams.set('secret', secret);
+	} else {
+		parsed.searchParams.delete('secret');
+	}
 	return parsed.toString();
+}
+
+/** The origin of the plugin's `webhookUrl` option, which must be an absolute https URL. */
+function keapCorsairOrigin(url: string): string {
+	let parsed: URL;
+	try {
+		parsed = new URL(url);
+	} catch {
+		throw new Error('Keap webhookUrl option must be an absolute https URL');
+	}
+	if (parsed.protocol !== 'https:') {
+		throw new Error('Keap webhookUrl option must be an absolute https URL');
+	}
+	return parsed.origin;
 }
 
 /**

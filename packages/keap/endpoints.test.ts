@@ -63,7 +63,10 @@ function ctx(options: Record<string, string> = {}): KeapContext {
 		endpoints: {},
 		$getAccountId: () => Promise.resolve('test-account'),
 		key: KEY,
-		options,
+		options: {
+			webhookUrl: 'https://hooks.acme.example/corsair/webhooks',
+			...options,
+		},
 		keys: {
 			get_api_key: () => Promise.resolve(KEY),
 			get_webhook_signature: () => Promise.resolve('whsec-keap-test-81f2'),

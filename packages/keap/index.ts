@@ -43,10 +43,17 @@ export type KeapPluginOptions = {
 	key?: string;
 	/**
 	 * The REST hook secret for the default tenant. Other tenants store theirs as the
-	 * `webhook_signature` key; `hooks.create` and `hooks.update` add it to the hook URL, and
-	 * deliveries are checked against it.
+	 * `webhook_signature` key; `hooks.create` and `hooks.update` add it to a hook URL on the
+	 * `webhookUrl` origin, and deliveries are checked against it.
 	 */
 	webhookSecret?: string;
+	/**
+	 * Corsair's webhook route for Keap (the https URL the app sends to its webhook handler). Set
+	 * by the app, never by an agent's input. `hooks.create` and `hooks.update` add the tenant's
+	 * webhook secret only to a hook URL on this URL's origin; a hook to any other host is
+	 * registered without it, since a host holding the secret could post forged deliveries.
+	 */
+	webhookUrl?: string;
 	hooks?: InternalKeapPlugin['hooks'];
 	webhookHooks?: InternalKeapPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;

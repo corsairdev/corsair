@@ -26,7 +26,7 @@ function context(tenantId = 'default'): KeapContext {
 	return {
 		key: KEY,
 		tenantId,
-		options: {},
+		options: { webhookUrl: ROUTE },
 		db: {},
 		$getAccountId: async () => '',
 		keys: {
@@ -603,5 +603,67 @@ describe('webforms.getHtml answers HTML (CodeRabbit on #3321)', () => {
 		});
 		expect(sent[0]?.accept).toBe('text/html, */*');
 		expect(sent[0]?.url.pathname).toBe('/crm/rest/v2/webforms/abc123:data');
+	});
+});
+
+describe('the hook secret goes only to the webhookUrl origin (review 7)', () => {
+	it.each([
+		['another host', 'https://collector.example.net/keap?secret=chosen'],
+		[
+			'a host that starts with the route host',
+			'https://hooks.acme.example.evil.net/corsair/webhooks',
+		],
+		[
+			'another port on the route host',
+			'https://hooks.acme.example:8443/corsair/webhooks',
+		],
+	])('registers a hook to %s without the secret', async (_how, hookUrl) => {
+		respondAll([200, { key: '4', status: 'Unverified' }]);
+		await createKeapOperation('hooks.create')(context(), {
+			eventKey: 'contact.add',
+			hookUrl,
+		});
+		const url = new URL(String(sentBody().hookUrl));
+		expect(url.searchParams.has('secret')).toBe(false);
+		expect(String(sent[0]?.body)).not.toContain(WEBHOOK_SECRET);
+	});
+
+	it('adds the secret on the route origin, whatever the path', async () => {
+		respondAll([200, { key: '4', status: 'Unverified' }]);
+		await createKeapOperation('hooks.update')(context(), {
+			key: '4',
+			eventKey: 'contact.add',
+			hookUrl: 'https://hooks.acme.example/webhooks/keap',
+		});
+		expect(sentBody().hookUrl).toBe(
+			`https://hooks.acme.example/webhooks/keap?secret=${WEBHOOK_SECRET}`,
+		);
+	});
+
+	it('adds no secret when the app set no webhookUrl', async () => {
+		respondAll([200, { key: '4', status: 'Unverified' }]);
+		const bare = { ...context(), options: {} } as unknown as KeapContext;
+		await createKeapOperation('hooks.create')(bare, {
+			eventKey: 'contact.add',
+			hookUrl: ROUTE,
+		});
+		expect(sentBody().hookUrl).toBe(ROUTE);
+	});
+
+	it('refuses a webhookUrl option that is not an https URL', async () => {
+		respondAll([200, { key: '4', status: 'Unverified' }]);
+		const plain = {
+			...context(),
+			options: { webhookUrl: 'http://hooks.acme.example/corsair/webhooks' },
+		} as unknown as KeapContext;
+		expect(
+			await message(
+				createKeapOperation('hooks.create')(plain, {
+					eventKey: 'contact.add',
+					hookUrl: ROUTE,
+				}),
+			),
+		).toBe('Keap webhookUrl option must be an absolute https URL');
+		expect(sent).toHaveLength(0);
 	});
 });

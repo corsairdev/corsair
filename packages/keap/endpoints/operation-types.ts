@@ -7757,7 +7757,7 @@ export type KeapOperationInputs = {
 	'hooks.create': {
 		/** The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). */
 		eventKey: string;
-		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant) and adds the tenant's webhook secret as a `secret` query value; answers show the secret as `[REDACTED]`. */
+		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant). On the origin of the `webhookUrl` plugin option it also adds the tenant's webhook secret as a `secret` query value, which answers show as `[REDACTED]`; a URL on any other host gets no secret. */
 		hookUrl: string;
 	};
 	'hooks.delete': {
@@ -7772,7 +7772,7 @@ export type KeapOperationInputs = {
 		key: string;
 		/** The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). */
 		eventKey: string;
-		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant) and adds the tenant's webhook secret as a `secret` query value; answers show the secret as `[REDACTED]`. */
+		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant). On the origin of the `webhookUrl` plugin option it also adds the tenant's webhook secret as a `secret` query value, which answers show as `[REDACTED]`; a URL on any other host gets no secret. */
 		hookUrl: string;
 	};
 	'hooks.verify': {

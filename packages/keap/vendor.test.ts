@@ -20,7 +20,10 @@ function context(
 	return {
 		key: KEY,
 		tenantId: options.tenantId ?? 'default',
-		options: options.option ? { webhookSecret: options.option } : {},
+		options: {
+			webhookUrl: 'https://hooks.acme.example/corsair/webhooks',
+			...(options.option ? { webhookSecret: options.option } : {}),
+		},
 		db: {},
 		$getAccountId: async () => '',
 		keys: {

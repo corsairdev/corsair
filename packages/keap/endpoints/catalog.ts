@@ -2416,7 +2416,7 @@ export const keapEndpointMeta = {
 	'hooks.create': {
 		riskLevel: 'destructive',
 		description:
-			"To receive hooks, you'll first need to subscribe to events one at a time *and* individually verify each subscription. This operation is used to create hook subscriptions. During this process, Infusionsoft will attempt to verify your subscription. Continue reading to learn how that works. To verify or reactivate a hook subscription, Infusionsoft will make a `POST` request with a temporary secret to the `hookUrl` you provided during creation. The secret is passed as the value of a header named `X-Hook-Secret`. Your response to that `POST` *must* have a status code of `200` and return the same `X-Hook-Secret` header and value pair. Once you've done that, you'll begin receiving hooks. Don't worry if verification fails; you can always request another verification attempt. NB: You will not receive events until the subscription is verified. If the verification process seems confusing, head over to [RESTHooks.org](http://resthooks.org/docs/security/) for more on the concept. Keap checks the URL at once with an `X-Hook-Secret` header the receiver must echo; the plugin adds the tenant's webhook secret to the URL, so Corsair's webhook route answers the check. Sends Keap events to the given URL.",
+			"To receive hooks, you'll first need to subscribe to events one at a time *and* individually verify each subscription. This operation is used to create hook subscriptions. During this process, Infusionsoft will attempt to verify your subscription. Continue reading to learn how that works. To verify or reactivate a hook subscription, Infusionsoft will make a `POST` request with a temporary secret to the `hookUrl` you provided during creation. The secret is passed as the value of a header named `X-Hook-Secret`. Your response to that `POST` *must* have a status code of `200` and return the same `X-Hook-Secret` header and value pair. Once you've done that, you'll begin receiving hooks. Don't worry if verification fails; you can always request another verification attempt. NB: You will not receive events until the subscription is verified. If the verification process seems confusing, head over to [RESTHooks.org](http://resthooks.org/docs/security/) for more on the concept. Keap checks the URL at once with an `X-Hook-Secret` header the receiver must echo. The plugin adds the tenant's webhook secret to the URL only on the origin of the `webhookUrl` plugin option (Corsair's webhook route), so that route answers the check; a hook to any other host is registered without the secret. Sends Keap events to the given URL.",
 	},
 	'hooks.delete': {
 		riskLevel: 'destructive',
@@ -2441,7 +2441,7 @@ export const keapEndpointMeta = {
 	'hooks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Modify an existing hook subscription using the provided values. Send both fields: the PUT replaces the subscription. Keap checks the new URL the same way as on create. Changes which event goes to which URL.',
+			'Modify an existing hook subscription using the provided values. Send both fields: the PUT replaces the subscription. Keap checks the new URL the same way as on create, and the secret goes only to the origin of the `webhookUrl` option. Changes which event goes to which URL.',
 	},
 	'hooks.verify': {
 		riskLevel: 'destructive',

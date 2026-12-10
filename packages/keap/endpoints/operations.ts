@@ -323,6 +323,7 @@ export function createKeapOperation<Id extends KeapOperationId>(
 				String(body.hookUrl),
 				secret,
 				ctx.tenantId ?? 'default',
+				ctx.options.webhookUrl,
 			);
 			request.secrets = [secret];
 		}
