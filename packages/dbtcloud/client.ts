@@ -744,9 +744,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					(typeof inner === 'string' || typeof inner === 'number')
 				)
 					continue;
-				// A count, size, amount or coordinate is not an identifier (Y98).
+				// A count, size, amount or coordinate is not an identifier (Y98); a
+				// number under a secret name (`pin`, `otp_code`) still is scrubbed.
 				if (
 					!secret &&
+					!isSecretKey(key) &&
 					!IDENTIFIER_KEY.test(key) &&
 					(typeof inner === 'number' ||
 						(Array.isArray(inner) &&

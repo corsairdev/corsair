@@ -459,6 +459,28 @@ describe('error scrub (Y79, Y81, Y91, Y97, Y98)', () => {
 		);
 	});
 
+	it('scrubs a number sent under a secret name and keeps a count (Y98)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(
+				400,
+				failed(400, 'The request was invalid.', {
+					config: ['Code 918273 expired; retry after 5432 seconds.'],
+				}),
+			),
+		);
+		const error = await createDbtcloudOperation('analyticsCredentials.create')(
+			ctx(),
+			{
+				account_id: ACCOUNT,
+				connection_id: 213409,
+				config: { otp_code: 918273, retry_seconds: 5432 },
+			},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'dbt Cloud 400: The request was invalid.: config: Code [REDACTED] expired; retry after 5432 seconds.',
+		);
+	});
+
 	it('keeps a timeout the call sent (Y98)', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			answer(
