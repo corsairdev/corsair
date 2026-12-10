@@ -1152,6 +1152,55 @@ describe('GetResponse error scrub (Y49, review 4)', () => {
 		);
 	});
 
+	it('reads path values, multipart fields and caller headers by their own names (Y81)', () => {
+		const form = new FormData();
+		form.append('upload_token', 'ab');
+		form.append('kind', 'pn');
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/multimedia',
+					path: { format: 'gz', contactId: 'Xy' },
+					headers: {
+						'Content-Type': 'multipart/form-data',
+						'X-Request-Ref': 'ref-7f3a',
+					},
+					body: form,
+				},
+				'Format gz for Xy as multipart/form-data: upload token ab refused for kind pn (ref-7f3a)',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Format gz for [REDACTED] as multipart/form-data: upload token [REDACTED] refused for kind pn ([REDACTED])',
+		);
+	});
+
+	it('keeps the whole reason when a value was sent empty, under a secret or personal name or a plain one (Y91)', () => {
+		const reason =
+			"Field 'email': '' is not valid. See https://apireference.getresponse.com/#/errors (a-b).";
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/contacts',
+					path: { contactId: '' },
+					body: {
+						email: '',
+						name: '',
+						note: '',
+						campaign: { campaignId: '' },
+						webhook_secret: '',
+					},
+				},
+				reason,
+			),
+			KEY,
+		);
+		expect(error.message).toBe(`GetResponse 400: ${reason}`);
+	});
+
 	it('scrubs a short postal code and last name, and keeps a country code (CodeRabbit, Y78)', () => {
 		const error = withoutRequestData(
 			failedWith(
