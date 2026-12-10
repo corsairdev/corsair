@@ -792,6 +792,7 @@ export const BaseProviders = [
 	'planetscale',
 	'platerecognizer',
 	'ploid',
+	'podio',
 	'pointagram',
 	'polar',
 	'polygon',
@@ -1944,6 +1945,7 @@ export const ProviderDisplayNames = {
 	planetscale: 'PlanetScale',
 	platerecognizer: 'Plate Recognizer',
 	ploid: 'Ploid',
+	podio: 'Podio',
 	pointagram: 'Pointagram',
 	polar: 'Polar',
 	polygon: 'Polygon OMS',
@@ -3103,6 +3105,7 @@ export type AllProviders =
 	| 'planetscale'
 	| 'platerecognizer'
 	| 'ploid'
+	| 'podio'
 	| 'pointagram'
 	| 'polar'
 	| 'polygon'

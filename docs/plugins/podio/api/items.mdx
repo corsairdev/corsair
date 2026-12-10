@@ -1,0 +1,1324 @@
+---
+title: "Podio API: Items"
+sidebarTitle: "Items"
+description: "Podio API reference for Items: 38 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculate
+
+`items.calculate`
+
+Calculate. Performs a calculation on the given app. The calculation is made up of 4 parts; aggreation, formula, grouping and filtering, and each part will be documented below. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.calculate({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of results to return, defaults to 15 |
+| `aggregation` | `sum \| average \| count \| mininum \| maximum` | No | The type of aggregation, either "sum", "average", "count", "mininum" or "maximum" |
+| `formula` | `object[]` | No | The formula parts |
+| `groupings` | `object[]` | No | The groupings to be applied |
+| `filters` | `object[]` | No | The filters to apply |
+
+<AccordionGroup>
+<Accordion title="formula full type">
+
+```text
+{
+  type?: field | number | operator,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="groupings full type">
+
+```text
+{
+  type?: field | revision,
+  value?: string,
+  sub_value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  key?: string,
+  values?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## clone
+
+`items.clone`
+
+Clone item. Clones the given item creating a new item with identical values in the same app.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.clone({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## count
+
+`items.count`
+
+Get item count. Returns the number of items on app matching a given saved view or set of filter(s). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.count({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `{key}` | `string` | No | The key with corresponding value to use for filtering the results. For the valid keys and values see the filter area. For list filtering (state, app, member), the value is given as a semi-colon-separated list, f.ex. "1;2" or "active;deleted". To include items with a field not set to any value use "null" in the lists, f.ex. "1;null" or "null;active". For range filtering (created_on, last_edit_on, date, progress, number) the value is given as "x-y", f.ex. "20-100" or "2010-12-01-2011-01-01". Date filtering also supports relative filtering, see the filter area for details. For auth filtering (created_by, last_edit_by) the value should be given as a semi-colon-separated list on the form "type:id", f.ex. "user:1". To f.ex. get all items with a state field either not set or set to "active" would look like /item/app/123/?876=null;active, with 123 being the id of the app and 876 the id of the state field. |
+| `view_id` | `number` | No | Applies the given view, if set to 0, the last used view will be used |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`items.create`
+
+Add new item. Adds a new item to the given app. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.create({
+	app_id: 26394110,
+	external_id: 'CRM-1042',
+	fields: {
+		title: 'Acme renewal',
+		'deal-value': { value: 12000, currency: 'USD' },
+		stage: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `external_id` | `string` | No | The external id of the item. This can be used to hold a reference to the item in an external system. |
+| `fields` | `object` | No | The values for each field |
+| `file_ids` | `number[]` | No | Temporary files that have been uploaded and should be attached to this item |
+| `tags` | `string[]` | No | The tags to put on the item |
+| `reminder` | `object` | No | Optional reminder on this task |
+| `recurrence` | `object` | No | The recurrence for the task, if any |
+| `linked_account_id` | `number` | No | The linked account to use for the meeting |
+| `ref` | `object` | No | The reference for the new item, if any |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```text
+{
+  remind_delta?: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string,
+  config?: {
+    days?: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[],
+    repeat_on?: string
+  },
+  step?: number,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="ref full type">
+
+```text
+{
+  type?: string,
+  id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete item. Deletes an item and removes it from all views. The item can no longer be retrieved. Podio's API has no way to restore it. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.items.delete({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`items.deleteMany`
+
+Bulk delete items. Deletes items from a given app based in bulk and removes them from all views. The data can no longer be retrieved. It deletes every item the ids, view or filters match, and removes them from all views. Podio's API has no way to restore it. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.items.deleteMany({
+	app_id: 26394110,
+	item_ids: [2148306524, 2148306525],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `item_ids` | `number[]` | No | An explicit list of item ids to be deleted |
+| `view_id` | `number` | No | The id of the saved view whose items are to be deleted. Ignored if "item_ids" is given. |
+| `filters` | `object` | No | The filters to apply. Ignored if "item_ids" is given. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteReference
+
+`items.deleteReference`
+
+Delete item reference. Removes the reference from the item if any. It removes the item from the object it was attached to. Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.items.deleteReference({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## export
+
+`items.export`
+
+Export items. Creates a batch for exporting the items. Valid exporters are currently "xls" and "xlsx". Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.export({ app_id: 26394110, exporter: 'xlsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `exporter` | `string` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to export, if any |
+| `offset` | `number` | No | The offset into the list of items to export |
+| `view_id` | `number` | No | The id of the view to use, 0 means last used view, blank means no view |
+| `sort_by` | `string` | No | The sorting order if not using predefined filter |
+| `sort_desc` | `boolean` | No | True if sorting should be descending, false otherwise |
+| `filters` | `object[]` | No | The list of filters to apply, see the filtering area for details |
+| `split_email_by_type` | `boolean` | No | False if email fields should be grouped together, True (default) otherwise |
+| `split_phone_by_type` | `boolean` | No | False if email fields should be grouped together, True (default) otherwise |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## exportXlsx
+
+`items.exportXlsx`
+
+Get items as Xlsx. Returns the items in the Xlsx format. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.exportXlsx({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `{key}` | `string` | No | The key with corresponding value to use for filtering the results. For the valid keys and values see the filter area. For list filtering (state, app, member), the value is given as a semi-colon-separated list, f.ex. "1;2" or "active;deleted". To include items with a field not set to any value use "null" in the lists, f.ex. "1;null" or "null;active". For range filtering (created_on, last_edit_on, date, progress, number) the value is given as "x-y", f.ex. "20-100" or "2010-12-01-2011-01-01". Date filtering also supports relative filtering, see the filter area for details. For auth filtering (created_by, last_edit_by) the value should be given as a semi-colon-separated list on the form "type:id", f.ex. "user:1". To f.ex. get all items with a state field either not set or set to "active" would look like /item/app/123/?876=null;active, with 123 being the id of the app and 876 the id of the state field. |
+| `deleted_columns` | `boolean` | No | — |
+| `limit` | `number` | No | The number of items to return, maximum is 1000 |
+| `offset` | `number` | No | The offset from the start of the items returned |
+| `remember` | `boolean` | No | If true the given view is remembered for the user, otherwise it is not. |
+| `sort_by` | `string` | No | How the items should be sorted. For the possible options, see the filter area. |
+| `sort_desc` | `boolean` | No | Use true to sort descending, use false to sort ascending |
+| `view_id` | `number` | No | Applies the given view, if set to 0, the last used view will be used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## filter
+
+`items.filter`
+
+Filter items. Filters the items and returns the matching items. Full details of the filtering options available can be found in the "Views" area. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.filter({
+	app_id: 26394110,
+	filters: {
+		stage: [2],
+	},
+	sort_by: 'created_on',
+	sort_desc: true,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `space_id` | `number` | No | Space_id to filter items from |
+| `sort_by` | `string` | No | The sort order to use |
+| `sort_desc` | `boolean` | No | True to sort descending, false otherwise |
+| `filters` | `object` | No | The filters to apply |
+| `limit` | `number` | No | The maximum number of items to return, defaults to 30 |
+| `offset` | `number` | No | The offset into the returned items, defaults to 0 |
+| `remember` | `boolean` | No | True if the view should be remembered, false otherwise |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## filterByView
+
+`items.filterByView`
+
+Filter items by view. Retrieves the items in the app based on the given view. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.filterByView({ app_id: 26394110, view_id: 51840027 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `view_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return, defaults to 30 |
+| `offset` | `number` | No | The offset into the returned items, defaults to 0 |
+| `remember` | `boolean` | No | True if the view should be remembered, false otherwise |
+| `sort_by` | `string` | No | The sort order to use. If left out, will use the sort order from the view |
+| `sort_desc` | `boolean` | No | True to sort descending, false otherwise. If left out, will use the sort order from the view |
+
+
+
+**Output:** `any`
+
+
+---
+
+## findReferenceable
+
+`items.findReferenceable`
+
+Find referenceable items. Used to find possible items for a given application field. It searches the relevant apps for items matching the given text. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.findReferenceable({ field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of results to return |
+| `not_item_id` | `number` | No | If supplied the items with these ids will not be returned |
+| `text` | `string` | No | The text to search for. The search will be lower case, and with a wildcard in each end. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## get
+
+`items.get`
+
+Get item. Returns the item with the specified id. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.get({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `mark_as_viewed` | `boolean` | No | If true marks any new notifications on the given item as viewed, otherwise leaves any notifications untouched |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAppValues
+
+`items.getAppValues`
+
+Get app values. Used to get the distinct values for all items in an app. Will return a list of the distinct item creators, as well as a list of the possible values for fields of type "state", "member", "app", "number", "calculation", "progress" and "question". Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getAppValues({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getByAppItemId
+
+`items.getByAppItemId`
+
+Get item by app_item_id. Returns the full item by its app_item_id, which is a unique ID for items per app. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getByAppItemId({ app_id: 26394110, app_item_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `app_item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getByExternalId
+
+`items.getByExternalId`
+
+Get item by external id. Retrieve an app item with the given external_id. Note: It is the responsibility of the client to ensure that external ids are unique within a given app. If this is not the case and there are more than one items with the same external_id, this operation returns just one of them. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getByExternalId({ app_id: 26394110, external_id: 'CRM-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `external_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getClone
+
+`items.getClone`
+
+Get item clone. Return all the values cloned for an item. The values are not saved, but can be used as values for creating a new item.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getClone({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFieldRange
+
+`items.getFieldRange`
+
+Get field ranges. Returns the range for the given field. Only valid for fields of type "number", "calculation" and "money".
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getFieldRange({ field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getFieldValues
+
+`items.getFieldValues`
+
+Get item field values. Returns the values for a specified field on an item. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getFieldValues({ item_id: 2148306524, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getFieldValuesV2
+
+`items.getFieldValuesV2`
+
+Get item field values v2. Return the values for the given field on the given item. The field can be given either as the id of the field or the external id of the field.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getFieldValuesV2({ item_id: 2148306524, field_or_external_id: 'deal-stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_or_external_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getMeetingUrl
+
+`items.getMeetingUrl`
+
+Get meeting URL. Gets the URL to join the given meeting. If the user is the organizer of the meeting, the meeting will be started and the URL will log in the user automatically.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getMeetingUrl({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getRecalcStatus
+
+`items.getRecalcStatus`
+
+Get recalc status for field. Returns the recalc status for the requested calculation field in the item.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getRecalcStatus({ item_id: 2148306524, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getReferencePreview
+
+`items.getReferencePreview`
+
+Get item preview for field reference. Returns a preview of the item for referencing on the given field. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getReferencePreview({ item_id: 2148306524, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getRevision
+
+`items.getRevision`
+
+Get item revision. Returns the data about the specific revision on an item. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getRevision({ item_id: 2148306524, revision: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `revision` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getRevisionDiff
+
+`items.getRevisionDiff`
+
+Get item revision difference. Returns the difference in fields values between the two revisions. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getRevisionDiff({ item_id: 2148306524, revision_from: 2, revision_to: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `revision_from` | `number` | Yes | — |
+| `revision_to` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getTopFieldValues
+
+`items.getTopFieldValues`
+
+Get top values for field. Returns the top possible values for the given field. This is currently only valid for fields of type "app". Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getTopFieldValues({ field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of results to return |
+| `not_item_id` | `number` | No | If supplied the items with these ids will not be returned |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getValues
+
+`items.getValues`
+
+Get item values. Returns all the values for an item, with the additional data provided by the get item operation. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getValues({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getValuesV2
+
+`items.getValuesV2`
+
+Get item values v2. Returns the field values on the given item.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.getValuesV2({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReferences
+
+`items.listReferences`
+
+Get item references. Returns up to thousand items that have a reference to the given item. The references are grouped by app. Both the apps and the items are sorted by title. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.listReferences({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of Items returned |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listReferencesByField
+
+`items.listReferencesByField`
+
+Get references to item by field. Returns all the references to the item from the given field.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.listReferencesByField({ item_id: 2148306524, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return |
+| `offset` | `number` | No | The offset from the start of the items returned |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listRevisions
+
+`items.listRevisions`
+
+Get item revisions. Returns all the revisions that have been made to an item (up to a maximum of the last 30 revisions). Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.items.listRevisions({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## rearrange
+
+`items.rearrange`
+
+Rearrange item. Update the item's values and/or its (internal) priority. Mostly intended for moving the item card in the card view. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.rearrange({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `values` | `object` | No | The changes to the values |
+| `priority` | `object` | No | Any changes to priority |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="priority full type">
+
+```text
+{
+  below?: number,
+  above?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## revertRevision
+
+`items.revertRevision`
+
+Revert item revision. Reverts the change done in the given revision. This restores the changes done between the given revision and the previous revision, overwriting any changes done on the same fields after the revision. It undoes a revision's changes on the item's current values. Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.items.revertRevision({ item_id: 2148306524, revision: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `revision` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## revertToRevision
+
+`items.revertToRevision`
+
+Revert to revision. Reverts the item to the values in the given revision. This will undo any changes made after the given revision. It overwrites the item's current values with an earlier revision's. Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.items.revertToRevision({ item_id: 2148306524, revision: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `revision` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setParticipation
+
+`items.setParticipation`
+
+Set participation. Updates the participation status for the active user on the item.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.setParticipation({ item_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `status` | `invited \| accepted \| declined \| tentative` | No | The new status, either "invited", "accepted", "declined" or "tentative" |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`items.update`
+
+Update item. Update an already existing item. Values will only be updated for fields included. To delete all values for a field supply an empty array as values for that field. When revision is specified in the body, the update method will check that the changes will no conflict with changes made since that revision. If a conflict is detected, HTTP status code 409 is returned. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.update({
+	item_id: 2148306524,
+	fields: { stage: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `revision` | `number` | No | The revision of the item that is being updated. This is optional |
+| `external_id` | `string` | No | The new external_id of the item |
+| `fields` | `any` | No | The values for each field, see the create item operation for details |
+| `file_ids` | `number[]` | No | The list of attachments |
+| `tags` | `string[]` | No | The list of tags |
+| `reminder` | `object` | No | Optional reminder on this task |
+| `recurrence` | `object` | No | The recurrence for the task, if any |
+| `linked_account_id` | `number` | No | The linked account to use for meetings |
+| `ref` | `object` | No | The reference of the item |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  remind_delta?: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string,
+  config?: {
+    days?: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[],
+    repeat_on?: string
+  },
+  step?: number,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="ref full type">
+
+```text
+{
+  type?: string,
+  id?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateFieldValues
+
+`items.updateFieldValues`
+
+Update item field values. Update the item values for a specific field. The identifier for the field can either be the field_id or the external_id for the field. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.updateFieldValues({
+	item_id: 2148306524,
+	field_or_external_id: 'stage',
+	body: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_or_external_id` | `number \| string` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `body` | `any` | Yes | The field's new values: a list of values, or one value object (see items.create for the value formats). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateValues
+
+`items.updateValues`
+
+Update item values. Updates all the values for an item. Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.items.updateValues({
+	item_id: 2148306524,
+	body: { stage: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `body` | `object` | Yes | The field values to set, keyed by `field_id` or `external_id` (see items.create for the value formats). |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

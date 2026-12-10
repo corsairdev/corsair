@@ -1,0 +1,386 @@
+---
+title: "Podio API: App Market"
+sidebarTitle: "App Market"
+description: "Podio API reference for App Market: 13 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getShare
+
+`appMarket.getShare`
+
+Get share. Returns the shared app from the app market with the given id. It will also return all comments and fivestar ratings of the app.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.getShare({ share_id: 2210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getShareByReference
+
+`appMarket.getShareByReference`
+
+Get share by reference. Returns the shares of the given object. The active users shares will be first followed by other users shares. Besides that the shares will be sorted descending by when they were shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.getShareByReference({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## install
+
+`appMarket.install`
+
+Install share. Installs the share with the given id on the space.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.appMarket.install({ share_id: 2210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_id` | `number` | Yes | — |
+| `space_id` | `number` | No | The id of the space the shared app should be installed to |
+| `dependencies` | `number[]` | No | The list of ids of the dependent shares that should also be installed. If not specified, all dependencies will be installed |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listCategories
+
+`appMarket.listCategories`
+
+Get categories. Returns the categories available in the system. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `only_used` | `boolean` | No | If true, returns only categories that are used by shares in the active users language. If false, all categories are returned. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listOrgsWithPrivateShares
+
+`appMarket.listOrgsWithPrivateShares`
+
+Get orgs with private shares. Returns all the orgs, that the user is member of, and that has shared private apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listOrgsWithPrivateShares({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any[]`
+
+
+---
+
+## listOwnShares
+
+`appMarket.listOwnShares`
+
+Get own shares. Returns all the apps that the active user has shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listOwnShares({ type: 'app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `app \| pack` | Yes | The type of shares to return, either "app" or "pack", leave out for all shares |
+| `limit` | `number` | No | The maximum number of results to return |
+| `offset` | `number` | No | The offset into the returned results |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listRecommendedShares
+
+`appMarket.listRecommendedShares`
+
+Get recommended shares. Returns the recommended apps in the app market for the given "area". Current areas are: "web" and "mobile". Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listRecommendedShares({ type: 'item', area: 'apps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `area` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listSharesByAuthor
+
+`appMarket.listSharesByAuthor`
+
+Get shares by author. Returns all the apps in the app market created by the given user in the given language.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listSharesByAuthor({ type: 'app', user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `app \| pack` | Yes | The type of shares to return, either "app" or "pack", leave out for all shares |
+| `user_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of results to return |
+| `offset` | `number` | No | The offset into the returned results |
+| `sort` | `install \| rating \| popularity \| recommended \| shared_on` | No | The sorting of the shares, either "install", "rating", "popularity", "recommended", "shared_on", or "name". |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listSharesByCategory
+
+`appMarket.listSharesByCategory`
+
+Get shares by category. Returns the apps in the app market in the given category and language. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listSharesByCategory({ type: 'app', category_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `app \| pack` | Yes | The type of shares to return, either "app" or "pack", leave out for all shares |
+| `category_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of results to return |
+| `offset` | `number` | No | The offset into the returned results |
+| `sort` | `install \| rating \| popularity \| recommended \| shared_on` | No | The sorting of the shares, either "install", "rating", "popularity", "recommended", "shared_on", or "name". |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listTopShares
+
+`appMarket.listTopShares`
+
+Get top shares. Returns the top apps in the app market in the given language.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.appMarket.listTopShares({ type: 'app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `app \| pack` | Yes | The type of shares to return, either "app" or "pack", leave out for all shares |
+| `limit` | `number` | No | The maximum number of results to return |
+| `offset` | `number` | No | The offset into the returned results |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## share
+
+`appMarket.share`
+
+Share app. Shares the app or pack in the app market. It publishes the app to the Podio App Market. It makes something reachable outside the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.appMarket.share({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `public \| private` | No | The scope the app should be shared with, either "public" or "private", defaults to "public" |
+| `ref_type` | `app \| space` | No | The type of object to share, either "app" or "space" |
+| `ref_id` | `number` | No | The id of the object to be shared |
+| `name` | `string` | No | The name of the share (only valid for sharing of space) |
+| `abstract` | `string` | No | The abstract of the app |
+| `description` | `string` | No | The description of the app |
+| `language` | `string` | No | The language the app is written in |
+| `category_ids` | `number[]` | No | The ids of the categories the app should be placed in |
+| `file_ids` | `number[]` | No | The file ids to use as screenshots for the app |
+| `video` | `string` | No | The youtube id of a introduction video, if any |
+| `features` | `string[]` | No | The list of features to enable |
+| `children` | `number[]` | No | The ids of the child shares that this share should include |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unshare
+
+`appMarket.unshare`
+
+Unshare app. Unshares the given app from the app market. It takes the app off the Podio App Market.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.appMarket.unshare({ share_id: 2210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateShare
+
+`appMarket.updateShare`
+
+Update share. Updates the share with changes to abstract, description, etc. It changes an app published to the Podio App Market. It makes something reachable outside the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.appMarket.updateShare({ share_id: 2210 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_id` | `number` | Yes | — |
+| `name` | `string` | No | The name of the share, only valid if the share is a space |
+| `abstract` | `string` | No | The abstract of the share |
+| `description` | `string` | No | The description of the share |
+| `language` | `string` | No | The language the share is written in |
+| `category_ids` | `number[]` | No | The ids of the categories the share should be placed in |
+| `file_ids` | `number[]` | No | The file ids to use as screenshots for the share |
+| `video` | `string` | No | The youtube id of a introduction video, if any |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
