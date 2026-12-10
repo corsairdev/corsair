@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { nutrientEndpointMeta } from './endpoints/catalog';
-import { nutrientOperations } from './endpoints/manifest';
 
 // Nutrient returns HTTP 429 when a rate limit is exceeded.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,19 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	nutrientOperations
-		.filter(
-			(operation) =>
-				nutrientEndpointMeta[operation.id as keyof typeof nutrientEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+// These POSTs query existing data and do not start metered work.
+const retryableQueries = new Set([
+	'/extraction/batches/{batchId}/query',
+	'/analyze_build',
+	'/extraction/runs/query',
+]);
 
-function isRead(error: Error): boolean {
+function canRetryServerFailure(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return (
+		error.request.method === 'GET' ||
+		(error.request.method === 'POST' && retryableQueries.has(error.request.url))
+	);
 }
 
 export const errorHandlers = {
@@ -90,7 +85,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// Automatic 5xx retries are limited to reads.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

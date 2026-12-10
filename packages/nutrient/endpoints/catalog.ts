@@ -140,12 +140,12 @@ export const nutrientEndpointMeta = {
 	'accessibility.autotag': {
 		riskLevel: 'destructive',
 		description:
-			'Automatically tag a PDF document to produce a PDF/UA-compliant, accessible output. The API analyzes the document layout, detects structural elements such as headings, lists, and tables, and applies semantic tags that meet PDF/UA-1 standards. Processing uses billed account credits.',
+			'Automatically tag a PDF document to produce a PDF/UA-compliant, accessible output. The API analyzes the document layout, detects structural elements such as headings, lists, and tables, and applies semantic tags that meet PDF/UA-1 standards. Auto-tagging costs $0.395 per page.',
 	},
 	'accessibility.validate': {
 		riskLevel: 'destructive',
 		description:
-			'Validates whether a PDF conforms to PDF/UA-1 and returns a machine-readable report. A non-conforming PDF is a successful validation operation whose response has `isValid` set to `false` and `conformance` set to `none`. Processing uses billed account credits.',
+			'Validates whether a PDF conforms to PDF/UA-1 and returns a machine-readable report. A non-conforming PDF is a successful validation operation whose response has `isValid` set to `false` and `conformance` set to `none`. Validation costs $0.079 per operation.',
 	},
 	'account.getRequestUsage': {
 		riskLevel: 'read',
@@ -178,7 +178,7 @@ export const nutrientEndpointMeta = {
 	'batches.start': {
 		riskLevel: 'destructive',
 		description:
-			'Process up to ten uploaded documents under one set of extraction settings. At the highest extract rate, the maximum charge is 24 credits per page across all ten documents, subject to the account’s per-file page limit.',
+			'Process up to ten uploaded documents under one set of extraction settings. At the highest extract rate, the maximum is $0.024 per page across all ten documents, subject to the account’s per-file page limit.',
 	},
 	'builds.analyze': {
 		riskLevel: 'read',
@@ -196,62 +196,62 @@ export const nutrientEndpointMeta = {
 	'builds.start': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a metered document build using remote files and get the job ID and job token. Poll the job before downloading its result.',
+			'Submit a metered document build using remote files and get the job ID and job token. Poll the job before downloading its result. Build has no published per-call price; the actions in the build are charged at their respective rates.',
 	},
 	'extraction.classify': {
 		riskLevel: 'destructive',
 		description:
-			"Zero-shot document classification against inline `labels` (at least two) or a `processor` reference to a published classify processor. Nutrient's document decision model reads the first pages of the document, text and images together, and scores it against every label, returning a single ranked list of predictions. Processing uses billed account credits.",
+			"Zero-shot document classification against inline `labels` (at least two) or a `processor` reference to a published classify processor. Nutrient's document decision model reads the first pages of the document, text and images together, and scores it against every label, returning a single ranked list of predictions. Classification costs $0.001 per page.",
 	},
 	'extraction.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Extract domain-specific JSON data from documents and map it to a customer-provided JSON Schema. Processing uses billed account credits.',
+			'Extract domain-specific JSON data from documents and map it to a customer-provided JSON Schema. Extraction costs $0.006 per page plus the parse rate of $0.001 to $0.018 per page.',
 	},
 	'extraction.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Parse complex documents into structured context consumable by agents. Returns either typed document elements with spatial data or a whole-document markdown representation. Processing uses billed account credits.',
+			'Parse complex documents into structured context consumable by agents. Returns either typed document elements with spatial data or a whole-document markdown representation. Parsing costs $0.001 to $0.018 per page, depending on the selected mode.',
 	},
 	'extraction.split': {
 		riskLevel: 'destructive',
 		description:
-			'Detect sub-document boundaries in a merged document (page-stream segmentation) and return the page ranges of each detected sub-document. Boundary detection uses dedicated models and does not call a generative LLM/VLM. Processing uses billed account credits.',
+			'Detect sub-document boundaries in a merged document (page-stream segmentation) and return the page ranges of each detected sub-document. Boundary detection uses dedicated models and does not call a generative LLM/VLM. Splitting costs $0.003 per page.',
 	},
 	'extraction.startClassify': {
 		riskLevel: 'destructive',
 		description:
-			"Same input as `POST /extraction/classify`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.",
+			"Same input as `POST /extraction/classify`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous classification, $0.001 per page.",
 	},
 	'extraction.startExtract': {
 		riskLevel: 'destructive',
 		description:
-			"Same input as `POST /extraction/extract`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.",
+			"Same input as `POST /extraction/extract`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous extraction, $0.006 per page plus the parse rate.",
 	},
 	'extraction.startParse': {
 		riskLevel: 'destructive',
 		description:
-			"Same input as `POST /extraction/parse`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.",
+			"Same input as `POST /extraction/parse`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous parsing, $0.001 to $0.018 per page by mode.",
 	},
 	'extraction.startSplit': {
 		riskLevel: 'destructive',
 		description:
-			"Same input as `POST /extraction/split`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. The `result` asset holds the body the synchronous endpoint would have returned: the page ranges for `json` and `both` output, and the download URL alone for `zip`. For `zip`/`both` output the `zip` asset carries the archive. An async run is always stored, whatever `options.output` is, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.",
+			"Same input as `POST /extraction/split`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. The `result` asset holds the body the synchronous endpoint would have returned: the page ranges for `json` and `both` output, and the download URL alone for `zip`. For `zip`/`both` output the `zip` asset carries the archive. An async run is always stored, whatever `options.output` is, so `storeRun: false` is rejected with `400`. The price is the same as synchronous splitting, $0.003 per page.",
 	},
 	'processor.convertToPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Convert documents of any supported format to PDF. Processing uses billed account credits.',
+			'Convert documents of any supported format to PDF. Office conversion costs $0.15 per operation and image conversion costs $0.0375 per operation; rates depend on the source type.',
 	},
 	'processor.htmlToPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Generate PDF from HTML with assets (CSS, images, fonts, etc.). Processing uses billed account credits.',
+			'Generate PDF from HTML with assets (CSS, images, fonts, etc.). HTML conversion costs $0.0375 per operation.',
 	},
 	'processor.markdownToPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Convert up to 5 MB of Markdown to a styled PDF. Provide html for an inline template and assetFiles for referenced images. Processing is billed per conversion.',
+			'Convert up to 5 MB of Markdown to a styled PDF. Provide html for an inline template and assetFiles for referenced images. Markdown conversion costs $0.075 per operation.',
 	},
 	'processor.ocr': {
 		riskLevel: 'destructive',
@@ -261,12 +261,12 @@ export const nutrientEndpointMeta = {
 	'processor.populateTemplate': {
 		riskLevel: 'destructive',
 		description:
-			'Populates a DOCX, XLSX, or PPTX template with JSON model data and returns the processed document in the same format as the input template. Processing uses billed account credits.',
+			'Populates a DOCX, XLSX, or PPTX template with JSON model data and returns the processed document in the same format as the input template. Template processing costs $0.15 per operation.',
 	},
 	'processor.redact': {
 		riskLevel: 'destructive',
 		description:
-			'Create and optionally apply redactions to a PDF document. Processing uses billed account credits.',
+			'Create and optionally apply redactions to a PDF document. Redaction costs $0.075 per operation.',
 	},
 	'processor.redactSensitive': {
 		riskLevel: 'destructive',
@@ -281,7 +281,7 @@ export const nutrientEndpointMeta = {
 	'processor.watermark': {
 		riskLevel: 'destructive',
 		description:
-			'Add text or image watermarks to all pages of a PDF document. Processing uses billed account credits.',
+			'Add text or image watermarks to all pages of a PDF document. Watermarking costs $0.075 per operation.',
 	},
 	'processors.create': {
 		riskLevel: 'destructive',
@@ -378,6 +378,6 @@ export const nutrientEndpointMeta = {
 	'translations.start': {
 		riskLevel: 'destructive',
 		description:
-			'Start an asynchronous, billed PDF translation. Poll the returned run identifier and download the result when done.',
+			'Start an asynchronous PDF translation at $0.10 per page. Poll the returned run identifier and download the result when done.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof nutrientEndpointsNested>;

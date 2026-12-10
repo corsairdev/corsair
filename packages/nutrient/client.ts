@@ -594,13 +594,14 @@ function isSensitiveEchoField(field: string): boolean {
 		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
 		.replace(/[- ]/g, '_')
 		.toLowerCase();
-	return /(?:^|_)(?:password|passphrase|passcode|secret|token|key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
+	return /(?:^|_)(?:password|passphrase|passcode|secret|token|api_key|access_key|secret_key|private_key|idempotency_key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|uuid|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
 		name,
 	);
 }
 
 function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 	return (
+		schema.some((node) => node.type === 'string') &&
 		[
 			'model',
 			'models',
@@ -609,10 +610,25 @@ function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 			'field',
 			'field_name',
 			'operator',
-			'output_format',
-			'voice_language',
-		].includes(field) &&
-		schema.some((node) => Object.hasOwn(recordOf(node.properties) ?? {}, field))
+		].includes(field)
+	);
+}
+
+function declaredWireValue(value: unknown, schema: WireSchema[]): boolean {
+	const scalar =
+		typeof value === 'string' ||
+		typeof value === 'boolean' ||
+		typeof value === 'number';
+	if (!scalar) return false;
+	return schema.some((node) =>
+		[node.const, ...(Array.isArray(node.enum) ? node.enum : [])].some(
+			(choice) =>
+				choice != null &&
+				(typeof choice === 'string' ||
+					typeof choice === 'number' ||
+					typeof choice === 'boolean') &&
+				String(choice) === String(value),
+		),
 	);
 }
 
@@ -683,7 +699,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		]),
 	);
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (text.length >= (secret ? 1 : 3) && !found.has(text)) {
+		if (
+			text.length > 0 &&
+			text.length >= (secret ? 1 : 3) &&
+			!found.has(text)
+		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
 		}
 	};
@@ -699,16 +719,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		const fields = recordOf(value);
 		if (!fields) return;
 		for (const [keyword, child] of Object.entries(fields)) {
-			if (
-				[
-					'title',
-					'description',
-					'enum',
-					'const',
-					'examples',
-					'default',
-				].includes(keyword)
-			) {
+			if (['title', 'description', 'examples', 'default'].includes(keyword)) {
 				visit(child, [], depth + 1, false);
 			} else if (
 				[
@@ -767,6 +778,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
+				if (isDiagnosticControl(key, child) || declaredWireValue(entry, child))
+					return;
 				const secretField = secret || isSensitiveEchoField(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
@@ -788,7 +801,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		const fields = recordOf(value);
 		if (!fields) return;
 		for (const [key, inner] of Object.entries(fields)) {
-			if (!secret && isDiagnosticControl(key, nodes)) continue;
+			if (
+				!secret &&
+				isDiagnosticControl(
+					key,
+					nodes.flatMap((node) =>
+						schemaVariants(recordOf(node.properties)?.[key]),
+					),
+				)
+			)
+				continue;
 			if (callerMap) add(key, false, true);
 			if (
 				depth === 2 &&
@@ -830,10 +852,29 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const root = [{ properties: wireFields }];
 	visit(request.body, root, 0, false);
 	visit(request.formData, root, 0, false);
-	visit(request.headers, root, 0, true);
+	for (const [header, value] of Object.entries(request.headers ?? {})) {
+		const field = Object.keys(wireFields).find(
+			(key) => key.toLowerCase() === header.toLowerCase(),
+		);
+		const schema = schemaVariants(
+			field === undefined ? undefined : wireFields[field],
+		);
+		if (
+			!isDiagnosticControl(field ?? header, schema) &&
+			!declaredWireValue(value, schema)
+		) {
+			visit(value, schema, 0, isSensitiveEchoField(header));
+		}
+	}
 	visit(request.query, root, 0, false);
 	for (const [key, value] of Object.entries(request.path ?? {})) {
-		if (!isDiagnosticControl(key, root)) visit(value, [], 0, true);
+		const schema = schemaVariants(wireFields[key]);
+		if (
+			!isDiagnosticControl(key, schema) &&
+			!declaredWireValue(value, schema)
+		) {
+			visit(value, schema, 0, isSensitiveEchoField(key));
+		}
 	}
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
@@ -850,6 +891,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
+			if (!item.text) continue;
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(

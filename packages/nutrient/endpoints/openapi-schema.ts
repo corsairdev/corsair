@@ -679,12 +679,7 @@ export const nutrientOutputSchemas = lazyRecord(getNutrientOutputSchema);
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type NutrientFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type NutrientFieldLocation = 'path' | 'query' | 'header' | 'body';
 
 export type NutrientInputField = {
 	name: string;
@@ -693,8 +688,6 @@ export type NutrientInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value. */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly NutrientInputField[]>();
@@ -722,9 +715,6 @@ export function nutrientInputFields(id: string): readonly NutrientInputField[] {
 					: name,
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
 				: {}),
 		};
 	});

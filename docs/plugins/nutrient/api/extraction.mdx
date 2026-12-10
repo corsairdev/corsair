@@ -12,7 +12,7 @@ Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every o
 
 `extraction.classify`
 
-Zero-shot document classification against inline `labels` (at least two) or a `processor` reference to a published classify processor. Nutrient's document decision model reads the first pages of the document, text and images together, and scores it against every label, returning a single ranked list of predictions. Processing uses billed account credits.
+Zero-shot document classification against inline `labels` (at least two) or a `processor` reference to a published classify processor. Nutrient's document decision model reads the first pages of the document, text and images together, and scores it against every label, returning a single ranked list of predictions. Classification costs $0.001 per page.
 
 **Risk:** `destructive`
 
@@ -148,7 +148,7 @@ string | {
 
 `extraction.extract`
 
-Extract domain-specific JSON data from documents and map it to a customer-provided JSON Schema. Processing uses billed account credits.
+Extract domain-specific JSON data from documents and map it to a customer-provided JSON Schema. Extraction costs $0.006 per page plus the parse rate of $0.001 to $0.018 per page.
 
 **Risk:** `destructive`
 
@@ -1284,7 +1284,7 @@ string | {
 
 `extraction.parse`
 
-Parse complex documents into structured context consumable by agents. Returns either typed document elements with spatial data or a whole-document markdown representation. Processing uses billed account credits.
+Parse complex documents into structured context consumable by agents. Returns either typed document elements with spatial data or a whole-document markdown representation. Parsing costs $0.001 to $0.018 per page, depending on the selected mode.
 
 **Risk:** `destructive`
 
@@ -1656,7 +1656,7 @@ string | {
 
 `extraction.split`
 
-Detect sub-document boundaries in a merged document (page-stream segmentation) and return the page ranges of each detected sub-document. Boundary detection uses dedicated models and does not call a generative LLM/VLM. Processing uses billed account credits.
+Detect sub-document boundaries in a merged document (page-stream segmentation) and return the page ranges of each detected sub-document. Boundary detection uses dedicated models and does not call a generative LLM/VLM. Splitting costs $0.003 per page.
 
 **Risk:** `destructive`
 
@@ -1777,7 +1777,7 @@ string | {
 
 `extraction.startClassify`
 
-Same input as `POST /extraction/classify`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+Same input as `POST /extraction/classify`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous classification, $0.001 per page.
 
 **Risk:** `destructive`
 
@@ -1963,7 +1963,7 @@ string | {
 
 `extraction.startExtract`
 
-Same input as `POST /extraction/extract`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+Same input as `POST /extraction/extract`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous extraction, $0.006 per page plus the parse rate.
 
 **Risk:** `destructive`
 
@@ -3026,7 +3026,7 @@ string | {
 
 `extraction.startParse`
 
-Same input as `POST /extraction/parse`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+Same input as `POST /extraction/parse`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. The price is the same as synchronous parsing, $0.001 to $0.018 per page by mode.
 
 **Risk:** `destructive`
 
@@ -3212,7 +3212,7 @@ string | {
 
 `extraction.startSplit`
 
-Same input as `POST /extraction/split`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. The `result` asset holds the body the synchronous endpoint would have returned: the page ranges for `json` and `both` output, and the download URL alone for `zip`. For `zip`/`both` output the `zip` asset carries the archive. An async run is always stored, whatever `options.output` is, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+Same input as `POST /extraction/split`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. The `result` asset holds the body the synchronous endpoint would have returned: the page ranges for `json` and `both` output, and the download URL alone for `zip`. For `zip`/`both` output the `zip` asset carries the archive. An async run is always stored, whatever `options.output` is, so `storeRun: false` is rejected with `400`. The price is the same as synchronous splitting, $0.003 per page.
 
 **Risk:** `destructive`
 

@@ -609,3 +609,47 @@ it('scrubs echoed Markdown and HTML parts and keeps the full reason', async () =
 		'Nutrient 400: Cannot render Markdown [REDACTED] using template [REDACTED]. Use a valid HTML template. (invalid_template)',
 	);
 });
+
+it('preserves an enum path in a Nutrient usage error', async () => {
+	const message = 'Usage for processor is not available on this plan.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ errorMessage: message }, { status: 403 }),
+		);
+	await expect(
+		api().account.getUsage({ product: 'processor' }),
+	).rejects.toHaveProperty('message', `Nutrient 403: ${message}`);
+});
+
+it('keeps the vendor error when empty password and ordinary form fields are echoed', async () => {
+	const message =
+		'The PDF password is empty. Provide a valid document password.';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ errorMessage: message }, { status: 400 }),
+		);
+	await expect(
+		api().processor.convertToPdf({ file, password: '' }),
+	).rejects.toHaveProperty('message', `Nutrient 400: ${message}`);
+	const data = (fetch.mock.calls[0]?.[1]?.body as FormData).get('data') as Blob;
+	expect(JSON.parse(await data.text())).toEqual({ password: '' });
+
+	fetch.mockResolvedValueOnce(
+		Response.json(
+			{ errorMessage: 'CSS is empty. Provide a stylesheet.' },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().processor.markdownToPdf({
+			markdown: '# Test',
+			html: '<main>{{content}}</main>',
+			css: '',
+		}),
+	).rejects.toHaveProperty(
+		'message',
+		'Nutrient 400: CSS is empty. Provide a stylesheet.',
+	);
+});
