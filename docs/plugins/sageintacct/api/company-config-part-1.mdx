@@ -1,0 +1,5109 @@
+---
+title: "Sage Intacct API: Company Config, part 1 of 4"
+sidebarTitle: "Company Config (1/4)"
+description: "Sage Intacct API reference for Company Config, part 1 of 4: 46 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `companyConfig.createAffiliateEntityGroup` to `companyConfig.deleteEmployeeGroup`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAffiliateEntityGroup
+
+`companyConfig.createAffiliateEntityGroup`
+
+Create an affiliate entity group. Creates a new affiliate entity group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createAffiliateEntityGroup({
+	id: 'Aff_3M',
+	name: 'Aff_Grp_specific',
+	description: 'affiliate group with 3 members',
+	groupType: 'specific',
+	groupMembers: [{ key: '2' }, { key: '1' }, { id: 'GM' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the affiliate entity group. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the affiliate entity group. |
+| `description` | `string \| number` | No | Description for the affiliate entity group. |
+| `groupType` | `all \| specific` | No | Specifies the group membership type, indicating which affiliate entities are included in the group. When reports include affiliate entities in rows or columns, this field also defines the row and column headings and the order in which they are displayed.<br /><br /><br /><br /><br /><br />  - `specific` - Specify the affiliate entities to include and their order in the `groupMembers` array. You can optionally filter the array with the `memberFilter` settings.<br />  - `all` - All affiliate entities that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | One or more filters that define which affiliate entities are included in the group. This can be used with the `groupMembers` array to filter a predefined list of affiliate entities. |
+| `groupMembers` | `object[]` | No | For `specific` group types, affiliate entities to include in the group. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If `true`, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAttachment
+
+`companyConfig.createAttachment`
+
+Create an attachment. Creates a new attachment in a specified folder. The folder must exist before you create the attachment. You can add files when you create an attachment, or use a PATCH request to add files later.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createAttachment({
+	id: '2024 Tax',
+	name: '2024 Tax Forms',
+	folder: { key: '27' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | No | Unique ID for the attachment container. |
+| `name` | `string \| number` | Yes | Brief name for the attachment container. |
+| `description` | `string \| number \| null` | No | Description of the attachment container. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `folder` | `object` | Yes | Folder that this attachment is in. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `files` | `object[]` | No | Files contained in the attachment. |
+| `audit` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: string | number,
+  size?: any,
+  externalStorageId?: any,
+  data?: string | number,
+  parentId?: string | number | null,
+  attachment?: any,
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createClass
+
+`companyConfig.createClass`
+
+Create a class. Creates a new class. You can think of this as adding a new value to the dimension that you can use to tag transactions for reporting.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createClass({
+	id: 'SW',
+	name: 'Software',
+	description: 'All software titles',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the class. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the class. |
+| `description` | `string \| number` | No | Description of the class. |
+| `status` | `active \| activeNonPosting \| inactive \| null` | No | Status of the dimension object:<br /><br />* `active` - Transactions can be posted to this dimension member and it can be used in reports.<br />* `activeNonPosting` - Transactions cannot be posted to the dimension member but it can be used in reports.<br />* `inactive` - The dimension member cannot be used for transactions or reports. |
+| `locationKey` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `parent` | `object` | No | Parent class, for class hierarchies. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number,
+  key?: string | number,
+  href?: any,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createClassGroup
+
+`companyConfig.createClassGroup`
+
+Create a class group. Creates a new class group. You can create a class group of type `all` or `specific`. If you create a class group of type `all`, you must provide a `memberFilter` to select the classes to include in the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createClassGroup({
+	id: 'class01',
+	name: 'my top 01 class',
+	description: 'my top 01 class',
+	groupType: 'all',
+	memberFilter: {
+		object: 'company-config/class',
+		filterExpression: 'and',
+		filters: [{
+			$eq: { id: 8 },
+		}],
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Class group ID. Displayed together with the group name in Sage Intacct (_ID_--_Name_). Class group IDs cannot be changed. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Class group name. Displayed together with the group ID in Sage Intacct (_ID_--_Name_). |
+| `description` | `string \| number` | No | Description of the class group. |
+| `groupType` | `all \| specific` | No | Group membership type. The group type and related fields determine which classes are included in the group. If you are creating reports that use classes in rows or columns, these fields also determine the column headings and row headings that will appear, and the order in which they will be listed.<br /><br />* `specific` - Specify the classes to include and their order in the `groupMembers` array. You can optionally filter the array with the `memberFilter` settings.<br />* `all` - All classes that match the `memberFilter` criteria. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If true, the group can be added to the rows or columns of a financial report. |
+| `memberFilter` | `object` | No | One or more filters to select the classes to include in the class group. Can be used in addition to the `groupMembers` array to filter from a selected list of classes. |
+| `groupMembers` | `object[]` | No | For `specific` group types, members of the class group and their sort order. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  status?: any,
+  sortOrder?: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCloudStorage
+
+`companyConfig.createCloudStorage`
+
+Create a cloud storage. Creates a new cloud storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createCloudStorage({
+	id: 'Amazon Storage Plan',
+	storageType: 'aws',
+	status: 'active',
+	errorNotificationEmail: 'john.doe@sage.com',
+	path: '/',
+	awsStorage: { s3Bucket: 'S3', restrictFileAccess: 'bucketOwnerOnly' },
+	owner: { id: 'Admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the cloud storage. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `storageType` | `http \| dropbox \| googleDrive \| box \| aws \| oneDrive \| azureStorage` | Yes | Type of cloud storage target supported for report delivery. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `errorNotificationEmail` | `string \| number` | No | Email address where any error reports for the cloud storage target are sent. |
+| `httpStorage` | `object` | No | For report output delivered to another application using an HTTP POST request. |
+| `queuedCount` | `any` | No | Set by Intacct; left out when sent. |
+| `isPrivate` | `boolean \| true \| false` | No | Private targets can be used only by the owner of the target and any administrators. |
+| `path` | `string \| number` | No | Location relative to the top level of the cloud storage target, where reports are to be delivered. |
+| `lastDeliveryDateTime` | `any` | No | Set by Intacct; left out when sent. |
+| `lastDeliveryStatus` | `string \| number` | No | Status of the most recent delivery. |
+| `awsStorage` | `object` | No | Storage details for report output delivered to Amazon. |
+| `owner` | `object` | Yes | User who owns the cloud storage target. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="httpStorage full type">
+
+```text
+{
+  addressOrURL?: string | number,
+  userName?: string | number,
+  password?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="awsStorage full type">
+
+```text
+{
+  s3Bucket?: string | number,
+  enableEncryption?: boolean | true | false,
+  restrictFileAccess?: public | authenticatedUsers | bucketOwnerOnly
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  userName?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCompanyMessage
+
+`companyConfig.createCompanyMessage`
+
+Create a company message. Creates a new company message.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createCompanyMessage({
+	subject: 'New update announcement',
+	expirationDate: '2026-09-19',
+	viewLevel: 'allUsers',
+	priority: 'high',
+	message: 'We have added new features to our product.',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `createdDate` | `any` | No | Set by Intacct; left out when sent. |
+| `lastUpdatedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `expirationDate` | `string \| number` | No | Date the company message expires. |
+| `subject` | `string \| number` | Yes | Subject or title for the company message. |
+| `viewLevel` | `allUsers \| businessUsers \| administrators` | No | Specifies the type of users permitted to view the message. |
+| `priority` | `urgent \| high \| normal` | No | Priority level for the company message. |
+| `message` | `string \| number` | Yes | Contents of the company message. |
+| `postedBy` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | Entity associated with the company message. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContact
+
+`companyConfig.createContact`
+
+Create a contact. Creates a new contact. The contact's `entity` fields will be set to the entity that the OAuth access token is associated with when the contact is created.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createContact({
+	id: 'AMoore',
+	prefix: 'Mr',
+	firstName: 'Andy',
+	lastName: 'Moore',
+	middleName: 'Robert',
+	printAs: 'Andy Moore',
+	companyName: 'Sage',
+	phone1: '9134598676',
+	mobile: '9133132299',
+	fax: '9134598677',
+	email1: 'andy.moore@mycompany.com',
+	URL1: 'http://andy.exampledomain.com',
+	mailingAddress: {
+		addressLine1: '744 Edgewater Blvd',
+		city: 'Kansas City',
+		state: 'KS',
+		postCode: '66104',
+		isoCountryCode: 'us',
+	},
+	entityUseCode: 'A',
+	tax: {
+		isTaxable: true,
+		taxId: '123-12-1234',
+		group: { id: 'New York' },
+	},
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the contact. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lastName` | `string \| number \| null` | No | Last name. |
+| `firstName` | `string \| number \| null` | No | First name. |
+| `middleName` | `string \| number \| null` | No | Middle name or initial. |
+| `prefix` | `string \| number \| null` | No | Prefix, such as Mr., Mrs., or Ms. |
+| `email1` | `string \| number \| null` | No | Primary email address. |
+| `email2` | `string \| number \| null` | No | Secondary email address. |
+| `phone1` | `string \| number \| null` | No | Primary phone number. |
+| `phone2` | `string \| number \| null` | No | Secondary phone number. |
+| `mobile` | `string \| number \| null` | No | Mobile phone number. |
+| `pager` | `string \| number \| null` | No | Pager number. |
+| `fax` | `string \| number \| null` | No | Fax number. |
+| `URL1` | `string \| number \| null` | No | Web page address for this contact. |
+| `URL2` | `string \| number \| null` | No | Secondary web page address. |
+| `companyName` | `string \| number \| null` | No | Name of the company associated with this contact. |
+| `printAs` | `string \| number` | Yes | The contact's name as it will appear on bills, invoices, AR statements, advances, adjustments, checks, expense reports, expense reimbursements, and 1099s. |
+| `showInContactList` | `boolean \| true \| false` | No | Indicates whether the contact is displayed in the contact list. |
+| `discount` | `string \| number \| null` | No | Default discount percentage to be applied to order entry transactions involving this contact. |
+| `entityUseCode` | `string \| number \| null` | No | Entity use codes are assigned to customers or transactions to indicate the reason for a tax exemption. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `any` | No | Set by Intacct; left out when sent. |
+| `mailingAddress` | `object` | No | The mailing address of the contact. |
+| `priceList` | `object` | No | Default price list used in order entry when this contact places orders. Read the notes in the Help Center (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Assign_oe_price_lists_to_objects) for requirements and additional information. |
+| `priceSchedule` | `object` | No | Price schedule used in order entry when this contact places orders. |
+| `tax` | `object` | No | Tax settings needed for Intacct to calculate taxes on transactions for this contact. |
+
+<AccordionGroup>
+<Accordion title="mailingAddress full type">
+
+```text
+{
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  addressLine3?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postCode?: string | number | null,
+  country?: string | number | null,
+  isoCountryCode?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="priceList full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="priceSchedule full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  isTaxable?: boolean | true | false,
+  taxId?: string | number | null,
+  group?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCoverLetterTemplate
+
+`companyConfig.createCoverLetterTemplate`
+
+Create a cover letter template. Creates a new cover letter template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createCoverLetterTemplate({
+	name: 'Business Cover Letter',
+	description: 'Cover Letter for new business',
+	file: { name: 'cover-letter', type: 'docx', data: 'UEsDBBQABgAIAAAAIQDfpNJsWgEAACAFAAATAAgCW0NvbnRlbnRfVHlwZXNdLnhtbCCiBAIooAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC0lMtuwjAQRfeV+g+Rt1Vi6KKqKgKLPpYtUukHGHsCVv2Sx7z+vhMCUVUBkQpsIiUz994zVsaD0dqabAkRtXcl6xc9loGTXmk3K9nX5C1/ZBkm4ZQw3kHJNoBsNLy9GUw2ATAjtcOSzVMKT5yjnIMVWPgAjiqVj1Ykeo0zHoT8FjPg973eA5feJXApT7UHGw5eoBILk7LXNX1uSCIYZNlz01hnlUyEYLQUiep86dSflHyXUJBy24NzHfCOGhg/mFBXjgfsdB90NFEryMYipndhqYuvfFRcebmwpCxO2xzg9FWlJbT62i1ELwGRztyaoq1Yod2e/ygHpo0BvDxF49sdDymR4BoAO+dOhBVMP69G8cu8E6Si3ImYGrg8RmvdCZFoA6F59s/m2NqciqTOcfQBaaPjP8ber2ytzmngADHp039dm0jWZ88H9W2gQB3I5tv7bfgDAAD//wMAUEsDBBQABgAIAAAAIQAekRq37wAAAE4CAAALAAgCX3JlbHMvLnJlbHMgogQCKKAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArJLBasMwDEDvg/2D0b1R2sEYo04vY9DbGNkHCFtJTBPb2GrX/v082NgCXelhR8vS05PQenOcRnXglF3wGpZVDYq9Cdb5XsNb+7x4AJWFvKUxeNZw4gyb5vZm/cojSSnKg4tZFYrPGgaR+IiYzcAT5SpE9uWnC2kiKc/UYySzo55xVdf3mH4zoJkx1dZqSFt7B6o9Rb6GHbrOGX4KZj+xlzMtkI/C3rJdxFTqk7gyjWop9SwabDAvJZyRYqwKGvC80ep6o7+nxYmFLAmhCYkv+3xmXBJa/ueK5hk/Nu8hWbRf4W8bnF1B8wEAAP//AwBQSwMEFAAGAAgAAAAhANNRGms6AwAAagwAABEAAAB3b3JkL2RvY3VtZW50LnhtbKSX247bIBBA3yv1Hyy/J9hxrtYmK+0l1T5UWjW7H0Awsa0Fg4DESb++gy9xtm5XjiNFwcDMmWEYxvju/siZc6BKpyJbuv7Qcx2aERGlWbx039/Wg7nraIOzCDOR0aV7otq9X33/dpeHkSB7TjPjACLTYS7J0k2MkSFCmiSUYz3kKVFCi50ZEsGR2O1SQlEuVIRGnu8VT1IJQrUGe484O2DtVjhy7EaLFM5B2QLHiCRYGXpsGP7VkAlaoHkbNOoBghWO/DYquBo1RdarFmjcCwRetUiTfqR/LG7ajzRqk2b9SEGbNO9HaqUTbye4kDSDyZ1QHBvoqhhxrD72cgBgiU26TVlqTsD0pjUGp9lHD49A60zgQXQ1YYa4iCgLopoilu5eZWGlPzjrW9fDUr9qzhqUdTML5haIHg3TptZVXWJXqj9VhaWIGlKUQRxFppNUnqsD70uDyaSGHL4KwIGzWi6Xfsej9r/S9lRuQwPs4n61d5yVnn9N9L0Ou2kRZ40uLny2WXvCIYMbw71CcxFcv2PxqQGjFmBKaMeXRc2YVwxEmtNtOWnHY1Vzyl2xnLQJrN+xBv7tzAVARyZKrqKM6rgiq4sNTrA+J7ol0uucmpxxJ34RIxnfdhB+KLGXDS29jfbSlMTcXk6uYFUH6vKQ69uc2SRYQqXkJHyJM6HwloFHcDwcyHCn2AH7D4lim+KRHotxu9eOrTHuCm5VWxGdbCthbhxKrPALJOXIf/YfFrPALUbhnWTsaBBMZrPnB7iz5SHc4KJfS9fzZsHYW1vBcuhV2cFgPQrWjdwT3eE9M3bmcTIeP5em5auyjSobhrMY5A8Yaj7NBu8bF63uUDWNGumuKnlY3BRDLTGByEhFNVUH6q7eklQ78LOSppQvmJeLqvy/2dYGc8loy9QV3BURcF12GDWGquEnkA2KldGUmNdP7n+1J0Xk481vmISa7PsLe1PIQzj+/nQezK15K/ATW6IR8Orwx+NyK9M4MU13K4wRvOkzuruYTSiOKNideXPb3QlhLrrx3i4HvCrNEcE0jFbhszLFMNz4fyibwCFLM/qaGgJeBtNCCdXrLh7LLEbNR8LqDwAAAP//AwBQSwMEFAAGAAgAAAAhANZks1H0AAAAMQMAABwACAF3b3JkL19yZWxzL2RvY3VtZW50LnhtbC5yZWxzIKIEASigAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArJLLasMwEEX3hf6DmH0tO31QQuRsSiHb1v0ARR4/qCwJzfThv69ISevQYLrwcq6Yc8+ANtvPwYp3jNR7p6DIchDojK971yp4qR6v7kEQa1dr6x0qGJFgW15ebJ7Qak5L1PWBRKI4UtAxh7WUZDocNGU+oEsvjY+D5jTGVgZtXnWLcpXndzJOGVCeMMWuVhB39TWIagz4H7Zvmt7ggzdvAzo+UyE/cP+MzOk4SlgdW2QFkzBLRJDnRVZLitAfi2Myp1AsqsCjxanAYZ6rv12yntMu/rYfxu+wmHO4WdKh8Y4rvbcTj5/oKCFPPnr5BQAA//8DAFBLAwQUAAYACAAAACEAtvRnmNIGAADJIAAAFQAAAHdvcmQvdGhlbWUvdGhlbWUxLnhtbOxZS4sbRxC+B/IfhrnLes3oYaw10kjya9c23rWDj71Sa6atnmnR3dq1MIZgn3IJBJyQQwy55RBCDDHE5JIfY7BJnB+R6h5JMy31xI9dgwm7glU/vqr+uqq6ujRz4eL9mDpHmAvCko5bPVdxHZyM2JgkYce9fTAstVxHSJSMEWUJ7rgLLNyLO59/dgGdlxGOsQPyiTiPOm4k5ex8uSxGMIzEOTbDCcxNGI+RhC4Py2OOjkFvTMu1SqVRjhFJXCdBMai9MZmQEXYOlEp3Z6V8QOFfIoUaGFG+r1RjQ0Jjx9Oq+hILEVDuHCHacWGdMTs+wPel61AkJEx03Ir+c8s7F8prISoLZHNyQ/23lFsKjKc1LcfDw7Wg5/leo7vWrwFUbuMGzUFj0Fjr0wA0GsFOUy6mzmYt8JbYHChtWnT3m/161cDn9Ne38F1ffQy8BqVNbws/HAaZDXOgtOlv4f1eu9c39WtQ2mxs4ZuVbt9rGngNiihJplvoit+oB6vdriETRi9b4W3fGzZrS3iGKueiK5VPZFGsxege40MAaOciSRJHLmZ4gkaACxAlh5w4uySMIPBmKGEChiu1yrBSh//q4+mW9ig6j1FOOh0aia0hxccRI05msuNeBa1uDvLqxYuXj56/fPT7y8ePXz76dbn2ttxllIR5uTc/ffPP0y+dv3/78c2Tb+14kce//uWr13/8+V/qpUHru2evnz979f3Xf/38xALvcnSYhx+QGAvnOj52brEYNmhZAB/y95M4iBDJS3STUKAEKRkLeiAjA319gSiy4HrYtOMdDunCBrw0v2cQ3o/4XBIL8FoUG8A9xmiPceuerqm18laYJ6F9cT7P424hdGRbO9jw8mA+g7gnNpVBhA2aNym4HIU4wdJRc2yKsUXsLiGGXffIiDPBJtK5S5weIlaTHJBDI5oyocskBr8sbATB34Zt9u44PUZt6vv4yETC2UDUphJTw4yX0Fyi2MoYxTSP3EUyspHcX/CRYXAhwdMhpswZjLEQNpkbfGHQvQZpxu72PbqITSSXZGpD7iLG8sg+mwYRimdWziSJ8tgrYgohipybTFpJMPOEqD74ASWF7r5DsOHut5/t25CG7AGiZubcdiQwM8/jgk4Qtinv8thIsV1OrNHRm4dGaO9iTNExGmPs3L5iw7OZYfOM9NUIssplbLPNVWTGquonWECtpIobi2OJMEJ2H4esgM/eYiPxLFASI16k+frUDJkBXHWxNV7paGqkUsLVobWTuCFiY3+FWm9GyAgr1Rf2eF1ww3/vcsZA5t4HyOD3loHE/s62OUDUWCALmAMEVYYt3YKI4f5MRB0nLTa3yk3MQ5u5obxR9MQkeWsFtFH7+B+v9oEK49UPTy3Y06l37MCTVDpFyWSzvinCbVY1AeNj8ukXNX00T25iuEcs0LOa5qym+d/XNEXn+aySOatkzioZu8hHqGSy4kU/Alo96NFa4sKnPhNC6b5cULwrdNkj4OyPhzCoO1po/ZBpFkFzuZyBCznSbYcz+QWR0X6EZrBMVa8QiqXqUDgzJqBw0sNW3WqCzuM9Nk5Hq9XVc00QQDIbh8JrNQ5lmkxHG83sAd5ave6F+kHrioCSfR8SucVMEnULieZq8C0k9M5OhUXbwqKl1Bey0F9Lr8Dl5CD1SNz3UkYQbhDSY+WnVH7l3VP3dJExzW3XLNtrK66n42mDRC7cTBK5MIzg8tgcPmVftzOXGvSUKbZpNFsfw9cqiWzkBpqYPecYzlzdBzUjNOu4E/jJBM14BvqEylSIhknHHcmloT8ks8y4kH0kohSmp9L9x0Ri7lASQ6zn3UCTjFu11lR7/ETJtSufnuX0V97JeDLBI1kwknVhLlVinT0hWHXYHEjvR+Nj55DO+S0EhvKbVWXAMRFybc0x4bngzqy4ka6WR9F435IdUURnEVreKPlknsJ1e00ntw/NdHNXZn+5mcNQOenEt+7bhdRELmkWXCDq1rTnj493yedYZXnfYJWm7s1c117luqJb4uQXQo5atphBTTG2UMtGTWqnWBDklluHZtEdcdq3wWbUqgtiVVfq3taLbXZ4DyK/D9XqnEqhqcKvFo6C1SvJNBPo0VV2uS+dOScd90HF73pBzQ9KlZY/KHl1r1Jq+d16qev79erAr1b6vdpDMIqM4qqfrj2EH/t0sXxvr8e33t3Hq1L73IjFZabr4LIW1u/uq7Xid/cOAcs8aNSG7Xq71yi1691hyev3WqV20OiV+o2g2R/2A7/VHj50nSMN9rr1wGsMWqVGNQhKXqOi6LfapaZXq3W9Zrc18LoPl7aGna++V+bVvHb+BQAA//8DAFBLAwQUAAYACAAAACEA3o/UTTAEAAAMDAAAEQAAAHdvcmQvc2V0dGluZ3MueG1stFbbbts4EH1fYP/B0PM6uliWE6FOEcfRJkXcFnUW+0xJlEWEF4Gk7LjF/vsOKdFymrRIWuTFpubMnBlShzN69/6B0dEWS0UEn3vhSeCNMC9ESfhm7v1zl41PvZHSiJeICo7n3h4r7/35n3+826UKaw1uagQUXKWsmHu11k3q+6qoMUPqRDSYA1gJyZCGR7nxGZL3bTMuBGuQJjmhRO/9KAgSr6cRc6+VPO0pxowUUihRaROSiqoiBe7/XIR8Sd4uZCmKlmGubUZfYgo1CK5q0ijHxn6VDcDakWx/tokto85vFwYv2O5OyPIQ8ZLyTEAjRYGVghfEqCuQ8CFx/ITokPsEcvdbtFQQHgZ2dVz59HUE0ROCpMAPr+M47Tl8iDzmIeXreJIDDxkONkx+rZgjAlXqsn4VS+TO1TexSKMaqYOKDCN+XVHTA92eDWek6EtU00G3JJdIdneylwwr0psNFxLlFMoB6Yzg7Y9sdeYXDtH82SV+sHZzDt459IivQrDRLm2wLOCiQIMJAs83AMhTVGuNNFCkG4kYNIa5V1CMeOdQ4gq1VN+hfK1FA05bBLuYRX18USOJCo3lukEFiPxScC0FdX6l+Cj0JTQZCXegj7AtZ1itu/YFERwx2NejlrQSJfSXXdpK8vIXYAJs9nB6nPL7RALarSQlvjPnudZ7ijMofk2+4gtefmiVJsBoG9NvVPCzAjA3mT+BAu72Dc4w0i0c0xsls28io6RZESmFvOElCOHNkpGqwhISEBDWCuRDpNjZc77GqIQp90Z5W4X/BWe4gJM7kOX9Qmgt2PW+qeGsf+9NWr37x/KFWV0qt/gihD64BmeTSTBbdJUadEAmWTTJ+rvzGJlN4iCbPIf8mO0si7Pl7DnkchrHV3Ffc18pS81s/Czdysh9xLqIS8RySdBoZaanbzxyeb8g3OE5hhaFj5F1mztwPO4AxRClGRy8A+xGWVoS1SxxZdd0heRm4O095LNW6D0fDlymcWH5txRt06E7iZpOxs4ljOM+knB9S5izqzZfuygOTfUIann5aSvtOQ3Hs0s1yMK2g1tk5WV9MR/ffOzlR+XaSAevUNN0Csw34dyjZFPr0IhGw1MJH1n2Id9EPRZZLOow+4AKszPw7heDLXK2I7+Js00GW+xs8WCbOtt0sCXOlhhbDT1HUsLv4TK4pbFXglKxw+X1gD8xdYegatTgZTcfQF6iM/QDQ422KX6AUYNLouHbtSElQw9m8kSJCe+9KdqLVj/yNZhxbh4zmKncX3//UbCV+He1mLlVEJDjes/yYRyddIVToqB1NDC5tJAO+8tiYZyWorgxkzTuRRWEy4vwdNnBUzvxtO0u8N6/4GqBFC57zIVOu9BvsyCMZ8uzxThJLpJxfHVxNj6bnC7G0ySeXU2jbBkvr/7rL6n7jD//HwAA//8DAFBLAwQUAAYACAAAACEAQ6RslocLAAAPcwAADwAAAHdvcmQvc3R5bGVzLnhtbLydW3PbuhHH3zvT78DRU/uQyFc5yRznjOMktae2j0/kNM8QCVmoQULlxZd++gIgJUFeguKCW78k1mV/APHHf4nlTb/9/pzK6JHnhVDZ6Wj//d4o4lmsEpHdn45+3n1/92EUFSXLEiZVxk9HL7wY/f75r3/57elTUb5IXkQakBWf0vh0tCjL5afxuIgXPGXFe7Xkmf5wrvKUlfplfj9OWf5QLd/FKl2yUsyEFOXL+GBvbzJqMHkfiprPRcy/qrhKeVba+HHOpSaqrFiIZbGiPfWhPak8WeYq5kWhNzqVNS9lIltj9o8AKBVxrgo1L9/rjWl6ZFE6fH/P/pXKDeAYBzgAgEnMn3GMDw1jrCNdjkhwnMmaIxKHE9YZB1AkZbJAUQ5W4zo2saxkC1YsXCLHdep4jXtJzRil8afL+0zlbCY1SaseaeEiCzb/6u03/9k/+bN932zC6LP2QqLir3zOKlkW5mV+mzcvm1f2v+8qK4vo6RMrYiHudAd1K6nQDV6cZYUY6U84K8qzQrDWDxfmj9ZP4qJ03v4iEjEamxaL/+oPH5k8HR0crN45Nz3Yek+y7H71Hs/eXd64PbFv/Zyat2aaezpi+bvpmQkcNxtW/+9s7vL1K9vwksXCtsPmJdc235/sGagUJqscHH9cvfhRmcFnVamaRiyg/n+NHYMR1+7XuWBapyT9KZ9fqfiBJ9NSf3A6sm3pN39e3uZC5TrtnI4+2jb1m1OeiguRJDxzvpgtRMJ/LXj2s+DJ5v0/v9vU0bwRqyrTfx+eTOwskEXy7TnmS5OI9KcZM5rcmABpvl2JTeM2/D8r2H6jRFv8gjOTjaP91wjbfRTiwEQUzta2M6tX226/hWro8K0aOnqrho7fqqHJWzV08lYNfXirhizm/9mQyBKd+O33YTOAuovjcSOa4zEbmuPxEprjsQqa43ECmuOZ6GiOZx6jOZ5piuCUKvbNQmeyH3pmezd39z4ijLt7lxDG3b0HCOPuTvhh3N35PYy7O52HcXdn7zDu7mSN59ZLrehS2ywrB7tsrlSZqZJHJX8eTmOZZtkSlYZndno8J9lIAkyd2Zod8WBazOzr3TPEmjR8f16aSi9S82gu7qucF4M7zrNHLtWSRyxJNI8QmPOyyj0jEjKncz7nOc9iTjmx6aCmEoyyKp0RzM0luydj8SwhHr4VkSQprCe0rp8XxiSCYFKnLM7V8K4pRpYfrkQxfKwMJPpSScmJWDc0U8yyhtcGFjO8NLCY4ZWBxQwvDBzNqIaooRGNVEMjGrCGRjRu9fykGreGRjRuDY1o3Bra8HG7E6W0Kd5ddez3P3Z3LpU5qTC4H1NxnzG9ABi+u2mOmUa3LGf3OVsuInNUuh3rbjO2nS8qeYnuKPZpaxLVut5OkXO91SKrhg/oFo3KXGsekb3WPCKDrXnDLXatl8lmgXZBU89Mq1nZalpL6mXaKZNVvaAd7jZWDp9hGwN8F3lBZoN2LMEMvjHLWSMnRebb9HJ4xzas4bZ6nZVIu9cgCXopVfxAk4YvXpY812XZw2DSdyWleuIJHXFa5qqea67lD6wkvSz/LV0uWCFsrbSF6L+rX12OEF2z5eANupVMZDS6fXuXMiEjuhXExd31VXSnlqbMNANDA/yiylKlZMzmSODffvHZ32k6eKaL4OyFaGvPiA4PWdi5INjJ1CSVEJH0MlNkgmQfann/5C8zxfKEhnab8/oKoJITEacsXdaLDgJv6bz4pPMPwWrI8v7FcmGOC1GZ6o4E5hw2LKrZv3k8PNXdqIjkyNAfVWmPP9qlro2mww1fJmzhhi8RrJp692DmL8HGbuGGb+wWjmpjzyUrCuE9hRrMo9rcFY96e4cXfw1PSZXPK0k3gCsg2QiugGRDqGSVZgXlFlse4QZbHvX2Ek4ZyyM4JGd5/8hFQiaGhVEpYWFUMlgYlQYWRirA8Ct0HNjwy3Qc2PBrdWoY0RLAgVHNM9LdP9FZHgdGNc8sjGqeWRjVPLMwqnl2+DXi87leBNPtYhwk1ZxzkHQ7mqzk6VLlLH8hQn6T/J4RHCCtabe5mptbQ1RWX8RNgDTHqCXhYrvGUYn8i8/IumZYlP0iOCLKpFSK6NjaZodjI7evXdsVZu/kGNyFW8livlAy4blnm/yxul6e1rdlvO6+7Uavw55X4n5RRtPF+mi/i5ns7YxcFexbYbsbbBvzyep+lrawa56IKl11FN5MMTnsH2xn9Fbw0e7gzUpiK/K4ZyRsc7I7crNK3oo86RkJ2/zQM9L6dCuyyw9fWf7QOhFOuubPusbzTL6Trlm0Dm5ttmsirSPbpuBJ1yzaskp0FsfmbAFUp59n/PH9zOOPx7jIT8HYyU/p7Ss/ostgP/ijMHt2TNK07a2vngB53y6ie2XOPytVH7ffOuHU/6auS71wygoetXIO+5+42soy/nHsnW78iN55x4/onYD8iF6ZyBuOSkl+Su/c5Ef0TlJ+BDpbwT0CLlvBeFy2gvEh2QpSQrLVgFWAH9F7OeBHoI0KEWijDlgp+BEoo4LwIKNCCtqoEIE2KkSgjQoXYDijwnicUWF8iFEhJcSokII2KkSgjQoRaKNCBNqoEIE2auDa3hseZFRIQRsVItBGhQi0Ue16cYBRYTzOqDA+xKiQEmJUSEEbFSLQRoUItFEhAm1UiEAbFSJQRgXhQUaFFLRRIQJtVIhAG7W+1TDcqDAeZ1QYH2JUSAkxKqSgjQoRaKNCBNqoEIE2KkSgjQoRKKOC8CCjQgraqBCBNipEoI1qTxYOMCqMxxkVxocYFVJCjAopaKNCBNqoEIE2KkSgjQoRaKNCBMqoIDzIqJCCNipEoI0KEV3zszlF6bvMfh9/1NN7xX7/U1dNp364t3K7qMP+qFWv/Kz+9yJ8Ueohar3x8NDWG/0gYiaFsoeoPafVXa69JAJ14vOP8+47fFz6wIcuNfdC2HOmAH7UNxIcUznqmvJuJCjyjrpmuhsJVp1HXdnXjQS7waOupGt9ubooRe+OQHBXmnGC9z3hXdnaCYdD3JWjnUA4wl2Z2QmEA9yVj53A48gk59fRxz3HabK+vhQQuqajQzjxE7qmJdRqlY6hMfqK5if0Vc9P6Cujn4DS04vBC+tHoRX2o8KkhjbDSh1uVD8BKzUkBEkNMOFSQ1Sw1BAVJjVMjFipIQErdXhy9hOCpAaYcKkhKlhqiAqTGu7KsFJDAlZqSMBKPXCH7MWESw1RwVJDVJjUcHGHlRoSsFJDAlZqSAiSGmDCpYaoYKkhKkxqUCWjpYYErNSQgJUaEoKkBphwqSEqWGqI6pLaHkXZkhqlsBOOW4Q5gbgdshOIS85OYEC15EQHVksOIbBaglqtNMdVS65ofkJf9fyEvjL6CSg9vRi8sH4UWmE/KkxqXLXUJnW4Uf0ErNS4askrNa5a6pQaVy11So2rlvxS46qlNqlx1VKb1OHJ2U8IkhpXLXVKjauWOqXGVUt+qXHVUpvUuGqpTWpctdQm9cAdshcTLjWuWuqUGlct+aXGVUttUuOqpTapcdVSm9S4askrNa5a6pQaVy11So2rlvxS46qlNqlx1VKb1LhqqU1qXLXklRpXLXVKjauWOqXGVUvXOkQQPAJqmrK8jOieF3fBikXJhj+c8GeW80LJR55EtJt6hdrK8dPWz18Ztv1tPv39Uo+ZeQK6c7tSUj8BtgHaL14m65+pMsGmJ1Hzg2DN27bDzenaukUbCJuKF7qtuHl2laep5hm065uo7BNoXzfseVCt7chmAq6+3QzpZrzq722NVme/SzPhO/psDdE5RrVnfB382CSBXT3U/ZnJ+ifT9B+XWaIBT83PhdU9TZ5ZjdKfn3Mpr1n9bbX0f1XyeVl/ur9nH1nw6vNZ/fQ9b3xu07QXMN7uTP2y+dk2z3jXz+Nvrh/wTkmTi1qG217MMnSkN31b/VV8/h8AAAD//wMAUEsDBBQABgAIAAAAIQDvCilOTgEAAH4DAAAUAAAAd29yZC93ZWJTZXR0aW5ncy54bWyc019rwjAQAPD3wb5DybumyhQpVmEMx17GYNsHiOnVhiW5kour7tPv2qlz+GL3kv/34y4h8+XO2eQTAhn0uRgNU5GA11gYv8nF+9tqMBMJReULZdFDLvZAYrm4vZk3WQPrV4iRT1LCiqfM6VxUMdaZlKQrcIqGWIPnzRKDU5GnYSOdCh/beqDR1SqatbEm7uU4TafiwIRrFCxLo+EB9daBj128DGBZRE+VqemoNddoDYaiDqiBiOtx9sdzyvgTM7q7gJzRAQnLOORiDhl1FIeP0m7k7C8w6QeML4Cphl0/Y3YwJEeeO6bo50xPjinOnP8lcwZQEYuqlzI+3qtsY1VUlaLqXIR+SU1O3N61d+R09rTxGNTassSvnvDDJR3ctlx/23VD2HXrbQliwR8C62ic+YIVhvuADUGQ7bKyFpuX50eeyD+/ZvENAAD//wMAUEsDBBQABgAIAAAAIQCv6f6G8AEAAHoGAAASAAAAd29yZC9mb250VGFibGUueG1s3JPBjpswEIbvlfoOyPcNhoRsipas1HYjVap6qLYP4BgD1mIbeZyQvH3HhrCRopWWHnpYDsb84/mY+RkeHk+qjY7CgjS6IMmCkkhobkqp64L8ed7dbUgEjumStUaLgpwFkMft508PfV4Z7SDCfA254gVpnOvyOAbeCMVgYTqhMVgZq5jDR1vHitmXQ3fHjeqYk3vZSneOU0rXZMTY91BMVUkuvht+UEK7kB9b0SLRaGhkBxda/x5ab2zZWcMFAPas2oGnmNQTJlndgJTk1oCp3AKbGSsKKExPaNip9hWQzQOkN4A1F6d5jM3IiDHzmiPLeZz1xJHlFeffirkCQOnKZhYlvfga+1zmWMOguSaKeUVlE+6svEeK5z9qbSzbt0jCrx7hh4sC2K/Yv7+FrTgF3bdAtuOvEPW5Zgozv7FW7q0MgY5pAyLB2JG1BcEedjSjvpeUrujSryT2B3nDLAgPGQ7SQa6Yku35okIvAYZAJx1vLvqRWemrHkIgawwcYE8L8rSiNH3a7cigJFgdzne6uv86Kql/V7i+jMpyUqhXeOCEx2Tg8MCZzuA748GBGyeepRIQ/RJ99Nsopt9wJKVrdCJDP7wzy1mO2MCd5Qi9cQSV+032XxwZZyP6KevGvTkhfi4+6ISMG9j+BQAA//8DAFBLAwQUAAYACAAAACEA50z8tIYBAADzAgAAEQAIAWRvY1Byb3BzL2NvcmUueG1sIKIEASigAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfJJdT8MgFIbvTfwPDdd20E7NbLoaP6I3mpg448cdwnHDtUDgbHX/XtpunTXGOw7n4cnhhfz8qyqjNTivjJ6SZMRIBFoYqfR8Sp5mN/GERB65lrw0GqZkA56cF4cHubCZMA4enLHgUIGPgkn7TNgpWSDajFIvFlBxPwqEDs0P4yqOoXRzarlY8jnQlLFTWgFyyZHTRhjb3ki2Sil6pV25shVIQaGECjR6mowSumcRXOX/PNB2fpCVwo2FP9Fds6e/vOrBuq5H9bhFw/wJfbm/e2yvGivdZCWAFLkUGSosocjpfhlWfvX+CQK77b4Ia+GAo3HFrQG95EfRLdfgFy22azWhL2FTGyd9EAyqgEnwwimL4Sk7/WAj0CX3eB/e9kOBvNwUryH19VF0seZyscLW94toDjlYq+Z3FMct0Zf5NupuOpBRiCjrAt11nsdX17MbUqQsTWM2iVkyY2dZmmSMvTUDDs7vhdV2gP+NxzEbx0k6S1h2cjY07gRdRsNvWnwDAAD//wMAUEsDBBQABgAIAAAAIQAIwGUTcQEAAMcCAAAQAAgBZG9jUHJvcHMvYXBwLnhtbCCiBAEooAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJxSy07DMBC8I/EPUe7UaQVVhTZGqBXiwEtqWs6WvUksHNuyDaJ/z4a0IYgbPu3Mekcza8PNZ2eyDwxRO1vm81mRZ2ilU9o2Zb6r7i5WeRaTsEoYZ7HMDxjzG35+Bi/BeQxJY8xIwsYyb1Py14xF2WIn4ozaljq1C51IBEPDXF1riRsn3zu0iS2KYsnwM6FVqC78KJgPitcf6b+iysneX9xXB096HCrsvBEJ+VM/aWbKpQ7YyELlkjCV7pDPiR4BvIgGY88NBby6oCK/BDYUsG5FEDLR/vjiCtgEwq33RkuRaLH8UcvgoqtT9vztNuvHgU2vACXYonwPOh14AWwK4UHbwcZQkK0gmiB8e/Q2IthKYXBN2XktTERgPwSsXeeFJTk2VqT3Fne+cpt+DceR3+Qk46tO7dYLSRYWq2naSQO2xKIi+6ODkYB7eo5genmatQ2q052/jX5/++Ff8vlyVtD5XtiJo9jjh+FfAAAA//8DAFBLAQItABQABgAIAAAAIQDfpNJsWgEAACAFAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAi0AFAAGAAgAAAAhAB6RGrfvAAAATgIAAAsAAAAAAAAAAAAAAAAAkwMAAF9yZWxzLy5yZWxzUEsBAi0AFAAGAAgAAAAhANNRGms6AwAAagwAABEAAAAAAAAAAAAAAAAAswYAAHdvcmQvZG9jdW1lbnQueG1sUEsBAi0AFAAGAAgAAAAhANZks1H0AAAAMQMAABwAAAAAAAAAAAAAAAAAHAoAAHdvcmQvX3JlbHMvZG9jdW1lbnQueG1sLnJlbHNQSwECLQAUAAYACAAAACEAtvRnmNIGAADJIAAAFQAAAAAAAAAAAAAAAABSDAAAd29yZC90aGVtZS90aGVtZTEueG1sUEsBAi0AFAAGAAgAAAAhAN6P1E0wBAAADAwAABEAAAAAAAAAAAAAAAAAVxMAAHdvcmQvc2V0dGluZ3MueG1sUEsBAi0AFAAGAAgAAAAhAEOkbJaHCwAAD3MAAA8AAAAAAAAAAAAAAAAAthcAAHdvcmQvc3R5bGVzLnhtbFBLAQItABQABgAIAAAAIQDvCilOTgEAAH4DAAAUAAAAAAAAAAAAAAAAAGojAAB3b3JkL3dlYlNldHRpbmdzLnhtbFBLAQItABQABgAIAAAAIQCv6f6G8AEAAHoGAAASAAAAAAAAAAAAAAAAAOokAAB3b3JkL2ZvbnRUYWJsZS54bWxQSwECLQAUAAYACAAAACEA50z8tIYBAADzAgAAEQAAAAAAAAAAAAAAAAAKJwAAZG9jUHJvcHMvY29yZS54bWxQSwECLQAUAAYACAAAACEACMBlE3EBAADHAgAAEAAAAAAAAAAAAAAAAADHKQAAZG9jUHJvcHMvYXBwLnhtbFBLBQYAAAAACwALAMECAABuLAAAAAA=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the cover letter template. |
+| `description` | `string \| number` | No | Description of the cover letter template included with reports. |
+| `isDefault` | `boolean \| true \| false` | No | Indicates whether the cover letter template is the default template. |
+| `file` | `object` | Yes | File that contains the cover letter template. |
+| `companyKey` | `any` | No | Set by Intacct; left out when sent. |
+| `companyId` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  data?: string | number,
+  name?: string | number,
+  type?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDepartment
+
+`companyConfig.createDepartment`
+
+Create a department. Creates a new department.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createDepartment({
+	id: 'ENG',
+	name: 'Engineering',
+	reportTitle: 'Engineering',
+	status: 'active',
+	supervisor: { key: '16' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the department. |
+| `name` | `string \| number` | Yes | Department name. |
+| `number` | `string \| number` | No | Deprecated department number. |
+| `reportTitle` | `string \| number \| null` | No | Department title displayed in reports. |
+| `parent` | `object` | No | Parent department, for department hierarchies. |
+| `supervisor` | `object` | No | Employee who supervises the department. Used for routing purchase approvals. |
+| `status` | `active \| activeNonPosting \| inactive \| null` | No | Status of the dimension object:<br /><br />* `active` - Transactions can be posted to this dimension member and it can be used in reports.<br />* `activeNonPosting` - Transactions cannot be posted to the dimension member but it can be used in reports.<br />* `inactive` - The dimension member cannot be used for transactions or reports. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="supervisor full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDepartmentGroup
+
+`companyConfig.createDepartmentGroup`
+
+Create a department group. Creates a new department group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createDepartmentGroup({
+	id: 'HR',
+	name: 'Human Resources',
+	groupType: 'all',
+	memberFilter: {
+		object: 'company-config/department',
+		filterExpression: 'and',
+		filters: [{
+			$eq: { name: 'Accounting' },
+		}],
+		orderBy: [{ name: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the department group. Displayed together with the group name in Sage Intacct (_ID_--_Name_). Department group IDs cannot be changed after the group has been created. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Department group name. Displayed together with the group ID in Sage Intacct (_ID_--_Name_). |
+| `description` | `string \| number` | No | Description of the department group. |
+| `groupType` | `all \| specific` | No | Group membership type. The group type and related fields determine which departments are included in the group. If you are creating reports that use departments in rows or columns, these fields also determine the column headings and row headings that will appear, and the order in which they will be listed.<br /><br />* `specific` - Specify the departments to include and their order in the `groupMembers` array. You can optionally filter the array with the `memberFilter` settings.<br />* `all` - All departments that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | One or more filters to select the departments to include in the department group. Can be used in addition to the `groupMembers` array to filter from a selected list of departments. |
+| `groupMembers` | `object[]` | No | For `groupType` = `specific`, members of the department group and their sort order. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If `true`, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDocumentSequence
+
+`companyConfig.createDocumentSequence`
+
+Create a document sequence. Creates a new document sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createDocumentSequence({
+	id: 'Vendor Invoice',
+	printTitle: 'Vendor Invoice',
+	type: 'numeric',
+	fixedPrefix: 'P',
+	fixedSuffix: 'S',
+	prefixSeparator: '-',
+	suffixSeparator: '-',
+	startingNumber: 1,
+	endingNumber: null,
+	nextNumber: 1,
+	fixedLength: '4',
+	rollover: {
+		isEnabled: true,
+		fiscalYearAffixPosition: 'prefix',
+		separator: '-',
+		fiscalYears: [{ fiscalYear: 2025, nextNumber: 2025 }, { fiscalYear: 2026, nextNumber: 2026 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the document sequence. This value is the unique name of the document sequence. |
+| `printTitle` | `string \| number` | Yes | The sequence name that prints on invoice PDFs. |
+| `type` | `numeric \| alpha` | No | Sequence type: `numeric` or `alpha`. Alpha sequences are currently only available for use with Cash Management or French companies. |
+| `fixedLength` | `string \| number \| null` | No | The total length of the primary sequence, including any padding characters, up to 16 characters. Numeric sequences will be padded with zeroes and alpha sequences will be padded with a's. |
+| `fixedPrefix` | `string \| number \| null` | No | Characters that appear before the primary sequence. |
+| `prefixSeparator` | `string \| number \| null` | No | Characters to use between the prefix and the auto-generated sequence. |
+| `fixedSuffix` | `string \| number \| null` | No | Characters that appear after the primary sequence. |
+| `suffixSeparator` | `string \| number \| null` | No | Characters to use between the auto-generated sequence and the suffix. |
+| `startingNumber` | `number \| string \| null` | No | For `numeric` sequences, the starting number. Required when `type` is `numeric`. |
+| `endingNumber` | `number \| string \| null` | No | For `numeric` sequences, the ending number. |
+| `nextNumber` | `number \| string \| null` | No | For `numeric` sequences, the next number. Required when `type` is `numeric`. |
+| `startingSequence` | `string \| number \| null` | No | For `alpha` sequences, the starting sequence. Required when `type` is `alpha`. |
+| `endingSequence` | `string \| number \| null` | No | Ending sequence. |
+| `nextSequence` | `string \| number \| null` | No | For `alpha` sequences, the next sequence. Required when `type` is `alpha`. |
+| `whenModified` | `string \| number` | No | Date and time when the document sequence was last modified. |
+| `entity` | `any` | No | Set by Intacct; left out when sent. |
+| `rollover` | `object` | No | Fiscal year rollover configuration for the document sequence, which will automatically restart the document sequence for each fiscal year. Use the `fiscalYears` array to configure the next number or alpha values used to generate sequences for the fiscal years. If the configuration for a fiscal year is missing then it will be generated by the system when the first sequence is generated. The next number or alpha values will be taken from the base start values. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rollover full type">
+
+```text
+{
+  isEnabled?: boolean | true | false,
+  enabledDate?: any,
+  fiscalYearAffixPosition?: none | prefix | suffix,
+  separator?: string | number | null,
+  fiscalYears?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    documentSequence?: any,
+    fiscalYear?: number | string,
+    nextNumber?: number | string | null,
+    nextSequence?: string | number | null,
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEarningType
+
+`companyConfig.createEarningType`
+
+Create an earning type. Creates a new earning type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEarningType({
+	id: 'Overtime',
+	billableGLAccount: { key: '158' },
+	nonBillableGLAccount: { key: '159' },
+	calculationMethod: 'hourly',
+	rateMultiplier: '2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the earning type, represented by its name. |
+| `billableGLAccount` | `object` | No | General ledger account to post billable labor cost for an employee assigned to this earning type. |
+| `nonBillableGLAccount` | `object` | No | General ledger account to post non-billable labor cost for an employee assigned to this earning type. |
+| `calculationMethod` | `hourly \| salary` | No | Method used to calculate labor costs for employees assigned to the earning type. |
+| `rateMultiplier` | `string \| number \| null` | No | The amount by which the normal hourly rate is multiplied when `calculationMethod` = `hourly`. For example, in the case of overtime hours, the typical multiplier for the rate is 1.5 or 2. Regular hours have a multiplier of 1. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="billableGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="nonBillableGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEmailTemplate
+
+`companyConfig.createEmailTemplate`
+
+Create an email template. Creates a new email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEmailTemplate({
+	name: 'New Customer Email Template',
+	description: 'Email template for new customers',
+	templateType: 'purchasingTxn',
+	sender: { approvedSenderEmailId: '11' },
+	recipients: { to: 'yourEmail@customer.com' },
+	subject: 'Welcome!',
+	body: 'New customers receive a 10% discount on their first subscription order.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `name` | `string \| number` | Yes | Name for the email template. |
+| `description` | `string \| number` | No | Description of the email template. |
+| `sender` | `object` | No | Sender information for the email template. |
+| `recipients` | `object` | No | Recipient information for the email template. You can put one or more email addresses in each field (use commas to separate multiple addresses), or you can use one or more merge fields (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Email_merge_fields) in each field. The merge fields are replaced with the actual email addresses when the email is sent. |
+| `subject` | `string \| number` | Yes | Combination of text and merge fields as desired to create an informative subject line. |
+| `body` | `string \| number` | Yes | Combination of text, merge fields, and HTML markup as desired to create and customize the message. |
+| `logo` | `object` | No | Logo information for the email template. The logo is included in the email if the `isLogoIncluded` property is set to `true`. |
+| `includeTxnAttachments` | `boolean \| true \| false` | No | Indicates whether to include documents attached to the transaction, such as receipts, in emails sent from transactions. Attachments are emailed in the format in which they were attached to the transaction. For example, if you attached a TXT file, the file is sent as a TXT file. |
+| `includeProjectInvoiceTxnAttachments` | `boolean \| true \| false` | No | Indicates whether to include all source document attachments linked to a project invoice when emailing the invoice. Attachments are emailed in the format in which they were attached to the transaction. For example, if you attached a TXT file, the file is sent as a TXT file. |
+| `templateType` | `arInvoice \| arStatement \| dunningNotice \| contract \| orderEntryTxn \| purchasingTxn \| changeRequest \| projectChangeOrder \| compliance \| closeWorkspaceTaskApproachingDeadline \| closeWorkspaceOverdueTasks \| closeWorkspacePrerequisiteTasksAtRisk \| closeWorkspaceDependentTasksAtRisk \| closeWorkspaceOutstandingTasksUsers \| closeWorkspaceAllTasksCompletedUsers \| closeWorkspacePrerequisiteTaskFinished \| budgetVariance \| apRemittance` | No | The type of transaction to use this email template for. This value determines the merge fields available for use in the subject and body of the email template. |
+| `budgetVarianceNotification` | `object` | No | Notification configuration for budget variance email. |
+| `useSendersPreferredDateFormat` | `boolean \| true \| false` | No | Indicates whether dates in the email use the date format in the sender's user preference setting. |
+| `combineAttachmentsToZip` | `none \| single \| expenseType` | No | Combine attachments into a zip file.<br /><br />- `none` - Do not combine attachments into a zip file.<br />- `single` - Combine attachments into a single zip file.<br />- `expenseType` - Combine attachments into a single zip file by expense type. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  replyTo?: any,
+  senderName?: string | number,
+  approvedSenderEmailId?: string | number | null,
+  useOwnEmailAddress?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  to?: string | number | null,
+  cc?: string | number | null,
+  bcc?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  isLogoIncluded?: boolean | true | false,
+  verticalPosition?: top | bottom,
+  horizontalPosition?: left | right
+}
+```
+</Accordion>
+
+<Accordion title="budgetVarianceNotification full type">
+
+```text
+{
+  notificationType?: exceedOperatingExpense | null,
+  recipients?: unrestrictedUsers | managers | null
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEmployee
+
+`companyConfig.createEmployee`
+
+Create an employee. Creates a new employee. If the employee is also a user in Sage Intacct (which is required if they will be entering time or expenses), set the `primaryContact` to the same contact that is associated with the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEmployee({
+	id: 'mVanitha',
+	SSN: '650125932',
+	jobTitle: 'Accountants',
+	startDate: '2021-04-30',
+	birthDate: '1984-04-01',
+	name: 'Mary Vanitha',
+	defaultCurrency: 'USD',
+	manager: { id: 'MGR-CS' },
+	location: { id: '1' },
+	department: { id: 'TS' },
+	earningType: { id: 'Salaries' },
+	postActualCostWithVariance: false,
+	employeeType: { id: 'Full Time' },
+	primaryContact: { id: 'Mary' },
+	attachmentFolder: { key: '10' },
+	preferredPaymentMethod: 'cash',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the employee. |
+| `name` | `string \| number` | No | Name of the employee. |
+| `startDate` | `string \| number \| null` | No | Date on which the employee started work. |
+| `jobTitle` | `string \| number \| null` | No | Employee's current position in the company, such as software engineer. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `birthDate` | `string \| number \| null` | No | Date the employee was born. |
+| `endDate` | `string \| number \| null` | No | Date the employee's employment ended. |
+| `postActualCostWithVariance` | `boolean \| true \| false` | No | Indicates whether the actual cost with variance is posted when earning type is salary. Set to `true` to post actual cost with variance. |
+| `mergePaymentRequests` | `boolean \| true \| false` | No | Indicates whether the system can merge payment requests. Set to `true` to enable merging. |
+| `sendAutomaticPaymentNotification` | `boolean \| true \| false` | No | Indicates whether the system can send automatic payment notifications when the employee is issued an expense reimbursement. Set to `true` to enable automatic notifications. |
+| `manager` | `object` | No | Manager of the employee. |
+| `gender` | `female \| male \| null` | No | Gender of the employee. |
+| `location` | `object` | No | Location where the employee works. Required when an employee is created at the top level in a multi-entity, multi-base-currency company. |
+| `department` | `object` | No | Department that the employee works for. |
+| `class` | `object` | No | Class that the employee is associated with. |
+| `defaultCustomer` | `object` | No | Default customer that the employee is associated with. |
+| `defaultItem` | `object` | No | Default item that the employee is associated with. |
+| `defaultVendor` | `object` | No | Default vendor that the employee is associated with. |
+| `defaultTimeAllocation` | `object` | No | Default time allocation that the employee is associated with. |
+| `defaultExpenseDistribution` | `object` | No | Default expense distribution that the employee is associated with. |
+| `defaultCurrency` | `string \| number \| null` | No | Currency to use for the employee's expense reports and payments, if different from the company's base currency. For companies using multiple transaction currencies. |
+| `primaryContact` | `object` | No | Primary contact name for the employee. |
+| `employeeType` | `object` | No | Employee type, such as full-time, part-time, or contractor. |
+| `earningType` | `object` | No | Earning type for the employee. Specifies the GL accounts that the employee's labor costs are posted to. |
+| `SSN` | `string \| number \| null` | No | Social security number for the employee, without dashes. |
+| `employeePosition` | `object` | No | For each company with a Construction subscription, the employee position associated with the employee. |
+| `terminationType` | `voluntary \| involuntary \| deceased \| disability \| retired \| null` | No | Termination status, if the employee has left the company. |
+| `form1099` | `object` | No | Information relating to the 1099 form for the employee.<br /><br />For more information, read the step-by-step guide to employee 1099s (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Employee_overview_1099) in the Sage Intacct Help Center. |
+| `ach` | `object` | No | Automated Clearing House (ACH) electronic payment details for the employee, used when they are paid by ACH bank transfers. |
+| `isPlaceholderResource` | `boolean \| true \| false` | No | Indicates whether this employee is a placeholder resource. Only used for the Projects application. Set to `true` to mark as a placeholder. |
+| `filePaymentService` | `ach \| bankFile \| none \| null` | No | Type of payment service used to process employee payments. |
+| `bankFile` | `object` | No | Bank file payment settings for the employee. |
+| `bankFileSetup` | `object[]` | No | Bank file setup for the employee, containing the information needed to send electronic payments to the employee using a bank file. |
+| `preferredPaymentMethod` | `printedCheck \| eft \| cash \| ach \| null` | No | Employee's preferred method for receiving payments. |
+| `attachmentFolder` | `object` | No | Folder for storing attachments related to the employee. |
+| `employeeRates` | `object[]` | No | Cost rates for the employee. |
+| `positionSkills` | `object[]` | No | An array of positions and skills associated with the employee. |
+| `associatedVendor` | `object` | No | Vendor associated with the employee for AP Bill reimbursements. Set `id` to link an existing active vendor; auto-generation is not supported via API. |
+| `audit` | `object` | No | — |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="manager full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="class full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultCustomer full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultVendor full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultTimeAllocation full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultExpenseDistribution full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="primaryContact full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  lastName?: any,
+  firstName?: any,
+  middleName?: any,
+  prefix?: any,
+  email1?: any,
+  email2?: any,
+  phone1?: any,
+  phone2?: any,
+  mobile?: any,
+  pager?: any,
+  fax?: any,
+  URL1?: any,
+  URL2?: any,
+  companyName?: any,
+  printAs?: any,
+  mailingAddress?: {
+    addressLine1?: any,
+    addressLine2?: any,
+    addressLine3?: any,
+    city?: any,
+    state?: any,
+    postCode?: any,
+    country?: any,
+    isoCountryCode?: any
+  },
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="employeeType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="earningType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="employeePosition full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="form1099 full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  box?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="ach full type">
+
+```text
+{
+  enabled?: boolean | true | false,
+  bankRoutingNumber?: string | number | null,
+  accountNumber?: string | number | null,
+  accountType?: checkingAccount | savingsAccount | null,
+  remittanceType?: personalPPD | businessCCD | businessCTX | null
+}
+```
+</Accordion>
+
+<Accordion title="bankFile full type">
+
+```text
+{
+  paymentCountryCode?: us | af | ax | al | dz | as | ad | ao | ai | aq | ag | ar | am | aw | au | at | az | bs | bh | bd | bb | by | be | bz | bj | bm | bt | bo | bq | ba | bw | bv | br | io | bn | bg | bf | bi | kh | cm | ca | ic | cv | ky | cf | td | cl | cn | cx | cc | co | km | cg | cd | ck | cr | ci | hr | cu | cw | cy | cz | dk | dj | dm | do | ec | eg | sv | gq | er | ee | sz | et | fk | fo | fj | fi | fr | gf | pf | tf | ga | gm | ge | de | gh | gi | gr | gl | gd | gp | gu | gt | gg | gn | gw | gy | ht | hm | hn | hk | hu | is | in | id | ir | iq | ie | im | il | it | jm | jp | je | jo | kz | ke | ki | kr | kp | xk | kw | kg | la | lv | lb | ls | lr | ly | li | lt | lu | mo | mk | mg | mw | my | mv | ml | mt | mh | mq | mr | mu | yt | mx | fm | md | mc | mn | me | ms | ma | mz | mm | na | nr | np | nl | an | nc | nz | ni | ne | ng | nu | nf | mp | no | om | pk | pw | ps | pa | pg | py | pe | ph | pn | pl | pt | pr | qa | re | ro | ru | rw | bl | sh | kn | lc | mf | pm | vc | ws | sm | st | sa | sn | rs | sc | sl | sg | sx | sk | si | sb | so | za | gs | es | lk | sd | ss | sr | sj | se | ch | sy | tw | tj | tz | th | tl | tg | tk | to | tt | tn | tr | tm | tc | tv | ug | ua | ae | gb | um | uy | uz | vu | va | ve | vn | vg | vi | wf | eh | ye | zm | zw | null | null,
+  paymentCurrency?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="bankFileSetup full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  bankAccountNumber?: string | number,
+  bankAccountName?: string | number,
+  bsbNumber?: string | number | null,
+  sortCode?: string | number | null,
+  paymentReference?: string | number | null,
+  branchCode?: string | number | null,
+  bankAccountType?: string | number | null,
+  bankAccountCode?: string | number | null,
+  printPaymentProof?: string | number | null,
+  businessIdCode?: string | number | null,
+  creditorCode?: string | number | null,
+  secondaryIdentifier?: string | number | null,
+  accountClassification?: ppd | ccd | null,
+  creditorBankAddress?: {
+    addressLine1?: string | number,
+    addressLine2?: string | number,
+    postCode?: string | number,
+    county?: string | number,
+    countryCode?: us | af | ax | al | dz | as | ad | ao | ai | aq | ag | ar | am | aw | au | at | az | bs | bh | bd | bb | by | be | bz | bj | bm | bt | bo | bq | ba | bw | bv | br | io | bn | bg | bf | bi | kh | cm | ca | ic | cv | ky | cf | td | cl | cn | cx | cc | co | km | cg | cd | ck | cr | ci | hr | cu | cw | cy | cz | dk | dj | dm | do | ec | eg | sv | gq | er | ee | sz | et | fk | fo | fj | fi | fr | gf | pf | tf | ga | gm | ge | de | gh | gi | gr | gl | gd | gp | gu | gt | gg | gn | gw | gy | ht | hm | hn | hk | hu | is | in | id | ir | iq | ie | im | il | it | jm | jp | je | jo | kz | ke | ki | kr | kp | xk | kw | kg | la | lv | lb | ls | lr | ly | li | lt | lu | mo | mk | mg | mw | my | mv | ml | mt | mh | mq | mr | mu | yt | mx | fm | md | mc | mn | me | ms | ma | mz | mm | na | nr | np | nl | an | nc | nz | ni | ne | ng | nu | nf | mp | no | om | pk | pw | ps | pa | pg | py | pe | ph | pn | pl | pt | pr | qa | re | ro | ru | rw | bl | sh | kn | lc | mf | pm | vc | ws | sm | st | sa | sn | rs | sc | sl | sg | sx | sk | si | sb | so | za | gs | es | lk | sd | ss | sr | sj | se | ch | sy | tw | tj | tz | th | tl | tg | tk | to | tt | tn | tr | tm | tc | tv | ug | ua | ae | gb | um | uy | uz | vu | va | ve | vn | vg | vi | wf | eh | ye | zm | zw | null | null
+  },
+  employee?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="attachmentFolder full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="employeeRates full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  hourlyRate?: string | number,
+  annualSalary?: string | number | null,
+  startDate?: string | number,
+  endDate?: string | number,
+  employee?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="positionSkills full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="associatedVendor full type">
+
+```text
+{
+  key?: any,
+  id?: string | number | null,
+  isSystemGenerated?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEmployeeGroup
+
+`companyConfig.createEmployeeGroup`
+
+Create an employee group. Creates a new employee group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEmployeeGroup({
+	id: 'E 01',
+	name: 'my top 01 employee',
+	description: 'my top 01 employee',
+	groupType: 'all',
+	memberFilter: {
+		object: 'company-config/employee',
+		filterExpression: 'and',
+		filters: [{
+			$eq: { id: 8 },
+		}],
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the employee group. Employee group IDs cannot be changed. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the employee group. |
+| `description` | `string \| number \| null` | No | Description for the employee group. |
+| `groupType` | `all \| specific` | No | The group type and related fields determine which employees are included in the group. For reports that use employees in rows or columns, these fields also determine the column headings and row headings that will appear, and the order in which they will be listed.<br /><br />* `specific` - Specify the employees to include and their order in the `groupMembers` array. You can optionally filter the array with the `memberFilter` settings.<br />* `all` - All employees that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | One or more filters to select the employees to include in the employee group. Can be used in addition to the `groupMembers` array to filter from a selected list of employees. |
+| `groupMembers` | `object[]` | No | Members of the employee group and their sort order. Only applicable when `groupType` is set to `specific`. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If true, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  status?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEmployeeType
+
+`companyConfig.createEmployeeType`
+
+Create an employee type. Creates a new employee type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEmployeeType({
+	id: 'Temporary Worker',
+	parent: { key: '1' },
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the employee type. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `parent` | `object` | No | Parent employee type in employee type hierarchies. |
+| `form1099` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEntity
+
+`companyConfig.createEntity`
+
+Create an entity. Creates a new entity.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createEntity({
+	id: 'Hungary',
+	name: 'Hungary',
+	defaultCountryForAddresses: 'hungary',
+	operatingCountry: 'hungary',
+	reportPrintAs: 'Hungary',
+	weekStart: 'monday',
+	contacts: {
+		primary: { id: '-1-13S(V1-13S)' },
+		shipTo: { id: '0000-1S(V0000-1S)' },
+	},
+	manager: { key: '14' },
+	texts: {
+		message: 'Superior financial Applications. Real-time business visibility. Open, on-demand platform.',
+		marketing: 'Intacct. A Better Way to Run Your Business',
+		footnote: 'Hungary',
+		customTitle: 'Hungary',
+	},
+	isRoot: true,
+	businessDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+	weekendDays: ['saturday', 'sunday'],
+	taxId: '192354308',
+	startDate: '2023-01-12',
+	openBooksStartDate: '2023-10-01',
+	isLimitedEntity: false,
+	isReportingEntity: false,
+	branding: { logo: 'UEsDBBQABgAIAAAAIQDfpNJsWgE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the entity. 20 characters max. The ID cannot be changed after the entity has been created. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the entity. |
+| `startDate` | `string \| number \| null` | No | The date when the entity became operational. |
+| `endDate` | `string \| number \| null` | No | The date when the entity was taken out of operation. |
+| `federalId` | `string \| number \| null` | No | The federal tax ID for the entity. This value is required but is only used if the company is configured to issue a separate 1099 for each US entity. |
+| `baseCurrency` | `object` | No | Base transaction currency for the entity, for multi-currency companies. |
+| `firstFiscalMonth` | `january \| february \| march \| april \| may \| june \| july \| august \| september \| october \| november \| december \| null \| null` | No | First month of the entity fiscal year. |
+| `firstTaxMonth` | `january \| february \| march \| april \| may \| june \| july \| august \| september \| october \| november \| december \| null \| null` | No | First month of the entity tax year. |
+| `weekStart` | `sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| null \| null` | No | The first day of each week. This value enables the system to provide accurate data for reports that begin on the first day of a week. |
+| `contacts` | `object` | No | Contact information for the entity. |
+| `texts` | `object` | No | Texts used in invoices and reports. |
+| `isRoot` | `any` | No | Set by Intacct; left out when sent. |
+| `businessDays` | `(string \| number)[]` | No | Work days for each week. May be used to control whether employees can submit hours for time worked on these days and, if they can, to apply a different pay rate if desired. |
+| `weekendDays` | `(string \| number)[]` | No | Weekend days for each week. May be used to control whether employees can submit hours for time worked on these days and, if they can, to apply a different pay rate if desired. |
+| `taxId` | `string \| number \| null` | No | The state or territory tax ID, or VAT ID. |
+| `defaultCountryForAddresses` | `unitedStates \| afghanistan \| alandIslands \| albania \| algeria \| americanSamoa \| andorra \| angola \| anguilla \| antarctica \| antiguaAndBarbuda \| argentina \| armenia \| aruba \| australia \| austria \| azerbaijan \| bahamas \| bahrain \| bangladesh \| barbados \| belarus \| belgium \| belize \| benin \| bermuda \| bhutan \| bolivia \| bonaire,SintEustatiusAndSaba \| bosniaAndHerzegovina \| botswana \| bouvetIsland \| brazil \| britishIndianOceanTerritory \| bruneiDarussalam \| bulgaria \| burkinaFaso \| burundi \| cambodia \| cameroon \| canada \| canaryIslands \| capeVerde \| caymanIslands \| centralAfricanRepublic \| chad \| chile \| china \| christmasIsland \| cocos(Keeling)Islands \| colombia \| comoros \| congo \| congo,DemocraticRepublic \| cookIslands \| costaRica \| côteD'Ivoire \| croatia \| cuba \| curaçao \| cyprus \| czechRepublic \| denmark \| djibouti \| dominica \| dominicanRepublic \| ecuador \| egypt \| elSalvador \| equatorialGuinea \| eritrea \| estonia \| eswatini \| ethiopia \| falklandIslands(Malvinas) \| faroeIslands \| fiji \| finland \| france \| frenchGuiana \| frenchPolynesia \| frenchSouthernTerritories \| gabon \| gambia \| georgia \| germany \| ghana \| gibraltar \| greece \| greenland \| grenada \| guadeloupe \| guam \| guatemala \| guernsey \| guinea \| guineaBissau \| guyana \| haiti \| heardIs.&McdonaldIslands \| honduras \| hongKong \| hungary \| iceland \| india \| indonesia \| iran,IslamicRepublicOf \| iraq \| ireland \| isleOfMan \| israel \| italy \| jamaica \| japan \| jersey \| jordan \| kazakhstan \| kenya \| kiribati \| korea,RepublicOf \| korea,Demo.People'sRep. \| kosovo \| kuwait \| kyrgyzstan \| lao \| latvia \| lebanon \| lesotho \| liberia \| libyanArabJamahiriya \| liechtenstein \| lithuania \| luxembourg \| macao \| macedonia \| madagascar \| malawi \| malaysia \| maldives \| mali \| malta \| marshallIslands \| martinique \| mauritania \| mauritius \| mayotte \| mexico \| micronesia \| moldova,RepublicOf \| monaco \| mongolia \| montenegro \| montserrat \| morocco \| mozambique \| myanmar \| namibia \| nauru \| nepal \| netherlands \| netherlandsAntilles \| newCaledonia \| newZealand \| nicaragua \| niger \| nigeria \| niue \| norfolkIsland \| northernMarianaIslands \| norway \| oman \| pakistan \| palau \| palestine,StateOf \| panama \| papuaNewGuinea \| paraguay \| peru \| philippines \| pitcairn \| poland \| portugal \| puertoRico \| qatar \| reunion \| romania \| russianFederation \| rwanda \| saintBarthelemy \| saintHelena \| saintKittsAndNevis \| saintLucia \| saintMartin \| saintPierreAndMiquelon \| saintVincentAndTheGrenadines \| samoa \| sanMarino \| saoTomeAndPrincipe \| saudiArabia \| senegal \| serbia \| seychelles \| sierraLeone \| singapore \| sintMaarten \| slovakia \| slovenia \| solomonIslands \| somalia \| southAfrica \| s.Georgia&S.SandwichIs. \| spain \| sriLanka \| sudan \| southSudan \| suriname \| svalbardAndJanMayen \| sweden \| switzerland \| syrianArabRepublic \| taiwan \| tajikistan \| tanzania,UnitedRepublicOf \| thailand \| timorLeste \| togo \| tokelau \| tonga \| trinidadAndTobago \| tunisia \| turkey \| turkmenistan \| turksAndCaicosIslands \| tuvalu \| uganda \| ukraine \| unitedArabEmirates \| unitedKingdom \| uSMinorOutlyingIslands \| uruguay \| uzbekistan \| vanuatu \| vaticanCityState \| venezuela \| vietnam \| virginIslands,British \| virginIslands,U.S. \| wallisAndFutuna \| westernSahara \| yemen \| zambia \| zimbabwe \| null` | No | Default country for addresses associated with the entity. |
+| `businessId` | `string \| number \| null` | No | A company's business ID (SIRET) is a 14-digit number that starts with the SIREN (a 9-digit number that identifies the company itself) followed by 5 digits that identify the company's physical location or branch. For companies operating in France only. For a French entity enabled for e-invoicing, enter the 9-digit SIREN. |
+| `openBooksStartDate` | `string \| number \| null` | No | Date when the books are open for the entity. |
+| `operatingCountry` | `unitedStates \| afghanistan \| alandIslands \| albania \| algeria \| americanSamoa \| andorra \| angola \| anguilla \| antarctica \| antiguaAndBarbuda \| argentina \| armenia \| aruba \| australia \| austria \| azerbaijan \| bahamas \| bahrain \| bangladesh \| barbados \| belarus \| belgium \| belize \| benin \| bermuda \| bhutan \| bolivia \| bonaire,SintEustatiusAndSaba \| bosniaAndHerzegovina \| botswana \| bouvetIsland \| brazil \| britishIndianOceanTerritory \| bruneiDarussalam \| bulgaria \| burkinaFaso \| burundi \| cambodia \| cameroon \| canada \| canaryIslands \| capeVerde \| caymanIslands \| centralAfricanRepublic \| chad \| chile \| china \| christmasIsland \| cocos(Keeling)Islands \| colombia \| comoros \| congo \| congo,DemocraticRepublic \| cookIslands \| costaRica \| côteD'Ivoire \| croatia \| cuba \| curaçao \| cyprus \| czechRepublic \| denmark \| djibouti \| dominica \| dominicanRepublic \| ecuador \| egypt \| elSalvador \| equatorialGuinea \| eritrea \| estonia \| eswatini \| ethiopia \| falklandIslands(Malvinas) \| faroeIslands \| fiji \| finland \| france \| frenchGuiana \| frenchPolynesia \| frenchSouthernTerritories \| gabon \| gambia \| georgia \| germany \| ghana \| gibraltar \| greece \| greenland \| grenada \| guadeloupe \| guam \| guatemala \| guernsey \| guinea \| guineaBissau \| guyana \| haiti \| heardIs.&McdonaldIslands \| honduras \| hongKong \| hungary \| iceland \| india \| indonesia \| iran,IslamicRepublicOf \| iraq \| ireland \| isleOfMan \| israel \| italy \| jamaica \| japan \| jersey \| jordan \| kazakhstan \| kenya \| kiribati \| korea,RepublicOf \| korea,Demo.People'sRep. \| kosovo \| kuwait \| kyrgyzstan \| lao \| latvia \| lebanon \| lesotho \| liberia \| libyanArabJamahiriya \| liechtenstein \| lithuania \| luxembourg \| macao \| macedonia \| madagascar \| malawi \| malaysia \| maldives \| mali \| malta \| marshallIslands \| martinique \| mauritania \| mauritius \| mayotte \| mexico \| micronesia \| moldova,RepublicOf \| monaco \| mongolia \| montenegro \| montserrat \| morocco \| mozambique \| myanmar \| namibia \| nauru \| nepal \| netherlands \| netherlandsAntilles \| newCaledonia \| newZealand \| nicaragua \| niger \| nigeria \| niue \| norfolkIsland \| northernMarianaIslands \| norway \| oman \| pakistan \| palau \| palestine,StateOf \| panama \| papuaNewGuinea \| paraguay \| peru \| philippines \| pitcairn \| poland \| portugal \| puertoRico \| qatar \| reunion \| romania \| russianFederation \| rwanda \| saintBarthelemy \| saintHelena \| saintKittsAndNevis \| saintLucia \| saintMartin \| saintPierreAndMiquelon \| saintVincentAndTheGrenadines \| samoa \| sanMarino \| saoTomeAndPrincipe \| saudiArabia \| senegal \| serbia \| seychelles \| sierraLeone \| singapore \| sintMaarten \| slovakia \| slovenia \| solomonIslands \| somalia \| southAfrica \| s.Georgia&S.SandwichIs. \| spain \| sriLanka \| sudan \| southSudan \| suriname \| svalbardAndJanMayen \| sweden \| switzerland \| syrianArabRepublic \| taiwan \| tajikistan \| tanzania,UnitedRepublicOf \| thailand \| timorLeste \| togo \| tokelau \| tonga \| trinidadAndTobago \| tunisia \| turkey \| turkmenistan \| turksAndCaicosIslands \| tuvalu \| uganda \| ukraine \| unitedArabEmirates \| unitedKingdom \| uSMinorOutlyingIslands \| uruguay \| uzbekistan \| vanuatu \| vaticanCityState \| venezuela \| vietnam \| virginIslands,British \| virginIslands,U.S. \| wallisAndFutuna \| westernSahara \| yemen \| zambia \| zimbabwe \| null \| null` | No | The country in which the entity operates. |
+| `requireAccountingSequence` | `boolean \| true \| false` | No | Indicates whether transactions in this entity require an accounting sequence. This value is true for a new French entity or when an existing entity's operating country is changed to France. |
+| `legalContact` | `object` | No | Legal contact information for the entity to be used on 1099 form, 1096 form, and taxable payments annual report (TPAR). |
+| `isPartialExempt` | `boolean \| true \| false` | No | Indicates whether partial VAT exemption is enabled for eligible bill items in the United Kingdom or France. |
+| `isDefaultPartialExempt` | `boolean \| true \| false` | No | Indicates whether items on bills and invoices for Accounts Payable and Purchasing are partially exempt by default. Applies to Australia GST (RITC), Canadian Sales Tax (ITC), France, or UK VAT tax solutions. |
+| `accountingType` | `entity \| fund \| null` | No | Accounting classification for the entity. |
+| `statutoryReportingPeriodDate` | `string \| number \| null` | No | Reporting period due date for the entity, used for GL setup approval configuration. |
+| `customer` | `object` | No | Customer associated with the entity. |
+| `vendor` | `object` | No | Vendor associated with the entity. |
+| `unrecoverableTaxAccount` | `object` | No | Unrecoverable tax account used for posting partial exemptions for the entity. Transactions are posted to the GL account if this account is not specified. |
+| `enableInterEntityRelationships` | `boolean \| true \| false` | No | Indicates whether inter-entity transactions use different payable and receivable accounts. |
+| `interEntityPayableGLAccount` | `object` | No | Inter-entity payable account associated with the entity. Only applicable if `enableInterEntityRelationships` is set to `true`. |
+| `interEntityReceivableGLAccount` | `object` | No | Inter-entity receivable account associated with the entity. Only applicable if `enableInterEntityRelationships` is set to `true`. |
+| `manager` | `object` | No | The employee who manages the entity. |
+| `taxSolution` | `object` | No | Tax solution for the entity. Only for companies subscribed to the Taxes application. |
+| `isReportingEntity` | `boolean \| true \| false` | No | Indicates whether the entity is enabled for Management Console Reporting. A reporting entity can be created only when the company has Management Console Reporting enabled. |
+| `isLimitedEntity` | `boolean \| true \| false` | No | Indicates whether the entity is a limited entity. |
+| `enableEInvoicing` | `any` | No | Set by Intacct; left out when sent. |
+| `electronicAddress` | `any` | No | Set by Intacct; left out when sent. |
+| `branding` | `object` | No | Branding configuration for the entity, including logo. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `reportPrintAs` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+<AccordionGroup>
+<Accordion title="baseCurrency full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  primary?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    lastName?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    prefix?: string | number | null,
+    printAs?: string | number,
+    email1?: string | number | null,
+    email2?: string | number | null,
+    phone1?: string | number | null,
+    phone2?: string | number | null,
+    mobile?: string | number | null,
+    pager?: string | number | null,
+    fax?: string | number | null,
+    URL1?: string | number | null,
+    URL2?: string | number | null,
+    companyName?: string | number | null,
+    mailingAddress?: {
+      addressLine1?: string | number | null,
+      addressLine2?: string | number | null,
+      addressLine3?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      postCode?: string | number | null,
+      country?: string | number | null,
+      isoCountryCode?: string | number | null
+    }
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    lastName?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    prefix?: string | number | null,
+    printAs?: string | number,
+    email1?: string | number | null,
+    email2?: string | number | null,
+    phone1?: string | number | null,
+    phone2?: string | number | null,
+    mobile?: string | number | null,
+    pager?: string | number | null,
+    fax?: string | number | null,
+    URL1?: string | number | null,
+    URL2?: string | number | null,
+    companyName?: string | number | null,
+    mailingAddress?: {
+      addressLine1?: string | number | null,
+      addressLine2?: string | number | null,
+      addressLine3?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      postCode?: string | number | null,
+      country?: string | number | null,
+      isoCountryCode?: string | number | null
+    }
+  },
+  legalCategory?: string | number,
+  mainActivity?: string | number,
+  typeOfCompany?: string | number,
+  registeredCapital?: number | string,
+  valueAddedTaxRegime?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="texts full type">
+
+```text
+{
+  message?: string | number | null,
+  marketing?: string | number | null,
+  footnote?: string | number | null,
+  reportPrintAs?: string | number,
+  customTitle?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="legalContact full type">
+
+```text
+{
+  enableOnTaxForms?: boolean | true | false,
+  enableOnTPAR?: boolean | true | false,
+  name?: string | number | null,
+  address?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipCode?: string | number | null,
+    country?: string | number | null,
+    countryCode?: us | af | ax | al | dz | as | ad | ao | ai | aq | ag | ar | am | aw | au | at | az | bs | bh | bd | bb | by | be | bz | bj | bm | bt | bo | bq | ba | bw | bv | br | io | bn | bg | bf | bi | kh | cm | ca | ic | cv | ky | cf | td | cl | cn | cx | cc | co | km | cg | cd | ck | cr | ci | hr | cu | cw | cy | cz | dk | dj | dm | do | ec | eg | sv | gq | er | ee | sz | et | fk | fo | fj | fi | fr | gf | pf | tf | ga | gm | ge | de | gh | gi | gr | gl | gd | gp | gu | gt | gg | gn | gw | gy | ht | hm | hn | hk | hu | is | in | id | ir | iq | ie | im | il | it | jm | jp | je | jo | kz | ke | ki | kr | kp | xk | kw | kg | la | lv | lb | ls | lr | ly | li | lt | lu | mo | mk | mg | mw | my | mv | ml | mt | mh | mq | mr | mu | yt | mx | fm | md | mc | mn | me | ms | ma | mz | mm | na | nr | np | nl | an | nc | nz | ni | ne | ng | nu | nf | mp | no | om | pk | pw | ps | pa | pg | py | pe | ph | pn | pl | pt | pr | qa | re | ro | ru | rw | bl | sh | kn | lc | mf | pm | vc | ws | sm | st | sa | sn | rs | sc | sl | sg | sx | sk | si | sb | so | za | gs | es | lk | sd | ss | sr | sj | se | ch | sy | tw | tj | tz | th | tl | tg | tk | to | tt | tn | tr | tm | tc | tv | ug | ua | ae | gb | um | uy | uz | vu | va | ve | vn | vg | vi | wf | eh | ye | zm | zw | null | null
+  },
+  tpar?: {
+    contact?: {
+      name?: string | number | null,
+      phone?: string | number | null,
+      fax?: string | number | null,
+      email?: string | number | null
+    },
+    branchNumber?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number | null,
+  href?: any,
+  id?: string | number,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="unrecoverableTaxAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="interEntityPayableGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  accountNumber?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="interEntityReceivableGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  accountNumber?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  href?: any,
+  id?: string | number,
+  key?: string | number,
+  name?: any,
+  email1?: any,
+  email2?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number,
+  taxCalculationMethod?: NoTax | SimpleTax | AdvancedTax | AvaTax | VAT | null
+}
+```
+</Accordion>
+
+<Accordion title="branding full type">
+
+```text
+{
+  logo?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExchangeRate
+
+`companyConfig.createExchangeRate`
+
+Create an exchange rate. Creates a new exchange rate.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createExchangeRate({
+	exchangeRateType: { key: '4' },
+	fromCurrency: 'USD',
+	toCurrency: 'CAD',
+	lines: [{ effectiveStartDate: '2025-08-15', rate: 2 }, { effectiveStartDate: '2025-09-16', rate: 3, reciprocalRate: 0.55 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `fromCurrency` | `string \| number` | Yes | Currency of the original transaction being converted from. |
+| `toCurrency` | `string \| number` | Yes | Currency of the transaction being converted to. |
+| `exchangeRateType` | `object` | Yes | Exchange rate type being converted. |
+| `lines` | `object[]` | No | Line items related to this exchange rate, each line represents a rate and an effective starting date. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchangeRateType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  effectiveStartDate?: string | number,
+  rate?: number | string,
+  reciprocalRate?: number | string,
+  exchangeRate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExchangeRateLine
+
+`companyConfig.createExchangeRateLine`
+
+Create an exchange rate line. Creates a new exchange rate line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createExchangeRateLine({
+	exchangeRate: { key: '4' },
+	effectiveStartDate: '2025-01-30',
+	rate: 1.555,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `effectiveStartDate` | `string \| number` | Yes | Date the exchange rate becomes effective. |
+| `rate` | `number \| string` | Yes | The conversion rate. |
+| `reciprocalRate` | `number \| string` | No | Reverse of the conversion rate (`rate`). For example, if you are establishing a `rate` to convert dollars to Euros, the `reciprocalRate` is used to convert Euros to dollars. |
+| `exchangeRate` | `object` | Yes | Reference to the exchange rate to which this line belongs. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExchangeRateType
+
+`companyConfig.createExchangeRateType`
+
+Create an exchange rate type. Creates a new exchange rate type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createExchangeRateType({ name: 'CUS-Rate', isDefault: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the exchange rate type. |
+| `isDefault` | `boolean \| true \| false` | No | Indicates whether the system should use the exchange rate type as the default. Setting `isDefault` to `true` for an exchange rate type will automatically set it to `false` for the current default exchange rate type. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createExternalAuthorization
+
+`companyConfig.createExternalAuthorization`
+
+Create an external authorization. Creates a new external authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createExternalAuthorization({
+	externalCompanyId: 'RisingSun',
+	accessType: 'services',
+	isExternalAccessEnabled: true,
+	isLinked: true,
+	description: 'External authorization for a console',
+	expirationDate: '2026-04-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `externalCompanyId` | `string \| number \| null` | Yes | The company ID of the company to which you are authorizing access. |
+| `externalCompanyName` | `any` | No | Set by Intacct; left out when sent. |
+| `isExternalAccessEnabled` | `boolean \| true \| false` | No | Indicates whether the external authorization is in effect. |
+| `accessType` | `consolidation \| console \| support \| services \| portal` | Yes | External access type.<br /><br />  * `consolidation` - Give access to your parent consolidating company for use with Advanced Consolidations.<br />  * `console` - Give access to a company linked to a `console`.<br />  * `support` - Used by Intacct Customer Support and Platform Services only.<br />  * `services` - Give access to an external `services` provider.<br />  * `portal` - External authorization for a `portal`. |
+| `isLinked` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description for the external authorization. |
+| `expirationDate` | `string \| number \| null` | No | The date the external authorization record expires. To extend access to a company, provide a new expiration date for this record. This field is only applicable if `accessType` is set to `services` or `support`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFolder
+
+`companyConfig.createFolder`
+
+Create a folder. Creates a new folder. The folder stores attachments.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createFolder({ id: '2024 Bills', description: 'Annual bills folder', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the folder, which is its unique name. It cannot be changed after the folder is created. |
+| `description` | `string \| number` | No | Description of the folder. |
+| `parent` | `object` | No | Parent folder, for folder hierarchies. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `any` | No | Set by Intacct; left out when sent. |
+| `hasSubfolders` | `any` | No | Set by Intacct; left out when sent. |
+| `hasAttachments` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createHolidaySchedule
+
+`companyConfig.createHolidaySchedule`
+
+Create a holiday schedule. Creates a new holiday schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createHolidaySchedule({
+	id: 'Holiday 2023',
+	timesheetRule: { key: '1' },
+	holidays: [{ name: 'holiday 2023', holidayDate: '2019-04-05' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the holiday schedule. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | Reference to the entity associated with the holiday schedule. |
+| `timesheetRule` | `object` | No | Reference to the timesheet rule associated with the holiday schedule. |
+| `holidays` | `object[]` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="timesheetRule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="holidays full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  name?: string | number,
+  holidayDate?: string | number,
+  holidaySchedule?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  timesheetRule?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  entity?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  audit?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLocation
+
+`companyConfig.createLocation`
+
+Create a location. Creates a new location. This adds a new value to the dimension that you can use to tag transactions for reporting.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createLocation({
+	id: 'loc22',
+	name: '22-India',
+	description: 'All India offices',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the location. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the location. |
+| `status` | `active \| activeNonPosting \| inactive \| null` | No | Status of the dimension object:<br /><br />* `active` - Transactions can be posted to this dimension member and it can be used in reports.<br />* `activeNonPosting` - Transactions cannot be posted to the dimension member but it can be used in reports.<br />* `inactive` - The dimension member cannot be used for transactions or reports. |
+| `taxId` | `string \| number` | No | State tax ID or VAT registration number. |
+| `businessId` | `string \| number` | No | The SIREN is a 9-digit number that identifies the company itself. This field is only available for use when the Operating country is set to France. |
+| `startDate` | `string \| number` | No | Start date of operation at this location. |
+| `endDate` | `string \| number` | No | End date of operation at this location. |
+| `contacts` | `object` | No | The list of contacts for the location. |
+| `locationReportingTitle` | `string \| number` | No | Location information displayed in reports, in addition to the location name. For example, a location title might include the address and manager name. |
+| `reportTitle` | `string \| number` | No | Location information displayed in reports, in addition to the location name. For example, a location title might include the address and manager name. |
+| `printAs` | `string \| number` | No | The name of the location as it will appear on reports and invoices that are printed for the location. |
+| `parent` | `object` | No | Parent location, for location hierarchies. |
+| `manager` | `object` | No | The employee that manages the location. |
+| `locationType` | `any` | No | Set by Intacct; left out when sent. |
+| `baseCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+| `description` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  primary?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    lastName?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    prefix?: string | number | null,
+    printAs?: string | number,
+    email1?: string | number | null,
+    email2?: string | number | null,
+    phone1?: string | number | null,
+    phone2?: string | number | null,
+    mobile?: string | number | null,
+    pager?: string | number | null,
+    fax?: string | number | null,
+    URL1?: string | number | null,
+    URL2?: string | number | null,
+    companyName?: string | number | null,
+    mailingAddress?: {
+      addressLine1?: string | number | null,
+      addressLine2?: string | number | null,
+      addressLine3?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      postCode?: string | number | null,
+      country?: string | number | null,
+      isoCountryCode?: string | number | null
+    }
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    lastName?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    prefix?: string | number | null,
+    printAs?: string | number,
+    email1?: string | number | null,
+    email2?: string | number | null,
+    phone1?: string | number | null,
+    phone2?: string | number | null,
+    mobile?: string | number | null,
+    pager?: string | number | null,
+    fax?: string | number | null,
+    URL1?: string | number | null,
+    URL2?: string | number | null,
+    companyName?: string | number | null,
+    mailingAddress?: {
+      addressLine1?: string | number | null,
+      addressLine2?: string | number | null,
+      addressLine3?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      postCode?: string | number | null,
+      country?: string | number | null,
+      isoCountryCode?: string | number | null
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  locationType?: any
+}
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLocationGroup
+
+`companyConfig.createLocationGroup`
+
+Create a location group. Creates a new location group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createLocationGroup({
+	id: 'WA',
+	name: 'Washington',
+	description: 'Washington State',
+	groupType: 'all',
+	memberFilter: {
+		object: 'company-config/location',
+		filterExpression: 'and',
+		filters: [{
+			$contains: { id: 'WA' },
+		}],
+		orderBy: [{ name: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the location group. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Location group name. Displayed together with the group ID in Sage Intacct (_ID_--_Name_). |
+| `description` | `string \| number` | No | Description of the location group. |
+| `primaryContact` | `object` | No | Primary contact for the location group. |
+| `groupType` | `all \| specific` | No | Group membership type. The group type and related fields determine which locations are included in the group. If you are creating reports that use locations in rows or columns, these fields also determine the column headings and row headings that will appear, and the order in which they will be listed.<br /><br />* `specific` - Specify the locations to include and their order in the `groupMembers` array. You can optionally filter the array with the `memberFilter` settings.<br />* `all` - All locations that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | One or more filters to select the locations to include in the location group. Can be used in addition to the `groupMembers` array to filter from a selected list of locations. |
+| `groupMembers` | `object[]` | No | Members of the location group and their sort order. Only applicable when `groupType` = `specific`. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If true, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="primaryContact full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  location?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  locationGroup?: any,
+  sortOrder?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRole
+
+`companyConfig.createRole`
+
+Create a role. Creates a new role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createRole({
+	id: 'Admins',
+	description: 'Administrator role with permissions',
+	roleType: 'enterprise',
+	applyTo: 'loginAndSlideIn',
+	rolePermissionAssignments: [{
+		permission: { id: '253' },
+		accessRights: ['list', 'readonly'],
+	}, {
+		permission: { id: '207' },
+		accessRights: ['list', 'readonly', 'add', 'modify', 'delete'],
+	}],
+	customRolePermissionAssignments: [{
+		application: {
+			key: '10004',
+			permissions: [{ name: 'Org Department', group: 'objects' }],
+		},
+		allowedAccessRights: ['list', 'readonly', 'modify'],
+	}],
+	agentRolePermissionAssignments: [{
+		agent: {
+			key: '9030801000000002',
+			permissions: [{ name: 'Convert an SCM document to the specified transaction type', group: 'agents' }],
+		},
+		allowedAccessRights: ['run'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the role. This value cannot be changed after the role is created.<br /><br />Note that the `id` values for system-generated roles begin with `::SYS::`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the role. |
+| `roleType` | `enterprise \| eConsole \| multiEntityDistributed \| multiEntityShared` | No | The type of company in which the role will be used.<br /><br />* `enterprise`: A single-entity company with a unique chart of accounts.<br />* `eConsole`: An accountant or partner console.<br />* `multiEntityDistributed`: Separate companies with different charts of accounts accessed from a Management console.<br />* `multiEntityShared`: Multiple units or locations with the same chart of accounts. |
+| `applyTo` | `loginAndSlideIn \| loginOnly \| slideInOnly` | No | Access methods to which the role applies. |
+| `rolePermissionAssignments` | `object[]` | No | Permissions and access rights assigned to the role. |
+| `customRolePermissionAssignments` | `object[]` | No | Permissions for custom applications. |
+| `agentRolePermissionAssignments` | `object[]` | No | Permissions for Copilot agents. |
+| `roleUsers` | `any` | No | Set by Intacct; left out when sent. |
+| `roleGroups` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rolePermissionAssignments full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  role?: any,
+  permission?: {
+    key?: string | number,
+    id?: string | number,
+    module?: accountsPayable | accountsReceivable | administration | advancedAuditTrail | aiMachineLearning | avalaraTax | budgets | cashManagement | company | console | consolidation | construction | constructionPayroll | contracts | customizationServices | dataDeliveryService | dataImport | digitalBoardBook | digitalNetworkSync | dimensionSync | dynamicAllocations | eInvoicing | externalServicesProvider | fixedAssets | generalLedger | globalTransactionSecurity | intacctCollaborate | intacctSalesforceIntegration | intacctSalesforceIntegrationV2 | interactiveCustomReportWriter | interactiveVisualExplorer | inventoryApplications | inventoryControl | managementConsole | managementConsoleConsolidation | msTeamsIntegration | multiEntity | myAccounting | myClients | myPractice | orderEntry | outboundPaymentServices | outsourcedPaymentServices | paymentServices | projects | purchasing | quickbooksMigration | realEstate | revenueManagement | saasMetrics | sageCloudServices | sageCopilotCloseAssistant | sageIntacctBudgetingAndPlanningConnector | sagePeople | siCollaboration | siFundRaising | smartTransaction | spendManagement | suppliesInventory | taxExport | taxes | expenses | vendorCompliance | webServices | wellsFargoPaymentManager | loanManagement | budgetVsActual | depositoryManagement | time | siEMRConnect | closeWorkspace | paymentAcceptanceServices | fieldWorkOrderManagement | taxServices | financeIntelligenceAgent | managementConsoleReporting | smartReporting | approvals,
+    name?: 1099Reports | aatrix | accessLog | accountAllocationDefinitions | accountAllocationGroups | accountGroups | accountMappingStatus | accountTitleByEntity | accountingEntriesFile | accountingPeriods | accounts | accumulationTypes | achBankConfigurations | achFileGenerator | achPaymentFile | addToCheckRun | adjustAccount | adjustedAvailableCash | adjustingJournalEntries | adjustmentJournals | adjustments | affiliateEntityGroups | aisle | analysisAndReporting | apAccountLabels | apAdvances | apAmortizationForecastReport | apAmortizationTemplate | apBillsApprovalLevels | apLedger | apOpenItemsRevaluationReport | apReleaseRetainage | apTerms | applicationAdministration | applicationSetup | applicationSubscriptions | applyPenalties | approveBills | approveExpenses | approveJournalEntries | approvePayments | approvePurchaseTransaction | approveReimbursements | approveTimesheets | approveVendors | arAccountLabelTaxGroups | arAccountLabels | arAmortizationForecastReport | arAmortizationTemplate | arLedger | arOpenItemsRevaluationReport | arReleaseRetainage | arTerms | archive | assignmentCategories | assignmentConstraints | assignmentDependents | assignmentStatus | assignments | assuranceDocuments | attachmentFolders | attachments | auditLog | automatedTransactions | bankAccounts | bankCheckRegister | bankFeeds | bankFile | bankFileGenerator | bankInterestAndCharges | bankTransactionAssignmentRules | bankTransactionRuleSets | bankTransactionRules | bankTransactions | billBackTemplates | billPercentageRent | billingGroup | billingGroupInvoicePreview | billingGroupInvoiceRuns | billingTemplate | bills | bin | binFace | binSize | books | budgetVariance | budgets | buildAndDisassembleKits | bulkActionRuns | caDe542Report | cancelService | cashAnalysis | cashBalances | cashRequirements | changeRequestStatus | changeRequestTypes | changeRequests | chargeCardAccounts | chargeCardRegister | chargeCardTransactions | chargePayoffs | checkReconciliation | checkRegister | checkRun | checkRunDetail | checkingAccounts | checklistCategories | checklistItem | checklistOptions | checklistStatus | checklists | checks | class | classGroups | classId | clearCompanyData | clients | closeAnalytics | closeAssistant | closeChecklistTemplateTasks | closeChecklistTemplates | closeChecklists | closeDashboard | closeTaskCategories | closeTaskTemplates | closeTasks | closeTemplateCategories | cloudStorage | cmRevaluationReport | communications | companyInformationMyPractice | companySetupChecklist | compensationTables | complianceRecords | complianceSetup | configuration | consolidateStructure | consolidateSubsidiaryData | constructionReporting | consumerPriceIndexEscalations | consumerPriceIndexTemplates | contactTaxGroup | contacts | contract | contractBillingTemplate | contractComplianceChecklist | contractComplianceTaskItem | contractExpenseTemplate | contractGroups | contractMEAPriceList | contractPriceList | contractRevenueTemplate | contractTypes | contracts | contributions | costCodeOverrides | costLayers | costTypeGroups | costTypes | costingChanges | coverLetters | creditCardChargesAndOtherFees | customApplicationsWithUserDefinedDimensions | customApprovalPolicies | customApprovalRuleSets | customReports | customerAgingReportsGraphs | customerBacklog | customerBankAccounts | customerCardAccounts | customerGLGroups | customerGroups | customerListReport | customerReconciliation | customerTypes | customers | cycleCounts | dashboard | dataDeliveryService | datevDataExport | deferredRevenueDetails | deferredRevenueForecast | deferredRevenueForecastGraph | deferredRevenueRevaluationReport | departmentActivityReport | departmentGroups | departmentId | departmentMappingStatus | departments | deposits | depositsRegister | documentNumbering | drillDownToAllTransactionsFromReports | dunningLevels | eReports | earningTypes | electronicReceipts | emailDeliveryLog | emailTemplates | employeeAgingReportsGraphs | employeeGroups | employeeOutOfOffice | employeePositions | employeeRates | employeeTypes | employees | entities | entitlements | entity | escalations | estimateTypes | evergreenTemplates | exchangeRate | exchangeRateTypes | executiveSummary | expenseAdjustments | expenseApprovalLevels | expenseLedger | expensePaymentTypes | expenseRecovery | expenseSummaries | expenseTypes | exportClientTaxData | extendedGeneralLedger | externalAuthorizations | fairValuePriceListEntry | fairValuePriceLists | financeIntelligenceAgentAccess | financialContexts | financialInstitution | financials | floorplanTemplates | form1099 | fulfillment | fundsTransfers | gaapAdjustingEntries | gaapAdjustmentJournals | ganttChart | generalLedger | generalLedgerRevaluationReport | generateAllocation | generateInvoices | generateLateCharges | generateReceipt | generateScheduledCharges | glAccountId | glDynamicAccountReclassificationReport | glMatching | glMatchingActivity | goBDDataExport | grantAdminRights | graphs | hourTypes | imports | individualCharges | initialOpenItems | interEntityAccountMapping | interEntityTransactions | interactiveAccountGroups | interactiveCustomReports | interactiveDataVisualizationReports | interactiveReportAreas | interactiveReportsMasterConsumerRole | interestrates | inventoryAnalysis | inventoryControlSetup | inventoryCosting | inventoryCycles | inventoryFulfillment | inventoryJournal | inventoryRecurring | inventoryRegister | inventoryReorders | inventorySelfHelp | inventoryStatus | inventoryTotals | inventoryTransactionDefinitions | inventoryTransactions | inventoryValuation | inventoryValuationByCost | invoicePolicies | invoices | itemActivity | itemGLGroups | itemGroups | itemProfitability | itemTaxGroups | items | jobs | journalActivityReport | journalEntries | journalEntryMappingLink | journals | kitAnalysis | laborClasses | laborShifts | laborUnions | landedCostAdjustment | landedCostsCategory | leaseRenewal | leases | linkSubsidiaries | loanTypes | loans | locationActivityReport | locationGroups | locationMappingStatus | locations | lotCategory | lotTracking | maintainInventoryValuation | manageBooks | manageContributions | managePayments | managePlan | manageProjectBillableExpenses | manageResourceSchedules | manageSchedules | manageSupplies | manageTimesheets | managementCompanies | managementFees | managersAndBrokers | mandates | manualPayment | mapReportingInstance | meaAllocation | memorizedEntryTemplates | memorizedReportGroups | memorizedReports | messages | multiCurrencyProcessing | myExpenses | myTimesheets | notes | offlineJobQueue | opsbidBills | orderAnalysis | orderEntrySetup | orderEntryStatus | orderEntryTransactionDefinitions | orderEntryTransactions | otherReceipts | ownerDistribution | ownerInformation | ownershipStructure | partnerSyncEvents | payBills | payGroups | payInAdvance | paymentAccountInformation | paymentDefaults | paymentExchangeRateInformation | paymentManagerPayments | paymentRequests | payments | payrollReportCheck | payrollReportCheckSummary | payrollReportCompensationTable | payrollReportEmployee | payrollReportGrossPay | payrollReportHourType | payrollReportPTOAccrualSchedule | payrollReportPayGroup | payrollReportPayModifier | payrollReportPayModifierSetup | payrollReportPtoActivity | payrollReportPtoType | payrollReportTax | payrollReportTaxSetup | payrollReportTimecard | payrollReportTimecardReport | payrollReportTrade | payrollReportUnionLocal | pendingReimbursements | period | periodMappingStatus | physicalInventory | pickEngagements | pickList | pickingList | planStatement | poTransactionDefinitions | positionsAndSkills | postExpenseReports | postScheduledTransactions | postTemplates | postedAdvances | postedPayments | postedReimbursements | preferences | preparerSignoff | priceListEntry | priceListEntryTier | priceLists | priceSchedules | printChecks | printEMailDocuments | printEMailDunningNotice | printEMailInvoices | printEMailStatements | printPaymentCopies | printedDocumentTemplates | priorPeriodCogsAdjustments | processContractSchedules | productLine | productLines | projectChangeOrders | projectContractInvoicing | projectContractRateTables | projectContractTypes | projectContracts | projectDetailReporting | projectEstimates | projectExpenses | projectGroups | projectResources | projectStatus | projectTransactions | projectTypes | projects | properties | propertyLeaseBusinessCategories | propertyLeaseGroups | propertyLeaseStates | propertyLeaseTerminationReasons | propertyLeaseTypes | propertyLeases | ptoAccrualSchedules | ptoTypes | purchasePriceVarianceInvoicePriceVariance | purchasingAnalysis | purchasingApprovalLevels | purchasingRecurring | purchasingSetup | purchasingTransaction | purchasingTransactions | quantityRecord | quickCheckEntry | quickDeposits | receiptHistory | receiptsRegister | receiveAdvances | reclassificationReport | reconcileBank | reconcileCharges | reconcileCreditCard | recoveryTemplates | recurringAllocations | recurringBills | recurringInvoices | recurringJournalEntries | recurringSchedules | recurringStatisticalJournalEntries | recurringTransactionForecast | recurringTransactionStatus | recurringTransactions | refunds | releaseToPay | remitExpenses | renewalTemplates | renewalsForecast | replenishInventory | replenishmentFluctuatingForecasts | reporting | reportingAccounts | reportingAccountsMappingReport | reportingCategories | reportingPeriods | reports | requestSupplies | restrictionRelease | revenueRecognitionCategory | revenueRecognitionSchedule | revenueRecognitionTemplate | revenueSummaries | revenueTxnEntries | reverseConversions | reviewNote | reviewPendingApprovals | reviewerSignoff | rolesPermissionsReport | row | ruleSetPerformanceLog | runConsolidations | saasChangeType | saasSchedule | saasScheduleEntry | salesAnalysis | salesEntry | salesRecurring | salesTaxReport | salesforceSyncJobs | salesforceSynchronizationReport | salesforceSynchronizationStatus | sandbox | savingsAccounts | selectToReimburse | sendgridEmailDeliveryLog | serialMask | serialTracking | serviceAuthorizations | sharedLimits | shipmentHistory | shippingMethods | sireReportDashboard | smartEventJobs | sovosTransactions | spendInsight | staffTimesheets | standardCostTypes | standardTasks | statisticalAccountId | statisticalAccountMappingStatus | statisticalAccounts | statisticalAdjustingJournalEntries | statisticalAdjustingJournals | statisticalJournalEntries | statisticalJournals | statisticalMemorizedEntryTemplates | subledgerAndScmCombinedObjects | subscriptionUsage | subsidiaryAccounts | subsidiaryDepartments | subsidiaryLocations | subsidiaryReportingPeriods | subsidiaryStatisticalAccounts | summaries | support | switchToConsole | switchToManagementConsole | switchToMyAccounting | systemPayModifiers | t5018ReportForCanada | taskGroups | taskResources | taskTypes | tasks | taxAdjustingEntries | taxAdjustmentJournals | taxAuthority | taxDetail | taxDetailBox | taxReciprocity | taxRecords | taxReport | taxSchedule | taxScheduleMap | taxSolutions | taxSubmissions | taxablePaymentsAnnualReport | taxes | taxesLink | templates | tenantConfiguration | tenantchargeback | tenantledger | tenants | tenantstatement | terminateLeases | territories | territoryGroups | timeCards | timePreferences | timeSources | timeTypes | timesheetRules | trades | transactionAllocations | transactionCurrencies | transactionRule | transactionTemplates | trialBalance | triggerLogs | unions | units | unitsOfMeasure | usageAndMetrics | userDefinedBooks | userDefinedJournalEntries | userDefinedJournals | users | vendorAgingReportsGraphs | vendorException | vendorGLGroups | vendorGroups | vendorInsuranceReport | vendorReconciliation | vendorTypes | vendors | viewAllocationLog | viewMyClients | viewMyServiceAuthorizations | warehouseGroups | warehouseTransfer | warehouses | wipManagement | wipRelief | workOrderCallTypes | workOrderGroups | workOrderProblemCodes | workOrderStates | workOrderTypes | workOrders | zone,
+    href?: any
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="customRolePermissionAssignments full type">
+
+```text
+{
+  application?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    permission?: {
+      name?: any,
+      group?: any
+    }[],
+    permissions?: {
+      name?: string | number,
+      group?: actions | objects | menus
+    }[]
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="agentRolePermissionAssignments full type">
+
+```text
+{
+  agent?: {
+    key?: string | number,
+    id?: string | number,
+    permissions?: {
+      name?: string | number,
+      group?: agents
+    }[]
+  },
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSandbox
+
+`companyConfig.createSandbox`
+
+Create a sandbox. Creates a new sandbox. When the sandbox creation begins, the state of the sandbox is `inProgress`. After the sandbox is created, its state changes to `ready`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createSandbox({ name: 'sandbox', description: 'Sandbox description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `title` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | The suffix that is appended to the company ID to form the full title of the sandbox. |
+| `description` | `string \| number` | No | Description of the sandbox. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `expirationDate` | `any` | No | Set by Intacct; left out when sent. |
+| `lastRefreshedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnCurrency
+
+`companyConfig.createTxnCurrency`
+
+Create a transaction currency. Creates a new transaction currency.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createTxnCurrency({ id: 'USD', currencyFormat: 'unitedStates', currencyType: 'iso' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the transaction currency. When `currencyType` is set to `iso`, choose a valid ISO currency code from this list:<br /><br />('USD','AED','AFN','ALL','AMD','ANG','AOA','ARS','AUD','AWG','AZN','BAM','BBD','BDT','BGN','BHD','BIF','BMD','BND','BOB','BRL','BSD','BTN','BWP','BYN','BYR','BZD','CAD','CDF','CHF','CLP','CNY','COP','CRC','CUC','CUP','CVE','CZK','DJF','DKK','DOP','DZD','EGP','ERN','ETB','EUR','FJD','**P','GBP','GEL','GHS','GIP','GMD','GNF','GTQ','GYD','HKD','HNL','HRK','HTG','HUF','IDR','ILS','INR','IQD','IRR','ISK','JMD','JOD','JPY','KES','KGS','KHR','KMF','KPW','KRW','KWD','KYD','KZT','LAK','LBP','LKR','LRD','LSL','LYD','MAD','MDL','MGA','MKD','MMK','MNT','MOP','MRO','MUR','MVR','MWK','MXN','MYR','MZN','NAD','NGN','NIO','NOK','NPR','NZD','OMR','PAB','PEN','PGK','PHP','PKR','PLN','PYG','QAR','RON','RSD','RUB','RWF','SAR','SBD','SCR','SDG','SEK','SGD','SHP','SLL','SOS','SRD','STD','SVC','SYP','SZL','THB','TJS','TMT','TND','TOP','TRY','TTD','TWD','TZS','UAH','UGX','UYU','UZS','VEF','VES','VND','VUV','WST','XAF','XCD','XOF','XPF','YER','ZAR','ZMW','ZWL') |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `currencyType` | `iso \| custom` | Yes | Type of the transaction currency:<br /><br />* `iso` - An ISO currency with predefined properties. The `id` field must be set to a valid ISO currency code, and the other properties will be automatically populated based on the selected ISO currency.<br />* `custom` - A user-defined currency with custom properties, provide values for the other properties to define the custom currency. |
+| `name` | `string \| number` | No | Name of the transaction currency. Required when `currencyType` is set to `custom`. |
+| `isoCode` | `any` | No | Set by Intacct; left out when sent. |
+| `currencyFormat` | `australian \| brazilian \| british \| canadian \| danish \| dutch \| european \| finnish \| flemish \| french \| frenchCanadian \| german \| greek \| indian \| italian \| mexican \| norwegian \| southAfrica \| spanish \| swedish \| swissFrench \| swissGerman \| swissItalian \| swissFranc \| unitedStates \| unitedArabEmirates \| custom` | Yes | Format of the transaction currency. Required when `currencyType` is set to `custom`. |
+| `unit` | `string \| number` | No | Indicates the major unit of currency, such as dollars, pounds, or yen. Required when `currencyType` is set to `custom`. |
+| `subUnit` | `string \| number` | No | Indicates the sub-unit of currency, such as cents, pence, or centavos. Required when `currencyType` is set to `custom`. |
+| `symbol` | `string \| number` | No | Specifies the standard currency symbol, such as $, £, €, or ¥. Required when `currencyType` is set to `custom`. |
+| `thousandSeparator` | `string \| number` | No | Indicates the symbol used as the thousand separator, such as a comma or period. This has no mathematical impact, but helps the reader distinguish large values. Required when `currencyType` is set to `custom`. |
+| `decimalSeparator` | `string \| number` | No | Indicates the symbol used to separate the main units from the subunits, such as a period or comma. Required when `currencyType` is set to `custom`. |
+| `alignment` | `left \| right` | No | Indicates whether the currency symbol is displayed to the left or the right of the number. Required when `currencyType` is set to `custom`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUser
+
+`companyConfig.createUser`
+
+Create a user. Creates a new user. The user must be associated with a new or existing contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createUser({
+	id: 'Admin',
+	userName: 'Admin',
+	userType: 'business',
+	accountEmail: 'user_17@sage.com',
+	adminPrivileges: 'full',
+	contact: { id: 'jsmith' },
+	productAccess: ['SI_FINANCIALS'],
+	permissionAssignments: [{
+		permission: { key: '404' },
+		accessRights: ['list', 'delete'],
+	}, {
+		permission: { key: '253' },
+		accessRights: ['list'],
+	}],
+	customPermissionAssignments: [{
+		application: {
+			key: '10002',
+			permissions: [{ name: 'Product Lines', group: 'objects' }],
+		},
+		allowedAccessRights: ['list', 'readonly', 'template'],
+	}],
+	agentPermissionAssignments: [{
+		agent: {
+			key: '9030801000000002',
+			permissions: [{ name: 'Convert an SCM document to the specified transaction type', group: 'agents' }],
+		},
+		allowedAccessRights: ['run'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the user. This login ID cannot be changed after the user is created. |
+| `userName` | `string \| number` | No | Name used to identify the user and displayed in the user interface. |
+| `accountEmail` | `string \| number` | Yes | Email address for the user. |
+| `lastEmailVerifiedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `userType` | `business \| employee \| viewOnly \| dashboard \| projectManager \| paymentApprover \| client \| platform \| crm \| warehouse \| constructionManager` | No | User type that determines the _maximum_ set of features and activities the user can access and perform in Intacct. The user's permissions also determine what they can do. For more information, see User types (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=About_user_types). |
+| `adminPrivileges` | `off \| limited \| full` | No | Level of administrator privileges for the user.<br /><br />* `off` - No admin privileges<br />* `full` - Complete administration privileges including the ability to create other full administrators and use Platform Services features. Requires that `userType` is set to `business`.<br />* `limited` - All administration privileges, except for the previously mentioned items.  Requires that `userType` is set to `business`. |
+| `status` | `active \| inactive \| lockedOut` | No | Current status of the user.<br /><br />- `active` - The user can log in and access Intacct.<br />- `inactive` -  Hides the user from lists throughout Intacct but retains the user information in the system. Cannot be used when creating a new user.<br />- `lockedOut` - Set by Intacct due to too many failed login attempts, or by an administrator to prevent the user from logging in. The user cannot log in until an administrator sets the status to `active`. |
+| `webServices` | `object` | No | Web Services access settings for the user. |
+| `password` | `object` | No | Password properties. |
+| `sso` | `object` | No | Single sign-on settings for the user. |
+| `entityAccess` | `object` | No | Entity-level access restrictions for the user. |
+| `contact` | `object` | Yes | Contact associated with the user. |
+| `productAccess` | `(string \| number)[]` | No | Suite application IDs for products that the user can access. Each suite application must be enabled in<br />the Suites configuration and assigned to the company before it can be assigned to a user.<br />`SI_FINANCIALS` is required when `userType` is `business`.<br /><br />Examples include `SI_FINANCIALS`, `SI_PLANNING_ACCELERATE`, and `SI_CONSTRUCTION_MANAGEMENT`. |
+| `trustedDevices` | `companyDefault \| always \| never` | No | Whether to recognize trusted devices for the user-- always, never, or use the company setting. |
+| `isChatterDisabled` | `boolean \| true \| false` | No | Indicates whether the Intacct Collaborate feature is disabled for the user. |
+| `hideOtherDepartmentTransactions` | `boolean \| true \| false` | No | Indicates whether to hide transactions from the user that do not belong to the departments listed in the `departments` array. |
+| `locations` | `object[]` | No | Deprecated. Use the `entities` array instead. |
+| `entities` | `object[]` | No | Locations that the user is allowed to view and work with. Leave empty to allow the user to work with all locations. |
+| `departments` | `object[]` | No | Departments that the user is allowed to view and work with. Leave empty to allow the user to work with all departments. |
+| `territories` | `object[]` | No | List of territories that the user is assigned to. |
+| `roles` | `object[]` | No | List of roles assigned to the user. The array will be empty for companies that have user-based permissions. |
+| `permissionAssignments` | `object[]` | No | Array of objects that define the permissions and access rights assigned to the user. |
+| `customPermissionAssignments` | `object[]` | No | Array of objects that define the user's permissions and access rights for custom applications. |
+| `agentPermissionAssignments` | `object[]` | No | List of permissions for Copilot agents. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the user is associated with. Users created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="webServices full type">
+
+```text
+{
+  isEnabled?: any,
+  isRestricted?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="password full type">
+
+```text
+{
+  neverExpires?: boolean | true | false,
+  requiresReset?: boolean | true | false,
+  disablePassword?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="sso full type">
+
+```text
+{
+  isSSOEnabled?: boolean | true | false,
+  federatedSSOId?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entityAccess full type">
+
+```text
+{
+  allowUnrestrictedAccess?: boolean | true | false,
+  allowTopLevelAccess?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  lastName?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  prefix?: string | number | null,
+  printAs?: string | number,
+  email1?: string | number | null,
+  email2?: string | number | null,
+  phone1?: string | number | null,
+  phone2?: string | number | null,
+  mobile?: string | number | null,
+  pager?: string | number | null,
+  fax?: string | number | null,
+  URL1?: string | number | null,
+  URL2?: string | number | null,
+  companyName?: string | number | null,
+  mailingAddress?: {
+    addressLine1?: string | number | null,
+    addressLine2?: string | number | null,
+    addressLine3?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postCode?: string | number | null,
+    country?: string | number | null,
+    isoCountryCode?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="territories full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="permissionAssignments full type">
+
+```text
+{
+  permission?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="customPermissionAssignments full type">
+
+```text
+{
+  application?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    permission?: {
+      name?: any,
+      group?: any
+    }[],
+    permissions?: {
+      name?: string | number,
+      group?: actions | objects | menus
+    }[]
+  },
+  accessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[],
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="agentPermissionAssignments full type">
+
+```text
+{
+  agent?: {
+    key?: string | number,
+    id?: string | number,
+    permissions?: {
+      name?: string | number,
+      group?: agents
+    }[]
+  },
+  allowedAccessRights?: (ach | achSetup | add | addExpense | apiProxy | approvalLevel1 | approvalLevel2 | approvalLevel3 | approvalLevel4 | approvalLevel5 | approvalLevel6 | authorize | cancel | calendar | clone | close | config | confirm | delete | deleteExpense | edit | editExpense | enable | export | final | financial | group | ignore | import | impersonate | level1 | level2 | level3 | level4 | level5 | level6 | list | listExpenses | manualMatch | mapAccount | menu | modify | offsetAccount | open | overrideException | permission | post | print | readonly | readonlyExpense | receipts | reclass | reclassExpense | reconcile | refresh | release | reopen | report | resend | reversalEdit | reverse | reverseExpense | run | statutoryReportingPeriod | submit | subscribe | template | uncancel | unmask | upload | view | viewAll | void | reassignDimensions)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserGroup
+
+`companyConfig.createUserGroup`
+
+Create a user group. Creates a new user group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createUserGroup({
+	id: 'GL users',
+	description: 'General Ledger account managers',
+	roles: [{ key: '7' }, { key: '65' }, { key: '72' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the user group. This ID is the group name, which cannot be changed after the group is created. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the user group. |
+| `roles` | `object[]` | No | List of roles assigned to the user group. All users in the group inherit the permissions defined by the roles. Only applies to companies that use role-based permissions instead of user-based permissions. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserGroupMember
+
+`companyConfig.createUserGroupMember`
+
+Create a user group member. Creates a new user group member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.createUserGroupMember({
+	userGroup: { id: 'AP' },
+	user: { id: 'jsmith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `userGroup` | `object` | Yes | User group that the user is a member of. |
+| `user` | `object` | Yes | User that is a member of the user group. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="userGroup full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  userName?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAffiliateEntityGroup
+
+`companyConfig.deleteAffiliateEntityGroup`
+
+Delete an affiliate entity group. Deletes an affiliate entity group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteAffiliateEntityGroup({ key: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the affiliate entity group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAttachment
+
+`companyConfig.deleteAttachment`
+
+Delete an attachment. Deletes an attachment and all files that it contains. You must first remove the attachment from any objects or transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteAttachment({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the attachment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteClass
+
+`companyConfig.deleteClass`
+
+Delete a class. Deletes a class. You can delete a class if it is not being used or referenced. Deleted classes cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteClass({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the class. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteClassGroup
+
+`companyConfig.deleteClassGroup`
+
+Delete a class group. Deletes a class group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteClassGroup({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the class group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCloudStorage
+
+`companyConfig.deleteCloudStorage`
+
+Delete a cloud storage. Deletes a cloud storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteCloudStorage({ key: '34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the cloud storage. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCompanyMessage
+
+`companyConfig.deleteCompanyMessage`
+
+Delete a company message. Deletes a company message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteCompanyMessage({ key: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the company message. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContact
+
+`companyConfig.deleteContact`
+
+Delete a contact. Deletes a contact. You can delete a contact if it is not being used or referenced. Deleted contacts cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteContact({ key: '65' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for a contact. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCoverLetterTemplate
+
+`companyConfig.deleteCoverLetterTemplate`
+
+Delete a cover letter template. Deletes a cover letter template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteCoverLetterTemplate({ key: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the cover letter template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDepartment
+
+`companyConfig.deleteDepartment`
+
+Delete a department. Deletes a department. You can delete a department if it is not being used or referenced. Deleted departments cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteDepartment({ key: '28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the department. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDepartmentGroup
+
+`companyConfig.deleteDepartmentGroup`
+
+Delete a department group. Deletes a department group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteDepartmentGroup({ key: '18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the department group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDocumentSequence
+
+`companyConfig.deleteDocumentSequence`
+
+Delete a document sequence. Deletes a document sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteDocumentSequence({ key: '107' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the document sequence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEarningType
+
+`companyConfig.deleteEarningType`
+
+Delete an earning type. Deletes an earning type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteEarningType({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for an earning type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEmailTemplate
+
+`companyConfig.deleteEmailTemplate`
+
+Delete an email template. Deletes an email template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteEmailTemplate({ key: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the email-template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEmployee
+
+`companyConfig.deleteEmployee`
+
+Delete an employee. Deletes an employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteEmployee({ key: '63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the employee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEmployeeGroup
+
+`companyConfig.deleteEmployeeGroup`
+
+Delete an employee group. Deletes an employee group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.companyConfig.deleteEmployeeGroup({ key: '33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the employee group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

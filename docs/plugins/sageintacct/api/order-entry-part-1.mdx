@@ -1,0 +1,6317 @@
+---
+title: "Sage Intacct API: Order Entry, part 1 of 3"
+sidebarTitle: "Order Entry (1/3)"
+description: "Sage Intacct API reference for Order Entry, part 1 of 3: 45 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `orderEntry.createCustomerGlGroup` to `orderEntry.getDocumentHistory`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomerGlGroup
+
+`orderEntry.createCustomerGlGroup`
+
+Create a customer GL group. Creates a new customer GL group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createCustomerGlGroup({ id: 'Stationary VGL Group', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Name of the customer GL group. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNamedDocument
+
+`orderEntry.createNamedDocument`
+
+Create an Order Entry document. Creates a new Order Entry document. To create a new document, specify the transaction definition that is the template for the new document as `documentName` in the request URL. When creating a new document, the field `state` must be set to one of these values: `pending`, `draft`, or `submitted`.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createNamedDocument({
+	documentName: 'Sales Order',
+	customer: { id: '1' },
+	state: 'submitted',
+	txnDate: '2024-11-01',
+	dueDate: '2024-12-12',
+	txnCurrency: 'USD',
+	baseCurrency: 'USD',
+	sourceModule: 'orderEntry',
+	lines: [{
+		dimensions: {
+			item: { id: '1' },
+			warehouse: { id: '1' },
+			location: { id: '1' },
+		},
+		unit: 'Each',
+		unitQuantity: '1',
+		unitPrice: '650',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document name |
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `documentId` | `any` | No | Set by Intacct; left out when sent. |
+| `documentNumber` | `string \| number` | No | Document number for the Order Entry document. If the transaction definition does not have a numbering sequence configured, provide a number to identify the transaction. |
+| `documentType` | `any` | No | Set by Intacct; left out when sent. |
+| `invoice` | `object` | No | The invoice associated with this order entry document. |
+| `state` | `submitted \| approved \| partiallyApproved \| declined \| draft \| pending \| closed \| inProgress \| converted \| partiallyConverted \| convertedByLine \| partiallyConvertedByLine \| exception` | No | State of the Order Entry document. |
+| `isPrinted` | `any` | No | Set by Intacct; left out when sent. |
+| `isBackordered` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotal` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotalInTxnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `total` | `any` | No | Set by Intacct; left out when sent. |
+| `totalInTxnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `baseCurrency` | `string \| number` | No | Base currency for the transaction. |
+| `txnCurrency` | `string \| number` | No | Currency used for the transaction. |
+| `exchangeRate` | `object` | No | Exchange rate details used to calculate the base amount. |
+| `txnDate` | `string \| number` | Yes | Date on the Order Entry document. |
+| `dueDate` | `string \| number` | No | Due date for the Order Entry document. |
+| `isSystemGeneratedDocument` | `any` | No | Set by Intacct; left out when sent. |
+| `postingDate` | `string \| number` | No | The date on which the Order Entry document posts to the General Ledger. |
+| `referenceNumber` | `string \| number` | No | Reference number for the document. |
+| `notes` | `string \| number` | No | Notes about the document. |
+| `memo` | `string \| number` | No | Text to appear on the printed document. |
+| `contractID` | `string \| number` | No | This field is deprecated. Use `contractId` instead. |
+| `contractId` | `string \| number` | No | Sales contract ID associated with the transaction. |
+| `contractDescription` | `string \| number` | No | Sales contract description. |
+| `paymentStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceDate` | `string \| number` | No | Original invoice date. |
+| `customerPONumber` | `string \| number` | No | Customer PO number associated with the transaction. |
+| `trackingNumber` | `string \| number` | No | User-provided tracking reference number. |
+| `shipByDate` | `string \| number` | No | The ship-by date for the order. |
+| `shippedDate` | `string \| number` | No | The date that the order was shipped. |
+| `serviceDeliveryDate` | `string \| number` | No | The date on which the service is delivered. |
+| `cancelAfterDate` | `string \| number` | No | Indicates the date after which the order can be canceled. |
+| `doNotShipBeforeDate` | `string \| number` | No | Do not ship before this date. |
+| `doNotShipAfterDate` | `string \| number` | No | Do not ship after this date. |
+| `requestedShippingDate` | `string \| number` | No | The date the customer requests the goods to arrive on their premises. The default is the due date. |
+| `retainagePercent` | `number \| string` | No | Default retainage percent on the line item for a transaction (Construction subscription). |
+| `scope` | `string \| number \| null` | No | Details about the expected scope of work to be performed or materials to be delivered. Use 4000 or fewer characters. (Construction subscription). |
+| `inclusions` | `string \| number \| null` | No | Details related to items that are explicitly included in the terms of this document. Use 4000 or fewer characters. (Construction subscription). |
+| `exclusions` | `string \| number \| null` | No | Details related to items that are explicitly excluded in the terms of this document. Use 4000 or fewer characters. (Construction subscription). |
+| `terms` | `string \| number \| null` | No | Additional terms or performance obligations. Use 4000 or fewer characters. (Construction subscription). |
+| `schedule` | `object` | No | Additional details for Quote or Requisition and Order type documents (Construction Subscription). |
+| `internalReference` | `object` | No | — |
+| `externalReference` | `object` | No | — |
+| `performanceBond` | `object` | No | Performance bond details from the vendor or a company for an Order. (Construction subscription) |
+| `paymentBond` | `object` | No | Payment bond details from the vendor or a company for an order. (Construction subscription) |
+| `revision` | `object` | No | Revision details post change order. (Construction subscription) |
+| `relatedDocumentNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `postedChangesTotal` | `string \| number \| null` | No | Posted changes total. (Construction subscription) |
+| `projectContractBilling` | `object` | No | Project contract billing details for the order or invoice. (Construction subscription) |
+| `billingSummary` | `object` | No | Project contract billing summary details for the order or invoice. (Construction subscription) |
+| `architect` | `object` | No | Reference to a project contract architect contact. (Construction subscription) |
+| `projectContract` | `object` | No | Reference to the project contract. (Construction subscription) |
+| `contacts` | `object` | No | Contacts associated with the Order Entry document. |
+| `shippingMethod` | `object` | No | Shipping method for the order. |
+| `printedByUser` | `any` | No | Set by Intacct; left out when sent. |
+| `txnDefinition` | `object` | No | Transaction definition that is associated with the document. |
+| `sourceDocument` | `object` | No | The source transaction from which the Order Entry document was created. |
+| `customer` | `object` | No | Customer associated with the Order Entry document. |
+| `attachment` | `object` | No | Supporting document for this transaction. |
+| `contract` | `object` | No | Contract associated with the Order Entry document. |
+| `paymentTerm` | `object` | No | Accounts Receivable (AR) term, which determines the expiration date for quotes and the due date for invoices. |
+| `project` | `object` | No | Project associated with the Order Entry document. |
+| `projectContractBillingInvoiceSummary` | `object` | No | Project contract billing summary totals on the invoice. (Construction subscription). |
+| `invoiceRun` | `object` | No | Invoice run associated with the Order Entry document. |
+| `audit` | `object` | No | — |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `taxSolution` | `object` | No | The associated tax solution for the transaction. Tax solutions are available for different countries, for example Australia GST or South Africa VAT. |
+| `invoiceType` | `invoice \| eInvoice \| eReporting \| null` | No | Specifies whether the transaction is a regular invoice (invoice), an electronic invoice (eInvoice), or an invoice reported to the tax agency because it is not eligible for e-invoicing (eReporting). |
+| `projectInvoice` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceMode` | `tlb1 \| tps1 \| b1 \| s1 \| null` | No | Invoice mode for France e-invoicing workflows; applicable only for France e-invoice enabled entities.<br /><br />Supported values:<br />- `tlb1` - E-Reporting mode for goods.<br />- `tps1` - E-Reporting mode for services.<br />- `b1` - Submission of an e-invoice for goods.<br />- `s1` - Submission of an e-invoice for services.<br /><br />Leave this field blank when `invoiceType` is `invoice`. |
+| `eInvoiceStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `downloadURL` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | Lines of the Order Entry document. |
+| `subtotals` | `object[]` | No | Lines of the Order Entry document subtotal. |
+| `history` | `object[]` | No | Lines of the Order Entry document history. |
+| `sourceModule` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  date?: string | number,
+  rate?: string | number,
+  typeId?: string | number,
+  typeName?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  scheduledStartDate?: string | number | null,
+  scheduledCompletionDate?: string | number | null,
+  actualStartDate?: string | number | null,
+  actualCompletionDate?: string | number | null,
+  revisedCompletionDate?: string | number | null,
+  substantialCompletionDate?: string | number | null,
+  noticeToProceedDate?: string | number | null,
+  responseDueDate?: string | number | null,
+  executedOnDate?: string | number | null,
+  scheduleImpactNotes?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="internalReference full type">
+
+```text
+{
+  referenceNumber?: string | number,
+  initiatedBy?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  verbalApprovalBy?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  issuedBy?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  issuedOnDate?: string | number,
+  approvedBy?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  approvedOnDate?: string | number,
+  signedBy?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  signedOnDate?: string | number,
+  source?: string | number,
+  sourceReferenceNumber?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="externalReference full type">
+
+```text
+{
+  referenceNumber?: string | number,
+  verbalApprovalBy?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  approvedBy?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  approvedOnDate?: string | number,
+  signedBy?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  signedOnDate?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="performanceBond full type">
+
+```text
+{
+  isRequired?: boolean | true | false,
+  isReceived?: boolean | true | false,
+  amount?: string | number | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="paymentBond full type">
+
+```text
+{
+  isRequired?: boolean | true | false,
+  isReceived?: boolean | true | false,
+  amount?: string | number | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="revision full type">
+
+```text
+{
+  isDocumentChanged?: any,
+  revisedTotal?: any,
+  revisedSubTotal?: any,
+  revisedTotalInTxnCurrency?: any,
+  revisedSubTotalInTxnCurrency?: any,
+  changeLogNumber?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="projectContractBilling full type">
+
+```text
+{
+  externalReferenceNumber?: string | number | null,
+  description?: string | number | null,
+  contractDate?: string | number | null,
+  billingThroughDate?: string | number | null,
+  billingApplicationNumber?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="billingSummary full type">
+
+```text
+{
+  originalContractAmount?: string | number | null,
+  netChangesAmount?: any,
+  revisedContractAmount?: any,
+  balanceToFinishAmount?: any,
+  lessPriorApplicationAmount?: string | number | null,
+  currentDueAmount?: any,
+  retainage?: {
+    previousBalanceAmount?: string | number | null,
+    balanceAmount?: any,
+    billedAmount?: any,
+    heldAmount?: any,
+    completedAmount?: string | number | null,
+    storedMaterialsAmount?: string | number | null
+  },
+  billingTotals?: {
+    completedToDateAmount?: any,
+    storedMaterialsAmount?: any,
+    heldAmount?: any,
+    heldToDateAmount?: any,
+    retainageOnThisInvoiceAmount?: any,
+    earnedLessRetainageAmount?: any,
+    lessRetainageHeldAmount?: any,
+    netChangesAmount?: any,
+    netChangesAdditionAmount?: any,
+    netChangesDeductionAmount?: any
+  },
+  totalChangesApprovedPriorMonth?: {
+    additionsAmount?: string | number | null,
+    deductionsAmount?: string | number | null
+  },
+  totalChangesApprovedThisMonth?: {
+    additionsAmount?: string | number | null,
+    deductionsAmount?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="architect full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectContract full type">
+
+```text
+{
+  key?: (string | number)& (string | number | null),
+  id?: (string | number)& (string | number | null),
+  name?: (string | number)& (string | number | null),
+  href?: (string | number)& (string | number | null)
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  primary?: {
+    key?: any,
+    id?: string | number
+  },
+  shipTo?: {
+    key?: any,
+    id?: string | number
+  },
+  billTo?: {
+    key?: any,
+    id?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="txnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  uiCategory?: any,
+  templateClass?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceDocument full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  documentType?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="paymentTerm full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectContractBillingInvoiceSummary full type">
+
+```text
+{
+  originalContractAmount?: any,
+  netApprovedChangesAmount?: any,
+  revisedContractAmount?: any,
+  completedFromPriorApplicationAmount?: any,
+  completedToDateAmount?: any,
+  lessPreviousBillingAmount?: any,
+  currentDueAmount?: any,
+  balanceToFinishAmount?: any,
+  taxAmount?: any,
+  chargeAmount?: any,
+  discountAmount?: any,
+  changesApprovedPriorMonth?: {
+    additionsAmount?: any,
+    deductionsAmount?: any
+  },
+  changesApprovedThisMonth?: {
+    additionsAmount?: any,
+    deductionsAmount?: any
+  },
+  retainage?: {
+    amountRetained?: any,
+    billedAmount?: any,
+    netChangeHeldAmount?: any,
+    heldToDateAmount?: any,
+    billedToDateAmount?: any,
+    balanceToDateAmount?: any,
+    previousBalanceAmount?: any,
+    totalEarnedLessAmount?: any
+  },
+  orderEntryDocument?: any,
+  accountsReceivableInvoice?: any,
+  project?: any
+}
+```
+</Accordion>
+
+<Accordion title="invoiceRun full type">
+
+```text
+{
+  key?: any,
+  id?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  taxCalculationMethod?: any,
+  showMultilineTax?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  documentType?: any,
+  lineNumber?: any,
+  item?: {
+    key?: string | number,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  itemAlias?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  lineDescription?: string | number,
+  memo?: string | number,
+  priceCalculationMemo?: string | number,
+  unit?: string | number,
+  quantity?: any,
+  unitQuantity?: string | number,
+  unitPrice?: string | number,
+  price?: any,
+  quantityConverted?: any,
+  retailPrice?: any,
+  audit?: {
+    createdDateTime?: (string | number)& (string | number),
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  status?: active | inactive,
+  costMethod?: any,
+  discountPercent?: string | number,
+  multiplier?: number | string,
+  sourceDocument?: {
+    key?: string | number,
+    id?: string | number,
+    documentType?: any,
+    href?: any
+  },
+  sourceDocumentLine?: {
+    key?: string | number,
+    id?: string | number,
+    documentType?: any,
+    href?: any
+  },
+  isPriceProrated?: boolean | true | false,
+  discountMemo?: string | number,
+  baseCurrency?: any,
+  txnCurrency?: any,
+  priceInTxnCurrency?: string | number,
+  isBillable?: boolean | true | false,
+  isBilled?: any,
+  taxType?: string | number,
+  taxRate?: string | number,
+  taxInBaseCurrency?: any,
+  taxInTxnCurrency?: any,
+  discount?: string | number,
+  enableTax?: boolean | true | false,
+  quantityRemaining?: any,
+  conversionType?: quantity | price,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: (string | number | null)& (string | number),
+      key?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  itemRenewalTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  revenueRecognitionStartDate?: string | number,
+  revenueRecognitionEndDate?: string | number,
+  revenueRecognitionTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  requestedShippingDate?: string | number,
+  shipByDate?: string | number,
+  pickTicketPrintedDate?: string | number,
+  cancelAfterDate?: string | number,
+  doNotShipBeforeDate?: string | number,
+  doNotShipAfterDate?: string | number,
+  shippedDate?: string | number,
+  allowDropship?: boolean | true | false,
+  allowDropShip?: boolean | true | false,
+  allowBuyToOrder?: boolean | true | false,
+  revision?: {
+    unitQuantity?: string | number | null,
+    quantity?: string | number | null,
+    unitValue?: any,
+    value?: any,
+    valueInTxnCurrency?: any,
+    price?: any,
+    unitPrice?: any,
+    priceInTxnCurrency?: any
+  },
+  draft?: {
+    unitQuantity?: string | number | null,
+    quantity?: string | number | null,
+    price?: string | number | null,
+    basePrice?: any
+  },
+  posted?: {
+    quantity?: any,
+    price?: any,
+    basePrice?: any
+  },
+  addedByChangeDocument?: any,
+  servicePeriodStartDate?: string | number | null,
+  servicePeriodEndDate?: string | number | null,
+  projectContractBilling?: {
+    externalReferenceNumber?: string | number | null,
+    description?: string | number | null,
+    billingType?: any,
+    contractLineValue?: string | number | null,
+    priorApplicationAmount?: string | number | null,
+    completedThisPeriodAmount?: string | number | null,
+    storedMaterialsAmount?: string | number | null,
+    completedToDateAmount?: any,
+    completedToDatePercent?: any,
+    balanceRemaining?: any,
+    totalConvertedAmount?: any,
+    totalRemainingAmount?: any,
+    isSummarized?: any
+  },
+  retainage?: {
+    percentage?: string | number | null,
+    baseAmountRetained?: string | number | null,
+    txnAmountRetained?: string | number | null,
+    isReleaseLine?: any,
+    previousBalanceAmount?: string | number | null,
+    billAmount?: any,
+    balanceAmount?: any,
+    extendedPriceNetAmount?: any,
+    extendedBasePriceNetAmount?: any
+  },
+  isReverseConversion?: boolean | true | false,
+  reverseConversion?: {
+    price?: any,
+    quantity?: any,
+    standardPrice?: any,
+    standardQuantity?: any
+  },
+  relatedDocument?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    documentNumber?: any,
+    href?: any
+  },
+  relatedDocumentLine?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  projectContract?: {
+    key?: (string | number)& (string | number | null),
+    id?: (string | number)& (string | number | null),
+    name?: (string | number)& (string | number | null),
+    href?: (string | number)& (string | number | null)
+  },
+  projectContractLine?: {
+    key?: (string | number)& (string | number | null),
+    id?: (string | number)& (string | number | null),
+    name?: (string | number)& (string | number | null),
+    href?: (string | number)& (string | number | null)
+  },
+  taxSchedule?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  buyToOrderContact?: {
+    key?: any,
+    id?: string | number
+  },
+  trackingDetail?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    quantity?: string | number,
+    serialNumber?: string | number,
+    lotNumber?: string | number,
+    expirationDate?: string | number,
+    aisle?: {
+      href?: any,
+      key?: string | number,
+      id?: string | number
+    },
+    bin?: {
+      href?: any,
+      key?: string | number,
+      id?: string | number
+    },
+    row?: {
+      href?: any,
+      key?: string | number,
+      id?: string | number
+    },
+    item?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    orderEntryDocumentLine?: any,
+    ia::operation?: delete
+  }[],
+  documentHeader?: {
+    key?: string | number,
+    id?: string | number,
+    documentType?: any,
+    href?: any
+  },
+  timesheetNotes?: string | number,
+  timeType?: any,
+  employeeExpenseType?: any,
+  lineSubtotals?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    description?: any,
+    absoluteValue?: string | number,
+    percentValue?: any,
+    total?: any,
+    txnAbsoluteValue?: string | number,
+    txnTotal?: any,
+    enableOverrideTax?: boolean | true | false,
+    taxDetail?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    systemTaxDetail?: any,
+    dimensions?: any,
+    documentLine?: any,
+    document?: any,
+    status?: active | inactive,
+    ia::operation?: delete
+  }[],
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotals full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  description?: string | number,
+  percentValue?: string | number,
+  absoluteValue?: string | number,
+  txnAbsoluteValue?: string | number,
+  total?: any,
+  txnTotal?: any,
+  documentLine?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  documentHeader?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  convertedFrom?: any,
+  convertedTo?: any,
+  orderEntryDocument?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNamedDocumentLine
+
+`orderEntry.createNamedDocumentLine`
+
+Create a document line. Creates a new Order Entry document line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createNamedDocumentLine({
+	documentName: 'Sales Invoice',
+	documentHeader: { key: '469' },
+	dimensions: {
+		item: { id: '1' },
+		warehouse: { id: '42\'' },
+		location: { id: '5' },
+	},
+	unit: 'Each',
+	unitQuantity: '1',
+	unitPrice: '650',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document name |
+| `key` | `string \| number` | No | System-assigned unique key for the Order Entry document line item. |
+| `id` | `string \| number` | No | ID for the Order Entry document line item. This value is the same as key for this object. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `documentType` | `any` | No | Set by Intacct; left out when sent. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `item` | `object` | No | Item associated with the document line. |
+| `itemAlias` | `object` | No | Alternative name for the item for a specific customer. |
+| `lineDescription` | `string \| number` | No | Description of the line item. |
+| `memo` | `string \| number` | No | Memo about the document line item. |
+| `priceCalculationMemo` | `string \| number` | No | Memo about price calculation used for the document line item. |
+| `unit` | `string \| number` | Yes | Unit associated with this document line item. |
+| `quantity` | `any` | No | Set by Intacct; left out when sent. |
+| `unitQuantity` | `string \| number` | Yes | Unit quantity associated with this document line item. |
+| `unitPrice` | `string \| number` | Yes | Unit price associated with this line item. |
+| `price` | `any` | No | Set by Intacct; left out when sent. |
+| `quantityConverted` | `any` | No | Set by Intacct; left out when sent. |
+| `retailPrice` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `costMethod` | `any` | No | Set by Intacct; left out when sent. |
+| `discountPercent` | `string \| number` | No | Discount percentage for the document line item. |
+| `multiplier` | `number \| string` | No | This field is only applicable for companies subscribed to Contracts. This field displays the Multiplier value from the contract line. Defaults to 1 if no Multiplier was used on the contract line. |
+| `sourceDocument` | `object` | No | Source Order Entry document. |
+| `sourceDocumentLine` | `object` | No | Source document line that needs to be converted. |
+| `isPriceProrated` | `boolean \| true \| false` | No | Indicates whether the price is prorated. |
+| `discountMemo` | `string \| number` | No | Discount memo for any discounts taken. |
+| `baseCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `txnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `priceInTxnCurrency` | `string \| number` | No | Transaction price. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether the line is billable. |
+| `isBilled` | `any` | No | Set by Intacct; left out when sent. |
+| `taxType` | `string \| number` | No | Tax subtotal type to apply to the line when line-level simple tax is enabled. Specify the description of a tax subtotal configured for the document type. If omitted, the default configured tax subtotal is used. |
+| `taxRate` | `string \| number` | No | Tax rate for the document line item. |
+| `taxInBaseCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `taxInTxnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `discount` | `string \| number` | No | Discount applied to the line item. |
+| `enableTax` | `boolean \| true \| false` | No | Indicates whether the line item is taxable. |
+| `quantityRemaining` | `any` | No | Set by Intacct; left out when sent. |
+| `conversionType` | `quantity \| price` | No | Conversion type used for the transaction. |
+| `dimensions` | `object` | No | — |
+| `itemRenewalTemplate` | `object` | No | The template used for renewal schedules. |
+| `revenueRecognitionStartDate` | `string \| number` | No | The date on which the revenue recognition schedule and/or renewal schedule starts. |
+| `revenueRecognitionEndDate` | `string \| number` | No | The date on which the revenue recognition schedule and/or renewal schedule ends. |
+| `revenueRecognitionTemplate` | `object` | No | The revenue recognition template used for the document line payment. |
+| `requestedShippingDate` | `string \| number` | No | The date the customer requests the goods to arrive on their premises. The default is the due date. |
+| `shipByDate` | `string \| number` | No | The date the goods should be shipped so they arrive when the customer needs them. |
+| `pickTicketPrintedDate` | `string \| number` | No | The date on which the pick ticket is printed. |
+| `cancelAfterDate` | `string \| number` | No | Indicates the date after which the order can be canceled. |
+| `doNotShipBeforeDate` | `string \| number` | No | Do not ship before this date. |
+| `doNotShipAfterDate` | `string \| number` | No | Do not ship after this date. |
+| `shippedDate` | `string \| number` | No | The date that the order was shipped. |
+| `allowDropship` | `boolean \| true \| false` | No | This field has been deprecated. Use the `allowDropShip` field instead. |
+| `allowDropShip` | `boolean \| true \| false` | No | Indicates whether drop-ship is allowed for the line. |
+| `allowBuyToOrder` | `boolean \| true \| false` | No | Indicates whether buy-to-order is allowed for the line. |
+| `revision` | `object` | No | Line-level revised details post change order. (Construction subscription) |
+| `draft` | `object` | No | Line-level draft details post change order. (Construction subscription) |
+| `posted` | `object` | No | Line-level posted details post change order. (Construction subscription) |
+| `addedByChangeDocument` | `any` | No | Set by Intacct; left out when sent. |
+| `servicePeriodStartDate` | `string \| number \| null` | No | Service period start date. |
+| `servicePeriodEndDate` | `string \| number \| null` | No | Service period end date. |
+| `projectContractBilling` | `object` | No | Line-level project contract billing details. (Construction subscription) |
+| `retainage` | `object` | No | Line-level retainage details. (Construction subscription) |
+| `isReverseConversion` | `boolean \| true \| false` | No | Indicates whether the document line is reverse converted. |
+| `reverseConversion` | `object` | No | Line-level reverse conversion details. (Construction subscription) |
+| `relatedDocument` | `object` | No | Reference to the source transaction when creating a change order. (Construction subscription) |
+| `relatedDocumentLine` | `object` | No | Reference to the source transaction line when creating a change order. (Construction subscription) |
+| `projectContract` | `object` | No | Reference to the project contract. (Construction subscription) |
+| `projectContractLine` | `object` | No | Reference to a specific project contract line. (Construction subscription) |
+| `taxSchedule` | `object` | No | If Advanced Tax or VAT is enabled, the tax schedule used to capture tax details in the sales transaction. |
+| `buyToOrderContact` | `object` | No | Contacts for delivering the buy-to-order. |
+| `trackingDetail` | `object[]` | No | List of warehouse inventory details including serial number, aisle, bin, and row per item. |
+| `documentHeader` | `object` | No | Header lever details for the document line items. |
+| `timesheetNotes` | `string \| number` | No | Notes about time and material billing. |
+| `timeType` | `any` | No | Set by Intacct; left out when sent. |
+| `employeeExpenseType` | `any` | No | Set by Intacct; left out when sent. |
+| `lineSubtotals` | `object[]` | No | Lines of the Order Entry document line subtotal. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="itemAlias full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceDocument full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  documentType?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceDocumentLine full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  documentType?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: (string | number | null)& (string | number),
+    key?: (string | number | null)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="itemRenewalTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="revenueRecognitionTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="revision full type">
+
+```text
+{
+  unitQuantity?: string | number | null,
+  quantity?: string | number | null,
+  unitValue?: any,
+  value?: any,
+  valueInTxnCurrency?: any,
+  price?: any,
+  unitPrice?: any,
+  priceInTxnCurrency?: any
+}
+```
+</Accordion>
+
+<Accordion title="draft full type">
+
+```text
+{
+  unitQuantity?: string | number | null,
+  quantity?: string | number | null,
+  price?: string | number | null,
+  basePrice?: any
+}
+```
+</Accordion>
+
+<Accordion title="posted full type">
+
+```text
+{
+  quantity?: any,
+  price?: any,
+  basePrice?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectContractBilling full type">
+
+```text
+{
+  externalReferenceNumber?: string | number | null,
+  description?: string | number | null,
+  billingType?: any,
+  contractLineValue?: string | number | null,
+  priorApplicationAmount?: string | number | null,
+  completedThisPeriodAmount?: string | number | null,
+  storedMaterialsAmount?: string | number | null,
+  completedToDateAmount?: any,
+  completedToDatePercent?: any,
+  balanceRemaining?: any,
+  totalConvertedAmount?: any,
+  totalRemainingAmount?: any,
+  isSummarized?: any
+}
+```
+</Accordion>
+
+<Accordion title="retainage full type">
+
+```text
+{
+  percentage?: string | number | null,
+  baseAmountRetained?: string | number | null,
+  txnAmountRetained?: string | number | null,
+  isReleaseLine?: any,
+  previousBalanceAmount?: string | number | null,
+  billAmount?: any,
+  balanceAmount?: any,
+  extendedPriceNetAmount?: any,
+  extendedBasePriceNetAmount?: any
+}
+```
+</Accordion>
+
+<Accordion title="reverseConversion full type">
+
+```text
+{
+  price?: any,
+  quantity?: any,
+  standardPrice?: any,
+  standardQuantity?: any
+}
+```
+</Accordion>
+
+<Accordion title="relatedDocument full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  documentNumber?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="relatedDocumentLine full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectContract full type">
+
+```text
+{
+  key?: (string | number)& (string | number | null),
+  id?: (string | number)& (string | number | null),
+  name?: (string | number)& (string | number | null),
+  href?: (string | number)& (string | number | null)
+}
+```
+</Accordion>
+
+<Accordion title="projectContractLine full type">
+
+```text
+{
+  key?: (string | number)& (string | number | null),
+  id?: (string | number)& (string | number | null),
+  name?: (string | number)& (string | number | null),
+  href?: (string | number)& (string | number | null)
+}
+```
+</Accordion>
+
+<Accordion title="taxSchedule full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="buyToOrderContact full type">
+
+```text
+{
+  key?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="trackingDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  quantity?: string | number,
+  serialNumber?: string | number,
+  lotNumber?: string | number,
+  expirationDate?: string | number,
+  aisle?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  bin?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  row?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  item?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  orderEntryDocumentLine?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="documentHeader full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  documentType?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lineSubtotals full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  description?: any,
+  absoluteValue?: string | number,
+  percentValue?: any,
+  total?: any,
+  txnAbsoluteValue?: string | number,
+  txnTotal?: any,
+  enableOverrideTax?: boolean | true | false,
+  taxDetail?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  systemTaxDetail?: any,
+  dimensions?: any,
+  documentLine?: any,
+  document?: any,
+  status?: active | inactive,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNamedRecurringDocument
+
+`orderEntry.createNamedRecurringDocument`
+
+Create a recurring document. Creates a new recurring document. To create a new recurring document, specify the transaction definition that is the template for the new document as `documentName` in the request URL. To access a list of available transaction definitions, use the list operation of the transaction definition object.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createNamedRecurringDocument({
+	documentName: 'Sales Invoice',
+	referenceNumber: 'RMF-001',
+	memo: 'Discounted order',
+	txnCurrency: 'USD',
+	baseCurrency: 'USD',
+	shippingMethod: { id: 'Air' },
+	paymentTerm: { id: 'N15' },
+	customer: { id: '22' },
+	schedule: {
+		startDate: '2024-07-01',
+		repeatBy: 'weeks',
+		repeatInterval: '2',
+		endDate: '2025-12-01\'',
+	},
+	lines: [{
+		unit: '10 Pack',
+		unitQuantity: '1',
+		unitPrice: '1000.12',
+		dimensions: {
+			item: { id: 'Car_Battery' },
+			warehouse: { id: 'WareHouse10004' },
+			location: { id: '1' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document Name |
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `documentType` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `active \| inactive \| ended` | No | State of the recurring document. |
+| `contacts` | `object` | No | Contacts associated with the recurring document. |
+| `shippingMethod` | `object` | No | Shipping method for the document. |
+| `referenceNumber` | `string \| number` | No | Reference to another document, as needed. |
+| `enableOnlinePayment` | `boolean \| true \| false` | No | Indicates whether invoices created from this recurring document are enabled for online payment through a Payment Acceptance Services (PAS) provider. |
+| `recurringReferenceUUID` | `any` | No | Set by Intacct; left out when sent. |
+| `contractId` | `string \| number` | No | Sales contract ID associated with the transaction. |
+| `contractDescription` | `string \| number` | No | Sales contract description. |
+| `subtotal` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotalInTxnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `total` | `any` | No | Set by Intacct; left out when sent. |
+| `totalInTxnCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `baseCurrency` | `string \| number` | No | Base currency for the transaction. |
+| `txnCurrency` | `string \| number` | No | Currency used for the transaction. |
+| `exchangeRate` | `object` | No | Exchange rate details used to calculate the base amount. |
+| `paymentTerm` | `object` | No | Accounts Receivable (AR) term, which determines the expiration date for quotes and the due date for invoices. |
+| `notes` | `string \| number` | No | Notes about the recurring document. |
+| `memo` | `string \| number` | No | Text to appear on the printed document. |
+| `customerPONumber` | `string \| number` | No | Customer PO number associated with the transaction. |
+| `customer` | `object` | Yes | Customer associated with the recurring document. |
+| `schedule` | `object` | No | Define the scheduling details for the recurring document. |
+| `recurringSchedule` | `any` | No | Set by Intacct; left out when sent. |
+| `txnDefinition` | `object` | No | Transaction definition that is associated with this recurring document. |
+| `lines` | `object[]` | No | Lines of the recurring document. |
+| `subtotals` | `object[]` | No | Lines of the recurring document subtotal. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  primary?: {
+    key?: any,
+    id?: string | number,
+    href?: any
+  },
+  shipTo?: {
+    key?: any,
+    id?: string | number,
+    href?: any
+  },
+  billTo?: {
+    key?: any,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  date?: string | number,
+  rate?: string | number,
+  typeId?: string | number,
+  typeName?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="paymentTerm full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  startDate?: string | number,
+  endDate?: string | number,
+  nextExecutionDate?: string | number,
+  lastExecutionDate?: any,
+  recurringDueDate?: string | number,
+  frequency?: none | days | weeks | months | endOfMonth | years | null,
+  executionCount?: any,
+  repeatCount?: string | number,
+  repeatBy?: none | days | weeks | months | endOfMonth | years | null,
+  repeatInterval?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="txnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  lineNumber?: any,
+  item?: {
+    key?: string | number,
+    id?: any,
+    href?: any
+  },
+  memo?: string | number,
+  unit?: string | number,
+  unitQuantity?: string | number,
+  unitPrice?: string | number,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  discountPercent?: string | number,
+  retailPrice?: any,
+  discountMemo?: string | number,
+  revenueRecognitionStartDate?: string | number,
+  revenueRecognitionEndDate?: string | number,
+  isPriceProrated?: boolean | true | false,
+  priceInTxnCurrency?: string | number,
+  currency?: any,
+  isBillable?: boolean | true | false,
+  enableTax?: boolean | true | false,
+  conversionType?: quantity | price,
+  itemAlias?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  recurringStatus?: active | inactive | ended,
+  status?: active | inactive,
+  recurringDocumentHeader?: {
+    key?: string | number,
+    id?: string | number,
+    documentType?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotals full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  description?: string | number,
+  absoluteValue?: string | number,
+  percentValue?: string | number,
+  txnAbsoluteValue?: string | number,
+  total?: any,
+  txnTotal?: any,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  recurringDocumentHeader?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPriceList
+
+`orderEntry.createPriceList`
+
+Create a price list. Creates a new order entry price list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createPriceList({
+	id: 'Base Price List Sales',
+	startDate: '2023-01-01',
+	endDate: '2030-12-31',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique name for the price list. If the list is exclusive to a specific customer, include the customer's name in the price list name to easily identify the price list. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `appliesTo` | `any` | No | Set by Intacct; left out when sent. |
+| `startDate` | `string \| number` | No | Start date for the time frame in which the price list is effective. |
+| `endDate` | `string \| number` | No | End date for the time frame in which the price list is effective. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPriceListEntry
+
+`orderEntry.createPriceListEntry`
+
+Create a price list entry. Creates a new price list entry. When creating a price list entry, include an `item` or a `productLine`, but not both. Specify an `employee` only when defining a billing rate for a company subscribed to Projects and Time and Expenses.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createPriceListEntry({
+	body: {
+		startDate: '2025-07-01',
+		endDate: '2025-09-31',
+		minimumQuantity: '1',
+		maximumQuantity: '9999999',
+		value: '10.00',
+		valueType: 'actual',
+		isFixedPrice: 'true',
+		status: 'active',
+		item: { key: '90' },
+		currency: 'USD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: string | number,
+  href?: any,
+  productLine?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  currency?: string | number,
+  startDate?: string | number,
+  endDate?: string | number,
+  minimumQuantity?: string | number,
+  maximumQuantity?: string | number,
+  value?: string | number | null,
+  valueType?: actual | dollarMarkup | dollarDiscount | markupPercent | discountPercent,
+  isFixedPrice?: boolean | true | false,
+  employee?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  item: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  priceList?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  status?: active | inactive,
+  enableTieredBilling?: boolean | true | false,
+  tierCalculationType?: volume | step | absolute | null,
+  tiers?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    beginQuantity?: string | number,
+    tierRangeRate?: string | number,
+    priceListEntry?: {
+      key?: string | number,
+      id?: any,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete,
+    rate?: any
+  }[],
+  ia::operation?: delete
+} | {
+  key?: any,
+  id?: string | number,
+  href?: any,
+  productLine?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  currency?: string | number,
+  startDate?: string | number,
+  endDate?: string | number,
+  minimumQuantity?: string | number,
+  maximumQuantity?: string | number,
+  value?: string | number | null,
+  valueType?: actual | dollarMarkup | dollarDiscount | markupPercent | discountPercent,
+  isFixedPrice?: boolean | true | false,
+  employee?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  item?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  priceList?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  status?: active | inactive,
+  enableTieredBilling?: boolean | true | false,
+  tierCalculationType?: volume | step | absolute | null,
+  tiers?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    beginQuantity?: string | number,
+    tierRangeRate?: string | number,
+    priceListEntry?: {
+      key?: string | number,
+      id?: any,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete,
+    rate?: any
+  }[],
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPriceListEntryTier
+
+`orderEntry.createPriceListEntryTier`
+
+Create a price list entry tier. Creates a new price list entry tier.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createPriceListEntryTier({
+	priceListEntry: { key: '38' },
+	beginQuantity: '0',
+	tierRangeRate: '9.99',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `beginQuantity` | `string \| number` | Yes | The starting quantity for this pricing tier. The first tier must have `beginQuantity` equal to `0`. Negative values are not allowed. |
+| `tierRangeRate` | `string \| number` | Yes | The rate applied to transactions whose quantity falls within this tier's range. The interpretation depends on the `tierCalculationType` of the parent price list entry. |
+| `priceListEntry` | `object` | Yes | References the price list entry to which this tier belongs. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="priceListEntry full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPriceSchedule
+
+`orderEntry.createPriceSchedule`
+
+Create a price schedule. Creates a new order entry price schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createPriceSchedule({ id: 'Acme Price', description: 'Acme Discount Schedule', discountPercent: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the price schedule. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the price schedule. |
+| `priceList` | `object` | No | Associated price list. |
+| `discountPercent` | `string \| number` | No | Discount percentage for all items in the associated price list. A positive value decreases prices; a negative value increases prices. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="priceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRecurringSchedule
+
+`orderEntry.createRecurringSchedule`
+
+Create a recurring schedule. Creates a new recurring schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createRecurringSchedule({
+	id: 'Weekly',
+	description: 'Weekly schedule 2026',
+	repeatBy: 'weeks',
+	repeatInterval: 1,
+	startDateType: 'transactionDate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Name or another unique ID for the recurring schedule. |
+| `description` | `string \| number` | No | Description of the recurring schedule to help users differentiate between similar schedules. |
+| `enableInstallmentPricing` | `boolean \| true \| false` | No | Specifies whether to divide the line item sales price by the number of times the transaction will repeat and create each transaction in the schedule with an installment price.<br /><br />For example, if the line item price is $1,200 and the transaction will repeat 12 times, the system will create 12 transactions of $100 each. |
+| `endDate` | `string \| number` | No | Date on which the recurring schedule is to stop running. |
+| `repeatBy` | `none \| days \| weeks \| months \| endOfMonth \| years` | Yes | Specifies the time period at which the transaction should recur. For example, to establish a weekly schedule, set `repeatBy` to `weekly` and the `repeatInterval` to `1`. Set `repeatBy` to `none` if the schedule should occur only once on a specific date. |
+| `repeatInterval` | `number \| string` | Yes | Specifies the number of intervals for the selected time period. For example, to have the schedule repeat every other week, set 'repeatBy' to `weeks` and specify `2` for this field. |
+| `repeatCount` | `number \| string` | No | The maximum number of times the scheduler should be executed. |
+| `startDateType` | `transactionDate \| userSpecified` | Yes | Specifies how the date to start the recurring schedule is determined. The start date drives both the start of the recurring schedule and when the schedule is repeated, unless you set `repeatBy` to `endOfMonth`. <br /><br />For example, if the start date is on the 15th, the schedule repeats on the 15th day of the month if the recurring schedule is set to repeat every month. If the recurring schedule is set to repeat every week, the schedule repeats every 7 days, starting on the 15th day of the month.<br /><br /> - `transactionDate` - The date in the Transaction date field on the transaction from which the line item is being converted is the start date.<br /><br /> - `userSpecified` - The date the user enters in the Schedule Start Date field in the transaction's Line Item Entries Details section (in the Sage Intacct UI) is the start date. |
+| `createdByUser` | `object` | No | The user who created the schedule. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByUser full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRenewalTemplate
+
+`orderEntry.createRenewalTemplate`
+
+Create a renewal template. Creates a new renewal template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createRenewalTemplate({
+	name: 'Sales Subscription Renewal Template 2025',
+	description: 'Template for 2025 subscription renewals',
+	salesTxnCreation: {
+		enableTxnCreation: true,
+		transactionDefinition: { id: null, key: null },
+		daysBeforeAfter: 9,
+		beforeOrAfterDateOfRenewal: 'after',
+		txnDateOnRenewedDocument: 'contractEndDatePlusOneDay',
+		txnLineItemStartDate: 'sameAsDocumentDate',
+	},
+	contractPricing: { pricingType: 'defaultPricing', markup: 'percentageMarkup', markupValue: 10 },
+	renewalNotifications: {
+		customerEmail: {
+			enableNotification: true,
+			from: null,
+			to: null,
+			daysBeforeAfter: 1,
+			beforeOrAfterContractRenewal: 'before',
+			emailTemplate: { key: 15 },
+		},
+		internalEmail: {
+			enableNotification: true,
+			from: null,
+			to: null,
+			daysBeforeAfter: 1,
+			beforeOrAfterContractRenewal: 'before',
+			emailTemplate: { key: 10 },
+		},
+	},
+	salesforceOpportunity: { enableSalesforceOpportunity: true, daysBeforeAfter: 10, beforeOrAfterContractRenewal: 'before' },
+	status: 'active',
+	transactionType: 'salesTransaction',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the renewal template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the renewal template. |
+| `salesTxnCreation` | `object` | No | — |
+| `contractPricing` | `object` | No | Specifies the pricing option for contract renewal. |
+| `renewalNotifications` | `object` | No | Specifies details for customer and internal email notifications. |
+| `salesforceOpportunity` | `object` | No | Salesforce opportunity properties. These properties apply on to companies subscribed to Sage Intacct Advanced CRM Integration. |
+| `latestVersion` | `any` | No | Set by Intacct; left out when sent. |
+| `transactionType` | `salesTransaction \| contract \| evergreen` | No | Specifies the module for which the renewal template transaction can be created. The contract and evergreen enum values are accepted for backward compatibility and internally route to contracts/contract-renewal-template or contracts/evergreen-template. Use those endpoints directly for contract and evergreen templates. |
+| `renewalState` | `inProgress \| draft \| null` | No | State of the renewal template. |
+| `defaultTerm` | `object` | No | This field has been deprecated for order entry renewal templates and is no longer used. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="salesTxnCreation full type">
+
+```text
+{
+  enableTxnCreation?: boolean | true | false,
+  transactionDefinition?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  daysBeforeAfter?: number | string,
+  beforeOrAfterDateOfRenewal?: before | after,
+  txnDateOnRenewedDocument?: calculatedDate | contractEndDatePlusOneDay,
+  txnLineItemStartDate?: sameAsDocumentDate | withInheritedOffsetFromParent
+}
+```
+</Accordion>
+
+<Accordion title="contractPricing full type">
+
+```text
+{
+  pricingType?: sameAsOriginal | defaultPricing | custom | markupOrMarkdown,
+  markup?: percentageMarkup | percentageDiscount | actualMarkup | actualDiscount,
+  markupValue?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="renewalNotifications full type">
+
+```text
+{
+  customerEmail?: {
+    enableNotification?: boolean | true | false,
+    from?: string | number | null,
+    to?: customerContact | customerBillToContact | customerShipToContact | null,
+    daysBeforeAfter?: number | string,
+    beforeOrAfterContractRenewal?: before | after | null,
+    emailTemplate?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  internalEmail?: {
+    enableNotification?: boolean | true | false,
+    from?: string | number | null,
+    to?: string | number | null,
+    beforeOrAfterContractRenewal?: before | after,
+    daysBeforeAfter?: number | string,
+    emailTemplate?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="salesforceOpportunity full type">
+
+```text
+{
+  enableSalesforceOpportunity?: boolean | true | false,
+  beforeOrAfterContractRenewal?: before | after,
+  daysBeforeAfter?: string | number,
+  renewalName?: string | number,
+  inheritProductsFromParent?: boolean | true | false,
+  stage?: prospecting | qualification | needsAnalysis | valueProposition | idDecisionMakers | perceptionAnalysis | proposalPriceQuote | negotiationReview | closedWon | closedLost | null
+}
+```
+</Accordion>
+
+<Accordion title="defaultTerm full type">
+
+```text
+{
+  period?: years | months | days,
+  length?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSubtotalTemplate
+
+`orderEntry.createSubtotalTemplate`
+
+Create a subtotal template. Creates a new order entry subtotal template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createSubtotalTemplate({
+	id: 'SalesInvoiceCharges',
+	lines: [{
+		description: 'FreightCharge',
+		subtotalType: 'discount',
+		lineNumber: 0,
+		valueType: 'amount',
+		defaultValue: '10.00',
+		glAccount: { id: '6850.03' },
+		offsetGLAccount: { id: '1200' },
+		txnType: 'debit',
+	}, {
+		description: 'Discount',
+		subtotalType: 'discount',
+		lineNumber: 1,
+		valueType: 'percent',
+		defaultValue: '5',
+		isApportioned: false,
+		glAccount: { id: '2000.00' },
+		offsetGLAccount: { id: '1500.00' },
+		txnType: 'debit',
+	}, {
+		description: 'CASTax',
+		subtotalType: 'charge',
+		lineNumber: 2,
+		valueType: 'percent',
+		defaultValue: '6',
+		isApportioned: false,
+		glAccount: { id: '2000.00' },
+		offsetGLAccount: { id: '1500.00' },
+		txnType: 'debit',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Name or other unique ID of the order entry subtotal template. |
+| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | Lines for the order entry subtotal template. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  description?: string | number,
+  subtotalType?: discount | charge,
+  lineNumber?: number | string,
+  valueType?: amount | percent,
+  defaultValue?: string | number,
+  isApportioned?: boolean | true | false,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  txnType?: debit | credit | null,
+  applyToLineNumber?: number | string,
+  isTax?: boolean | true | false,
+  isAvalaraTax?: boolean | true | false,
+  href?: any,
+  subtotalTemplate?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSubtotalTemplateLine
+
+`orderEntry.createSubtotalTemplateLine`
+
+Create a subtotal template line. Creates a new subtotal template line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createSubtotalTemplateLine({
+	description: 'FreightCharge',
+	subtotalTemplate: { key: '3' },
+	subtotalType: 'discount',
+	valueType: 'amount',
+	defaultValue: '10.00',
+	isApportioned: false,
+	glAccount: { id: '6850.03' },
+	offsetGLAccount: { id: '1200' },
+	txnType: 'debit',
+	applyToLineNumber: 0,
+	isTax: false,
+	isAvalaraTax: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the subtotal. Each subtotal description must be unique. |
+| `subtotalType` | `discount \| charge` | Yes | Indicates whether the subtotal is a discount or charge. |
+| `lineNumber` | `number \| string` | No | Line number for the subtotal template line. |
+| `valueType` | `amount \| percent` | Yes | Value type for the subtotal, either `amount` or `percent`. |
+| `defaultValue` | `string \| number` | No | Default value for the subtotal. If `valueType` is `amount`, specify the amount of the subtotal.<br />For example, enter 250. If `valueType` is `percent`, specify a percentage as a whole number. For example, 10 for 10%.<br />End users can override the default subtotal value in the transaction. It can have up to 10 decimals and should be a positive numeric field. |
+| `isApportioned` | `boolean \| true \| false` | No | Indicates whether the discount subtotal will be apportioned across all line items in the transaction. Cannot be enabled if `isTax` is set to `true`. |
+| `glAccount` | `object` | Yes | GL account to which the subtotal posts. |
+| `offsetGLAccount` | `object` | Yes | Offset GL account to which the subtotal posts. |
+| `txnType` | `debit \| credit \| null` | Yes | Transaction type that determines whether the subtotal debits or credits the corresponding GL account and offset GL account. |
+| `applyToLineNumber` | `number \| string` | No | Line number of the subtotal to which this subtotal applies. Sage Intacct treats the initial subtotal line as line number 0. The first defined subtotal from the transaction definition is line number 1, the second defined subtotal is line number 2, and so on. |
+| `isTax` | `boolean \| true \| false` | No | Indicates whether the subtotal line is for tax. When the transaction posts, the tax posts separately based on the items in the transaction. |
+| `isAvalaraTax` | `boolean \| true \| false` | No | For companies using the Avalara AvaTax integration, indicates whether the subtotal line applies to AvaTax. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotalTemplate` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinition
+
+`orderEntry.createTxnDefinition`
+
+Create a transaction definition. Creates a new order entry transaction definition. Advanced workflows must be enabled to add new transaction definitions. See Order Entry transaction definitions in the Sage Intacct Help Center for more information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createTxnDefinition({
+	id: 'Sales Invoice',
+	docClass: 'invoice',
+	workflowCategory: 'invoice',
+	description: 'Sales Invoice',
+	editPolicy: 'all',
+	deletePolicy: 'all',
+	enableNumberingSequence: true,
+	preserveNumberingSequence: true,
+	inheritDocumentNumber: false,
+	inventoryUpdateType: 'no',
+	increaseOrDecreaseInventory: 'decrease',
+	txnPostingMethod: 'noPosting',
+	disableTax: false,
+	enableFulfillment: false,
+	enableReservingAndPicking: false,
+	partialConvertMethod: 'closeOriginalAndCreateBackOrder',
+	affectsCost: false,
+	overrideExchangeRateType: true,
+	overridePrice: true,
+	trackDiscountAndSurcharge: false,
+	allowDiscountOnExtendedPrice: false,
+	requireMemoForDiscount: false,
+	enableSubtotals: false,
+	showExpandedTaxDetails: false,
+	enableOverrideTax: false,
+	revrecEnablementType: 'none',
+	revenueRecognitionType: 'none',
+	renewalEnablementType: 'generate',
+	enableLineItemConversion: true,
+	allowRenewConvertedLineOnly: false,
+	allowLocationOverride: true,
+	allowDepartmentOverride: true,
+	xslTemplate: 'Intacct Sales Invoice',
+	fixedMessage: 'Sales Transaction',
+	contactOneTitle: 'Bill to',
+	printBillToContact: true,
+	allowEditingBillToContact: false,
+	printShipToContact: true,
+	contactTwoTitle: 'Ship to',
+	allowEditingShipToContact: false,
+	enableWarnOnLowQuantity: false,
+	enableCreditLimitCheck: false,
+	warehouseSelectionMethod: 'useTheDefaultWarehouse',
+	displayDraftsOnRevenueTxnEntriesPage: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | The name for the transaction definition. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `docClass` | `quote \| order \| list \| invoice \| adjustment \| other` | No | Order Entry transaction template type, which determines whether certain fields appear on a transaction. |
+| `workflowCategory` | `quote \| order \| shipping \| invoice \| return \| loan` | No | The workflow category associates the transaction with the applicable transaction menu grouping in the Order Entry menu. |
+| `description` | `string \| number` | No | A meaningful description of the transaction definition. |
+| `enableUserOrGroupPermission` | `any` | No | Set by Intacct; left out when sent. |
+| `enableUserOrGroupPermmission` | `any` | No | Set by Intacct; left out when sent. |
+| `editPolicy` | `noEdit \| beforePrinting \| editInDraftOnly \| all` | No | Sets the edit permission for this transaction type.<br />* `noEdit` - The user cannot edit the transaction after it is created.<br />* `beforePrinting` - The user can edit the transaction until it has been printed to PDF. After it has been printed, the transaction cannot be edited.<br />* `editInDraftOnly`- The user can edit the transaction until it has been posted. After it has been posted, the transaction cannot be edited.<br />`all` - The user can edit the transaction as allowed by the transaction's condition. See Edit a transaction (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Viewing_and_Managing_Order_Entry_Transaction_Lists) for editing restrictions. |
+| `deletePolicy` | `noDelete \| beforePrinting \| all` | No | Sets the delete permission for this transaction type. By default, a user cannot delete a transaction after it is created.<br />* `noDelete` - The user cannot delete the transaction after it is created.<br />* `beforePrinting` - The user can delete the transaction until it has been printed to PDF. After it has been printed, the transaction cannot be deleted.<br />* `all` - The user can delete the transaction as allowed by the transaction's condition. See Edit a transaction (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Viewing_and_Managing_Order_Entry_Transaction_Lists) for editing restrictions. |
+| `enableNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to enable numbering sequences to be set for transactions. |
+| `preserveNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to ensure that numbers in a sequence are never skipped. Enabling this option can affect performance when a large volume of transactions is entered at the same time. |
+| `inheritDocumentNumber` | `boolean \| true \| false` | No | Set to `true` if transactions should inherit source document numbers. For example, a transaction could inherit a sales invoice number. |
+| `inventoryUpdateType` | `no \| quantity \| value \| quantityAndValue` | No | Specify if inventory will be affected by the transaction and, if so, whether to track the quantity, value, or both. |
+| `increaseOrDecreaseInventory` | `increase \| decrease` | No | Specify whether the inventory running total is increased or decreased by the transaction. |
+| `txnPostingMethod` | `toAR \| toGL \| noPosting` | No | Specify whether the transaction post process creates a GL entry and, if so, whether it will post directly to the GL or to the AR subledger. |
+| `disableTax` | `boolean \| true \| false` | No | Set to `true` to disable tax capture for the transaction. |
+| `enableFulfillment` | `boolean \| true \| false` | No | Set to `true` to enable the transaction definition for fulfillment. |
+| `enableReservingAndPicking` | `boolean \| true \| false` | No | Set to `true` to enable inventory items for reserving and picking. |
+| `partialConvertMethod` | `leaveTransactionOpen \| closeOriginalAndCreateBackOrder \| closeTransaction` | No | Specify how the system processes transactions that are partially complete.<br />* `leaveTransactionOpen` - When the user converts the transaction to another transaction type, the system leaves the original transaction open until all items are completed.<br />* `closeOriginalAndCreateBackOrder` - When the user converts the transaction to another transaction type and enters an item quantity that's less than the original transaction quantity, the system closes the original transaction and creates a new transaction for the remaining item quantity.<br />* `closeTransaction` - When the user converts the transaction to another transaction type, the system closes the original transaction regardless of whether the transaction is complete.<br />See Convert part of a transaction (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Partially_converted_transactions) in the Sage Intacct Help Center for more information. |
+| `affectsCost` | `boolean \| true \| false` | No | If true the transaction will affect the costing of order entry. |
+| `overrideExchangeRateType` | `boolean \| true \| false` | No | Indicates whether users can edit the Exchange rate and/or Exchange rate type fields of the transaction. |
+| `showBaseCurrency` | `boolean \| true \| false` | No | Specifies whether the transaction amounts are displayed in both base currency and transaction currency. The following fields display amounts in the currency selected as the transaction currency on a transaction: Price, Extended price, Transaction value, and Transaction total.<br />If `showBaseCurrency` is set to `true`, the transaction currency amount fields appear and the following fields also appear: Base price, Extended base price, Base value, and Base total. These additional fields display the amounts in the company's base currency. |
+| `overridePrice` | `boolean \| true \| false` | No | Set to `true` to allow users to override line item prices on the transaction. |
+| `trackDiscountAndSurcharge` | `boolean \| true \| false` | No | Indicates whether users can discount transaction line items. |
+| `allowDiscountOnExtendedPrice` | `boolean \| true \| false` | No | Indicates whether the transaction definition can be used for contract invoices. This field is only applicable if the company is subscribed to Contracts. |
+| `requireMemoForDiscount` | `boolean \| true \| false` | No | Indicates whether users must provide notes for line items being discounted before saving a transaction. |
+| `displayDraftsOnRevenueTxnEntriesPage` | `boolean \| true \| false` | No | Indicates whether the transaction can be displayed on the Revenue transaction entries page when in a draft state. |
+| `freezeRecallValue` | `boolean \| true \| false` | No | Set to `true` to freeze recalled values. |
+| `enableSubtotals` | `boolean \| true \| false` | No | Set to `true` to specify standard subtotals, such as tax or a discount, for the transaction. |
+| `showExpandedTaxDetails` | `boolean \| true \| false` | No | Set to `true` to show expanded tax details in the transaction user interface and in printed output. This field applies only to companies that use Avalara AvaTax or Sage Intacct Advanced Tax. |
+| `enableOverrideTax` | `boolean \| true \| false` | No | Indicates whether users can override whether a line item is taxable. |
+| `revenueRecognitionType` | `post \| displayOnly \| none` | No | Specifies whether revenue recognition applies to transactions created from this definition and, if so, whether to post the revenue recognition or only display it. This field applies only to companies subscribed to Revenue Management and is applicable only to Order Entry revenue recognition. |
+| `revrecEnablementType` | `post \| displayOnly \| none` | No | This field has been deprecated. Use the `revenueRecognitionType` field instead. |
+| `renewalEnablementType` | `generate \| displayOnly \| none` | No | Specifies whether contract renewals apply to the transaction type and, if so, whether the renewal is set up to generate when the transaction posts or the renewal fields are displayed in the transaction so users can select a renewal transaction set. |
+| `enableLineItemConversion` | `boolean \| true \| false` | No | Set to `true` to allow users to convert a sales transaction by line item into a scheduled recurring transaction. |
+| `allowRenewConvertedLineOnly` | `boolean \| true \| false` | No | This field is only applicable if `renewalEnablementType` is set to `generate`. Set this field to `true` if the system should only renew line items that were converted in the original sales transaction. Set to `false` if all indicated line items should be renewed, regardless of conversion status. |
+| `allowLocationOverride` | `boolean \| true \| false` | No | Set to 'true' to allow users to override the location set for the transaction. |
+| `allowDepartmentOverride` | `boolean \| true \| false` | No | Set to `true` to allow users to override the department set for the transaction. |
+| `xslTemplate` | `string \| number` | No | Document template to use for printed output (PDFs). |
+| `fixedMessage` | `string \| number` | No | This message is displayed in the Print/Email document. |
+| `contactOneTitle` | `string \| number` | No | Use this field to change the Bill-to labels on the transaction and on the printed document. |
+| `contactTwoTitle` | `string \| number` | No | Use this field to change the Ship-to labels on the transaction and on the printed document. |
+| `printBillToContact` | `boolean \| true \| false` | No | Set to `true` to show the Bill-to contact in the printed document. |
+| `printShipToContact` | `boolean \| true \| false` | No | Set to `true` to show the Ship-to contact in the printed document. |
+| `allowEditingBillToContact` | `boolean \| true \| false` | No | Set to `true` to allow users to change the Bill-to contact during transaction entry. |
+| `allowEditingShipToContact` | `boolean \| true \| false` | No | Set to `true` to allow users to change the Ship-to contact during transaction entry. |
+| `enableWarnOnLowQuantity` | `boolean \| true \| false` | No | Set to `true` to alert the user when the quantity needed is greater than the `ONHAND` total in the selected warehouse. The warning also shows the `ONORDER` and `ONHOLD` totals. |
+| `enableCreditLimitCheck` | `boolean \| true \| false` | No | Specifies whether to enforce customer credit limit restrictions in transactions created from this definition. |
+| `warehouseSelectionMethod` | `sortByID \| sortByName \| warehouseWithAvailableInventory \| useTheDefaultWarehouse` | No | Specifies how warehouses are presented to the user in the warehouse list in the transaction. |
+| `enablePayments` | `boolean \| true \| false` | No | Set to `true` to enable users to apply payments to an invoice in Order Entry and to set a recurring template to automatically charge a credit card when an invoice is generated (if the company is subscribed to Payment Services). |
+| `latestVersionKey` | `any` | No | Set by Intacct; left out when sent. |
+| `postToGL` | `boolean \| true \| false` | No | Set to `true` to enable additional posting to the General Ledger. |
+| `requireSupplyOfPrices` | `boolean \| true \| false` | No | Set to `true` if a price must be supplied. |
+| `enableCosting` | `boolean \| true \| false` | No | Set to `true` to enable costing for non-inventoried items. |
+| `documentConversionPolicy` | `newDocumentOnly \| newDocumentOrConvert \| convertOnly \| null` | No | Document conversion policy.<br />* `newDocumentOnly` - The user can create the transaction as a standalone transaction (by selecting Add from a transaction list, or the plus icon next to the transaction definition in the Sage Intacct menu, or by copying an existing transaction, and so on).<br />* `newDocumentOrConvert` - The user can create the transaction as a standalone transaction or the user can create the transaction by converting the previous transaction in the workflow.<br />* `convertOnly` - The user can only create the transaction by converting the previous transaction in the workflow. For example, the user can only create a sales invoice by converting an existing sales order. |
+| `multiEntityRuleForTransaction` | `topLevelOrEntity \| topLevelOnly \| entityOnly` | No | Sets the context for where users can create transactions from this transaction definition within a multi-entity, shared environment. |
+| `enableProjectActualBillings` | `boolean \| true \| false` | No | Set to `true` to enable display of actual billings on printed or emailed invoices. |
+| `lineLevelSimpleTax` | `boolean \| true \| false` | No | Set to `true` to allow the tax rate to be overridden at the line level when using Simple Tax. This option appears only if `enableSubtotals` is set to `true`. |
+| `customerVendorEditRule` | `always \| exceptConvertedDocuments \| never \| null` | No | Allow users to change the customer in Draft or Pending transactions if the transaction has not been converted to another transaction, the transaction date is in an open period, and the transaction's payment status is not `Paid` or `Partially paid`.<br />This field follows any editing restrictions imposed by the `editPolicy` field and is only applicable if the edit policy is set to `all` or `beforePrinting`. <br />* `always` - The user can edit the customer in all applicable scenarios.<br />* `exceptConvertedDocuments` - The user can edit the customer in the first transaction in a workflow but not in transactions created by conversion.<br />* `never` - The user cannot edit the customer. |
+| `enableRetainage` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable retainage. |
+| `enableAdditionalInformationScope` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable identification of work that is included and excluded, the reason why, and the terms. |
+| `enableAdditionalInformationSchedule` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable identification of dates for work milestones. |
+| `enableInternalReference` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable identification of who authorized work internally and when they authorized the work. |
+| `enableExternalReference` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable identification of who authorized work externally and when they authorized the work. |
+| `enableBond` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to identify information about performance and payment bonds. |
+| `documentChangeType` | `noChange \| enableChange \| changeOrder` | No | Indicates whether to enable changes to the transaction definition and, if so, how to handle changes. |
+| `reportingCategory` | `salesQuotes \| salesOrders \| salesOrderChangeOrders \| salesOrderInvoices \| salesReturns \| salesShippers \| salesCredits \| salesDebits \| salesClearingShippers \| contractBids \| contracts \| contractChangeOrders \| contractInvoicePreview \| contractInvoices \| projectInvoices \| revRecActivation \| forecastRevenue \| pledges \| giftsAndDonations \| pledgeAndGiftInvoices \| grantApplications \| grantAwardInvoices \| eventReservations \| eventConfirmations \| conferencesAndGatherings \| eventInvoices \| membershipRegistrations \| membershipInvoices \| invoicePreview \| invoices \| tuitionRegistrations \| tuitionInvoices \| sponsorships \| sponsorshipInvoices \| subscriptions \| subscriptionInvoices \| reservations \| pointOfSale \| null` | No | Establishes a reporting category that best reflects the purpose of the transaction definition so that similar documents can be grouped when building reports. This field is applicable for use with Interactive Custom Report Writer or Interactive Visual Explorer subscriptions only. |
+| `enableContractBilling` | `boolean \| true \| false` | No | Set to `true` to display the project contract billing for transactions. This option also displays project contract billing details on Order Entry Contract invoices. |
+| `arPostingMethod` | `none \| addition \| null` | No | Update method for project contract totals. |
+| `documentSequence` | `object` | No | Specify the document numbering sequence to use to automatically number transactions. Omit a numbering sequence if transactions are to be numbered manually or if they will inherit the source document number (`inheritDocumentNumber` is set to `true`). |
+| `initialPriceList` | `object` | No | The first price list the system will evaluate when determining a suggested transaction price. |
+| `updatePriceList` | `object` | No | The price list that will be updated when a user saves a transaction. |
+| `specialPriceList` | `object` | No | If using layered price lists, this indicates a special price list (for example, a discounted price list or seasonal price list). The special price list takes precedence over the initial price list. |
+| `warehouse` | `object` | No | Specify the default warehouse. Applies only if the `warehouseSelectionMethod` is set to `useTheDefaultWarehouse`. |
+| `shippingMethod` | `object` | No | The default for how goods in the transaction are shipped to the customer. If a shipping method is specified for a customer, the customer shipping method takes precedence as the default in the transaction. |
+| `subtotalTemplate` | `object` | No | Specifies the template for populating the transaction subtotals table. |
+| `arTerm` | `object` | No | Accounts Receivable (AR) term, which determines the expiration date for quotes and the due date for invoices. |
+| `exchangeRateType` | `object` | No | Specify a custom exchange rate type if transactions should not default to the Sage Intacct Daily Rate. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `cogsGLDetail` | `object[]` | No | Specify the COGS GL accounts to debit and credit. For companies that do not use Inventory Control, these accounts are required when the `enableCosting` field is set to `true`. |
+| `COGSGLDetail` | `object[]` | No | This field has been deprecated. Use the `cogsGLDetail` field instead. |
+| `accountReceivableOrDirectGLDetail` | `object[]` | No | When the `txnPostingMethod` field is set to `toAR` or `toGL`, specify the AR or GL accounts to debit and credit. |
+| `additionalGLDetail` | `object[]` | No | When the `txnPostingMethod` field is set to `toAR` and the `postToGL` field is set to `true`, specify the GL account details for additional GL account posting. These accounts are used to reverse the previous transaction in the workflow. |
+| `inventoryTotalDetail` | `object[]` | No | Specifies the inventory running total that will be affected by the transaction and how the total will be affected. |
+| `subtotalDetail` | `object[]` | No | Provides details about the type of subtotals that are supported for the transaction. |
+| `sourceDocumentDetail` | `object[]` | No | Provides document conversion details for the transaction. |
+| `entitySettingDetail` | `object[]` | No | Provides details about the entities that can create transactions, and also includes settings for each entity, such as numbering sequences and document templates. |
+
+<AccordionGroup>
+<Accordion title="documentSequence full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="initialPriceList full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="updatePriceList full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="specialPriceList full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="warehouse full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="subtotalTemplate full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="arTerm full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRateType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="cogsGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: subledger | inventory | additional,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  warehouse?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  customerGLGroup?: {
+    id?: string | number
+  },
+  status?: active | inactive,
+  order-entry-txn-definition?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="COGSGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: subledger | inventory | additional,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  warehouse?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  customerGLGroup?: {
+    id?: string | number
+  },
+  status?: active | inactive,
+  order-entry-txn-definition?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="accountReceivableOrDirectGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: subledger | inventory | additional,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  warehouse?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  customerGLGroup?: {
+    id?: string | number
+  },
+  status?: active | inactive,
+  order-entry-txn-definition?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="additionalGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: any,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  warehouse?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  customerGLGroup?: {
+    id?: string | number
+  },
+  status?: active | inactive,
+  order-entry-txn-definition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="inventoryTotalDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  maintainType?: quantity | value | quantityAndValue,
+  operation?: add | subtract,
+  inventoryTotal?: {
+    id?: string | number
+  },
+  order-entry-txn-definition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotalDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  subtotalType?: discount | charge | null,
+  lineNumber?: number | string,
+  description?: string | number,
+  valueType?: amount | percent | null,
+  subtotalValue?: string | number,
+  isApportioned?: boolean | true | false,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  txnType?: debit | credit | null,
+  appliedToLineNumber?: number | string,
+  isTax?: boolean | true | false,
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  location?: any,
+  enableAvalaraTax?: boolean | true | false,
+  entity?: any,
+  order-entry-txn-definition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="sourceDocumentDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  sourceDocument?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  isDefault?: boolean | true | false,
+  order-entry-txn-definition?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entitySettingDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  enableNumberingSequence?: boolean | true | false,
+  preserveNumberingSequence?: boolean | true | false,
+  canInheritSourceDocumentNumber?: boolean | true | false,
+  documentTemplate?: {
+    key?: string | number,
+    id?: string | number
+  },
+  enableCreateTransactionRule?: boolean | true | false,
+  subtotalTemplate?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  showExpandedTaxDetail?: boolean | true | false,
+  enableOverrideTax?: boolean | true | false,
+  enableLineLevelSimpleTax?: boolean | true | false,
+  entity?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  documentSequence?: {
+    key?: string | number,
+    href?: any,
+    id?: string | number
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  order-entry-txn-definition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinitionEntitySettingDetail
+
+`orderEntry.createTxnDefinitionEntitySettingDetail`
+
+Create a transaction definition entity detail object. Creates a new transaction definition entity detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createTxnDefinitionEntitySettingDetail({
+	'order-entry-txn-definition': { key: '50' },
+	entity: { id: 'Mountain Region' },
+	enableNumberingSequence: false,
+	documentSequence: { id: 'AR Inv' },
+	preserveNumberingSequence: true,
+	canInheritSourceDocumentNumber: true,
+	showExpandedTaxDetail: false,
+	enableOverrideTax: true,
+	enableLineLevelSimpleTax: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `enableNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to enable numbering sequences to be set for transactions. |
+| `preserveNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to ensure that numbers in a sequence are never skipped. Enabling this option can affect performance when a large volume of transactions is entered at the same time. |
+| `canInheritSourceDocumentNumber` | `boolean \| true \| false` | No | Set to `true` if transactions should inherit source document numbers. For example, a transaction could inherit a sales invoice number. |
+| `documentTemplate` | `object` | No | Specify a printed document template to use as the default for printed output (PDFs) for the corresponding entity. If you do not specify a value for this field, the Order Entry transaction definition document template is used. |
+| `enableCreateTransactionRule` | `boolean \| true \| false` | No | The value for this field is set by Sage Intacct and is derived from the value specified for the `multiEntityRuleForTransaction` field in the owning transaction definition. |
+| `subtotalTemplate` | `object` | No | If `enableSubtotals` is set to `true`in the owning transaction definition, you can specify the subtotal template to use to calculate subtotals. |
+| `showExpandedTaxDetail` | `boolean \| true \| false` | No | Set to `true` to show expanded tax details in the transaction user interface and in printed output. This field applies only to companies that use Avalara AvaTax or Sage Intacct Advanced Tax. |
+| `enableOverrideTax` | `boolean \| true \| false` | No | Indicates whether users can override whether a line item is taxable. |
+| `enableLineLevelSimpleTax` | `boolean \| true \| false` | No | Set to `true` to allow the tax rate to be overridden at the line level when using Simple Tax. |
+| `entity` | `object` | Yes | — |
+| `documentSequence` | `object` | No | Specify the document numbering sequence to use to automatically number transactions for the corresponding entity. Omit a numbering sequence here if you want to use the numbering sequence defined for the owning transaction definition, or if you want converted transactions to inherit the source document number. |
+| `audit` | `object` | No | — |
+| `order-entry-txn-definition` | `object` | Yes | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="documentTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="subtotalTemplate full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="documentSequence full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="order-entry-txn-definition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinitionInventoryTotalDetail
+
+`orderEntry.createTxnDefinitionInventoryTotalDetail`
+
+Create a transaction definition inventory total detail object. Creates a new transaction definition inventory total detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createTxnDefinitionInventoryTotalDetail({
+	'order-entry-txn-definition': { key: '64' },
+	maintainType: 'quantity',
+	inventoryTotal: { id: 'DAMAGED' },
+	operation: 'add',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `maintainType` | `quantity \| value \| quantityAndValue` | Yes | Specify whether to track the quantity, value, or both quantity and value, for the inventory running total that will be affected by the transaction. |
+| `operation` | `add \| subtract` | Yes | Specify whether the inventory running total will increase or decrease when the user saves the transaction. |
+| `inventoryTotal` | `object` | Yes | Specify the inventory running total that will be affected by the transaction. |
+| `order-entry-txn-definition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="inventoryTotal full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="order-entry-txn-definition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinitionSourceDocumentDetail
+
+`orderEntry.createTxnDefinitionSourceDocumentDetail`
+
+Create a transaction definition source document detail object. Creates a new transaction definition source document detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createTxnDefinitionSourceDocumentDetail({
+	'order-entry-txn-definition': { key: '64' },
+	sourceDocument: { id: 'Sales Invoice' },
+	isDefault: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `sourceDocument` | `object` | Yes | Specify the transaction definition from which this transaction can be converted.<br />For example, a sales invoice can be converted from a sales order. |
+| `isDefault` | `boolean \| true \| false` | No | Specify whether the `sourceDocument` is the default for bulk conversion. |
+| `order-entry-txn-definition` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="sourceDocument full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnDefinitionSubtotalDetail
+
+`orderEntry.createTxnDefinitionSubtotalDetail`
+
+Create a transaction definition subtotal detail object. Creates a new transaction definition subtotal detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.createTxnDefinitionSubtotalDetail({
+	'order-entry-txn-definition': { key: '64' },
+	subtotalType: 'discount',
+	description: 'discount',
+	appliedToLineNumber: 1,
+	isApportioned: false,
+	glAccount: { id: '1000' },
+	offsetGLAccount: { id: '1000.01' },
+	valueType: 'percent',
+	txnType: 'debit',
+	isTax: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotalType` | `discount \| charge \| null` | Yes | Specify the subtotal type. |
+| `lineNumber` | `number \| string` | No | Line number to which the subtotal applies. |
+| `description` | `string \| number` | Yes | Description of the subtotal. |
+| `valueType` | `amount \| percent \| null` | Yes | Specify the value type for the subtotal. |
+| `subtotalValue` | `string \| number` | No | Provide a default value for the subtotal. If `valueType` is `amount`, provide the amount of the subtotal. For example, enter 250. If `valueType` is `percent`, specify a percentage as a whole number. For example, specify 10 for 10%. Users can override the default subtotal value in the transaction. |
+| `isApportioned` | `boolean \| true \| false` | No | Set to `true` to distribute the discount subtotal proportionally across all line items in the transaction. Set this field to `true` if you are enabling MEA allocations in Order Entry. Leave this field `false` if you are enabling MEA allocations in Contracts. |
+| `glAccount` | `object` | Yes | Specify the GL account to which the subtotal will post. |
+| `offsetGLAccount` | `object` | Yes | Specify the offset GL account to which the subtotal will post. |
+| `txnType` | `debit \| credit \| null` | Yes | Specify whether to debit or credit the account. |
+| `appliedToLineNumber` | `number \| string` | No | Specify the subtotal line number to which the subtotal will apply. Sage Intacct treats the initial subtotal line as line number 0. The first defined subtotal from the transaction definition is line number 1, the second defined subtotal is line number 2, and so on.<br /><br />The value of `appliedToLineNumber` is implicitly assumed to be 0. Taxes, all other charges, and discounts are computed at the line level. This fields does not apply if `lineLevelSimpleTax` is set to `true` in the owning transaction definition. |
+| `isTax` | `boolean \| true \| false` | No | Flags the subtotal as a tax. When the transaction posts, the tax will post separately based on the items in the transaction. Set this field to `true` for tax subtotal lines if your organization uses Simple Tax, Advanced Tax, or Avalara AvaTax. |
+| `department` | `object` | No | Specify a default department for the subtotal. |
+| `location` | `any` | No | Set by Intacct; left out when sent. |
+| `enableAvalaraTax` | `boolean \| true \| false` | No | Set to `true` if the subtotal line item applies to AvaTax. This field applies only if your company uses Avalara AvaTax integration. |
+| `entity` | `any` | No | Set by Intacct; left out when sent. |
+| `order-entry-txn-definition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="order-entry-txn-definition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCustomerGlGroup
+
+`orderEntry.deleteCustomerGlGroup`
+
+Delete a customer GL group. Deletes a customer GL group. Customer GL groups can be deleted if they are not used by any transaction or are not assigned to any customers. Deleting a customer GL group removes it from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteCustomerGlGroup({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the customer GL group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteNamedDocument
+
+`orderEntry.deleteNamedDocument`
+
+Delete an Order Entry document. Deletes an Order Entry document. Several factors determine whether an Order Entry document can be deleted. See Order Entry transactions in the Sage Intacct Help Center for more information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteNamedDocument({ documentName: 'Sales Invoice', key: '41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document name |
+| `key` | `string \| number` | Yes | System-assigned key for the document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteNamedDocumentLine
+
+`orderEntry.deleteNamedDocumentLine`
+
+Delete a document line. Deletes a document line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteNamedDocumentLine({ documentName: 'Sales Invoice', key: '63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document name |
+| `key` | `string \| number` | Yes | System-assigned key for the Order Entry document line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteNamedRecurringDocument
+
+`orderEntry.deleteNamedRecurringDocument`
+
+Delete a recurring document. Deletes a recurring document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteNamedRecurringDocument({ documentName: 'Sales Invoice', key: '41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentName` | `string \| number` | Yes | Document Name |
+| `key` | `string \| number` | Yes | System-assigned key for the order entry recurring document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePriceList
+
+`orderEntry.deletePriceList`
+
+Delete a price list. Deletes an order entry price list. A price list can be deleted if it has not been assigned to any objects. This removes the price list and all of its associated price list entries from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deletePriceList({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the order entry price list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePriceListEntry
+
+`orderEntry.deletePriceListEntry`
+
+Delete a price list entry. Deletes a price list entry. A price list entry can be deleted if it has not been used by any transactions. This removes the price list entry from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deletePriceListEntry({ key: '421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the price list entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePriceListEntryTier
+
+`orderEntry.deletePriceListEntryTier`
+
+Delete a price list entry tier. Deletes a price list entry tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deletePriceListEntryTier({ key: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the price list entry tier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePriceSchedule
+
+`orderEntry.deletePriceSchedule`
+
+Delete a price schedule. Deletes an order entry price schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deletePriceSchedule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the price schedule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecurringDocumentLine
+
+`orderEntry.deleteRecurringDocumentLine`
+
+Delete a recurring document line. Deletes a recurring document line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteRecurringDocumentLine({ key: '807' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the recurring document line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecurringSchedule
+
+`orderEntry.deleteRecurringSchedule`
+
+Delete a recurring schedule. Deletes a recurring schedule. If your company is in a multi-entity organization, you can only delete a recurring schedule if you are in the level of the multi-entity structure where the recurring schedule was created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteRecurringSchedule({ key: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the recurring schedule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRenewalTemplate
+
+`orderEntry.deleteRenewalTemplate`
+
+Delete a renewal template. Deletes a renewal template. You can delete a renewal template if it has not been used by any sales transactions. This removes the template from Sage Intacct.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteRenewalTemplate({ key: '30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the renewal template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSubtotalTemplate
+
+`orderEntry.deleteSubtotalTemplate`
+
+Delete a subtotal template. Deletes an order entry subtotal template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteSubtotalTemplate({ key: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the subtotal template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSubtotalTemplateLine
+
+`orderEntry.deleteSubtotalTemplateLine`
+
+Delete a subtotal template line. Deletes a subtotal template line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteSubtotalTemplateLine({ key: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the subtotal template line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnBuyToOrderPreference
+
+`orderEntry.deleteTxnBuyToOrderPreference`
+
+Delete a transaction buy to order preference. Deletes a transaction buy to order preference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnBuyToOrderPreference({ key: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction buy to order preference. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinition
+
+`orderEntry.deleteTxnDefinition`
+
+Delete a transaction definition. Deletes a transaction definition. You can delete a transaction definition when it is no longer needed or relevant. Deleting a transaction definition is irreversible.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinition({ key: '37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionAdditionalGlDetail
+
+`orderEntry.deleteTxnDefinitionAdditionalGlDetail`
+
+Delete an additional GL detail object. Deletes an additional GL detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionAdditionalGlDetail({ key: '196' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition additional GL detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionArDirectGlDetail
+
+`orderEntry.deleteTxnDefinitionArDirectGlDetail`
+
+Delete an Accounts Receivable or direct GL account detail object. Delete a transaction definition Accounts Receivable or direct GL account detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionArDirectGlDetail({ key: '164' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the Accounts Receivable or direct GL account detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionCogsGlDetail
+
+`orderEntry.deleteTxnDefinitionCogsGlDetail`
+
+Delete a transaction definition COGS detail object. Deletes a transaction definition COGS detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionCogsGlDetail({ key: '160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition COGS detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionEntitySettingDetail
+
+`orderEntry.deleteTxnDefinitionEntitySettingDetail`
+
+Delete a transaction definition entity detail object. Deletes a transaction definition entity detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionEntitySettingDetail({ key: '170' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition entity detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionInventoryTotalDetail
+
+`orderEntry.deleteTxnDefinitionInventoryTotalDetail`
+
+Delete a transaction definition inventory total detail object. Deletes a transaction definition inventory total detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionInventoryTotalDetail({ key: '96' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition inventory total detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionSourceDocumentDetail
+
+`orderEntry.deleteTxnDefinitionSourceDocumentDetail`
+
+Delete a transaction definition source document detail object. Deletes a transaction definition source document detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionSourceDocumentDetail({ key: '70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition source document detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDefinitionSubtotalDetail
+
+`orderEntry.deleteTxnDefinitionSubtotalDetail`
+
+Delete a transaction definition subtotal detail object. Deletes a transaction definition subtotal detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDefinitionSubtotalDetail({ key: '113' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition subtotal detail object. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTxnDropShipPreference
+
+`orderEntry.deleteTxnDropShipPreference`
+
+Delete a transaction drop ship preference. Deletes a transaction drop ship preference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.orderEntry.deleteTxnDropShipPreference({ key: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction drop ship preference. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generatePdfDocument
+
+`orderEntry.generatePdfDocument`
+
+Generate a PDF of a document. This workflow enables you to generate a PDF of an Order Entry document. The response includes a download link for the generated PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.orderEntry.generatePdfDocument({ key: '50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    downloadURL?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCustomerGlGroup
+
+`orderEntry.getCustomerGlGroup`
+
+Get a customer GL group. Returns detailed information for a specified customer GL group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.orderEntry.getCustomerGlGroup({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the customer GL group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Customer GL groups are categories of customers grouped together so that transactions can be posted to specific GL accounts. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  entity?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocument
+
+`orderEntry.getDocument`
+
+Get an Order Entry document. Returns detailed information for a specified Order Entry document.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.orderEntry.getDocument({ key: '446' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the order entry document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | An Order Entry document contains information about sales transactions. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  documentId?: string | number | boolean | null,
+  documentNumber?: string | number | boolean | null,
+  documentType?: string | number | boolean | null,
+  invoice?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  state?: string | number | boolean | null,
+  isPrinted?: boolean | string | null,
+  isBackordered?: boolean | string | null,
+  subtotal?: string | number | boolean | null,
+  subtotalInTxnCurrency?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  totalInTxnCurrency?: string | number | boolean | null,
+  baseCurrency?: string | number | boolean | null,
+  txnCurrency?: string | number | boolean | null,
+  exchangeRate?: {
+    date?: string | number | boolean | null,
+    rate?: string | number | boolean | null,
+    typeId?: string | number | boolean | null,
+    typeName?: string | number | boolean | null
+  } | null,
+  txnDate?: string | number | boolean | null,
+  dueDate?: string | number | boolean | null,
+  isSystemGeneratedDocument?: boolean | string | null,
+  postingDate?: string | number | boolean | null,
+  referenceNumber?: string | number | boolean | null,
+  notes?: string | number | boolean | null,
+  memo?: string | number | boolean | null,
+  contractID?: string | number | boolean | null,
+  contractId?: string | number | boolean | null,
+  contractDescription?: string | number | boolean | null,
+  paymentStatus?: string | number | boolean | null,
+  invoiceDate?: string | number | boolean | null,
+  customerPONumber?: string | number | boolean | null,
+  trackingNumber?: string | number | boolean | null,
+  shipByDate?: string | number | boolean | null,
+  shippedDate?: string | number | boolean | null,
+  serviceDeliveryDate?: string | number | boolean | null,
+  cancelAfterDate?: string | number | boolean | null,
+  doNotShipBeforeDate?: string | number | boolean | null,
+  doNotShipAfterDate?: string | number | boolean | null,
+  requestedShippingDate?: string | number | boolean | null,
+  retainagePercent?: number | string | null,
+  scope?: string | number | boolean | null | null,
+  inclusions?: string | number | boolean | null | null,
+  exclusions?: string | number | boolean | null | null,
+  terms?: string | number | boolean | null | null,
+  schedule?: {
+    scheduledStartDate?: string | number | boolean | null | null,
+    scheduledCompletionDate?: string | number | boolean | null | null,
+    actualStartDate?: string | number | boolean | null | null,
+    actualCompletionDate?: string | number | boolean | null | null,
+    revisedCompletionDate?: string | number | boolean | null | null,
+    substantialCompletionDate?: string | number | boolean | null | null,
+    noticeToProceedDate?: string | number | boolean | null | null,
+    responseDueDate?: string | number | boolean | null | null,
+    executedOnDate?: string | number | boolean | null | null,
+    scheduleImpactNotes?: string | number | boolean | null | null
+  } | null,
+  internalReference?: {
+    referenceNumber?: string | number | boolean | null,
+    initiatedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    verbalApprovalBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    issuedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    issuedOnDate?: string | number | boolean | null,
+    approvedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    approvedOnDate?: string | number | boolean | null,
+    signedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    signedOnDate?: string | number | boolean | null,
+    source?: string | number | boolean | null,
+    sourceReferenceNumber?: string | number | boolean | null
+  } | null,
+  externalReference?: {
+    referenceNumber?: string | number | boolean | null,
+    verbalApprovalBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    approvedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    approvedOnDate?: string | number | boolean | null,
+    signedBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    signedOnDate?: string | number | boolean | null
+  } | null,
+  performanceBond?: {
+    isRequired?: boolean | string | null,
+    isReceived?: boolean | string | null,
+    amount?: string | number | boolean | null | null,
+    vendor?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null
+  } | null,
+  paymentBond?: {
+    isRequired?: boolean | string | null,
+    isReceived?: boolean | string | null,
+    amount?: string | number | boolean | null | null,
+    vendor?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null
+  } | null,
+  revision?: {
+    isDocumentChanged?: boolean | string | null,
+    revisedTotal?: string | number | boolean | null | null,
+    revisedSubTotal?: string | number | boolean | null | null,
+    revisedTotalInTxnCurrency?: string | number | boolean | null | null,
+    revisedSubTotalInTxnCurrency?: string | number | boolean | null | null,
+    changeLogNumber?: number | string | null
+  } | null,
+  relatedDocumentNumber?: string | number | boolean | null | null,
+  postedChangesTotal?: string | number | boolean | null | null,
+  projectContractBilling?: {
+    externalReferenceNumber?: string | number | boolean | null | null,
+    description?: string | number | boolean | null | null,
+    contractDate?: string | number | boolean | null | null,
+    billingThroughDate?: string | number | boolean | null | null,
+    billingApplicationNumber?: string | number | boolean | null | null
+  } | null,
+  billingSummary?: {
+    originalContractAmount?: string | number | boolean | null | null,
+    netChangesAmount?: string | number | boolean | null | null,
+    revisedContractAmount?: string | number | boolean | null | null,
+    balanceToFinishAmount?: string | number | boolean | null | null,
+    lessPriorApplicationAmount?: string | number | boolean | null | null,
+    currentDueAmount?: string | number | boolean | null | null,
+    retainage?: {
+      previousBalanceAmount?: string | number | boolean | null | null,
+      balanceAmount?: string | number | boolean | null | null,
+      billedAmount?: string | number | boolean | null | null,
+      heldAmount?: string | number | boolean | null | null,
+      completedAmount?: string | number | boolean | null | null,
+      storedMaterialsAmount?: string | number | boolean | null | null
+    } | null,
+    billingTotals?: {
+      completedToDateAmount?: string | number | boolean | null | null,
+      storedMaterialsAmount?: string | number | boolean | null | null,
+      heldAmount?: string | number | boolean | null | null,
+      heldToDateAmount?: string | number | boolean | null | null,
+      retainageOnThisInvoiceAmount?: string | number | boolean | null | null,
+      earnedLessRetainageAmount?: string | number | boolean | null | null,
+      lessRetainageHeldAmount?: string | number | boolean | null | null,
+      netChangesAmount?: string | number | boolean | null | null,
+      netChangesAdditionAmount?: string | number | boolean | null | null,
+      netChangesDeductionAmount?: string | number | boolean | null | null
+    } | null,
+    totalChangesApprovedPriorMonth?: {
+      additionsAmount?: string | number | boolean | null | null,
+      deductionsAmount?: string | number | boolean | null | null
+    } | null,
+    totalChangesApprovedThisMonth?: {
+      additionsAmount?: string | number | boolean | null | null,
+      deductionsAmount?: string | number | boolean | null | null
+    } | null
+  } | null,
+  architect?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  projectContract?: {
+    key?: (string | number | boolean)& (string | number | boolean | null) | null,
+    id?: (string | number | boolean)& (string | number | boolean | null) | null,
+    name?: (string | number | boolean)& (string | number | boolean | null) | null,
+    href?: (string | number | boolean)& (string | number | boolean | null) | null
+  } | null,
+  contacts?: {
+    primary?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null
+    } | null,
+    shipTo?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null
+    } | null,
+    billTo?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null
+    } | null
+  } | null,
+  shippingMethod?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  printedByUser?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  txnDefinition?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    uiCategory?: string | number | boolean | null,
+    templateClass?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  sourceDocument?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    documentType?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  customer?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  attachment?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  contract?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  paymentTerm?: {
+    href?: string | number | boolean | null,
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null
+  } | null,
+  project?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  projectContractBillingInvoiceSummary?: {
+    originalContractAmount?: string | number | boolean | null | null,
+    netApprovedChangesAmount?: string | number | boolean | null | null,
+    revisedContractAmount?: string | number | boolean | null | null,
+    completedFromPriorApplicationAmount?: string | number | boolean | null | null,
+    completedToDateAmount?: string | number | boolean | null | null,
+    lessPreviousBillingAmount?: string | number | boolean | null | null,
+    currentDueAmount?: string | number | boolean | null | null,
+    balanceToFinishAmount?: string | number | boolean | null | null,
+    taxAmount?: string | number | boolean | null | null,
+    chargeAmount?: string | number | boolean | null | null,
+    discountAmount?: string | number | boolean | null | null,
+    changesApprovedPriorMonth?: {
+      additionsAmount?: string | number | boolean | null | null,
+      deductionsAmount?: string | number | boolean | null | null
+    } | null,
+    changesApprovedThisMonth?: {
+      additionsAmount?: string | number | boolean | null | null,
+      deductionsAmount?: string | number | boolean | null | null
+    } | null,
+    retainage?: {
+      amountRetained?: string | number | boolean | null | null,
+      billedAmount?: string | number | boolean | null | null,
+      netChangeHeldAmount?: string | number | boolean | null | null,
+      heldToDateAmount?: string | number | boolean | null | null,
+      billedToDateAmount?: string | number | boolean | null | null,
+      balanceToDateAmount?: string | number | boolean | null | null,
+      previousBalanceAmount?: string | number | boolean | null | null,
+      totalEarnedLessAmount?: string | number | boolean | null | null
+    } | null,
+    orderEntryDocument?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    accountsReceivableInvoice?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      invoiceNumber?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    project?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  invoiceRun?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null
+  } | null,
+  audit?: {
+    createdDateTime?: (string | number | boolean)& (string | number | boolean) | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  webURL?: string | number | boolean | null,
+  entity?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  status?: string | number | boolean | null,
+  taxSolution?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    taxCalculationMethod?: string | number | boolean | null | null,
+    showMultilineTax?: boolean | string | null
+  } | null,
+  invoiceType?: string | number | boolean | null | null,
+  projectInvoice?: string | number | boolean | null,
+  invoiceMode?: string | number | boolean | null | null,
+  eInvoiceStatus?: string | number | boolean | null | null,
+  downloadURL?: string | number | boolean | null,
+  lines?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    documentType?: string | number | boolean | null,
+    lineNumber?: number | string | null,
+    item?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    itemAlias?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    lineDescription?: string | number | boolean | null,
+    memo?: string | number | boolean | null,
+    priceCalculationMemo?: string | number | boolean | null,
+    unit?: string | number | boolean | null,
+    quantity?: string | number | boolean | null,
+    unitQuantity?: string | number | boolean | null,
+    unitPrice?: string | number | boolean | null,
+    price?: string | number | boolean | null,
+    quantityConverted?: string | number | boolean | null,
+    retailPrice?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: (string | number | boolean)& (string | number | boolean) | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    status?: string | number | boolean | null,
+    costMethod?: string | number | boolean | null | null,
+    discountPercent?: string | number | boolean | null,
+    multiplier?: number | string | null,
+    sourceDocument?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      documentType?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    sourceDocumentLine?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      documentType?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    isPriceProrated?: boolean | string | null,
+    discountMemo?: string | number | boolean | null,
+    baseCurrency?: string | number | boolean | null,
+    txnCurrency?: string | number | boolean | null,
+    priceInTxnCurrency?: string | number | boolean | null,
+    isBillable?: boolean | string | null,
+    isBilled?: boolean | string | null,
+    taxType?: string | number | boolean | null,
+    taxRate?: string | number | boolean | null,
+    taxInBaseCurrency?: string | number | boolean | null,
+    taxInTxnCurrency?: string | number | boolean | null,
+    discount?: string | number | boolean | null,
+    enableTax?: boolean | string | null,
+    quantityRemaining?: string | number | boolean | null,
+    conversionType?: string | number | boolean | null,
+    dimensions?: {
+      location?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: string | number | boolean | null | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      department?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: string | number | boolean | null | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      employee?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      project?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: string | number | boolean | null | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      customer?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      vendor?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      item?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      warehouse?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: string | number | boolean | null | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      class?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      task?: {
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: string | number | boolean | null | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      costType?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      asset?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      contract?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      affiliateEntity?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null,
+        name?: string | number | boolean | null | null
+      } | null,
+      loanAccount?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      workOrder?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      propertyLease?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    itemRenewalTemplate?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    revenueRecognitionStartDate?: string | number | boolean | null,
+    revenueRecognitionEndDate?: string | number | boolean | null,
+    revenueRecognitionTemplate?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    requestedShippingDate?: string | number | boolean | null,
+    shipByDate?: string | number | boolean | null,
+    pickTicketPrintedDate?: string | number | boolean | null,
+    cancelAfterDate?: string | number | boolean | null,
+    doNotShipBeforeDate?: string | number | boolean | null,
+    doNotShipAfterDate?: string | number | boolean | null,
+    shippedDate?: string | number | boolean | null,
+    allowDropship?: boolean | string | null,
+    allowDropShip?: boolean | string | null,
+    allowBuyToOrder?: boolean | string | null,
+    revision?: {
+      unitQuantity?: string | number | boolean | null | null,
+      quantity?: string | number | boolean | null | null,
+      unitValue?: string | number | boolean | null | null,
+      value?: string | number | boolean | null | null,
+      valueInTxnCurrency?: string | number | boolean | null | null,
+      price?: string | number | boolean | null | null,
+      unitPrice?: string | number | boolean | null | null,
+      priceInTxnCurrency?: string | number | boolean | null | null
+    } | null,
+    draft?: {
+      unitQuantity?: string | number | boolean | null | null,
+      quantity?: string | number | boolean | null | null,
+      price?: string | number | boolean | null | null,
+      basePrice?: string | number | boolean | null | null
+    } | null,
+    posted?: {
+      quantity?: string | number | boolean | null | null,
+      price?: string | number | boolean | null | null,
+      basePrice?: string | number | boolean | null | null
+    } | null,
+    addedByChangeDocument?: boolean | string | null,
+    servicePeriodStartDate?: string | number | boolean | null | null,
+    servicePeriodEndDate?: string | number | boolean | null | null,
+    projectContractBilling?: {
+      externalReferenceNumber?: string | number | boolean | null | null,
+      description?: string | number | boolean | null | null,
+      billingType?: string | number | boolean | null | null,
+      contractLineValue?: string | number | boolean | null | null,
+      priorApplicationAmount?: string | number | boolean | null | null,
+      completedThisPeriodAmount?: string | number | boolean | null | null,
+      storedMaterialsAmount?: string | number | boolean | null | null,
+      completedToDateAmount?: string | number | boolean | null | null,
+      completedToDatePercent?: string | number | boolean | null | null,
+      balanceRemaining?: string | number | boolean | null | null,
+      totalConvertedAmount?: string | number | boolean | null | null,
+      totalRemainingAmount?: string | number | boolean | null | null,
+      isSummarized?: boolean | string | null
+    } | null,
+    retainage?: {
+      percentage?: string | number | boolean | null | null,
+      baseAmountRetained?: string | number | boolean | null | null,
+      txnAmountRetained?: string | number | boolean | null | null,
+      isReleaseLine?: boolean | string | null,
+      previousBalanceAmount?: string | number | boolean | null | null,
+      billAmount?: string | number | boolean | null | null,
+      balanceAmount?: string | number | boolean | null | null,
+      extendedPriceNetAmount?: string | number | boolean | null | null,
+      extendedBasePriceNetAmount?: string | number | boolean | null | null
+    } | null,
+    isReverseConversion?: boolean | string | null,
+    reverseConversion?: {
+      price?: string | number | boolean | null | null,
+      quantity?: string | number | boolean | null | null,
+      standardPrice?: string | number | boolean | null | null,
+      standardQuantity?: string | number | boolean | null | null
+    } | null,
+    relatedDocument?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      documentNumber?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    relatedDocumentLine?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    projectContract?: {
+      key?: (string | number | boolean)& (string | number | boolean | null) | null,
+      id?: (string | number | boolean)& (string | number | boolean | null) | null,
+      name?: (string | number | boolean)& (string | number | boolean | null) | null,
+      href?: (string | number | boolean)& (string | number | boolean | null) | null
+    } | null,
+    projectContractLine?: {
+      key?: (string | number | boolean)& (string | number | boolean | null) | null,
+      id?: (string | number | boolean)& (string | number | boolean | null) | null,
+      name?: (string | number | boolean)& (string | number | boolean | null) | null,
+      href?: (string | number | boolean)& (string | number | boolean | null) | null
+    } | null,
+    taxSchedule?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    buyToOrderContact?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null
+    } | null,
+    trackingDetail?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      quantity?: string | number | boolean | null,
+      serialNumber?: string | number | boolean | null,
+      lotNumber?: string | number | boolean | null,
+      expirationDate?: string | number | boolean | null,
+      aisle?: {
+        href?: string | number | boolean | null,
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null
+      } | null,
+      bin?: {
+        href?: string | number | boolean | null,
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null
+      } | null,
+      row?: {
+… 362 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocumentConfigurationPreference
+
+`orderEntry.getDocumentConfigurationPreference`
+
+Get a document configuration preference. Returns detailed information for a specified document configuration preference.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.orderEntry.getDocumentConfigurationPreference({ key: '530' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the document configuration preference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | This object specifies configuration preferences for transaction definitions. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  moduleName?: string | number | boolean | null,
+  documentType?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  summaryFrequency?: string | number | boolean | null | null,
+  inventoryJournal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  additionalPostingJournal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  revenueRecognitionJournal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  salesJournal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  defaultDeferredRevenueGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  emailTemplate?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  href?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdByUser?: any | null,
+    modifiedByUser?: any | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocumentHistory
+
+`orderEntry.getDocumentHistory`
+
+Get a document history. Returns detailed information for a specified Order Entry document history.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.orderEntry.getDocumentHistory({ key: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the document history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | History of workflow conversions associated with the Order Entry transaction. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  convertedFrom?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    documentType?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  convertedTo?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    documentType?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  orderEntryDocument?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    documentType?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,6227 @@
+---
+title: "Sage Intacct API: General Ledger, part 1 of 4"
+sidebarTitle: "General Ledger (1/4)"
+description: "Sage Intacct API reference for General Ledger, part 1 of 4: 50 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `generalLedger.createAccount` to `generalLedger.deleteRecurringJournalEntryLine`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccount
+
+`generalLedger.createAccount`
+
+Create an account. Creates a new account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccount({
+	id: '1501',
+	name: 'Vehicle Spare parts - Transmission',
+	accountType: 'balanceSheet',
+	closingType: 'nonClosingAccount',
+	normalBalance: 'debit',
+	alternativeGLAccount: 'none',
+	isGermanTaxAccount: false,
+	status: 'active',
+	requireDimensions: { department: false, location: false },
+	isTaxable: false,
+	disallowDirectPosting: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the account. The permitted length is configured at the company level. |
+| `name` | `string \| number` | Yes | Name or title of the account, which appears on report headings. Maximum length is 80 characters. |
+| `accountType` | `balanceSheet \| incomeStatement` | No | Type of account:<br />* `balanceSheet` - A snapshot of the current state of a company's assets, liabilities, and equity at a specific time.<br />* `incomeStatement` - Income statement accounts, sometimes called Profit and Loss statements, are cumulative for the selected period. |
+| `normalBalance` | `debit \| credit` | No | Normal balance of the account from an accounting perspective. For example, expense accounts normally have a debit balance, and sales accounts normally have a credit balance. |
+| `closingType` | `nonClosingAccount \| closingAccount \| closedToAccount` | No | Specifies how the account is handled during year-end closing:<br /><br />* `nonClosingAccount` - Balance sheet accounts that do not close at year-end.<br />* `closingAccount` - Income statement account that closes to retained earnings at year-end. Specify a `closeToGLAccount`, typically the Retained Earnings account.<br />* `closedToAccount` - Account designated to receive balances from other accounts during year-end closing, such as the Retained Earnings account. |
+| `closeToGLAccount` | `object` | No | GL account associated with the account for transferring balances during year-end closing. Required when `closingType` is `closingAccount`. |
+| `alternativeGLAccount` | `none \| payablesAccount \| receivablesAccount` | No | Specifies whether this GL account overrides the default GL account for AP or AR transactions:<br /><br />* `payablesAccount` - Overrides the default AP GL account for bills, adjustments, and transactions involving a vendor.<br />* `receivablesAccount` - Overrides the default AR GL account for invoices, adjustments, and transactions involving a customer.<br />* `none` - Does not override a default AP or AR GL account.<br /><br />Use this account as the override for all transaction lines or assign it to individual lines. For vendor or customer transactions, use it as the balancing account. This field applies only to bills, invoices, and adjustments; it does not apply to recurring bills or invoices, manual payments, manual deposits, or advances. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting to the account is disallowed. If `true`, entries must be posted through subledger journals so the account retains supporting subledger details. |
+| `enableGLMatching` | `boolean \| true \| false` | No | Indicates whether GL matching is enabled for the account. |
+| `reconciliationSequence` | `string \| number \| null` | No | Reconciliation sequence identifier used for GL matching. |
+| `isGermanTaxAccount` | `boolean \| true \| false` | No | Indicates whether tax is included in the DATEV export for the account. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `requireDimensions` | `object` | No | The dimensions that must be included on transactions that post to the account. |
+| `category` | `string \| number` | No | Category used to organize accounts in predefined reports, graphs, and performance cards. Available only for companies using a QuickStart template; the available values depend on the template selected for the company. The selected category determines `accountType`, `normalBalance`, and `closingType`. |
+| `isTaxable` | `boolean \| true \| false` | No | Indicates whether the account is taxable. |
+| `taxCode` | `string \| number` | No | Provide the tax return code needed by external tax compliance products to map tax codes to the tax forms that the company uses. Requires tax codes to be enabled in the General Ledger. |
+| `mrcCode` | `string \| number` | No | The M-3 return code box to map M-3 return codes to your M-3 form. |
+| `constructionCategory` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="closeToGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="requireDimensions full type">
+
+```text
+{
+  class?: boolean | true | false,
+  contract?: boolean | true | false,
+  customer?: boolean | true | false,
+  department?: boolean | true | false,
+  employee?: boolean | true | false,
+  item?: boolean | true | false,
+  location?: boolean | true | false,
+  project?: boolean | true | false,
+  vendor?: boolean | true | false,
+  warehouse?: boolean | true | false,
+  asset?: boolean | true | false,
+  affiliateEntity?: boolean | true | false,
+  task?: boolean | true | false,
+  costType?: boolean | true | false,
+  loanAccount?: boolean | true | false,
+  isWorkOrderRequired?: boolean | true | false,
+  propertyLease?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountAllocation
+
+`generalLedger.createAccountAllocation`
+
+Create an account allocation. Creates a new account allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountAllocation({
+	name: 'Monthly Expenses RE',
+	description: 'Monthly allocation of expenses',
+	methodology: 'Monthly Expense allocation across revenue earning departments',
+	status: 'active',
+	activityDelta: false,
+	autoReversePriorPostedJournalEntry: false,
+	dimensionTreatment: {
+		location: 'preserveValues',
+		department: 'allocationFocus',
+		project: 'notConsidered',
+		customer: 'notConsidered',
+		vendor: 'notConsidered',
+		employee: 'notConsidered',
+		item: 'notConsidered',
+		class: 'notConsidered',
+		contract: 'notConsidered',
+		warehouse: 'notConsidered',
+	},
+	latestVersion: null,
+	allowAllocation: 'withinOneEntity',
+	glAccountAllocationSource: [{
+		glAccountGroup: { id: 'Benefits' },
+		percentToAllocate: '100',
+		timePeriod: { id: 'Current Month' },
+		reportingBook: 'accrual',
+		useAmountsFrom: 'mainReportingBookAndAlternateBooks',
+		dimensions: {
+			location: { id: '1' },
+			department: { id: '3' },
+			employee: { id: '1' },
+		},
+	}],
+	glAccountAllocationBasis: [{
+		glAccountGroup: { key: '29' },
+		accumulation: 'activity',
+		timePeriod: { id: 'Current Month' },
+		allocationMethod: 'dynamicRelativeAccountFinancial',
+		reportingBook: 'accrual',
+		useAmountsFrom: 'mainReportingBookAndAlternateBooks',
+		skipNegative: false,
+		dimensions: {
+			location: { id: '1' },
+			employee: { id: '1' },
+		},
+	}],
+	glAccountAllocationTarget: [{
+		journal: { id: 'Others' },
+		glAccount: { id: '1000' },
+		isBillable: false,
+		dimensions: {
+			location: { id: 'AZ' },
+			customer: { id: '1' },
+		},
+	}],
+	glAccountAllocationReverse: [{
+		useSourceAccount: true,
+		glAccount: { id: '1000' },
+		dimensions: {
+			location: { id: 'AZ' },
+			department: { id: '6' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the account allocation definition (must be 20 characters or less). |
+| `description` | `string \| number` | Yes | Description of the account allocation. |
+| `methodology` | `string \| number` | No | Methodology for calculating the account allocation. |
+| `journal` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | Attachment associated with the account allocation. |
+| `latestVersion` | `number \| string \| null` | No | Latest version of the account allocation. |
+| `dimensionTreatment` | `object` | No | Rules for applying dimensions in account allocation calculations. These rules determine the detail level of generated entries and whether the allocation runs within one entity or across entities.<br /><br />* `notConsidered` - Excluded from calculations, but can still be used to filter the source pool or basis. Leave this blank, or set a single override value in `glAccountAllocationTarget`.<br />* `preserveValues` - Keeps original dimension values and includes them in source and basis calculations to preserve proportional distribution in allocated entries.<br />* `allocationFocus` - Allocates or reclassifies by this dimension based on the method in `glAccountAllocationBasis`, and includes it in dynamic basis calculations. |
+| `activityDelta` | `boolean \| true \| false` | No | Indicates whether the account allocation applies enhanced validation so each generation clears prior source amounts. This is useful for allocations that run multiple times in a period, such as payroll.<br /><br />When true, Sage Intacct validates that accounts in the source pool are also used in the reversing source pool. If a different reversal account is used, it must be included in the source pool account group to offset prior allocations.<br /><br />Allocated entries must be properly recorded in the source books to ensure prior allocations are fully considered.<br /><br />This option is effective only when the source account is used for pool reversal in the allocation target through `glAccountAllocationTarget` or `glAccountAllocationReverse`. |
+| `autoReversePriorPostedJournalEntry` | `boolean \| true \| false` | No | Indicates whether the account allocation automatically reverses previously posted journal entries.<br /><br />When true, Sage Intacct checks for an existing allocation in the same source period and reverses it before generating a new allocation. The reversal uses the new allocation’s posting date and resets amounts so prior allocations are not double-counted.<br /><br />This improves accuracy by using the latest basis values for the full period. You cannot set this to true after allocations have already been generated for the definition. |
+| `glAccountAllocationSource` | `object[]` | No | Source pool definition for the account allocation. |
+| `glAccountAllocationBasis` | `object[]` | No | Basis definition for the account allocation, which determines how the source pool amount is distributed across each allocation-focused dimension. |
+| `glAccountAllocationTarget` | `object[]` | No | Target definition for the account allocation, specifying where source pool amounts are distributed during calculation. |
+| `glAccountAllocationReverse` | `object[]` | No | Reverse definition for the account allocation. This definition determines whether allocated amounts remain in the allocation book or are moved using copy and reverse to another book, such as an accrual book. |
+| `allowAllocation` | `withinOneEntity \| acrossEntities` | No | Allocation scope and entity restrictions.<br /><br />* `withinOneEntity` - You can only select source and basis options from the entity in which the allocation originates. Target entries are made in the same entity as the reversing source entries.  <br />* `acrossEntities` - For companies with multiple entities, account allocations can include more than one entity, even if they have different currencies. If using `acrossEntities`, specify an exchange rate type in the `glAccountAllocationTarget`. |
+| `numberPostedJournalEntries` | `any` | No | Set by Intacct; left out when sent. |
+| `maxPostedJournalEntryDate` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensionTreatment full type">
+
+```text
+{
+  location?: notConsidered | preserveValues | allocationFocus,
+  department?: notConsidered | preserveValues | allocationFocus,
+  project?: notConsidered | preserveValues | allocationFocus | perDimensionValue,
+  customer?: notConsidered | preserveValues | allocationFocus,
+  vendor?: notConsidered | preserveValues | allocationFocus,
+  employee?: notConsidered | preserveValues | allocationFocus | perDimensionValue,
+  class?: notConsidered | preserveValues | allocationFocus,
+  item?: notConsidered | preserveValues | allocationFocus,
+  warehouse?: notConsidered,
+  contract?: notConsidered
+}
+```
+</Accordion>
+
+<Accordion title="glAccountAllocationSource full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  percentToAllocate?: string | number,
+  timePeriod?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  reportingBook?: accrual | cash,
+  currency?: any,
+  useAmountsFrom?: mainReportingBookAndAlternateBooks | alternateBooksOnly,
+  glAccountAllocation?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  glAccountAllocationSourceAdjustmentBooks?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    glAccountAllocationSource?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    book?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="glAccountAllocationBasis full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  glAccountAllocation?: any,
+  accumulation?: activity | endingBalance,
+  timePeriod?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  reportingBook?: accrual | cash,
+  allocationMethod?: dynamicRelativeAccountFinancial | dynamicRelativeAccountStatistical,
+  skipNegative?: boolean | true | false,
+  useAmountsFrom?: mainReportingBookAndAlternateBooks | alternateBooksOnly,
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  glAccountAllocationBasisAdjustmentBooks?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    glAccountAllocationBasis?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    book?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="glAccountAllocationTarget full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  glAccountAllocation?: any,
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  isBillable?: boolean | true | false,
+  glAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  useSourceAccount?: boolean | true | false,
+  journal?: {
+    key?: string | number,
+    id?: string | number,
+    title?: any,
+    href?: any
+  },
+  exchangeRate?: {
+    typeId?: string | number | null
+  },
+  dimensions?: {
+    class?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    department?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    location?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: string | number
+    },
+    contract?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="glAccountAllocationReverse full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  glAccountAllocation?: any,
+  useSourceAccount?: boolean | true | false,
+  glAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  dimensions?: {
+    class?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    department?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    location?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: string | number
+    },
+    contract?: {
+      key?: string | number | null,
+      name?: any,
+      id?: string | number | null,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: (string | number | null)& (string | number | null),
+  modifiedBy?: (string | number | null)& (string | number | null),
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountAllocationGroup
+
+`generalLedger.createAccountAllocationGroup`
+
+Create an account allocation group. Creates a new account allocation group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountAllocationGroup({
+	name: 'Month end',
+	description: 'All month end allocations for the company.',
+	errorProcessingMethod: 'skipAndContinue',
+	lines: [{
+		glAccountAllocation: { id: '1' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the account allocation group (maximum 20 characters). |
+| `description` | `string \| number` | Yes | Description of the account allocation group. |
+| `errorProcessingMethod` | `stop \| skipAndContinue` | Yes | Processing behavior when a member of the account allocation group encounters an error.<br /><br />* `stop` - Stops processing the group after a member encounters an error. Use this setting when processing order is important.<br />* `skipAndContinue` - Skips the member that encounters an error, then continues with the next member. Use this setting when allocations in the group do not depend on one another. |
+| `lines` | `object[]` | Yes | Ordered account allocations in the group. If an allocation depends on a previous allocation, place the prerequisite allocation earlier in the list. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  glAccountAllocation?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  glAccountAllocationGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountAllocationRun
+
+`generalLedger.createAccountAllocationRun`
+
+Create an account allocation run. Creates a new account allocation run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountAllocationRun({
+	asOfDate: '2026-09-20',
+	glPostingDate: '2026-09-20',
+	email: 'accounts@company.com',
+	accountAllocationGroup: { id: '5' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `accountAllocationOrGroupName` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `any` | No | Set by Intacct; left out when sent. |
+| `allocationType` | `any` | No | Set by Intacct; left out when sent. |
+| `asOfDate` | `string \| number` | Yes | Date used to determine the reporting date range for the account allocation run. |
+| `glPostingDate` | `string \| number` | Yes | Date used to post the journal entry generated by the account allocation run. |
+| `email` | `string \| number` | Yes | Email address to notify when the account allocation run completes. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `message` | `any` | No | Set by Intacct; left out when sent. |
+| `parent` | `any` | No | Set by Intacct; left out when sent. |
+| `allocationRunType` | `any` | No | Set by Intacct; left out when sent. |
+| `accountAllocation` | `object` | No | Account allocation associated with the account allocation run. |
+| `accountAllocationGroup` | `object` | No | Account allocation group associated with the account allocation run. |
+| `dimensions` | `object` | No | Dimension overrides applied to the account allocation run. |
+| `recurringAccountAllocation` | `object` | No | Recurring account allocation associated with the account allocation run. |
+| `sourceAccount` | `object` | No | Source GL account associated with the account allocation run. |
+| `journalEntry` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="accountAllocation full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountAllocationGroup full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="recurringAccountAllocation full type">
+
+```text
+{
+  key?: any,
+  id?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountGroup
+
+`generalLedger.createAccountGroup`
+
+Create an account group. Creates a new account group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountGroup({
+	id: 'AGG Group',
+	normalBalance: 'debit',
+	calculationMethod: 'period',
+	includeChildAmount: false,
+	title: 'ReportFilter',
+	displayTotalLineAs: 'Total ReportFilter',
+	reportFilters: {
+		debitOrCredit: 'both',
+		department: 'noFilter',
+		location: 'noFilter',
+		vendor: 'noFilter',
+		customer: 'noFilter',
+		project: 'noFilter',
+		employee: 'noFilter',
+		item: 'noFilter',
+		class: 'noFilter',
+		task: 'noFilter',
+		warehouse: 'noFilter',
+		asset: 'noFilter',
+		affiliateEntity: 'noFilter',
+		loanAccount: 'noFilter',
+	},
+	groupType: 'accounts',
+	isKPI: false,
+	manager: 'AG',
+	accountGroupPurpose: { id: '21' },
+	accountRanges: [{ sortOrder: 0, rangeFrom: '1000', rangeTo: '2000' }, { sortOrder: 1, rangeFrom: '3000', rangeTo: '3000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the account group. |
+| `title` | `string \| number` | No | Title displayed in the header row for the account group in financial reports. |
+| `displayTotalLineAs` | `string \| number` | No | Title displayed on the total line for the account group in financial reports. |
+| `manager` | `string \| number` | No | Name of the manager responsible for the account group. |
+| `calculationMethod` | `period \| startOfPeriod \| endOfPeriod \| null` | No | Calculation method for account group amounts in reports:<br /><br />* `period` - Amounts for the selected period only.<br />* `startOfPeriod` - Cumulative amounts through the start of the selected period.<br />* `endOfPeriod` - Cumulative amounts through the end of the selected period.<br />* `null` - Not supported. |
+| `normalBalance` | `debit \| credit` | No | Normal balance designation for the account group. Cash generally has a debit balance, while sales generally has a credit balance.<br /><br />All accounts in the account group should have the same normal balance. The group uses the designation at its top level. For example, if the parent group has a debit normal balance, all included accounts are added, regardless of their individual normal balance settings. |
+| `groupType` | `accounts \| groups \| statisticalAccounts \| computation \| category \| statisticalCategory` | No | Type of account group, which determines how the group appears in financial reports:<br /><br />* `accounts` - Contains one or more accounts from the chart of accounts.<br />* `groups` - Contains other account groups.<br />* `statisticalAccounts` - Contains accounts with non-financial data used to calculate ratios and business metrics, such as headcount or square footage.<br />* `computation` - Uses other account groups or individual accounts as components in a mathematical equation; the result appears in financial reports.<br />* `category` - Contains accounts based on categories configured when the company was set up.<br />* `statisticalCategory` - Contains statistical accounts based on preconfigured categories.<br />* `null` - Not supported. |
+| `isKPI` | `boolean \| true \| false` | No | Indicates whether the account group is a key performance indicator (KPI) account group. KPIs measure how effectively your company is meeting business objectives. KPI account groups can be used in financial reports like other account groups. |
+| `includeChildAmount` | `boolean \| true \| false` | No | Indicates whether amounts from descendant dimension members are included when calculating a dimension group. |
+| `accountGroupPurpose` | `object` | No | Account group purpose associated with the account group. |
+| `reportFilters` | `object` | No | Report filters determine which transactions appear in reports that use this account group.<br /><br />The available filter options vary by dimension:<br /><br />* `noFilter` - Includes all transactions for the dimension and its sub-dimensions.<br />* `specific` - Filters by the selected dimension value. Location and department filters can also use a dimension group.<br />* `specificHierarchy` - Filters by the selected dimension hierarchy, including its sub-dimensions, where supported.<br />* `nullValue` (or `unspecified` for the vendor filter) - Includes transactions where the dimension is not specified. |
+| `dimensions` | `object` | No | Dimension values used to filter reports when a corresponding `reportFilters` field is set to `specific` or `specificHierarchy`.<br /><br />These dimensions classify company data for reporting. Transactions can include multiple dimension values for identification and analysis. |
+| `dimensionsGroup` | `object` | No | Dimension groups provide location and department group filters for reports when the corresponding `reportFilters` field is set to `specific` or `specificHierarchy`. |
+| `accountRanges` | `object[]` | No | Collection of account ranges associated with the account group. |
+| `statisticalAccountRanges` | `object[]` | No | Collection of statistical account ranges associated with the account group. |
+| `accountGroupMembers` | `object[]` | No | Collection of account group members for the account group. |
+| `accountGroupCategoryMembers` | `object[]` | No | Collection of category members for the account group. |
+| `statisticalAccountGroupCategoryMembers` | `object[]` | No | Collection of statistical category members for the account group. |
+| `accountGroupComputation` | `object[]` | No | Collection of computation group members for the account group. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="accountGroupPurpose full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="reportFilters full type">
+
+```text
+{
+  location?: noFilter | specificHierarchy | specific | nullValue | null,
+  debitOrCredit?: both | debitOnly | creditOnly | null,
+  department?: noFilter | specificHierarchy | specific | nullValue | null,
+  vendor?: noFilter | specificHierarchy | specific | unspecified | null,
+  customer?: noFilter | specificHierarchy | specific | nullValue | null,
+  project?: noFilter | specificHierarchy | specific | nullValue | null,
+  employee?: noFilter | specificHierarchy | specific | nullValue | null,
+  item?: noFilter | specific | nullValue | null,
+  class?: noFilter | specificHierarchy | specific | nullValue | null,
+  contract?: noFilter | specificHierarchy | specific | nullValue | null,
+  task?: noFilter | nullValue | null,
+  warehouse?: noFilter | specificHierarchy | specific | nullValue | null,
+  costType?: noFilter | nullValue | null,
+  asset?: noFilter | specificHierarchy | specific | nullValue | null,
+  affiliateEntity?: noFilter | specific | nullValue | null,
+  loanAccount?: noFilter | specific | nullValue | null
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  locationGroup?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  departmentGroup?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="dimensionsGroup full type">
+
+```text
+{
+  locationGroup?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  departmentGroup?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accountRanges full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  sortOrder?: number | string,
+  rangeFrom?: string | number,
+  rangeTo?: string | number,
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="statisticalAccountRanges full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  sortOrder?: number | string,
+  rangeFrom?: string | number,
+  rangeTo?: string | number,
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="accountGroupMembers full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  sortOrder?: number | string,
+  accountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="accountGroupCategoryMembers full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  sortOrder?: number | string,
+  accountCategory?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="statisticalAccountGroupCategoryMembers full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  sortOrder?: number | string,
+  accountCategory?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="accountGroupComputation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  formulaLeft?: {
+    glAccountGroup?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      href?: any
+    },
+    glAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asOf?: forPeriod | startOfPeriod | endOfPeriod,
+    constant?: string | number | null
+  },
+  operator?: add | subtract | multiply | divide,
+  formulaRight?: {
+    glAccountGroup?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      href?: any
+    },
+    glAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asOf?: forPeriod | startOfPeriod | endOfPeriod,
+    constant?: string | number | null
+  },
+  numberOfDecimalPlaces?: number | string,
+  displayAs?: number | percent | ratioWithDecimals | ratioWithoutDecimals | dailyAverage | weeklyAverage | monthlyAverage | quarterlyAverage,
+  unit?: string | number,
+  unitPlacement?: left | right | null,
+  glAccountGroup?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountGroupPurpose
+
+`generalLedger.createAccountGroupPurpose`
+
+Create an account group purpose. Creates a new account group purpose.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountGroupPurpose({ id: 'Budget1', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the account group purpose. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountingSequence
+
+`generalLedger.createAccountingSequence`
+
+Create an accounting sequence. Creates a new accounting sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountingSequence({
+	startDate: '2026-07-01',
+	endDate: '2026-08-01',
+	entity: { key: '1' },
+	lines: [{
+		gljournal: { key: '101' },
+		documentSequence: { key: '20' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `startDate` | `string \| number` | Yes | Start date for the accounting sequence. |
+| `endDate` | `string \| number` | Yes | End date for the accounting sequence. |
+| `entity` | `object` | No | Entity associated with the accounting sequence. |
+| `audit` | `object` | No | — |
+| `lines` | `object[]` | No | Accounting sequence lines for the accounting sequence. There must be at least one line. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  gljournal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  documentSequence?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    nextNumber?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  accountingSequence?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountingSequenceLine
+
+`generalLedger.createAccountingSequenceLine`
+
+Create an accounting sequence line. Creates a new accounting sequence line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountingSequenceLine({
+	accountingSequence: { key: '19' },
+	gljournal: { key: '101' },
+	documentSequence: { key: '20' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `gljournal` | `object` | Yes | GL journal associated with the accounting sequence line. |
+| `documentSequence` | `object` | Yes | Document sequence associated with the accounting sequence line. |
+| `audit` | `object` | No | — |
+| `accountingSequence` | `object` | Yes | Header level details for the accounting sequence. |
+
+<AccordionGroup>
+<Accordion title="gljournal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="documentSequence full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  nextNumber?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountingSequence full type">
+
+```text
+{
+  id?: string | number,
+  key?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccountNameEntityMap
+
+`generalLedger.createAccountNameEntityMap`
+
+Create an account name entity map. Creates a new account name entity map.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAccountNameEntityMap({
+	name: 'Bank of Tanjore (West India)',
+	location: { id: 'Western Region' },
+	glAccount: { id: '1410.01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Account title for the location associated with this mapping. |
+| `glAccount` | `object` | Yes | General ledger account associated with the account name entity map. |
+| `location` | `object` | Yes | Location associated with the account name entity map. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdjustmentJournal
+
+`generalLedger.createAdjustmentJournal`
+
+Create an adjustment journal. Creates a new adjustment journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createAdjustmentJournal({
+	id: 'PERIOD-END-26Q1',
+	name: 'Period End Adjustment Journal - 26Q1',
+	status: 'active',
+	isBillable: true,
+	disallowDirectPosting: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the adjustment journal. |
+| `name` | `string \| number` | Yes | Name of the adjustment journal as it appears in reports. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether entries in this adjustment journal are billable. If `true`, journal entries are billable, but individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting to the adjustment journal is disallowed. If `true`, entries must be posted through subledger journals. Requires dual-method reporting for the adjustment journal. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBudget
+
+`generalLedger.createBudget`
+
+Create a budget. Creates a new budget. The API does not compute amounts for calculated budgets, so an `amount` must be provided for each budget detail object.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createBudget({
+	id: 'KPI_BUDGET',
+	description: 'KPI Budget',
+	isDefault: true,
+	status: 'active',
+	consolidateAmounts: false,
+	currency: 'USD',
+	postProjectEstimate: false,
+	lines: [{
+		glAccount: { id: '1000' },
+		dimensions: {
+			location: { id: '1' },
+		},
+		reportingPeriod: { id: 'Q2-2026' },
+		amount: '1000.00',
+		budgetGrowth: { basedOn: 'budget', growBy: '10.00', perPeriod: 'percentage' },
+	}, {
+		glAccount: { id: '1000' },
+		dimensions: {
+			location: { id: '1' },
+		},
+		reportingPeriod: { id: 'Q3-2026' },
+		amount: '1500.00',
+		budgetGrowth: { basedOn: 'budget', growBy: '15.00', perPeriod: 'percentage' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the budget. Assign a budget ID without a specific fiscal year or date so you can add new time periods to the same budget when needed. |
+| `description` | `string \| number` | Yes | Description of the budget. |
+| `isDefault` | `boolean \| true \| false` | No | Indicates whether this budget is the company's default budget for financial reporting. Only one top-level budget can be set to `true` to designate it as the default. The system sets this value to `false` for all other budgets. |
+| `submitterName` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `consolidateAmounts` | `boolean \| true \| false` | No | Indicates whether the budget includes consolidated amounts. Set to `true` to include in consolidated financial reports. (Consolidation subscription) |
+| `currency` | `string \| number` | No | Currency used for the budget in a multi-currency company. Required when `consolidateAmounts` is set to `true`. (Consolidation subscription) |
+| `postProjectEstimate` | `boolean \| true \| false` | No | Indicates whether project estimates can be posted to the budget. Set to `true` to allow posting. (Construction subscription) |
+| `postProjectContract` | `boolean \| true \| false` | No | Indicates whether project contracts can be posted to the budget. Set to `true` to allow posting. (Construction subscription) |
+| `systemGenerated` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | Budget detail line items contained within the budget. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: (string | number | null)& (string | number | null),
+  modifiedBy?: (string | number | null)& (string | number | null),
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  budget?: any,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  reportingPeriod?: {
+    key?: string | number,
+    id?: string | number,
+    startDate?: any,
+    endDate?: any,
+    href?: any
+  },
+  notes?: string | number | null,
+  budgetGrowth?: {
+    basedOn?: budget | actual | employeeCount | null,
+    growBy?: string | number,
+    perPeriod?: actual | percentage | null
+  },
+  amount?: string | number,
+  currency?: {
+    txnCurrency?: string | number
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  entity?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createGaapAdjustmentJournal
+
+`generalLedger.createGaapAdjustmentJournal`
+
+Create a GAAP adjustment journal. Creates a new GAAP adjustment journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createGaapAdjustmentJournal({
+	id: 'Reclassification GAJ',
+	name: 'Reclassification GAAP Adjustment Journal',
+	status: 'active',
+	bookType: 'accrual',
+	isBillable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the GAAP adjustment journal. |
+| `name` | `string \| number` | Yes | Name for the GAAP adjustment journal. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether entries in this GAAP adjustment journal are billable. If `true`, journal entries are billable, but individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Reporting method classification for the GAAP adjustment journal, typically `accrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting to the GAAP adjustment journal is disallowed. If `true`, entries must be posted through subledger journals. Requires dual-method reporting for the GAAP adjustment journal. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJournal
+
+`generalLedger.createJournal`
+
+Create a journal. Creates a new journal. New journals are immediately available for users to enter journal entries through the General Ledger and to configure other applications. For example, you can create a Labor Cost journal for the Projects application.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createJournal({ id: 'EJ', name: 'Expense Journal', bookType: 'accrual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the journal. This abbreviation appears with the journal name in most areas of Sage Intacct, such as `AP--Accounts Payable`. |
+| `name` | `string \| number` | Yes | The full name of the journal, as it should appear in reports. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether journal entry line items for a project can be marked as billable. Requires a Projects subscription and billable General Ledger transactions to be enabled. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `isAdjustment` | `boolean \| true \| false` | No | Indicates whether the journal is an adjustment journal. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Type of reporting book associated with the journal. Possible values are `accrual`, `cash`, `cashAndAccrual`, and `consolidation`. For most companies, the reporting book is `accrual`; companies set up for dual-method reporting can use `accrual`, `cash`, or `cashAndAccrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct entry of journal entries is prevented for the journal. |
+| `enableEReporting` | `boolean \| true \| false` | No | For entities in France where e-invoicing is enabled, indicates whether e-reporting is enabled for the journal. |
+| `audit` | `object` | No | — |
+| `enableApproval` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJournalEntry
+
+`generalLedger.createJournalEntry`
+
+Create a journal entry. Creates a new journal entry. When creating a journal entry, you can either post it immediately or save it as a draft for review. Draft entries can be updated before posting, but all required information must be provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createJournalEntry({
+	glJournal: { id: 'GJ' },
+	postingDate: '2026-09-30',
+	description: 'September revenue posting',
+	lines: [{
+		txnType: 'credit',
+		txnAmount: '200.00',
+		glAccount: { id: '1000' },
+		dimensions: {
+			department: { key: '11' },
+			location: { key: '1' },
+		},
+		documentId: 'September_revenue_credit_transactions',
+	}, {
+		txnType: 'debit',
+		txnAmount: '200.00',
+		glAccount: { id: '1000' },
+		dimensions: {
+			department: { key: '11' },
+			location: { key: '1' },
+		},
+		documentId: 'September_revenue_debit_transactions',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `txnNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `glJournal` | `object` | Yes | Journal associated with the journal entry. |
+| `description` | `string \| number` | Yes | Detailed explanation of the journal entry. |
+| `postingDate` | `string \| number` | Yes | Date the journal entry is recorded in the journal. |
+| `scheduledOperationKey` | `any` | No | Set by Intacct; left out when sent. |
+| `automaticReversalDate` | `string \| number \| null` | No | Date the journal entry is automatically reversed in the General Ledger. Must be on or after the `postingDate`. |
+| `reversedFromDate` | `any` | No | Set by Intacct; left out when sent. |
+| `reversedBy` | `any` | No | Set by Intacct; left out when sent. |
+| `moduleName` | `string \| number` | No | The Sage Intacct module from which the journal entry originates. |
+| `referenceNumber` | `string \| number` | No | Reference number for tracking and reconciliation. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `baseLocation` | `object` | No | Base location for a multi-entity company. Required when the journal entry does not balance by entity. |
+| `state` | `draft \| submitted \| partiallyApproved \| approved \| posted \| declined \| reversalPending \| reversed` | No | Current state of the journal entry. For a new journal entry, the only valid values are `posted` (the default, system-defined state) and `draft`.<br /><br />Set this field only when creating a `draft` entry. This field cannot be changed when updating an existing journal entry. |
+| `sequenceNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `txnSource` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceMode` | `tlb1 \| tps1 \| null` | No | For France e-invoice-enabled entities, invoice mode for e-reporting. Use `tlb1` for goods and `tps1` for services. Set this field to `null` when e-reporting does not apply. |
+| `eReportingType` | `none \| sales \| payment \| null` | No | For France e-invoice-enabled entities, classification of the transaction for e-reporting. |
+| `balance` | `string \| number` | No | Balance of the journal entry. |
+| `tax` | `object` | No | Tax-related details for the journal entry, such as tax codes, rates, and exemptions. Applies only to companies using the Taxes application to track VAT or GST. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `accountAllocationRun` | `any` | No | Set by Intacct; left out when sent. |
+| `accountAllocation` | `object` | No | Account allocation associated with the journal entry. |
+| `txnTemplate` | `object` | No | Transaction template that this journal entry is based on. |
+| `attachment` | `object` | No | Supporting document for the journal entry. |
+| `lines` | `object[]` | Yes | Collection of lines owned by the journal entry. Total amount of debits must equal total amount of credits. At least two line items are required per journal entry, one debit and one credit. |
+
+<AccordionGroup>
+<Accordion title="glJournal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  isAdjustment?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="baseLocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  taxImplication?: none | inbound | outbound | null,
+  taxSolution?: any,
+  vendor?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  contact?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountAllocation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="txnTemplate full type">
+
+```text
+{
+  key?: any,
+  id?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  lineNumber?: any,
+  txnType?: debit | credit,
+  txnAmount?: string | number,
+  entryDate?: any,
+  documentId?: string | number,
+  description?: string | number,
+  numberOfUnits?: any,
+  reconciliationGroup?: any,
+  accountingPeriod?: any,
+  isBillable?: boolean | true | false,
+  isBilled?: any,
+  baseAmount?: any,
+  interEntityTxnType?: any,
+  parent?: any,
+  state?: draft | submitted | partiallyApproved | partiallyPaid | approved | paid | posted | declined | reversalPending | reversed | reversal,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  currency?: {
+    exchangeRateDate?: string | number,
+    exchangeRateTypeId?: string | number,
+    exchangeRate?: number | string,
+    baseCurrency?: string | number,
+    txnCurrency?: string | number
+  },
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  allocation?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  href?: any,
+  journalEntry?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  taxEntries?: {
+    key?: any,
+    id?: any,
+    baseTaxAmount?: string | number,
+    txnTaxAmount?: string | number,
+    taxRate?: number | string,
+    taxDetail?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    journalEntryLine?: any
+  }[],
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJournalEntryTxnTemplate
+
+`generalLedger.createJournalEntryTxnTemplate`
+
+Create a journal entry transaction template. Creates a new journal entry transaction template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createJournalEntryTxnTemplate({
+	id: 'Monthly payroll',
+	status: 'active',
+	journal: { id: 'BAJ' },
+	offsetGLAccount: { id: '1000.99' },
+	description: 'Template for BAJ journal',
+	lines: [{
+		glAccount: { id: '1000.US' },
+		accountIdentifier: 'US account',
+		dimensions: {
+			department: { id: '3' },
+			location: { id: '1' },
+		},
+		departmentSettings: { isDepartmentEditable: 'F', hideDepartment: 'F' },
+		locationSettings: { isLocationEditable: 'F', hideLocation: 'F' },
+		dimensionSettings: { isDimensionEditable: 'F', hideDimension: 'F' },
+		transactionType: 'debit',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the journal entry transaction template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `version` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the journal entry transaction template. |
+| `offsetGLAccount` | `object` | No | Offset GL account for the journal entry transaction template. |
+| `journal` | `object` | Yes | GL journal associated with the journal entry transaction template. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `lines` | `object[]` | Yes | Collection of lines owned by the transaction template. At least one line is required. |
+
+<AccordionGroup>
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  isBillable?: any,
+  isAdjustment?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  accountIdentifier?: string | number,
+  departmentSettings?: {
+    isDepartmentEditable?: T | F,
+    hideDepartment?: T | F
+  },
+  locationSettings?: {
+    isLocationEditable?: T | F,
+    hideLocation?: T | F
+  },
+  dimensionSettings?: {
+    isDimensionEditable?: T | F,
+    hideDimension?: T | F
+  },
+  transactionType?: debit | credit,
+  isBillable?: boolean | true | false,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number | null)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  glAccount?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number,
+    name?: any
+  },
+  status?: active | inactive,
+  txnTemplate?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRecurringAccountAllocation
+
+`generalLedger.createRecurringAccountAllocation`
+
+Create a recurring account allocation. Creates a new recurring account allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createRecurringAccountAllocation({
+	name: 'Monthly Expenses Allocation',
+	accountAllocation: { key: '21' },
+	allocateToPeriodEnd: true,
+	schedule: {
+		startDate: '2026-08-01',
+		scheduleEnd: 'endDate',
+		endDate: '2026-10-10',
+		repeatInterval: 1,
+		repeatBy: 'month',
+	},
+	operation: { contactEmail: 'accounts@company.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the recurring account allocation plan. |
+| `allocateToPeriodEnd` | `boolean \| true \| false` | No | Indicates whether the allocation runs at the start of the day after the selected period ends so that all entries for that period are included. |
+| `accountAllocationOrGroupName` | `any` | No | Set by Intacct; left out when sent. |
+| `lastExecutionStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `runCount` | `any` | No | Set by Intacct; left out when sent. |
+| `accountAllocation` | `object` | No | Account allocation associated with the recurring account allocation. |
+| `accountAllocationGroup` | `object` | No | Account allocation group associated with the recurring account allocation. |
+| `operation` | `object` | No | Operation that processes the recurring account allocation. |
+| `schedule` | `object` | No | Settings that define when the recurring account allocation runs.<br /><br />For more information, see Schedule recurring allocations (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Account_allocations_recurring) in the Sage Intacct Help Center. |
+| `scheduledOperation` | `object` | No | Scheduled operation associated with the recurring account allocation. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="accountAllocation full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountAllocationGroup full type">
+
+```text
+{
+  href?: any,
+  id?: string | number | null,
+  key?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  id?: any,
+  key?: any,
+  href?: any,
+  contactEmail?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  startDate?: string | number,
+  scheduleEnd?: never | numberOfOccurrences | endDate,
+  endDate?: string | number | null,
+  repeatInterval?: number | string,
+  repeatCount?: number | string | null,
+  nextExecutionDate?: any,
+  lastExecutionDate?: any,
+  executionCount?: any,
+  repeatBy?: none | day | week | month | year
+}
+```
+</Accordion>
+
+<Accordion title="scheduledOperation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRecurringJournalEntry
+
+`generalLedger.createRecurringJournalEntry`
+
+Create a recurring journal entry. Creates a new recurring journal entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createRecurringJournalEntry({
+	description: 'AWS Capital Services Bill',
+	referenceNumber: 'AWS_Serv_Bill_0001',
+	glJournal: { key: '57' },
+	schedule: {
+		startDate: '2026-05-31',
+		endDate: '2026-12-31',
+		scheduleEnd: 'endDate',
+		repeatInterval: '1',
+		repeatBy: 'months',
+		isEndOfMonth: true,
+		email: 'accounts@company.com',
+	},
+	independentReversingSchedule: {
+		startDate: '2026-06-30',
+		endDate: '2026-12-31',
+		scheduleEnd: 'endDate',
+		repeatInterval: '1',
+		reversePeriod: 'months',
+		isEndOfMonth: true,
+		email: 'accounts@company.com',
+	},
+	status: 'active',
+	lines: [{
+		dimensions: {
+			location: { id: '1' },
+			department: { id: '3' },
+		},
+		glAccount: { key: '109' },
+		txnType: 'debit',
+		memo: 'AWS Capital Services Bill',
+		numberOfUnits: 1,
+		currency: {
+			baseCurrency: 'USD',
+			txnCurrency: 'USD',
+			exchangeRateDate: '2026-05-12',
+			exchangeRateTypeId: 'Intacct Daily Rate',
+			exchangeRate: 1,
+		},
+		txnAmount: '100.00',
+		isBillable: false,
+	}, {
+		dimensions: {
+			location: { id: '1' },
+			department: { id: '3' },
+		},
+		glAccount: { key: '186', id: '3003' },
+		documentId: 'Aws-bill',
+		txnType: 'credit',
+		memo: 'AWS Capital Services Bill',
+		numberOfUnits: 1,
+		currency: {
+			baseCurrency: 'USD',
+			txnCurrency: 'USD',
+			exchangeRateDate: '2026-05-12',
+			exchangeRateTypeId: 'Intacct Daily Rate',
+			exchangeRate: 1,
+		},
+		txnAmount: '100.00',
+		isBillable: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `moduleName` | `any` | No | Set by Intacct; left out when sent. |
+| `txnNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `glJournal` | `object` | Yes | General Ledger journal associated with this recurring journal entry. |
+| `description` | `string \| number` | Yes | Description of the transaction. |
+| `referenceNumber` | `string \| number` | No | Unique identifier assigned to the recurring journal entry by the user for tracking and reconciliation. |
+| `attachment` | `object` | No | Supporting document for the recurring journal entry. |
+| `schedule` | `object` | No | Associated journal entry schedule for the recurring journal entry. |
+| `linkedReversingSchedule` | `object` | No | Reversal schedule linked to the original journal entry and used when automatic reversal is enabled. |
+| `independentReversingSchedule` | `object` | No | Independent reversal schedule for the recurring journal entry, used when automatic reversal is not linked to the original schedule. |
+| `lastPostedResult` | `any` | No | Set by Intacct; left out when sent. |
+| `lastReversedResult` | `any` | No | Set by Intacct; left out when sent. |
+| `scheduledOperation` | `any` | No | Set by Intacct; left out when sent. |
+| `reversalScheduledOperation` | `any` | No | Set by Intacct; left out when sent. |
+| `baseLocation` | `object` | No | Base location for a multi-entity company. Required if multi-entity is enabled and entries do not balance by entity. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `lines` | `object[]` | Yes | Recurring journal entry lines included in this entry. Must have at least two lines, one debit and one credit. |
+
+<AccordionGroup>
+<Accordion title="glJournal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  startDate?: string | number,
+  scheduleEnd?: never | numberOfOccurrences | endDate,
+  numberOfOccurrences?: number | string,
+  endDate?: string | number,
+  repeatBy?: none | days | weeks | months | years,
+  isEndOfMonth?: boolean | true | false,
+  repeatInterval?: string | number,
+  email?: string | number | null,
+  nextPostingDate?: any,
+  lastPostedDate?: any,
+  executionCount?: any
+}
+```
+</Accordion>
+
+<Accordion title="linkedReversingSchedule full type">
+
+```text
+{
+  repeatInterval?: number | string | null,
+  unitOfTime?: none | days | weeks | months | years | endOfMonth | null
+}
+```
+</Accordion>
+
+<Accordion title="independentReversingSchedule full type">
+
+```text
+{
+  startDate?: string | number,
+  scheduleEnd?: never | numberOfOccurrences | endDate,
+  numberOfOccurrences?: number | string,
+  endDate?: string | number,
+  reversePeriod?: none | days | weeks | months | years | null,
+  isEndOfMonth?: boolean | true | false,
+  email?: string | number,
+  lastReversedDate?: any,
+  nextReversalDate?: any,
+  executionCount?: any,
+  repeatInterval?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="baseLocation full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  documentId?: string | number | null,
+  memo?: string | number,
+  txnAmount?: string | number,
+  lineNumber?: any,
+  numberOfUnits?: number | string,
+  txnAllocationTemplate?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  txnType?: debit | credit,
+  isBillable?: boolean | true | false,
+  recurringJournalEntry?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  currency?: {
+    exchangeRateDate?: string | number,
+    exchangeRateTypeId?: string | number,
+    exchangeRate?: number | string,
+    baseCurrency?: string | number,
+    txnCurrency?: string | number
+  },
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReportAudience
+
+`generalLedger.createReportAudience`
+
+Create a report audience. Creates a new report audience.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createReportAudience({ name: 'Executive leadership team', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the report audience. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReportingAccountSet
+
+`generalLedger.createReportingAccountSet`
+
+Create a reporting account set. Creates a new reporting account set.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createReportingAccountSet({
+	name: 'Consolidated Revenue Accounts',
+	description: 'Revenue accounts across all entities for consolidated reporting.',
+	status: 'active',
+	administrator: { key: '2' },
+	reportingAccounts: [{
+		accountNumber: '999900',
+		name: 'Consolidated Revenue Account 1',
+		accountType: 'balancesheet',
+		statisticalAccountType: 'cumulative',
+		isStatistical: false,
+		reportingAccountMaps: [{
+			account: {
+				glAccount: { id: '1000' },
+			},
+		}],
+	}],
+	permissions: [{ permissionAppliesTo: 'everyone', accessRights: 'deny' }, {
+		permissionAppliesTo: 'user',
+		accessRights: 'allow',
+		user: { key: '1' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name of the reporting account set. |
+| `description` | `string \| number` | No | Description of the reporting account set, providing additional details about the set's purpose or contents. |
+| `administrator` | `object` | No | User who administers the reporting account set, including its account mappings and permissions. |
+| `permissions` | `object[]` | No | Permissions associated with the reporting account set that define access for users or user groups. |
+| `reportingAccounts` | `object[]` | No | Reporting accounts associated with the reporting account set for financial or statistical reporting. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="administrator full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  permissionAppliesTo?: everyone | group | user,
+  accessRights?: allow | deny,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  userGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  user?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  reportingAccountSet?: {
+    id?: any,
+    key?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="reportingAccounts full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  accountNumber?: string | number,
+  name?: string | number,
+  accountType?: balancesheet | incomestatement,
+  statisticalAccountType?: forperiod | cumulative,
+  isStatistical?: boolean | true | false,
+  reportingAccountMaps?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    account?: {
+      glAccount?: {
+        key?: any,
+        id?: string | number,
+        href?: any
+      }
+    } | {
+      statisticalAccount?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      }
+    },
+    reportingAccount?: {
+      href?: any,
+      key?: any,
+      id?: any
+    },
+    status?: active | inactive,
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  reportingAccountSet?: {
+    id?: any,
+    key?: any,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReportingPeriod
+
+`generalLedger.createReportingPeriod`
+
+Create a reporting period. Creates a new reporting period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createReportingPeriod({
+	startDate: '2026-01-01',
+	endDate: '2026-09-30',
+	id: 'Year to September 2026',
+	columnHeader1: 'Current Year',
+	isBudgetable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Name of the reporting period. The name cannot be changed after the reporting period is created. |
+| `columnHeader1` | `string \| number` | Yes | The first line to be shown on the report, such as "Quarter Ended". |
+| `columnHeader2` | `string \| number \| null` | No | The second line to be shown on the report, such as the month and year. |
+| `startDate` | `string \| number \| null` | No | The starting date of the reporting period. |
+| `endDate` | `string \| number \| null` | No | The ending date of the reporting period. |
+| `isBudgetable` | `boolean \| true \| false` | No | Indicates whether this reporting period can be included in budgets. Set to `true` to make this reporting period available for inclusion in budgets. |
+| `reportingPeriodType` | `any` | No | Set by Intacct; left out when sent. |
+| `dateType` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReportType
+
+`generalLedger.createReportType`
+
+Create a report type. Creates a new report type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createReportType({ name: 'Monthly balance sheet', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the report type. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStatisticalAccount
+
+`generalLedger.createStatisticalAccount`
+
+Create a statistical account. Creates a new statistical account. Assign a different account range to statistical accounts to prevent them from being grouped with General Ledger accounts inadvertently. Statistical accounts can be consolidated similarly to General Ledger accounts when the company structure includes subsidiaries.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createStatisticalAccount({
+	id: '9030',
+	name: 'Customer Account',
+	reportType: 'forPeriod',
+	status: 'active',
+	requireDimensions: { department: true, location: true },
+	isTaxable: false,
+	category: 'Customers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the statistical account. The primary account segment and any subaccount segments must match the lengths configured for the company. |
+| `name` | `string \| number` | Yes | Name or title of the statistical account. |
+| `reportType` | `forPeriod \| cumulative` | No | Reporting period type for the statistical account. This field is informational only and does not affect how amounts are calculated for reporting. |
+| `requireDimensions` | `object` | No | The dimensions that must be included on transactions that post to the account. |
+| `isTaxable` | `boolean \| true \| false` | No | Indicates whether the statistical account is taxable. |
+| `category` | `string \| number` | No | Predefined grouping for organizing accounts in out-of-the-box reports, graphs, and performance cards. Available only for companies created with a QuickStart template or that choose one later. When enabled, choose a category defined by the company's QuickStart template. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="requireDimensions full type">
+
+```text
+{
+  class?: boolean | true | false,
+  contract?: boolean | true | false,
+  customer?: boolean | true | false,
+  department?: boolean | true | false,
+  employee?: boolean | true | false,
+  item?: boolean | true | false,
+  location?: boolean | true | false,
+  project?: boolean | true | false,
+  vendor?: boolean | true | false,
+  warehouse?: boolean | true | false,
+  asset?: boolean | true | false,
+  affiliateEntity?: boolean | true | false,
+  task?: boolean | true | false,
+  costType?: boolean | true | false,
+  loanAccount?: boolean | true | false,
+  isWorkOrderRequired?: boolean | true | false,
+  propertyLease?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStatisticalAdjustmentJournal
+
+`generalLedger.createStatisticalAdjustmentJournal`
+
+Create a statistical adjustment journal. Creates a new statistical adjustment journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createStatisticalAdjustmentJournal({ id: 'STAT-ADJ', name: 'Statistical Adjustment Journal', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the statistical adjustment journal. |
+| `name` | `string \| number` | Yes | Name of the statistical adjustment journal. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether the statistical adjustment journal disallows direct posting, allowing entries only through subledgers. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStatisticalJournal
+
+`generalLedger.createStatisticalJournal`
+
+Create a statistical journal. Creates a new statistical journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createStatisticalJournal({
+	id: 'TSSJ',
+	name: 'Timesheet Statistical Journal',
+	status: 'active',
+	disallowDirectPosting: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the statistical journal. |
+| `name` | `string \| number` | Yes | Name of the statistical journal as it appears in reports. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `any` | No | Set by Intacct; left out when sent. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting of journal entries is disallowed for the statistical journal. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStatisticalJournalEntry
+
+`generalLedger.createStatisticalJournalEntry`
+
+Create a statistical journal entry. Creates a new statistical journal entry. You can post the entry immediately or save it as a draft for review. Draft entries can be updated before posting, but all required information must be provided to post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createStatisticalJournalEntry({
+	description: 'TSSJ 5 JE Journal',
+	statisticalJournal: { id: 'cs' },
+	postingDate: '2026-03-05',
+	lines: [{
+		txnType: 'increase',
+		txnAmount: '15',
+		dimensions: {
+			location: { id: '1' },
+		},
+		statisticalAccount: { id: '9001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `txnNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the statistical journal entry. |
+| `postingDate` | `string \| number` | Yes | Date the statistical journal entry is recorded in the journal. |
+| `moduleName` | `any` | No | Set by Intacct; left out when sent. |
+| `automaticReversalDate` | `string \| number \| null` | No | The date the statistical journal entry is automatically reversed in the general ledger. This date must be on or after the `postingDate`. |
+| `reversedFromDate` | `any` | No | Set by Intacct; left out when sent. |
+| `reversedBy` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `draft \| submitted \| partiallyApproved \| approved \| posted \| declined \| reversalPending \| reversed` | No | Current state of the statistical journal entry. When creating an entry, the valid values are `posted` (the default, system-defined state) and `draft`. Set this field only to create a `draft` entry; if omitted, the entry defaults to `posted`. |
+| `sequenceNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `statisticalJournal` | `object` | Yes | Statistical journal associated with the statistical journal entry. |
+| `referenceNumber` | `string \| number` | No | Unique identifier assigned to the statistical journal entry by the user for tracking and reconciliation. |
+| `attachment` | `object` | No | Attachment associated with the statistical journal entry. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | Yes | Statistical transaction lines for the journal entry. At least one line is required for each statistical journal entry. |
+
+<AccordionGroup>
+<Accordion title="statisticalJournal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  lineNumber?: any,
+  txnType?: increase | decrease,
+  txnAmount?: string | number,
+  entryDate?: any,
+  documentId?: string | number,
+  description?: string | number,
+  numberOfUnits?: any,
+  reconciliationGroup?: any,
+  accountingPeriod?: any,
+  state?: draft | submitted | partiallyApproved | partiallyPaid | approved | paid | posted | declined | reversalPending | reversed | reversal,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  statisticalAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  allocation?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  href?: any,
+  statisticalJournalEntry?: any,
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTaxAdjustmentJournal
+
+`generalLedger.createTaxAdjustmentJournal`
+
+Create a tax adjustment journal. Creates a new tax adjustment journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createTaxAdjustmentJournal({
+	id: 'TAX-ADJ-26Q1',
+	name: 'Tax Adjustment Journal - 26Q1',
+	status: 'active',
+	isBillable: true,
+	bookType: 'accrual',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the tax adjustment journal. |
+| `name` | `string \| number` | Yes | Name for the tax adjustment journal. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether entries in this tax adjustment journal are billable. If true, journal entries are billable, but individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `bookId` | `any` | No | Set by Intacct; left out when sent. |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Reporting method classification for the tax adjustment journal, typically `accrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether direct posting to the tax adjustment journal is disallowed. If `true`, entries must be posted through subledger journals. Requires dual-method reporting for the tax adjustment journal. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTxnAllocationTemplate
+
+`generalLedger.createTxnAllocationTemplate`
+
+Create a transaction allocation template. Creates a new transaction allocation template. You can include transaction allocation template lines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createTxnAllocationTemplate({
+	id: 'Fixed amount allocation',
+	description: 'Fixed dollar amount allocation',
+	status: 'active',
+	allocateBy: 'exactAmount',
+	lines: [{
+		value: '100',
+		dimensions: {
+			department: { id: '1' },
+			location: { id: '1' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the transaction allocation template, defined by the user. |
+| `description` | `string \| number` | No | Description of the transaction allocation template. |
+| `allocateBy` | `percentage \| exactAmount \| fixedAmount` | No | Method for splitting transaction allocations across the dimensions included in a transaction.<br /><br />* Use `percentage` to specify entries as percentages (default)<br />* Use `exactAmount` to specify entries as fixed amounts<br />* Use `fixedAmount` for a combination of both. Exact amounts are distributed first, based on the `lineNumber` values in each transaction allocation template line. Any remaining amount is distributed using the percentage allocations. Entries for exact amounts must have lower line numbers than entries for percentages, and percentages must always total 100%. (Use the `valueType` parameter on each entry to specify an amount or percent.) |
+| `documentNumber` | `string \| number` | No | Reference number or name for a specific document, such as a contract, used to define the transaction allocation template formula. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `attachment` | `object` | No | Attachment associated with the transaction allocation template. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | Yes | Lines for the transaction allocation template. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  value?: string | number,
+  valueType?: amount | percent,
+  lineNumber?: number | string,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  href?: any,
+  txnAllocationTemplate?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserDefinedBook
+
+`generalLedger.createUserDefinedBook`
+
+Create a user-defined book. Creates a new user-defined book.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createUserDefinedBook({
+	id: 'IFRS9',
+	description: 'IFRS 9 Adjustments Book',
+	isManagementReporting: true,
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the user-defined book. |
+| `description` | `string \| number` | Yes | Description of the user-defined book. |
+| `isManagementReporting` | `boolean \| true \| false` | No | Indicates whether the user-defined book is used for management reporting. Management reporting books do not affect actual books, bypass closed periods, and can be stacked on top of actual books in reports. User-defined journals and the Software Digital Board Book can post only to management reporting books. Subledgers such as Accounts Payable cannot post to management reporting books. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserDefinedJournal
+
+`generalLedger.createUserDefinedJournal`
+
+Create a user-defined journal. Creates a new user-defined journal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.createUserDefinedJournal({
+	id: 'UDJ-INTERCO',
+	name: 'Intercompany Adjustment Journal',
+	status: 'active',
+	isBillable: true,
+	bookType: 'accrual',
+	userDefinedBook: { key: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the user-defined journal. |
+| `name` | `string \| number` | Yes | Name of the user-defined journal. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether journal entries in this journal are billable. When this is `true`, individual entry lines can still be non-billable. Requires a Projects subscription and billable General Ledger (GL) transactions. |
+| `userDefinedBook` | `object` | Yes | User-defined book associated with the journal. |
+| `bookType` | `accrual \| cash \| cashAndAccrual \| consolidation` | No | Reporting method classification for the user-defined journal. For most companies, this is `accrual`. |
+| `disallowDirectPosting` | `boolean \| true \| false` | No | Indicates whether entries must be posted through subledger journals. When this is `true`, direct posting is disabled. Requires dual-method reporting. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="userDefinedBook full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccount
+
+`generalLedger.deleteAccount`
+
+Delete an account. Deletes an account. You cannot delete an account if the account is used in a book transaction. Deleted accounts cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccount({ key: '411' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountAllocation
+
+`generalLedger.deleteAccountAllocation`
+
+Delete an account allocation. Deletes an account allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountAllocation({ key: '178' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the account allocation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountAllocationGroup
+
+`generalLedger.deleteAccountAllocationGroup`
+
+Delete an account allocation group. Deletes an account allocation group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountAllocationGroup({ key: '178' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the account allocation group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountAllocationRun
+
+`generalLedger.deleteAccountAllocationRun`
+
+Delete an account allocation run. Deletes an account allocation run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountAllocationRun({ key: '178' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the account allocation run. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountGroup
+
+`generalLedger.deleteAccountGroup`
+
+Delete an account group. Deletes an account group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountGroup({ key: '719' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the account group. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountGroupPurpose
+
+`generalLedger.deleteAccountGroupPurpose`
+
+Delete an account group purpose. Deletes an account group purpose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountGroupPurpose({ key: '3906' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the account group purpose. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountingSequence
+
+`generalLedger.deleteAccountingSequence`
+
+Delete an accounting sequence. Deletes an accounting sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountingSequence({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the accounting sequence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountingSequenceLine
+
+`generalLedger.deleteAccountingSequenceLine`
+
+Delete an accounting sequence line. Deletes an accounting sequence line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountingSequenceLine({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the accounting sequence line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAccountNameEntityMap
+
+`generalLedger.deleteAccountNameEntityMap`
+
+Delete an account name entity map. Deletes an account name entity map.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAccountNameEntityMap({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the account name entity map. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAdjustmentJournal
+
+`generalLedger.deleteAdjustmentJournal`
+
+Delete an adjustment journal. Deletes an adjustment journal. You can only delete a journal if there are no transactions in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteAdjustmentJournal({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the adjustment journal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBudget
+
+`generalLedger.deleteBudget`
+
+Delete a budget. Deletes a budget. You cannot delete the default budget or any budget that is being used by a financial report. Carefully consider the implications before you delete a budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteBudget({ key: '291' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the budget. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteFinancialGraph
+
+`generalLedger.deleteFinancialGraph`
+
+Delete a financial graph. Deletes a financial graph.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteFinancialGraph({ key: '2354' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the financial graph. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteGaapAdjustmentJournal
+
+`generalLedger.deleteGaapAdjustmentJournal`
+
+Delete a GAAP adjustment journal. Deletes a GAAP adjustment journal. You can only delete a journal if there are no transactions in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteGaapAdjustmentJournal({ key: '89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the GAAP adjustment journal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJournal
+
+`generalLedger.deleteJournal`
+
+Delete a journal. Deletes a journal. You can delete a journal only if it has no transactions. Deleted journals cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteJournal({ key: '411' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the journal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJournalEntry
+
+`generalLedger.deleteJournalEntry`
+
+Delete a journal entry. Deletes a journal entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteJournalEntry({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the journal entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJournalEntryLine
+
+`generalLedger.deleteJournalEntryLine`
+
+Delete a journal entry line. Deletes a journal entry line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteJournalEntryLine({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the journal entry line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJournalEntryTxnTemplate
+
+`generalLedger.deleteJournalEntryTxnTemplate`
+
+Delete a journal entry transaction template. Deletes a journal entry transaction template. A template cannot be deleted if it has been used to create transactions, or if it is a previous version of another template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteJournalEntryTxnTemplate({ key: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the GL journal entry transaction template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJournalEntryTxnTemplateLine
+
+`generalLedger.deleteJournalEntryTxnTemplateLine`
+
+Delete a journal entry transaction template line. Deletes a journal entry transaction template line. A line cannot be deleted if it is the last remaining line on the template. Templates must have at least one line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteJournalEntryTxnTemplateLine({ key: '22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the journal entry transaction template line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecurringAccountAllocation
+
+`generalLedger.deleteRecurringAccountAllocation`
+
+Delete a recurring account allocation. Deletes a recurring account allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteRecurringAccountAllocation({ key: '2354' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the recurring account allocation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecurringJournalEntry
+
+`generalLedger.deleteRecurringJournalEntry`
+
+Delete a recurring journal entry. Deletes a recurring journal entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteRecurringJournalEntry({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the recurring journal entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecurringJournalEntryLine
+
+`generalLedger.deleteRecurringJournalEntryLine`
+
+Delete a recurring journal entry line. Deletes a recurring journal entry line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.generalLedger.deleteRecurringJournalEntryLine({ key: '132' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the recurring journal entry line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

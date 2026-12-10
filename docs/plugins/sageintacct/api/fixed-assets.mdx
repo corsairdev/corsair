@@ -1,0 +1,5753 @@
+---
+title: "Sage Intacct API: Fixed Assets"
+sidebarTitle: "Fixed Assets"
+description: "Sage Intacct API reference for Fixed Assets: 48 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAsset
+
+`fixedAssets.createAsset`
+
+Create an asset. Creates a new asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createAsset({
+	id: 'CE_ASSET-1',
+	name: 'Laptop',
+	serialNumber: 'CE_ASSET-1',
+	assetTag: 'ASSET_TAG-0001',
+	state: 'inService',
+	inServiceDate: '2021-03-15',
+	status: 'active',
+	assetCost: '5000',
+	salvageValue: '200',
+	acquisitionDate: '2020-04-22',
+	isDepreciable: true,
+	description: 'Lenovo ThinkPad',
+	dimensions: {
+		location: { key: '1' },
+	},
+	classification: { key: '3' },
+	allocation: { key: '1' },
+	depreciationRules: [{
+		postingRule: { key: '1' },
+		depreciationMethod: { key: '-1' },
+		usefulLife: 5,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | ID for the asset. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the asset. |
+| `state` | `inService \| readyForReview \| constructionInProgress \| disposed \| split` | No | Represents stages in the asset life cycle:<br /><br />- `constructionInProgress` - the asset is being constructed and is not yet ready for use.<br />- `readyForReview` - new asset exists in Sage Intacct but it is not yet depreciating.<br />- `inService` - the asset is currently in use by a business and its value can depreciate on a schedule.<br />- `disposed` - the asset was removed from service, typically due to a sale.<br />- `split` - the asset was split into multiple assets. <br /><br />Assets are moved from `constructionInProgress` to `readyForReview` to `inService` and ultimately to `disposed` state. |
+| `assetCost` | `string \| number` | No | The amount that the asset was purchased for. It must be a positive number.<br /><br />This property is required for assets in service. It is also required if there is a salvage value. |
+| `salvageValue` | `string \| number` | No | The estimated value of the asset at the end of its useful life. It must be less than the asset cost. |
+| `inServiceDate` | `string \| number` | No | The date when the asset is available for use. This date, along with the convention, determines when the asset starts to depreciate. The in-service date must be on or after the acquisition date. |
+| `capitalizationDate` | `string \| number \| null` | No | This field has been deprecated. Use the capitalizationDate field in the asset-capitalization object instead. |
+| `serialNumber` | `string \| number` | No | Product serial number of the asset. |
+| `assetTag` | `string \| number` | No | Product asset tag for the asset. |
+| `multiEntityLocation` | `object` | No | The location of the entity associated with the asset. |
+| `attachment` | `object` | No | Supporting document associated with the asset. |
+| `quantity` | `number \| string` | No | Number of units of the asset. |
+| `acquisitionDate` | `string \| number` | No | The date the asset was purchased or obtained by your business. |
+| `description` | `string \| number` | No | Description of the asset. |
+| `notes` | `string \| number` | No | Notes or comments about the asset. |
+| `isDepreciable` | `boolean \| true \| false` | No | Set to `true` if the cost of the asset will be allocated over time. Depreciation schedules are generated when the asset is placed in service.<br /><br />Set to `false` for tracking non-depreciable assets such as land, art, coins, or collectibles. No depreciation schedules will be generated.<br /><br />If the asset is not depreciable, do not specify the following properties:<br /><br />- `salvageValue`<br />- `accumulatedDepreciationGLAccount`<br />- `depreciationExpenseGLAccount`<br />- `depreciationRules` |
+| `type` | `tangible \| intangible` | No | The type of the asset.<br /><br />Tangible assets have physical substance, such as equipment or land.<br />Intangible assets do not have physical substance, such as patents or copyrights. |
+| `sourceTxn` | `object` | No | The bill the asset was created from. |
+| `depreciableCost` | `any` | No | Set by Intacct; left out when sent. |
+| `disposal` | `object` | No | Asset disposal details. |
+| `allocation` | `object` | No | Allocation entry associated with the asset. |
+| `dimensions` | `object` | No | Use dimensions to assign the asset to a project, department, or any other dimension value.<br /><br />The `location` dimension is always required. Other dimensions might be required depending on the configuration of your accumulated depreciation and depreciation expense GL accounts. |
+| `assetGLAccount` | `object` | No | Required if `state` is set to `inService`. The General Ledger account where transactions involving asset cost and disposal are recorded as debits and credits. |
+| `accumulatedDepreciationGLAccount` | `object` | No | Use only if `isDepreciable` is set to `true`. Required if `state` is set to `inService`. The General Ledger account where depreciation transactions are recorded as credits. It offsets the depreciation expense account. |
+| `depreciationExpenseGLAccount` | `object` | No | Use only if `isDepreciable` is set to `true`. Required if `state` is set to `inService`. The General Ledger account where depreciation transactions are recorded as debits. |
+| `disposalGLAccount` | `object` | No | The General Ledger account where the sales price is recorded as a debit. Typically, it is a depreciation expense account or a gain and loss account. <br /><br />Specify this property when the `disposalType` is set to `sale`. Required when the `salesPrice` is greater than zero.<br /><br />The account must be active and non-statistical. Specify a different account than the `gainLossGLAccount`. |
+| `gainLossGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `isCIPAsset` | `boolean \| true \| false` | No | Indicates whether the asset was created for a Construction in Progress (CIP) GL account.<br /><br />While CIP assets generally start with a state of `constructionInProgress`, <br />the asset state can change (for example, to `readyForReview` or `placedInService`) <br />once the construction is complete and the asset is capitalized. <br />However, the `isCIPAsset` flag remains `true` to identify its origin as a CIP asset.<br /><br />Set to `false` for assets that are not associated with a CIP GL account. |
+| `cipGLAccount` | `object` | No | The General Ledger account for Construction in Progress (CIP) transactions. This account is used to track assets that are under construction or development.<br /><br />Required when `isCIPAsset` is set to `true`. The account must be active and non-statistical. |
+| `cipJournalEntry` | `any` | No | Set by Intacct; left out when sent. |
+| `provisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the provision price of the derogatory method is recorded as a debit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `accumulatedProvisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a debit (when reversal amount is not zero), or credit (when provision amount is not zero), for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `reversalDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a credit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `classification` | `object` | No | Required if `state` is set to `inService`. Provides the GL accounts and depreciation rules properties with default values for assets of that category.<br /><br />You can customize the GL accounts and depreciation rules per asset, after the asset has been created. |
+| `parent` | `object` | No | By linking parent assets, you can create a hierarchy of assets. An asset can only have one parent. An asset cannot reference itself as the parent. |
+| `depreciationRules` | `object[]` | No | Depreciation rules contain information about the depreciation method, convention, and useful life for the asset.<br /><br />If the asset `state` is set to `inService` and `isDepreciable` is set to `true`, it must have at least one depreciation rule. <br />Assets that are not depreciable cannot have any depreciation rules. |
+| `transferDate` | `string \| number` | No | The latest date the asset was transferred. <br /><br />This date also serves as the General Ledger posting date for the transfer journal entry in transfer-history object. |
+| `splitParent` | `any` | No | Set by Intacct; left out when sent. |
+| `splitDate` | `string \| number \| null` | No | The date the asset was split. |
+| `splitAssets` | `object[]` | No | List of assets that are split from this asset. Only applicable for a parent asset which is being split. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="multiEntityLocation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceTxn full type">
+
+```text
+{
+  txnAmount?: string | number,
+  txnType?: string | number,
+  txnKey?: string | number,
+  txnId?: string | number,
+  txnLabel?: any,
+  txnDate?: string | number,
+  lineKey?: string | number,
+  lineNumber?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="disposal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  isPartial?: boolean | true | false,
+  disposalAmount?: string | number,
+  disposalDate?: string | number,
+  disposalType?: sale | casualtyLoss | theft | other | null,
+  salePrice?: string | number,
+  comments?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  contract?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  costType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  location?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  task?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  loanAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="assetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedDepreciationGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationExpenseGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="disposalGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="cipGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="provisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedProvisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="reversalDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationRules full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  href?: any,
+  usefulLife?: number | string,
+  depreciationSchedule?: any,
+  postingRule?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    usefulLifeUnits?: any,
+    convention?: any,
+    isTax?: any,
+    useSalvageValue?: any,
+    href?: any
+  },
+  journal?: any,
+  asset?: any,
+  depreciationMethod?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  depreciationRate?: string | number,
+  coefficient?: string | number,
+  historicalAccumulatedDepreciationAmount?: string | number,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="splitAssets full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  assetCost?: any,
+  salvageValue?: any,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAssetClassification
+
+`fixedAssets.createAssetClassification`
+
+Create an asset classification. Creates a new asset classification.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createAssetClassification({
+	name: 'Furniture & Fixtures',
+	id: 'Classification Id 100',
+	status: 'active',
+	assetGLAccount: { key: '29', id: '1014', title: 'Shared Banks' },
+	accumulatedDepreciationGLAccount: { key: '9', id: '1000', title: 'Bank of America A/c.' },
+	depreciationExpenseGLAccount: { key: '194', id: '4000', title: 'Sales' },
+	disposalGLAccount: { key: '101', id: '1904', title: 'Computer Equipment' },
+	cipGLAccount: { key: '207', id: '5001', title: 'Construction' },
+	provisionDerogatoryGLAccount: { name: 'Provision Derogatory', id: '2131', key: '22' },
+	accumulatedProvisionDerogatoryGLAccount: { name: 'Accumulated Provision Derogatory', id: '3676', key: '13' },
+	reversalDerogatoryGLAccount: { name: 'Reversal Derogatory', id: '9494', key: '14' },
+	depreciationRules: [{
+		postingRule: { key: '1' },
+		depreciationMethod: { key: '-1' },
+		usefulLife: 60,
+	}, {
+		postingRule: { key: '2' },
+		depreciationMethod: { key: '-2' },
+		usefulLife: 12,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the asset classification. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the asset classification. |
+| `multiEntityLocation` | `object` | No | Multi-entity location. |
+| `assetGLAccount` | `object` | No | The General Ledger (GL) account for transactions involving asset cost and disposal. |
+| `accumulatedDepreciationGLAccount` | `object` | No | The General Ledger (GL) account where depreciation transactions are recorded as credits. |
+| `depreciationExpenseGLAccount` | `object` | No | The General Ledger (GL) account where depreciation transactions are recorded as debits. |
+| `disposalGLAccount` | `object` | No | The General Ledger account where the sale price is recorded as a debit. Typically, it is a depreciation expense account or a gain and loss account. <br /><br />Required before disposing any asset. <br /><br />The account must be active and non-statistical. |
+| `cipGLAccount` | `object` | No | The General Ledger account for Construction in Progress (CIP) transactions. This account is used to track assets that are under construction or development.<br /><br />The account must be active and non-statistical. |
+| `provisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the provision price of the derogatory method is recorded as a debit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `accumulatedProvisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a debit (when reversal amount is not zero), or credit (when provision amount is not zero), for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `reversalDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a credit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `depreciationRules` | `object[]` | No | Depreciation rules used to calculate depreciation for the asset classification. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="multiEntityLocation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="assetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  title?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedDepreciationGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  title?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationExpenseGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  title?: any
+}
+```
+</Accordion>
+
+<Accordion title="disposalGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  title?: any
+}
+```
+</Accordion>
+
+<Accordion title="cipGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any,
+  title?: any
+}
+```
+</Accordion>
+
+<Accordion title="provisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedProvisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="reversalDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationRules full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  href?: any,
+  usefulLife?: number | string,
+  postingRule?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    usefulLifeUnits?: any,
+    convention?: any,
+    isTax?: any,
+    useSalvageValue?: any,
+    href?: any
+  },
+  journal?: any,
+  classification?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  depreciationMethod?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  depreciationRate?: string | number,
+  coefficient?: string | number,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAssetDepreciationRule
+
+`fixedAssets.createAssetDepreciationRule`
+
+Create an asset depreciation rule. Creates a new asset depreciation rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createAssetDepreciationRule({
+	key: '2',
+	id: '2',
+	depreciationMethod: { name: 'Straight line', id: 'SL', key: '-1' },
+	postingRule: { key: '1', id: '1' },
+	asset: { key: '2', id: 'CE_ASSET-1' },
+	usefulLife: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | No | System-assigned unique key for the asset depreciation rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `usefulLife` | `number \| string` | No | An estimate of the expected service life of an asset. Specify a useful life in months or years as determined by the posting rule configuration. The value must not exceed 500 if `usefulLifeUnits` is set to `months`, and must not exceed 100 if `usefulLifeUnits` is set to `years`. |
+| `depreciationSchedule` | `any` | No | Set by Intacct; left out when sent. |
+| `postingRule` | `object` | No | Posting rules determines which journals the Fixed Assets Management application can post to and how. |
+| `journal` | `any` | No | Set by Intacct; left out when sent. |
+| `asset` | `any` | No | Set by Intacct; left out when sent. |
+| `depreciationMethod` | `object` | No | Depreciation method for the asset depreciation rule. |
+| `depreciationRate` | `string \| number` | No | Rate used to calculate depreciation amount. For example, a value of 30.00 applies a rate of 30.00%. The value must be between 1.00 and 100.00. |
+| `coefficient` | `string \| number` | No | Use to calculate the additional yearly depreciation amount for the derogatory method. |
+| `historicalAccumulatedDepreciationAmount` | `string \| number` | No | User provided historical accumulated depreciation amount for the asset depreciation rule. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="postingRule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  usefulLifeUnits?: any,
+  convention?: any,
+  isTax?: any,
+  useSalvageValue?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createClassificationDepreciationRule
+
+`fixedAssets.createClassificationDepreciationRule`
+
+Create a classification depreciation rule. Creates a new classification depreciation rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createClassificationDepreciationRule({
+	id: '818',
+	journal: { key: '45' },
+	depreciationMethod: { key: '-1' },
+	classification: { key: '100' },
+	usefulLife: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | No | System-assigned unique key for the classification depreciation rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `usefulLife` | `number \| string` | No | Specify a value for the useful life, which is either in months or years as established by the `usefulLifeUnits` field in the posting rule. The value must not exceed 500 if `usefulLifeUnits` is set to `months`, and must not exceed 100 if `usefulLifeUnits` is set to `years`. |
+| `postingRule` | `object` | No | Posting rule determines which journals the Fixed Assets Management application can post to and how. |
+| `journal` | `any` | No | Set by Intacct; left out when sent. |
+| `classification` | `object` | No | Asset classification associated with this depreciation rule. |
+| `depreciationMethod` | `object` | No | Depreciation method. |
+| `depreciationRate` | `string \| number` | No | Rate used to calculate depreciation amount. For example, a value of 30.00 applies a rate of 30.00%. The value must be between 1.00 and 100.00. |
+| `coefficient` | `string \| number` | No | Use to calculate the additional yearly depreciation amount for the derogatory method. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="postingRule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  usefulLifeUnits?: any,
+  convention?: any,
+  isTax?: any,
+  useSalvageValue?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSetup
+
+`fixedAssets.createSetup`
+
+Create a setup. Creates a new setup.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createSetup({
+	enableAutoPosting: false,
+	enableCIP: false,
+	enableDepreciationSummary: false,
+	journal: { key: '46' },
+	setupPostingRules: [{
+		journal: { key: '46' },
+		usefulLifeUnits: 'months',
+		convention: 'fullMonth',
+		isTax: true,
+		useSalvageValue: false,
+		name: 'Tax Accrual Book',
+	}, {
+		journal: { key: '43' },
+		usefulLifeUnits: 'years',
+		convention: 'halfYear',
+		isTax: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | No | System-assigned unique ID for the setup. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `goLiveDate` | `string \| number` | No | The date when historical assets begin to depreciate in Sage Intacct.<br /><br />Historical assets are assets that were partially depreciated in a different accounting system, outside of Sage Intacct.<br /><br />The go-live must come after all periods that were historically posted outside of Sage Intacct, and on or before all periods that have not yet posted.<br />You can update the go-live date as long as it falls within the valid range. To avoid conflicts, set up your go-live date before adding assets to Sage Intacct. |
+| `enableAutoPosting` | `boolean \| true \| false` | No | Indicates whether automatic posting of depreciation schedule entries is enabled. |
+| `enableAccountsPayable` | `boolean \| true \| false` | No | Indicates whether Accounts Payable integration is enabled. |
+| `enablePurchasingTxns` | `boolean \| true \| false` | No | Indicates whether Purchasing Transactions integration is enabled. |
+| `enableCIP` | `boolean \| true \| false` | No | Indicates whether Construction in Progress (CIP) functionality is enabled to support CIP asset types. |
+| `enableDepreciationSummary` | `boolean \| true \| false` | No | Indicates whether depreciation summary is enabled. |
+| `historicalAccumulatedDepreciationType` | `system \| manual` | No | Represents the options for calculating asset's historical accumulated depreciation amount:<br />- `system`: the system will calculate the amount automatically.<br />- `manual`: the user will provide the amount. |
+| `journalEntryCorrectionOption` | `revert \| reverse` | No | Specifies how journal entries are corrected for asset transactions:<br />- `revert` - Delete the original entry.<br />- `reverse` - Create a reversal entry. |
+| `assetSequence` | `object` | No | Determines the automatic numbering and formatting of new asset IDs. |
+| `gainLossGLAccount` | `object` | No | The General Ledger account where the gain or loss on disposal amount is recorded as a debit or credit.<br /><br />The account must be active and non-statistical. |
+| `journal` | `object` | No | The journal where transactions related to Fixed Assets Management are recorded. Use an active and non-statistical journal.<br />The journal configured in setup is used for non-depreciable assets. |
+| `audit` | `object` | No | — |
+| `setupPostingRules` | `object[]` | No | Setup posting rules identify journal, useful life units, convention, and so forth for fixed asset transactions.<br /><br />Before updating a setup posting rule, ensure that there are no depreciation rules using that posting rule. Update the depreciation rule on the classification or asset to temporarily remove the posting rule first. <br />For more information, see classification depreciation rule or asset depreciation rule. |
+
+<AccordionGroup>
+<Accordion title="assetSequence full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  printTitle?: any
+}
+```
+</Accordion>
+
+<Accordion title="gainLossGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  bookId?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="setupPostingRules full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: string | number,
+  usefulLifeUnits?: months | years,
+  convention?: fullMonth | halfYear | fullYear,
+  isTax?: boolean | true | false,
+  useSalvageValue?: boolean | true | false,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  setup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  journal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    name?: any,
+    bookId?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSetupPostingRule
+
+`fixedAssets.createSetupPostingRule`
+
+Create a setup posting rule. Creates a new setup posting rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createSetupPostingRule({
+	journal: { key: '47' },
+	setup: { key: '1' },
+	id: 'ID5',
+	usefulLifeUnits: 'months',
+	convention: 'fullMonth',
+	isTax: false,
+	useSalvageValue: false,
+	name: 'Tax Accrual Book',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | No | System-assigned unique key for the setup posting rule. |
+| `id` | `string \| number` | Yes | Unique ID for the setup posting rule. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the setup posting rule. |
+| `usefulLifeUnits` | `months \| years` | No | Denotes if the useful life is specified in months or years. The units of useful life must match the convention. |
+| `convention` | `fullMonth \| halfYear \| fullYear` | No | The convention determines how depreciation is calculated in the first and last periods of an asset's life. |
+| `isTax` | `boolean \| true \| false` | No | Indicates whether this posting rule applies for tax purposes. |
+| `useSalvageValue` | `boolean \| true \| false` | No | Indicates whether the salvage value should be used to calculate the depreciation expense of an asset. |
+| `audit` | `object` | No | — |
+| `setup` | `object` | No | Provides configuration details for the Fixed Assets Management application. |
+| `journal` | `object` | No | The journal where transactions related to Fixed Assets Management are recorded. Use an active and non-statistical journal.<br /><br />When creating multiple journal posting rules, each rule must use a different journal, and each journal must belong to a different book. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  bookId?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTransferHistory
+
+`fixedAssets.createTransferHistory`
+
+Create a transfer history. Creates a new transfer history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.createTransferHistory({
+	asset: { key: '3' },
+	transferDate: '2024-11-15',
+	dimensions: {
+		location: { key: '1' },
+		department: { key: '3' },
+		customer: { key: '1' },
+		item: { key: '177' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `transferDate` | `string \| number` | Yes | Date on which asset will be transferred. |
+| `reversedId` | `any` | No | Set by Intacct; left out when sent. |
+| `reversalDate` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `journalEntryLabel` | `any` | No | Set by Intacct; left out when sent. |
+| `journalEntryFilter` | `any` | No | Set by Intacct; left out when sent. |
+| `transferJournalEntry` | `object` | No | Transfer journal entry corresponding to this asset transfer. This field has been deprecated. Use the `journalEntries` field instead. |
+| `journalEntries` | `object[]` | No | Journal entries created during asset transfer. |
+| `asset` | `object` | No | The asset being transferred by this operation. |
+| `allocation` | `object` | No | Allocation entry associated with the asset that is being transferred. |
+| `dimensions` | `object` | No | Dimensions that are assigned to the asset are captured while transferring an asset. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="transferJournalEntry full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journalEntries full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  transferHistory?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  depreciationSchedule?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  journalEntry?: {
+    key?: string | number,
+    id?: string | number,
+    txnNumber?: any,
+    href?: any
+  },
+  journal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    name?: any
+  },
+  journalEntryLabel?: any,
+  journalEntryFilter?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  state?: any,
+  href?: any,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  contract?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  costType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  location?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  task?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  loanAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAsset
+
+`fixedAssets.deleteAsset`
+
+Delete an asset. Deletes an asset. You can delete assets that are in the `readyForReview` state. Assets that are `inService` or `disposed` cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteAsset({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAssetClassification
+
+`fixedAssets.deleteAssetClassification`
+
+Delete an asset classification. Deletes an asset classification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteAssetClassification({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset classification. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAssetDepreciationRule
+
+`fixedAssets.deleteAssetDepreciationRule`
+
+Delete an asset depreciation rule. Deletes an asset depreciation rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteAssetDepreciationRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset depreciation rule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteClassificationDepreciationRule
+
+`fixedAssets.deleteClassificationDepreciationRule`
+
+Delete a classification depreciation rule. Deletes a classification depreciation rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteClassificationDepreciationRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the classification depreciation rule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDisposal
+
+`fixedAssets.deleteDisposal`
+
+Delete a disposal. Deletes a disposal. You can delete or revert the most recent disposal of an asset, whether it is a partial disposal or a full disposal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteDisposal({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the disposal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSetup
+
+`fixedAssets.deleteSetup`
+
+Delete a setup. This operation is not supported.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteSetup({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSetupPostingRule
+
+`fixedAssets.deleteSetupPostingRule`
+
+Delete a setup posting rule. Deletes a setup posting rule. Before deleting a setup posting rule, ensure that there are no depreciation rules using that posting rule. Edit the depreciation rule on the classification or asset to remove the setup posting rule first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteSetupPostingRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup posting rule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTransferHistory
+
+`fixedAssets.deleteTransferHistory`
+
+Delete a transfer history. Deletes a transfer history. You can delete latest transfer history of an asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.deleteTransferHistory({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transfer history. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAsset
+
+`fixedAssets.getAsset`
+
+Get an asset. Returns detailed information for a specified asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getAsset({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | A resource used in the operations of a business. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  assetCost?: string | number | boolean | null,
+  salvageValue?: string | number | boolean | null,
+  inServiceDate?: string | number | boolean | null,
+  capitalizationDate?: string | number | boolean | null | null,
+  serialNumber?: string | number | boolean | null,
+  assetTag?: string | number | boolean | null,
+  multiEntityLocation?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  attachment?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  quantity?: number | string | null,
+  acquisitionDate?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  notes?: string | number | boolean | null,
+  isDepreciable?: boolean | string | null,
+  type?: string | number | boolean | null,
+  sourceTxn?: {
+    txnAmount?: string | number | boolean | null,
+    txnType?: string | number | boolean | null,
+    txnKey?: string | number | boolean | null,
+    txnId?: string | number | boolean | null,
+    txnLabel?: string | number | boolean | null,
+    txnDate?: string | number | boolean | null,
+    lineKey?: string | number | boolean | null,
+    lineNumber?: string | number | boolean | null
+  } | null,
+  depreciableCost?: string | number | boolean | null,
+  disposal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    isPartial?: boolean | string | null,
+    disposalAmount?: string | number | boolean | null,
+    disposalDate?: string | number | boolean | null,
+    disposalType?: string | number | boolean | null | null,
+    salePrice?: string | number | boolean | null,
+    comments?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  allocation?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  dimensions?: {
+    class?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    contract?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    costType?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    customer?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    department?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    employee?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    item?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    location?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    project?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    task?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    vendor?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    warehouse?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    affiliateEntity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    loanAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    workOrder?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null
+  } | null,
+  assetGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  accumulatedDepreciationGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationExpenseGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  disposalGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  gainLossGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  isCIPAsset?: boolean | string | null,
+  cipGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  cipJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  provisionDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  accumulatedProvisionDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  reversalDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  classification?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  parent?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationRules?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    usefulLife?: number | string | null,
+    depreciationSchedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    postingRule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      usefulLifeUnits?: string | number | boolean | null,
+      convention?: string | number | boolean | null,
+      isTax?: boolean | string | null,
+      useSalvageValue?: boolean | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    journal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      bookId?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    asset?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationMethod?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationRate?: string | number | boolean | null,
+    coefficient?: string | number | boolean | null,
+    historicalAccumulatedDepreciationAmount?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  transferDate?: string | number | boolean | null,
+  splitParent?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    splitDate?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null | null,
+  splitDate?: string | number | boolean | null | null,
+  splitAssets?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    assetCost?: string | number | boolean | null,
+    salvageValue?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  status?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetClassification
+
+`fixedAssets.getAssetClassification`
+
+Get an asset classification. Returns detailed information for a specified asset classification.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getAssetClassification({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset classification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Classification of an asset |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  multiEntityLocation?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  assetGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  accumulatedDepreciationGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationExpenseGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  disposalGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  cipGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  provisionDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  accumulatedProvisionDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  reversalDerogatoryGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationRules?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    usefulLife?: number | string | null,
+    postingRule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      usefulLifeUnits?: string | number | boolean | null,
+      convention?: string | number | boolean | null,
+      isTax?: boolean | string | null,
+      useSalvageValue?: boolean | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    journal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      bookId?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    classification?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationMethod?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationRate?: string | number | boolean | null,
+    coefficient?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  status?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetDepreciationRule
+
+`fixedAssets.getAssetDepreciationRule`
+
+Get an asset depreciation rule. Returns detailed information for a specified asset depreciation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getAssetDepreciationRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset depreciation rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | List of asset depreciation rules. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  usefulLife?: number | string | null,
+  depreciationSchedule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  postingRule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    usefulLifeUnits?: string | number | boolean | null,
+    convention?: string | number | boolean | null,
+    isTax?: boolean | string | null,
+    useSalvageValue?: boolean | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    bookId?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  asset?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationMethod?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationRate?: string | number | boolean | null,
+  coefficient?: string | number | boolean | null,
+  historicalAccumulatedDepreciationAmount?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClassificationDepreciationRule
+
+`fixedAssets.getClassificationDepreciationRule`
+
+Get a classification depreciation rule. Returns detailed information for a specified classification depreciation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getClassificationDepreciationRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the classification depreciation rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | List of classification depreciation rules. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  usefulLife?: number | string | null,
+  postingRule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    usefulLifeUnits?: string | number | boolean | null,
+    convention?: string | number | boolean | null,
+    isTax?: boolean | string | null,
+    useSalvageValue?: boolean | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    bookId?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  classification?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationMethod?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationRate?: string | number | boolean | null,
+  coefficient?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepreciationMethod
+
+`fixedAssets.getDepreciationMethod`
+
+Get a depreciation method. Returns detailed information for a specified depreciation method.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getDepreciationMethod({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the depreciation method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Depreciation methods determine how an asset's depreciation expense is computed into periods over its useful life. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepreciationSchedule
+
+`fixedAssets.getDepreciationSchedule`
+
+Get a depreciation schedule. Returns detailed information for a specified depreciation schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getDepreciationSchedule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the depreciation schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | A depreciation schedule tracks the loss in value of an asset over the period of its useful life. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  historicalAccumulatedDepreciationAmount?: string | number | boolean | null,
+  historicalLastPostedDate?: string | number | boolean | null,
+  historicalPostedPeriods?: number | string | null,
+  depreciableCost?: string | number | boolean | null,
+  accumulatedDepreciationAmount?: string | number | boolean | null,
+  totalAccumulatedDepreciationAmount?: string | number | boolean | null,
+  remainingDepreciationAmount?: string | number | boolean | null,
+  asset?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    assetCost?: string | number | boolean | null,
+    salvageValue?: string | number | boolean | null
+  } | null,
+  assetDepreciationRule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    useSalvageValue?: boolean | string | null
+  } | null,
+  depreciationScheduleEntries?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    scheduledPostingDate?: string | number | boolean | null,
+    actualPostingDate?: string | number | boolean | null,
+    period?: number | string | null,
+    parent?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    state?: string | number | boolean | null,
+    depreciationAmount?: string | number | boolean | null,
+    decliningAmount?: string | number | boolean | null,
+    derogatoryProvisionAmount?: string | number | boolean | null,
+    derogatoryReversalAmount?: string | number | boolean | null,
+    derogatoryBalance?: string | number | boolean | null,
+    cumulativeDepreciationAmount?: string | number | boolean | null,
+    journalEntriesLabel?: string | number | boolean | null,
+    journalEntriesFilter?: any[] | null,
+    includeReverseHistoryEntries?: string | number | boolean | null,
+    journalEntry?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      txnNumber?: number | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationSchedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepreciationScheduleEntry
+
+`fixedAssets.getDepreciationScheduleEntry`
+
+Get a depreciation schedule entry. Returns detailed information for a specified depreciation schedule entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getDepreciationScheduleEntry({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the depreciation schedule entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | List of depreciation schedule entries. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  scheduledPostingDate?: string | number | boolean | null,
+  actualPostingDate?: string | number | boolean | null,
+  period?: number | string | null,
+  parent?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  state?: string | number | boolean | null,
+  depreciationAmount?: string | number | boolean | null,
+  decliningAmount?: string | number | boolean | null,
+  derogatoryProvisionAmount?: string | number | boolean | null,
+  derogatoryReversalAmount?: string | number | boolean | null,
+  derogatoryBalance?: string | number | boolean | null,
+  cumulativeDepreciationAmount?: string | number | boolean | null,
+  journalEntriesLabel?: string | number | boolean | null,
+  journalEntriesFilter?: any[] | null,
+  includeReverseHistoryEntries?: string | number | boolean | null,
+  journalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationSchedule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDisposal
+
+`fixedAssets.getDisposal`
+
+Get a disposal. Returns detailed information for a specified disposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getDisposal({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the disposal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Asset disposal details. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  isPartial?: boolean | string | null,
+  disposalAmount?: string | number | boolean | null,
+  disposalDate?: string | number | boolean | null,
+  disposalType?: string | number | boolean | null | null,
+  salePrice?: string | number | boolean | null,
+  comments?: string | number | boolean | null,
+  gainLossAmount?: string | number | boolean | null,
+  asset?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  disposalJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  disposalDepreciationSchedules?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    partialAccumulatedDepreciationAmount?: string | number | boolean | null,
+    partialRemainingDepreciationAmount?: string | number | boolean | null,
+    gainLossAmount?: string | number | boolean | null,
+    disposalJournalEntry?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      txnNumber?: number | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    disposal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      isPartial?: boolean | string | null,
+      disposalAmount?: string | number | boolean | null,
+      disposalDate?: string | number | boolean | null,
+      disposalType?: string | number | boolean | null | null,
+      salePrice?: string | number | boolean | null,
+      comments?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    asset?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationSchedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    reverseDisposalJournalEntry?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      txnNumber?: number | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    journalEntryLabel?: string | number | boolean | null,
+    journalEntryFilter?: any[] | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdByUser?: any | null,
+      modifiedByUser?: any | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  state?: string | number | boolean | null,
+  journalEntryLabel?: string | number | boolean | null,
+  journalEntryFilter?: any[] | null,
+  reversalDate?: string | number | boolean | null,
+  reversalId?: string | number | boolean | null,
+  reversalDisposalJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdByUser?: any | null,
+    modifiedByUser?: any | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDisposalDepreciationScheduleMap
+
+`fixedAssets.getDisposalDepreciationScheduleMap`
+
+Get a disposal depreciation schedule map.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getDisposalDepreciationScheduleMap({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the disposal depreciation schedule map. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Depreciation schedules modified during a full or partial asset disposal. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  partialAccumulatedDepreciationAmount?: string | number | boolean | null,
+  partialRemainingDepreciationAmount?: string | number | boolean | null,
+  gainLossAmount?: string | number | boolean | null,
+  disposalJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  disposal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    isPartial?: boolean | string | null,
+    disposalAmount?: string | number | boolean | null,
+    disposalDate?: string | number | boolean | null,
+    disposalType?: string | number | boolean | null | null,
+    salePrice?: string | number | boolean | null,
+    comments?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  asset?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationSchedule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  reverseDisposalJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  journalEntryLabel?: string | number | boolean | null,
+  journalEntryFilter?: any[] | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdByUser?: any | null,
+    modifiedByUser?: any | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSetup
+
+`fixedAssets.getSetup`
+
+Get a setup. Returns detailed information for a specified setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getSetup({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Set up configuration details for the Fixed Assets Management application. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  goLiveDate?: string | number | boolean | null,
+  enableAutoPosting?: boolean | string | null,
+  enableAccountsPayable?: boolean | string | null,
+  enablePurchasingTxns?: boolean | string | null,
+  enableCIP?: boolean | string | null,
+  enableDepreciationSummary?: boolean | string | null,
+  historicalAccumulatedDepreciationType?: string | number | boolean | null,
+  journalEntryCorrectionOption?: string | number | boolean | null,
+  assetSequence?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    printTitle?: string | number | boolean | null
+  } | null,
+  gainLossGLAccount?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    bookId?: string | number | boolean | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  setupPostingRules?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    usefulLifeUnits?: string | number | boolean | null,
+    convention?: string | number | boolean | null,
+    isTax?: boolean | string | null,
+    useSalvageValue?: boolean | string | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    setup?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    journal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      bookId?: string | number | boolean | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSetupPostingRule
+
+`fixedAssets.getSetupPostingRule`
+
+Get a setup posting rule. Returns detailed information for a specified setup posting rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getSetupPostingRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup posting rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Use posting rules to identify the journal, useful life term, convention, and so forth, for fixed asset transactions. <br /><br />When creating multiple journal posting rules, each rule must use a different journal, and each journal must belong to a different book. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  usefulLifeUnits?: string | number | boolean | null,
+  convention?: string | number | boolean | null,
+  isTax?: boolean | string | null,
+  useSalvageValue?: boolean | string | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  setup?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    bookId?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransferHistory
+
+`fixedAssets.getTransferHistory`
+
+Get a transfer history. Returns detailed information for a specified transfer history.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getTransferHistory({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transfer history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Asset transfer history details. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  transferDate?: string | number | boolean | null,
+  reversedId?: string | number | boolean | null,
+  reversalDate?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  journalEntryLabel?: string | number | boolean | null,
+  journalEntryFilter?: any[] | null,
+  transferJournalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  journalEntries?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    transferHistory?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    depreciationSchedule?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    journalEntry?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      txnNumber?: number | string | null,
+      href?: string | number | boolean | null
+    } | null,
+    journal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      name?: string | number | boolean | null
+    } | null,
+    journalEntryLabel?: string | number | boolean | null,
+    journalEntryFilter?: any[] | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  asset?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null
+  } | null,
+  allocation?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  dimensions?: {
+    class?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    contract?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    costType?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    customer?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    department?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    employee?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    item?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    location?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    project?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    task?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    vendor?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    warehouse?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    affiliateEntity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    loanAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null,
+    workOrder?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransferJournalEntryMap
+
+`fixedAssets.getTransferJournalEntryMap`
+
+Get a transfer journal entry map. Returns detailed information for a specified transfer journal entry map.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.getTransferJournalEntryMap({ key: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transfer journal entry map. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Journal entry created during asset transfer. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  transferHistory?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  depreciationSchedule?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  journalEntry?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    txnNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  journal?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    name?: string | number | boolean | null
+  } | null,
+  journalEntryLabel?: string | number | boolean | null,
+  journalEntryFilter?: any[] | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssetClassifications
+
+`fixedAssets.listAssetClassifications`
+
+List asset classifications. Returns a collection with a key, ID, and link for each asset classification.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listAssetClassifications({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssetDepreciationRules
+
+`fixedAssets.listAssetDepreciationRules`
+
+List asset depreciation rules. Returns a collection with a key, ID, and link for each asset depreciation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listAssetDepreciationRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`fixedAssets.listAssets`
+
+List assets. Returns a collection with a key, ID, and link for each asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listAssets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClassificationDepreciationRules
+
+`fixedAssets.listClassificationDepreciationRules`
+
+List classification depreciation rules. Returns a collection with a key, ID, and link for each classification depreciation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listClassificationDepreciationRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepreciationMethods
+
+`fixedAssets.listDepreciationMethods`
+
+List depreciation methods. Returns a collection with a key, ID, and link for each depreciation method.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listDepreciationMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepreciationScheduleEntries
+
+`fixedAssets.listDepreciationScheduleEntries`
+
+List depreciation schedule entries. Returns a collection with a key, ID, and link for each depreciation schedule entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listDepreciationScheduleEntries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepreciationSchedules
+
+`fixedAssets.listDepreciationSchedules`
+
+List depreciation schedules. Returns a collection with a key, ID, and link for each depreciation schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listDepreciationSchedules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDisposalDepreciationScheduleMaps
+
+`fixedAssets.listDisposalDepreciationScheduleMaps`
+
+List disposal depreciation schedule maps.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listDisposalDepreciationScheduleMaps({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDisposals
+
+`fixedAssets.listDisposals`
+
+List disposals. Returns a collection with a key, ID, and link for each disposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listDisposals({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSetupPostingRules
+
+`fixedAssets.listSetupPostingRules`
+
+List setup posting rules. Returns a collection with a key, ID, and link for each setup posting rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listSetupPostingRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSetups
+
+`fixedAssets.listSetups`
+
+List setups. Returns a collection with a key, ID, and link for each setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listSetups({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `Record<string, any> \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransferHistories
+
+`fixedAssets.listTransferHistories`
+
+List transfer histories. Returns a collection with a key, ID, and link for each transfer operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listTransferHistories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransferJournalEntryMaps
+
+`fixedAssets.listTransferJournalEntryMaps`
+
+List transfer journal entry maps. Returns a collection with a key, ID, and link for each transfer journal entry map.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.listTransferJournalEntryMaps({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAsset
+
+`fixedAssets.updateAsset`
+
+Update an asset. Updates an existing asset by setting field values. The asset `state` determines which fields of the asset may be edited.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateAsset({ key: '99', state: 'inService', inServiceDate: '2021-12-28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the asset. |
+| `state` | `inService \| readyForReview \| constructionInProgress \| disposed \| split` | No | Represents stages in the asset life cycle:<br /><br />- `constructionInProgress` - the asset is being constructed and is not yet ready for use.<br />- `readyForReview` - new asset exists in Sage Intacct but it is not yet depreciating.<br />- `inService` - the asset is currently in use by a business and its value can depreciate on a schedule.<br />- `disposed` - the asset was removed from service, typically due to a sale.<br />- `split` - the asset was split into multiple assets. <br /><br />Assets are moved from `constructionInProgress` to `readyForReview` to `inService` and ultimately to `disposed` state. |
+| `assetCost` | `string \| number` | No | The amount that the asset was purchased for. It must be a positive number.<br /><br />This property is required for assets in service. It is also required if there is a salvage value. |
+| `salvageValue` | `string \| number` | No | The estimated value of the asset at the end of its useful life. It must be less than the asset cost. |
+| `inServiceDate` | `string \| number` | No | The date when the asset is available for use. This date, along with the convention, determines when the asset starts to depreciate. The in-service date must be on or after the acquisition date. |
+| `capitalizationDate` | `string \| number \| null` | No | This field has been deprecated. Use the capitalizationDate field in the asset-capitalization object instead. |
+| `serialNumber` | `string \| number` | No | Product serial number of the asset. |
+| `assetTag` | `string \| number` | No | Product asset tag for the asset. |
+| `multiEntityLocation` | `object` | No | The location of the entity associated with the asset. |
+| `attachment` | `object` | No | Supporting document associated with the asset. |
+| `quantity` | `number \| string` | No | Number of units of the asset. |
+| `acquisitionDate` | `string \| number` | No | The date the asset was purchased or obtained by your business. |
+| `description` | `string \| number` | No | Description of the asset. |
+| `notes` | `string \| number` | No | Notes or comments about the asset. |
+| `isDepreciable` | `boolean \| true \| false` | No | Set to `true` if the cost of the asset will be allocated over time. Depreciation schedules are generated when the asset is placed in service.<br /><br />Set to `false` for tracking non-depreciable assets such as land, art, coins, or collectibles. No depreciation schedules will be generated.<br /><br />If the asset is not depreciable, do not specify the following properties:<br /><br />- `salvageValue`<br />- `accumulatedDepreciationGLAccount`<br />- `depreciationExpenseGLAccount`<br />- `depreciationRules` |
+| `type` | `tangible \| intangible` | No | The type of the asset.<br /><br />Tangible assets have physical substance, such as equipment or land.<br />Intangible assets do not have physical substance, such as patents or copyrights. |
+| `sourceTxn` | `object` | No | The bill the asset was created from. |
+| `depreciableCost` | `any` | No | Set by Intacct; left out when sent. |
+| `disposal` | `object` | No | Asset disposal details. |
+| `allocation` | `object` | No | Allocation entry associated with the asset. |
+| `dimensions` | `object` | No | Use dimensions to assign the asset to a project, department, or any other dimension value.<br /><br />The `location` dimension is always required. Other dimensions might be required depending on the configuration of your accumulated depreciation and depreciation expense GL accounts. |
+| `assetGLAccount` | `object` | No | Required if `state` is set to `inService`. The General Ledger account where transactions involving asset cost and disposal are recorded as debits and credits. |
+| `accumulatedDepreciationGLAccount` | `object` | No | Use only if `isDepreciable` is set to `true`. Required if `state` is set to `inService`. The General Ledger account where depreciation transactions are recorded as credits. It offsets the depreciation expense account. |
+| `depreciationExpenseGLAccount` | `object` | No | Use only if `isDepreciable` is set to `true`. Required if `state` is set to `inService`. The General Ledger account where depreciation transactions are recorded as debits. |
+| `disposalGLAccount` | `object` | No | The General Ledger account where the sales price is recorded as a debit. Typically, it is a depreciation expense account or a gain and loss account. <br /><br />Specify this property when the `disposalType` is set to `sale`. Required when the `salesPrice` is greater than zero.<br /><br />The account must be active and non-statistical. Specify a different account than the `gainLossGLAccount`. |
+| `gainLossGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `isCIPAsset` | `boolean \| true \| false` | No | Indicates whether the asset was created for a Construction in Progress (CIP) GL account.<br /><br />While CIP assets generally start with a state of `constructionInProgress`, <br />the asset state can change (for example, to `readyForReview` or `placedInService`) <br />once the construction is complete and the asset is capitalized. <br />However, the `isCIPAsset` flag remains `true` to identify its origin as a CIP asset.<br /><br />Set to `false` for assets that are not associated with a CIP GL account. |
+| `cipGLAccount` | `object` | No | The General Ledger account for Construction in Progress (CIP) transactions. This account is used to track assets that are under construction or development.<br /><br />Required when `isCIPAsset` is set to `true`. The account must be active and non-statistical. |
+| `cipJournalEntry` | `any` | No | Set by Intacct; left out when sent. |
+| `provisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the provision price of the derogatory method is recorded as a debit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `accumulatedProvisionDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a debit (when reversal amount is not zero), or credit (when provision amount is not zero), for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `reversalDerogatoryGLAccount` | `object` | No | The General Ledger account where the reversal price of the derogatory method is recorded as a credit for depreciation transactions.<br /><br />The account must be active and non-statistical. |
+| `classification` | `object` | No | Required if `state` is set to `inService`. Provides the GL accounts and depreciation rules properties with default values for assets of that category.<br /><br />You can customize the GL accounts and depreciation rules per asset, after the asset has been created. |
+| `parent` | `object` | No | By linking parent assets, you can create a hierarchy of assets. An asset can only have one parent. An asset cannot reference itself as the parent. |
+| `depreciationRules` | `object[]` | No | Depreciation rules contain information about the depreciation method, convention, and useful life for the asset.<br /><br />If the asset `state` is set to `inService` and `isDepreciable` is set to `true`, it must have at least one depreciation rule. <br />Assets that are not depreciable cannot have any depreciation rules. |
+| `transferDate` | `string \| number` | No | The latest date the asset was transferred. <br /><br />This date also serves as the General Ledger posting date for the transfer journal entry in transfer-history object. |
+| `splitParent` | `any` | No | Set by Intacct; left out when sent. |
+| `splitDate` | `string \| number \| null` | No | The date the asset was split. |
+| `splitAssets` | `object[]` | No | List of assets that are split from this asset. Only applicable for a parent asset which is being split. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `sourceTxn.txnType` | `any` | No | Set by Intacct; left out when sent. |
+| `sourceTxn.txnKey` | `any` | No | Set by Intacct; left out when sent. |
+| `sourceTxn.txnId` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="multiEntityLocation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="sourceTxn full type">
+
+```text
+{
+  txnAmount?: string | number,
+  txnType?: string | number,
+  txnKey?: string | number,
+  txnId?: string | number,
+  txnLabel?: any,
+  txnDate?: string | number,
+  lineKey?: string | number,
+  lineNumber?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="disposal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  isPartial?: boolean | true | false,
+  disposalAmount?: string | number,
+  disposalDate?: string | number,
+  disposalType?: sale | casualtyLoss | theft | other | null,
+  salePrice?: string | number,
+  comments?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  contract?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  costType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  location?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  task?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  loanAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="assetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedDepreciationGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationExpenseGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="disposalGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="cipGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="provisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accumulatedProvisionDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="reversalDerogatoryGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationRules full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  href?: any,
+  usefulLife?: number | string,
+  depreciationSchedule?: any,
+  postingRule?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    usefulLifeUnits?: any,
+    convention?: any,
+    isTax?: any,
+    useSalvageValue?: any,
+    href?: any
+  },
+  journal?: any,
+  asset?: any,
+  depreciationMethod?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  depreciationRate?: string | number,
+  coefficient?: string | number,
+  historicalAccumulatedDepreciationAmount?: string | number,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="splitAssets full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  assetCost?: any,
+  salvageValue?: any,
+  href?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAssetClassification
+
+`fixedAssets.updateAssetClassification`
+
+Update an asset classification. Updates an existing asset classification by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateAssetClassification({
+	key: '99',
+	body: {
+		name: 'Updated Furniture',
+		id: 'Classification Id 100',
+		accumulatedDepreciationGLAccount: { key: '10' },
+		depreciationExpenseGLAccount: { key: '11' },
+		provisionDerogatoryGLAccount: { key: '12' },
+		accumulatedProvisionDerogatoryGLAccount: { key: '13' },
+		reversalDerogatoryGLAccount: { key: '14' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset classification. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: string | number,
+  href?: any,
+  name?: string | number,
+  multiEntityLocation?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  assetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  accumulatedDepreciationGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  depreciationExpenseGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  disposalGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  cipGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  provisionDerogatoryGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  accumulatedProvisionDerogatoryGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  reversalDerogatoryGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  depreciationRules?: {
+    key?: string | number,
+    id?: any,
+    href?: any,
+    usefulLife?: number | string,
+    postingRule?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      usefulLifeUnits?: any,
+      convention?: any,
+      isTax?: any,
+      useSalvageValue?: any,
+      href?: any
+    },
+    journal?: any,
+    classification?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    depreciationMethod?: {
+      key?: string | number,
+      id?: string | number,
+      name?: string | number,
+      href?: any
+    },
+    depreciationRate?: string | number,
+    coefficient?: string | number,
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAssetDepreciationRule
+
+`fixedAssets.updateAssetDepreciationRule`
+
+Update an asset depreciation rule. Updates an existing asset depreciation rule by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateAssetDepreciationRule({
+	key: '99',
+	depreciationMethod: { id: 'DB', key: '-2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the asset depreciation rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `depreciationMethod` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateClassificationDepreciationRule
+
+`fixedAssets.updateClassificationDepreciationRule`
+
+Update a classification depreciation rule. Updates an existing classification depreciation rule by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateClassificationDepreciationRule({
+	key: '99',
+	depreciationMethod: { id: 'DB', key: '-2' },
+	classification: { key: '1023' },
+	usefulLife: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the classification depreciation rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `usefulLife` | `number \| string` | No | Specify a value for the useful life, which is either in months or years as established by the `usefulLifeUnits` field in the posting rule. The value must not exceed 500 if `usefulLifeUnits` is set to `months`, and must not exceed 100 if `usefulLifeUnits` is set to `years`. |
+| `postingRule` | `object` | No | Posting rule determines which journals the Fixed Assets Management application can post to and how. |
+| `journal` | `any` | No | Set by Intacct; left out when sent. |
+| `classification` | `object` | No | Asset classification associated with this depreciation rule. |
+| `depreciationMethod` | `object` | No | Depreciation method. |
+| `depreciationRate` | `string \| number` | No | Rate used to calculate depreciation amount. For example, a value of 30.00 applies a rate of 30.00%. The value must be between 1.00 and 100.00. |
+| `coefficient` | `string \| number` | No | Use to calculate the additional yearly depreciation amount for the derogatory method. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="postingRule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  usefulLifeUnits?: any,
+  convention?: any,
+  isTax?: any,
+  useSalvageValue?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="depreciationMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSetup
+
+`fixedAssets.updateSetup`
+
+Update a setup. Updates an existing setup by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateSetup({
+	key: '99',
+	setupPostingRules: [{
+		journal: { key: '39' },
+		key: '1',
+		convention: 'fullMonth',
+		usefulLifeUnits: 'months',
+		isTax: false,
+		useSalvageValue: true,
+		name: 'new name',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `goLiveDate` | `string \| number` | No | The date when historical assets begin to depreciate in Sage Intacct.<br /><br />Historical assets are assets that were partially depreciated in a different accounting system, outside of Sage Intacct.<br /><br />The go-live must come after all periods that were historically posted outside of Sage Intacct, and on or before all periods that have not yet posted.<br />You can update the go-live date as long as it falls within the valid range. To avoid conflicts, set up your go-live date before adding assets to Sage Intacct. |
+| `enableAutoPosting` | `boolean \| true \| false` | No | Indicates whether automatic posting of depreciation schedule entries is enabled. |
+| `enableAccountsPayable` | `boolean \| true \| false` | No | Indicates whether Accounts Payable integration is enabled. |
+| `enablePurchasingTxns` | `boolean \| true \| false` | No | Indicates whether Purchasing Transactions integration is enabled. |
+| `enableCIP` | `boolean \| true \| false` | No | Indicates whether Construction in Progress (CIP) functionality is enabled to support CIP asset types. |
+| `enableDepreciationSummary` | `boolean \| true \| false` | No | Indicates whether depreciation summary is enabled. |
+| `historicalAccumulatedDepreciationType` | `system \| manual` | No | Represents the options for calculating asset's historical accumulated depreciation amount:<br />- `system`: the system will calculate the amount automatically.<br />- `manual`: the user will provide the amount. |
+| `journalEntryCorrectionOption` | `revert \| reverse` | No | Specifies how journal entries are corrected for asset transactions:<br />- `revert` - Delete the original entry.<br />- `reverse` - Create a reversal entry. |
+| `assetSequence` | `object` | No | Determines the automatic numbering and formatting of new asset IDs. |
+| `gainLossGLAccount` | `object` | No | The General Ledger account where the gain or loss on disposal amount is recorded as a debit or credit.<br /><br />The account must be active and non-statistical. |
+| `journal` | `object` | No | The journal where transactions related to Fixed Assets Management are recorded. Use an active and non-statistical journal.<br />The journal configured in setup is used for non-depreciable assets. |
+| `audit` | `object` | No | — |
+| `setupPostingRules` | `object[]` | No | Setup posting rules identify journal, useful life units, convention, and so forth for fixed asset transactions.<br /><br />Before updating a setup posting rule, ensure that there are no depreciation rules using that posting rule. Update the depreciation rule on the classification or asset to temporarily remove the posting rule first. <br />For more information, see classification depreciation rule or asset depreciation rule. |
+
+<AccordionGroup>
+<Accordion title="assetSequence full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  printTitle?: any
+}
+```
+</Accordion>
+
+<Accordion title="gainLossGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  bookId?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="setupPostingRules full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: string | number,
+  usefulLifeUnits?: months | years,
+  convention?: fullMonth | halfYear | fullYear,
+  isTax?: boolean | true | false,
+  useSalvageValue?: boolean | true | false,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  setup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  journal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    name?: any,
+    bookId?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSetupPostingRule
+
+`fixedAssets.updateSetupPostingRule`
+
+Update a setup posting rule. Updates an existing setup posting rule by setting field values. Before editing a setup posting rule, ensure that there are no depreciation rules using that posting rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateSetupPostingRule({
+	key: '42',
+	id: 'ID42',
+	journal: { key: '1' },
+	setup: { key: '1' },
+	usefulLifeUnits: 'months',
+	convention: 'fullMonth',
+	isTax: false,
+	useSalvageValue: false,
+	name: 'Tax Accrual Book',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the setup posting rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the setup posting rule. |
+| `usefulLifeUnits` | `months \| years` | No | Denotes if the useful life is specified in months or years. The units of useful life must match the convention. |
+| `convention` | `fullMonth \| halfYear \| fullYear` | No | The convention determines how depreciation is calculated in the first and last periods of an asset's life. |
+| `isTax` | `boolean \| true \| false` | No | Indicates whether this posting rule applies for tax purposes. |
+| `useSalvageValue` | `boolean \| true \| false` | No | Indicates whether the salvage value should be used to calculate the depreciation expense of an asset. |
+| `audit` | `object` | No | — |
+| `setup` | `object` | No | Provides configuration details for the Fixed Assets Management application. |
+| `journal` | `object` | No | The journal where transactions related to Fixed Assets Management are recorded. Use an active and non-statistical journal.<br /><br />When creating multiple journal posting rules, each rule must use a different journal, and each journal must belong to a different book. |
+| `setup.key` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  name?: any,
+  bookId?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTransferHistory
+
+`fixedAssets.updateTransferHistory`
+
+Update a transfer history. Updates an existing transfer history by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.fixedAssets.updateTransferHistory({ key: '1', state: 'inService', inServiceDate: '2021-12-28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the transfer history. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `transferDate` | `string \| number` | No | Date on which asset will be transferred. |
+| `reversedId` | `any` | No | Set by Intacct; left out when sent. |
+| `reversalDate` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `journalEntryLabel` | `any` | No | Set by Intacct; left out when sent. |
+| `journalEntryFilter` | `any` | No | Set by Intacct; left out when sent. |
+| `transferJournalEntry` | `object` | No | Transfer journal entry corresponding to this asset transfer. This field has been deprecated. Use the `journalEntries` field instead. |
+| `journalEntries` | `object[]` | No | Journal entries created during asset transfer. |
+| `asset` | `object` | No | The asset being transferred by this operation. |
+| `allocation` | `object` | No | Allocation entry associated with the asset that is being transferred. |
+| `dimensions` | `object` | No | Dimensions that are assigned to the asset are captured while transferring an asset. |
+| `audit` | `object` | No | — |
+| `inServiceDate` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+<AccordionGroup>
+<Accordion title="transferJournalEntry full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="journalEntries full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  transferHistory?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  depreciationSchedule?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  journalEntry?: {
+    key?: string | number,
+    id?: string | number,
+    txnNumber?: any,
+    href?: any
+  },
+  journal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    name?: any
+  },
+  journalEntryLabel?: any,
+  journalEntryFilter?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  key?: string | number,
+  id?: any,
+  state?: any,
+  href?: any,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  contract?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  costType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  department?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  location?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  task?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  loanAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null,
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

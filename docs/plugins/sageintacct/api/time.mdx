@@ -1,0 +1,3098 @@
+---
+title: "Sage Intacct API: Time"
+sidebarTitle: "Time"
+description: "Sage Intacct API reference for Time: 24 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTimesheet
+
+`time.createTimesheet`
+
+Create a timesheet. Creates a new timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.createTimesheet({
+	beginDate: '2024-01-01',
+	state: 'submitted',
+	description: 'Week of 01/01/24',
+	employee: { key: '973' },
+	attachment: { key: '8420' },
+	lines: [{
+		dimensions: {
+			department: { key: '11' },
+			location: { key: '22' },
+			project: { key: '1' },
+			costType: { key: '2' },
+			task: { key: '1' },
+			customer: { key: '13' },
+			item: { key: '13' },
+		},
+		entryDate: '2024-04-01',
+		quantity: 6,
+		description: 'Week of 04/01/24',
+		notes: 'Talked to client regarding project',
+		timeType: { key: '1' },
+		isBillable: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `beginDate` | `string \| number` | Yes | Begin date of the work period. |
+| `endDate` | `any` | No | Set by Intacct; left out when sent. |
+| `postingDate` | `string \| number` | No | Defaults to timesheet `endDate`. If `endDate` falls within a closed GL period, then `postingDate` automatically defaults to the first day of the next open GL period. |
+| `state` | `submitted \| approved \| partiallyApproved \| declined \| draft \| partiallyDeclined \| saved` | No | State of the timesheet in the approval cycle, such as approved or declined. |
+| `unitOfMeasure` | `any` | No | Set by Intacct; left out when sent. |
+| `hoursInDay` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Timesheet description, up to 400 characters. |
+| `calculationMethod` | `any` | No | Set by Intacct; left out when sent. |
+| `postActualLaborCost` | `any` | No | Set by Intacct; left out when sent. |
+| `employee` | `object` | No | The employee who performed the work and whose time is being tracked. |
+| `employeeContact` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | Supporting documentation for the timesheet. |
+| `lines` | `object[]` | No | Time entries |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  timesheet?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  entryDate?: string | number,
+  quantity?: number | string,
+  lineNumber?: any,
+  description?: string | number | null,
+  notes?: string | number | null,
+  state?: any,
+  timeType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  isBillable?: boolean | true | false,
+  isBilled?: any,
+  statisticalJournal?: any,
+  billableUtilizedGLAccount?: any,
+  nonBillableUtilizedGLAccount?: any,
+  billableNonUtilizedGLAccount?: any,
+  nonBillableNonUtilizedGLAccount?: any,
+  hours?: any,
+  externalPayroll?: {
+    costRate?: number | string | null,
+    billingRate?: number | string | null,
+    amount?: string | number | null,
+    employerTaxes?: number | string | null,
+    fringes?: number | string | null,
+    cashFringes?: number | string | null
+  },
+  laborClass?: any,
+  laborShift?: any,
+  laborUnion?: any,
+  employeePosition?: any,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTimesheetLine
+
+`time.createTimesheetLine`
+
+Create a timesheet line. Creates a new timesheet line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.createTimesheetLine({
+	timesheet: { key: '11' },
+	dimensions: {
+		department: { key: '11' },
+		location: { key: '22' },
+		project: { key: '1' },
+		costType: { key: '2' },
+		task: { key: '1' },
+		customer: { key: '13' },
+		item: { key: '13' },
+	},
+	entryDate: '2024-04-01',
+	quantity: 6,
+	description: 'Week of 04/01/24',
+	notes: 'Talked to client regarding project',
+	timeType: { key: '1' },
+	isBillable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `timesheet` | `object` | No | The timesheet to which the line belongs. |
+| `entryDate` | `string \| number` | Yes | Date of the timesheet line entry. |
+| `quantity` | `number \| string` | Yes | Number of hours or quantity. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Description of the individual timesheet line. |
+| `notes` | `string \| number \| null` | No | Notes about the timesheet line. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `timeType` | `object` | No | Categorizes the time. Each company's time types can differ and can include salary, contract hours, overtime, vacation, travel time, and so on. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether the line can be billed. Set to `true` if the line can be billed to a customer. |
+| `isBilled` | `any` | No | Set by Intacct; left out when sent. |
+| `statisticalJournal` | `any` | No | Set by Intacct; left out when sent. |
+| `billableUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `nonBillableUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `billableNonUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `nonBillableNonUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `hours` | `any` | No | Set by Intacct; left out when sent. |
+| `externalPayroll` | `object` | No | External payroll details, such as information from Sage Intacct Construction Payroll. |
+| `laborClass` | `any` | No | Set by Intacct; left out when sent. |
+| `laborShift` | `any` | No | Set by Intacct; left out when sent. |
+| `laborUnion` | `any` | No | Set by Intacct; left out when sent. |
+| `employeePosition` | `any` | No | Set by Intacct; left out when sent. |
+| `dimensions` | `object` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timesheet full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="timeType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="externalPayroll full type">
+
+```text
+{
+  costRate?: number | string | null,
+  billingRate?: number | string | null,
+  amount?: string | number | null,
+  employerTaxes?: number | string | null,
+  fringes?: number | string | null,
+  cashFringes?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTimesheetRule
+
+`time.createTimesheetRule`
+
+Create a timesheet rule. Creates a new timesheet rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.createTimesheetRule({
+	name: 'Holiday schedule 2022',
+	businessDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+	weekends: ['SATURDAY', 'SUNDAY'],
+	startDate: '2022-01-01',
+	endDate: '2022-12-31',
+	requireNotes: false,
+	doNotAllowOnHolidays: false,
+	timesheetRuleEmployees: [{ key: '22' }, { key: '27' }, { id: 'JSmith' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Rule name. |
+| `businessDays` | `(string \| number)[]` | No | Days of the week defined as work days that apply to the timesheet rule. |
+| `weekends` | `(string \| number)[]` | No | Days of the weekend defined as work days that apply to the timesheet rule. |
+| `startDate` | `string \| number` | Yes | The timesheet rule start date. |
+| `endDate` | `string \| number` | Yes | The timesheet rule end date. The end date must occur after the start date. |
+| `minHoursForApproval` | `string \| number \| null` | No | The minimum hours required for approval. |
+| `maxHoursForApproval` | `string \| number \| null` | No | The maximum hours allowed for approval. |
+| `minHoursPerWorkDay` | `string \| number \| null` | No | The minimum required non-weekend hours per work day. |
+| `maxHoursPerWorkDay` | `string \| number \| null` | No | The maximum allowed non-weekend hours per work day. |
+| `requireNotes` | `boolean \| true \| false` | No | Indicates whether notes are required (true) or not (false) for the timesheet. |
+| `doNotAllowOnHolidays` | `boolean \| true \| false` | No | Indicates whether to reject timesheets submitted with work performed on a defined holiday (true) or not (false). |
+| `minHoursPerWeekend` | `string \| number \| null` | No | The minimum weekend hours. Use '0' if no one works. |
+| `maxHoursPerWeekend` | `string \| number \| null` | No | The maximum weekend hours. Use '0' if no one works. |
+| `timesheetRuleEmployees` | `object[]` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="timesheetRuleEmployees full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTimeType
+
+`time.createTimeType`
+
+Create a time type. Creates a new time type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.createTimeType({
+	id: 'Overtime',
+	earningType: { key: '22' },
+	glAccount: { key: '12' },
+	offsetGLAccount: { key: '15' },
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the time type. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `earningType` | `object` | No | Posts project labor costs to one or more GL journals. Optionally overrides a standard earning type for an employee. |
+| `glAccount` | `object` | No | General ledger account to post the labor cost for any `time.timesheet-line` with the time type. |
+| `offsetGLAccount` | `object` | No | The liability account to use for the time type, such as accrued compensation. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="earningType full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTimesheet
+
+`time.deleteTimesheet`
+
+Delete a timesheet. Deletes a timesheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.time.deleteTimesheet({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTimesheetLine
+
+`time.deleteTimesheetLine`
+
+Delete a timesheet line. Deletes a timesheet line. If a timesheet has posted to the General Ledger or has been invoiced, it cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.time.deleteTimesheetLine({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet line. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTimesheetRule
+
+`time.deleteTimesheetRule`
+
+Delete a timesheet rule. Deletes a timesheet rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.time.deleteTimesheetRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet rule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTimeType
+
+`time.deleteTimeType`
+
+Delete a time type. Deletes a time type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.time.deleteTimeType({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the time type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimesheet
+
+`time.getTimesheet`
+
+Get a timesheet. Returns detailed information for a specified timesheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimesheet({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Header information for timesheets. Includes employee name, period begin date, period end date, GL post date, description, and attachments. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  beginDate?: string | number | boolean | null,
+  endDate?: string | number | boolean | null,
+  postingDate?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  unitOfMeasure?: string | number | boolean | null,
+  hoursInDay?: number | string | null,
+  description?: string | number | boolean | null,
+  calculationMethod?: string | number | boolean | null | null,
+  postActualLaborCost?: boolean | string | null,
+  employee?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  employeeContact?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  attachment?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  lines?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    timesheet?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    entryDate?: string | number | boolean | null,
+    quantity?: number | string | null,
+    lineNumber?: number | string | null,
+    description?: string | number | boolean | null | null,
+    notes?: string | number | boolean | null | null,
+    state?: string | number | boolean | null,
+    timeType?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null | null
+    } | null,
+    isBillable?: boolean | string | null,
+    isBilled?: string | number | boolean | null,
+    statisticalJournal?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    billableUtilizedGLAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    nonBillableUtilizedGLAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    billableNonUtilizedGLAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    nonBillableNonUtilizedGLAccount?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    hours?: {
+      billable?: number | string | null | null,
+      nonBillable?: number | string | null | null,
+      approved?: number | string | null | null,
+      approvedBillable?: number | string | null | null,
+      approvedNonBillable?: number | string | null | null,
+      utilized?: number | string | null | null,
+      nonUtilized?: number | string | null | null,
+      approvedUtilized?: number | string | null | null,
+      approvedNonUtilized?: number | string | null | null
+    } | null,
+    externalPayroll?: {
+      costRate?: number | string | null | null,
+      billingRate?: number | string | null | null,
+      amount?: string | number | boolean | null | null,
+      employerTaxes?: number | string | null | null,
+      fringes?: number | string | null | null,
+      cashFringes?: number | string | null | null
+    } | null,
+    laborClass?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    laborShift?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    laborUnion?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    employeePosition?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    dimensions?: {
+      location?: {
+        key?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        name?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      department?: {
+        key?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        name?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+        href?: (string | number | boolean)& (string | number | boolean) | null
+      } | null,
+      employee?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      project?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      customer?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      vendor?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      item?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      warehouse?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      class?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      task?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      costType?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      asset?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      contract?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      affiliateEntity?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null,
+        name?: string | number | boolean | null | null
+      } | null,
+      loanAccount?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      workOrder?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      propertyLease?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  entity?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimesheetApprovalRecord
+
+`time.getTimesheetApprovalRecord`
+
+Get a timesheet approval record. Returns detailed information for a specified timesheet approval record.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimesheetApprovalRecord({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet approval record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Record of employee timesheet approvals. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  approvalStage?: number | string | null,
+  approvalType?: string | number | boolean | null,
+  approvalLevel?: string | number | boolean | null,
+  comments?: string | number | boolean | null | null,
+  recordDate?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  timesheet?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  timesheetLine?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    lineNumber?: number | string | null,
+    href?: string | number | boolean | null
+  } | null,
+  approvedBy?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  approver?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  enableDelegation?: boolean | string | null,
+  delegate?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  approverUserGroup?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  completedBy?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  initiatedBy?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimesheetLine
+
+`time.getTimesheetLine`
+
+Get a timesheet line. Returns detailed information for a specified timesheet line.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimesheetLine({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet line. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Line items in a timesheet represent time details for specified periods captured in the timesheet. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  timesheet?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  entryDate?: string | number | boolean | null,
+  quantity?: number | string | null,
+  lineNumber?: number | string | null,
+  description?: string | number | boolean | null | null,
+  notes?: string | number | boolean | null | null,
+  state?: string | number | boolean | null,
+  timeType?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  isBillable?: boolean | string | null,
+  isBilled?: string | number | boolean | null,
+  statisticalJournal?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  billableUtilizedGLAccount?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  nonBillableUtilizedGLAccount?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  billableNonUtilizedGLAccount?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  nonBillableNonUtilizedGLAccount?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  hours?: {
+    billable?: number | string | null | null,
+    nonBillable?: number | string | null | null,
+    approved?: number | string | null | null,
+    approvedBillable?: number | string | null | null,
+    approvedNonBillable?: number | string | null | null,
+    utilized?: number | string | null | null,
+    nonUtilized?: number | string | null | null,
+    approvedUtilized?: number | string | null | null,
+    approvedNonUtilized?: number | string | null | null
+  } | null,
+  externalPayroll?: {
+    costRate?: number | string | null | null,
+    billingRate?: number | string | null | null,
+    amount?: string | number | boolean | null | null,
+    employerTaxes?: number | string | null | null,
+    fringes?: number | string | null | null,
+    cashFringes?: number | string | null | null
+  } | null,
+  laborClass?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  laborShift?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  laborUnion?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  employeePosition?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  dimensions?: {
+    location?: {
+      key?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      id?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      name?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      href?: (string | number | boolean)& (string | number | boolean) | null
+    } | null,
+    department?: {
+      key?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      id?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      name?: (string | number | boolean | null)& (string | number | boolean | null) | null,
+      href?: (string | number | boolean)& (string | number | boolean) | null
+    } | null,
+    employee?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    project?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    customer?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    vendor?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    item?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    warehouse?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    class?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    task?: {
+      id?: string | number | boolean | null | null,
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    costType?: {
+      id?: string | number | boolean | null | null,
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    asset?: {
+      id?: string | number | boolean | null | null,
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    contract?: {
+      id?: string | number | boolean | null | null,
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    affiliateEntity?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null,
+      name?: string | number | boolean | null | null
+    } | null,
+    loanAccount?: {
+      id?: string | number | boolean | null | null,
+      key?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    workOrder?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    propertyLease?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimesheetRule
+
+`time.getTimesheetRule`
+
+Get a timesheet rule. Returns detailed information for a specified timesheet rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimesheetRule({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | List of timesheet rules. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  businessDays?: (string | number | boolean)[] | null,
+  weekends?: (string | number | boolean)[] | null,
+  startDate?: string | number | boolean | null,
+  endDate?: string | number | boolean | null,
+  minHoursForApproval?: string | number | boolean | null | null,
+  maxHoursForApproval?: string | number | boolean | null | null,
+  minHoursPerWorkDay?: string | number | boolean | null | null,
+  maxHoursPerWorkDay?: string | number | boolean | null | null,
+  requireNotes?: boolean | string | null,
+  doNotAllowOnHolidays?: boolean | string | null,
+  minHoursPerWeekend?: string | number | boolean | null | null,
+  maxHoursPerWeekend?: string | number | boolean | null | null,
+  timesheetRuleEmployees?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  status?: string | number | boolean | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimesheetToApprove
+
+`time.getTimesheetToApprove`
+
+Get a timesheet to approve. Returns detailed information for a specified timesheet to approve.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimesheetToApprove({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | system-assigned unique key for the timesheet-to-approve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Header information for a timesheet to approve. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  beginDate?: string | number | boolean | null,
+  endDate?: string | number | boolean | null,
+  postingDate?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  unitOfMeasure?: string | number | boolean | null,
+  hoursInDay?: number | string | null,
+  billableQuantity?: string | number | boolean | null,
+  nonBillableQuantity?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  calculationMethod?: string | number | boolean | null | null,
+  postActualLaborCost?: boolean | string | null,
+  employee?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  employeeContact?: {
+    key?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  attachment?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  lines?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    timesheetToApprove?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    entryDate?: string | number | boolean | null,
+    quantity?: number | string | null,
+    lineNumber?: number | string | null,
+    description?: string | number | boolean | null,
+    notes?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    timeType?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    isBillable?: boolean | string | null,
+    isBilled?: string | number | boolean | null,
+    statisticalJournal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    billableUtilizedGLAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    nonBillableUtilizedGLAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    billableNonUtilizedGLAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    nonBillableNonUtilizedGLAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    hours?: {
+      billable?: number | string | null,
+      nonBillable?: number | string | null,
+      approved?: number | string | null,
+      approvedBillable?: number | string | null,
+      approvedNonBillable?: number | string | null,
+      utilized?: number | string | null,
+      nonUtilized?: number | string | null,
+      approvedUtilized?: number | string | null,
+      approvedNonUtilized?: number | string | null
+    } | null,
+    externalPayroll?: {
+      costRate?: number | string | null,
+      billingRate?: number | string | null,
+      amount?: string | number | boolean | null,
+      employerTaxes?: number | string | null,
+      fringes?: number | string | null,
+      cashFringes?: number | string | null
+    } | null,
+    laborClass?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    laborShift?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    laborUnion?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    dimensions?: {
+      location?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: (string | number | boolean | null)& (string | number | boolean) | null,
+        href?: string | number | boolean | null
+      } | null,
+      department?: {
+        key?: (string | number | boolean | null)& (string | number | boolean) | null,
+        id?: (string | number | boolean | null)& (string | number | boolean) | null,
+        name?: (string | number | boolean | null)& (string | number | boolean) | null,
+        href?: string | number | boolean | null
+      } | null,
+      employee?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      project?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      customer?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      vendor?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      item?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      warehouse?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      class?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      task?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      costType?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      asset?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      contract?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      affiliateEntity?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null,
+        name?: string | number | boolean | null | null
+      } | null,
+      loanAccount?: {
+        id?: string | number | boolean | null | null,
+        key?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      workOrder?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      propertyLease?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        name?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  }[] | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdBy?: string | number | boolean | null | null,
+    modifiedBy?: string | number | boolean | null | null,
+    createdByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    modifiedByUser?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null
+  } | null,
+  entity?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeType
+
+`time.getTimeType`
+
+Get a time type. Returns detailed information for a specified time type.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.getTimeType({ key: '99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the time type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Line items in time types capture and track categories of time. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  earningType?: {
+    href?: string | number | boolean | null,
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null
+  } | null,
+  glAccount?: {
+    href?: string | number | boolean | null,
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null
+  } | null,
+  offsetGLAccount?: {
+    href?: string | number | boolean | null,
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null
+  } | null,
+  status?: string | number | boolean | null,
+  entity?: {
+    key?: string | number | boolean | null | null,
+    id?: string | number | boolean | null | null,
+    name?: string | number | boolean | null | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheetApprovalRecords
+
+`time.listTimesheetApprovalRecords`
+
+List timesheet approval records. Returns a collection with a key, ID, and link for each timesheet approval record.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimesheetApprovalRecords({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheetLines
+
+`time.listTimesheetLines`
+
+List timesheet lines. Returns up to 100 object references from the collection with a key, ID, and link for each timesheet line. This operation is mostly for use in testing; use the query service to find timesheet lines that meet certain criteria and to specify properties that are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimesheetLines({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheetRules
+
+`time.listTimesheetRules`
+
+List timersheet rules. Returns a collection with a key, ID, and link for each timesheet rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimesheetRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheets
+
+`time.listTimesheets`
+
+List timesheets. Returns a collection with a key, ID, and link for each timesheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimesheets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheetToApproves
+
+`time.listTimesheetToApproves`
+
+List timesheets to approve. Returns a collection with a key, ID, and link for each timesheet to approve.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimesheetToApproves({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTypes
+
+`time.listTimeTypes`
+
+List time types. Returns a collection with a key, ID, and link for each time type.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.time.listTimeTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTimesheet
+
+`time.updateTimesheet`
+
+Update a timesheet. Updates an existing timesheet by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.updateTimesheet({ key: '99', state: 'submitted', description: 'Week of 01/01/24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `beginDate` | `string \| number` | No | Begin date of the work period. |
+| `endDate` | `any` | No | Set by Intacct; left out when sent. |
+| `postingDate` | `string \| number` | No | Defaults to timesheet `endDate`. If `endDate` falls within a closed GL period, then `postingDate` automatically defaults to the first day of the next open GL period. |
+| `state` | `submitted \| approved \| partiallyApproved \| declined \| draft \| partiallyDeclined \| saved` | No | State of the timesheet in the approval cycle, such as approved or declined. |
+| `unitOfMeasure` | `any` | No | Set by Intacct; left out when sent. |
+| `hoursInDay` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Timesheet description, up to 400 characters. |
+| `calculationMethod` | `any` | No | Set by Intacct; left out when sent. |
+| `postActualLaborCost` | `any` | No | Set by Intacct; left out when sent. |
+| `employee` | `object` | No | The employee who performed the work and whose time is being tracked. |
+| `employeeContact` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | Supporting documentation for the timesheet. |
+| `lines` | `object[]` | No | Time entries |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  timesheet?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  entryDate?: string | number,
+  quantity?: number | string,
+  lineNumber?: any,
+  description?: string | number | null,
+  notes?: string | number | null,
+  state?: any,
+  timeType?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  isBillable?: boolean | true | false,
+  isBilled?: any,
+  statisticalJournal?: any,
+  billableUtilizedGLAccount?: any,
+  nonBillableUtilizedGLAccount?: any,
+  billableNonUtilizedGLAccount?: any,
+  nonBillableNonUtilizedGLAccount?: any,
+  hours?: any,
+  externalPayroll?: {
+    costRate?: number | string | null,
+    billingRate?: number | string | null,
+    amount?: string | number | null,
+    employerTaxes?: number | string | null,
+    fringes?: number | string | null,
+    cashFringes?: number | string | null
+  },
+  laborClass?: any,
+  laborShift?: any,
+  laborUnion?: any,
+  employeePosition?: any,
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: (string | number | null)& (string | number | null),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimesheetLine
+
+`time.updateTimesheetLine`
+
+Update a timesheet line. Updates an existing timesheet line by setting field values. Whether approvals are turned on for a company, and where a timesheet is in the approval process determines if a timesheet line can be edited.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.updateTimesheetLine({ key: '40', description: 'Week of 04/01/24', notes: 'Talked to client regarding project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet line. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `timesheet` | `object` | No | The timesheet to which the line belongs. |
+| `entryDate` | `string \| number` | No | Date of the timesheet line entry. |
+| `quantity` | `number \| string` | No | Number of hours or quantity. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Description of the individual timesheet line. |
+| `notes` | `string \| number \| null` | No | Notes about the timesheet line. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `timeType` | `object` | No | Categorizes the time. Each company's time types can differ and can include salary, contract hours, overtime, vacation, travel time, and so on. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether the line can be billed. Set to `true` if the line can be billed to a customer. |
+| `isBilled` | `any` | No | Set by Intacct; left out when sent. |
+| `statisticalJournal` | `any` | No | Set by Intacct; left out when sent. |
+| `billableUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `nonBillableUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `billableNonUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `nonBillableNonUtilizedGLAccount` | `any` | No | Set by Intacct; left out when sent. |
+| `hours` | `any` | No | Set by Intacct; left out when sent. |
+| `externalPayroll` | `object` | No | External payroll details, such as information from Sage Intacct Construction Payroll. |
+| `laborClass` | `any` | No | Set by Intacct; left out when sent. |
+| `laborShift` | `any` | No | Set by Intacct; left out when sent. |
+| `laborUnion` | `any` | No | Set by Intacct; left out when sent. |
+| `employeePosition` | `any` | No | Set by Intacct; left out when sent. |
+| `dimensions` | `object` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timesheet full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="timeType full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="externalPayroll full type">
+
+```text
+{
+  costRate?: number | string | null,
+  billingRate?: number | string | null,
+  amount?: string | number | null,
+  employerTaxes?: number | string | null,
+  fringes?: number | string | null,
+  cashFringes?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number | null),
+    id?: (string | number | null)& (string | number | null),
+    name?: (string | number | null)& (string | number | null),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimesheetRule
+
+`time.updateTimesheetRule`
+
+Update a timesheet rule. Updates an existing timesheet rule by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.updateTimesheetRule({
+	key: '99',
+	name: 'Time Schedule for 2024',
+	timesheetRuleEmployees: [{ key: '24' }, { id: 'MGR1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the timesheet rule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Rule name. |
+| `businessDays` | `(string \| number)[]` | No | Days of the week defined as work days that apply to the timesheet rule. |
+| `weekends` | `(string \| number)[]` | No | Days of the weekend defined as work days that apply to the timesheet rule. |
+| `startDate` | `string \| number` | No | The timesheet rule start date. |
+| `endDate` | `string \| number` | No | The timesheet rule end date. The end date must occur after the start date. |
+| `minHoursForApproval` | `string \| number \| null` | No | The minimum hours required for approval. |
+| `maxHoursForApproval` | `string \| number \| null` | No | The maximum hours allowed for approval. |
+| `minHoursPerWorkDay` | `string \| number \| null` | No | The minimum required non-weekend hours per work day. |
+| `maxHoursPerWorkDay` | `string \| number \| null` | No | The maximum allowed non-weekend hours per work day. |
+| `requireNotes` | `boolean \| true \| false` | No | Indicates whether notes are required (true) or not (false) for the timesheet. |
+| `doNotAllowOnHolidays` | `boolean \| true \| false` | No | Indicates whether to reject timesheets submitted with work performed on a defined holiday (true) or not (false). |
+| `minHoursPerWeekend` | `string \| number \| null` | No | The minimum weekend hours. Use '0' if no one works. |
+| `maxHoursPerWeekend` | `string \| number \| null` | No | The maximum weekend hours. Use '0' if no one works. |
+| `timesheetRuleEmployees` | `object[]` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+
+<AccordionGroup>
+<Accordion title="timesheetRuleEmployees full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTimeType
+
+`time.updateTimeType`
+
+Update a time type. Updates an existing time type by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.time.updateTimeType({ key: '99', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the time type. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `earningType` | `object` | No | Posts project labor costs to one or more GL journals. Optionally overrides a standard earning type for an employee. |
+| `glAccount` | `object` | No | General ledger account to post the labor cost for any `time.timesheet-line` with the time type. |
+| `offsetGLAccount` | `object` | No | The liability account to use for the time type, such as accrued compensation. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="earningType full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -832,6 +832,7 @@ export const BaseProviders = [
 	'route4me',
 	'rudderstacktransform',
 	'runpod',
+	'sageintacct',
 	'salesflare',
 	'salesforce',
 	'sanity',
@@ -1929,6 +1930,7 @@ export const ProviderDisplayNames = {
 	route4me: 'Route4Me',
 	rudderstacktransform: 'RudderStack Transformations',
 	runpod: 'RunPod',
+	sageintacct: 'Sage Intacct',
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
 	sanity: 'Sanity',
@@ -3033,6 +3035,7 @@ export type AllProviders =
 	| 'route4me'
 	| 'rudderstacktransform'
 	| 'runpod'
+	| 'sageintacct'
 	| 'salesflare'
 	| 'salesforce'
 	| 'sanity'

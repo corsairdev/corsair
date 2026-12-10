@@ -1,0 +1,3286 @@
+---
+title: "Sage Intacct API: Reports"
+sidebarTitle: "Reports"
+description: "Sage Intacct API reference for Reports: 23 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`reports.cancel`
+
+Cancel a report. Cancel a queued report. The `status` of the report will change from `submitted` to `canceled`. In-progress reports cannot be canceled.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.reports.cancel({ reportId: '123', outputType: 'pdf', outputLocation: 'intacct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Unique identifier for the stored report. |
+| `outputType` | `html \| pdf \| csv \| excel \| text \| fec \| zip` | Yes | Format for the report output. |
+| `outputLocation` | `intacct \| cloud` | Yes | Location where the report is stored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cashManagementBankRegister
+
+`reports.cashManagementBankRegister`
+
+Run the bank register report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.cashManagementBankRegister({
+	title1: 'Bank Register Report - March 2026',
+	title2: 'NexCom Corporation | USD',
+	reportName: 'Bank Register Report - March 2026',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			dateRange: { startDate: '2026-03-01', endDate: '2026-03-31' },
+		},
+		bankAccount: { id: 'BOA-CHK' },
+		showDetails: true,
+		reconciliationState: 'all',
+		reportBy: 'transactionDate',
+		sortBy: ['date', 'description'],
+		pageOrientation: 'portrait',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title displayed at the top of the bank register report. |
+| `title2` | `string \| number` | No | Specifies the secondary title displayed below the primary title. |
+| `footerText` | `string \| number` | No | Specifies the text to display in the report footer. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date the report is scheduled to run. If not provided, the report runs immediately. |
+| `reportName` | `string \| number` | Yes | Specifies the name assigned to the bank register report for identification and later retrieval. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format for the bank register report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the generated bank register report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the bank register report, including time range, account, dimensions, and display options. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  bankAccount?: {
+    id?: string | number
+  },
+  location?: (string | number)[],
+  filterTransactions?: self | children | all,
+  department?: (string | number)[],
+  showDetails?: boolean | true | false,
+  showOnlyVoided?: boolean | true | false,
+  showReconciliationStatus?: boolean | true | false,
+  reconciliationState?: all | inTransit | cleared,
+  hideAccountsWithNoTransactions?: boolean | true | false,
+  reportBy?: transactionDate | glPostingDate,
+  sortByBankField?: bankAccountId | bankName,
+  sortBy?: (date | description | txnNumber | debitAmount | creditAmount | reconciliationState)[],
+  pageOrientation?: portrait | landscape,
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cashManagementCheckRegister
+
+`reports.cashManagementCheckRegister`
+
+Run the check register report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.cashManagementCheckRegister({
+	title1: 'Check Register Report - March 2026',
+	title2: 'NexCom Corporation | USD',
+	reportName: 'Check Register Report - March 2026',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			dateRange: { startDate: '2026-03-01', endDate: '2026-03-31' },
+		},
+		bankAccount: { id: 'BOA-CHK' },
+		showDetails: true,
+		reconciliationState: 'all',
+		sortBy: 'date',
+		reportGrouping: 'bank',
+		pageOrientation: 'portrait',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title displayed at the top of the check register report. |
+| `title2` | `string \| number` | No | Specifies the secondary title displayed below the primary title. |
+| `footerText` | `string \| number` | No | Specifies the text to display in the report footer. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date the report is scheduled to run. If not provided, the report runs immediately. |
+| `reportName` | `string \| number` | Yes | Specifies the name assigned to the check register report, used for identification and reference. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format for the check register report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the check register report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the check register report, including time range, account, payees, dimensions, and display options. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  bankAccount?: {
+    id?: string | number
+  },
+  payee?: {
+    fromId?: string | number,
+    toId?: string | number
+  },
+  checkNumber?: {
+    from?: string | number,
+    to?: string | number
+  },
+  location?: (string | number)[],
+  filterTransactions?: self | children | all,
+  department?: (string | number)[],
+  showDetails?: boolean | true | false,
+  glAccount?: {
+    from?: string | number,
+    to?: string | number,
+    group?: string | number
+  },
+  showOnlyVoided?: boolean | true | false,
+  showOnlyCheckTransactions?: boolean | true | false,
+  showReconciliationStatus?: boolean | true | false,
+  reconciliationState?: all | inTransit | cleared,
+  pageOrientation?: portrait | landscape,
+  sortBy?: date | check | payee | payeeId | amount | glAccount,
+  reportGrouping?: bank | payee | date | glAccount,
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInteractiveCustomReport
+
+`reports.createInteractiveCustomReport`
+
+Create an interactive custom report. Creates a new interactive custom report.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.reports.createInteractiveCustomReport({
+	createFromExistingReport: true,
+	name: 'GL Detail with PO No',
+	isStandardPeriodIncluded: false,
+	moduleName: 'accountsPayable',
+	reportType: 'interactiveCustomReport',
+	addReportToMenu: false,
+	status: 'active',
+	fromLibrary: false,
+	reportingAreas: ['apPayments'],
+	glReportType: { key: '1' },
+	glReportAudience: { key: '3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `reportPath` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name for the interactive custom report. |
+| `createFromExistingReport` | `boolean \| true \| false` | No | Specifies whether the report is created based on an existing report. |
+| `existingReportName` | `string \| number \| null` | No | The name of an existing report the report is based on. Used when `createFromExistingReport` is set to `true`. |
+| `moduleName` | `generalLedger \| accountsPayable \| accountsReceivable \| cashManagement \| expenses \| inventoryControl \| orderEntry \| purchasing \| projects \| contracts \| construction \| taxes \| saasMetrics \| constructionPayroll \| realEstate \| consolidation \| fixedAssets \| time \| company` | No | The module or reporting area the report is associated with. |
+| `addReportToMenu` | `boolean \| true \| false` | No | Indicates whether the report is included in the UI menu. |
+| `reportType` | `interactiveCustomReportWriter \| interactiveVisualExplorer \| interactiveCustomReport` | No | The type for the report. |
+| `fromLibrary` | `true \| false` | No | Indicates whether the report belongs to the ICRW Reports Library (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Report_libraries). |
+| `reportingAreas` | `(apAdjustments \| apBills \| apPaymentDetail \| apPayments \| apPaymentsLegacy \| apRetainageRelease \| apTransactions \| arAdjustments \| arInvoices \| arPaymentDetail \| arPayments \| arRetainageRelease \| arTransactions \| assignment \| assets \| bankDeposits \| bankReconciliationMatch \| buildKits \| chargeCard \| changeRequests \| checklist \| constructionReporting \| contractExpense \| contractMEAAllocationDetail \| contractMEABundle \| contractUsage \| contractBillingSchedules \| contractBillingTemplates \| contractExpenseSchedules \| contractRevenueSchedules \| contractRevenueTemplates \| contractSubledgerLinks \| contracts \| costing \| customer \| department \| depreciationSchedule \| depreciationScheduleDetail \| dropShipHistory \| employeeExpense \| employees \| glAccount \| glAccountGroup \| glBudget \| glBudgetVsActuals \| glDetail \| glDocumentDetail \| glDynamicAllocations \| glEntry \| glTransaction \| interEntityTransactions \| inventory \| inventoryDocumentEntryTracking \| item \| lienWaiverDetail \| location \| orderEntry \| orderEntryDocumentEntryTracking \| orderEntrySubtotals \| payrollReportCheck \| payrollReportCheckSummary \| payrollReportGrossPay \| payrollReportPTOActivity \| payrollReportPayModifier \| payrollReportTax \| payrollReportTaxSetup \| payrollReportTimecard \| payrollReportTimecardSummary \| projectChangeOrders \| projectContract \| projectContractBillingDetail \| projectContractBillingSummary \| projectContractLineDetail \| projectContractRateTableAPEntry \| projectContractRateTableCreditCardEntry \| projectContractRateTableEmployeeExpenseEntry \| projectContractRateTableGLEntry \| projectContractRateTablePurchaseOrderEntry \| projectContractRateTableTimesheetEntry \| projectDetail \| projectEstimates \| projectSummaryBillingDetail \| projects \| projectsTransactions \| purchaseDocumentEntryTracking \| purchaseOrder \| recurringOrderEntry \| revenueRecognitionSchedule \| saasMetrics \| tasks \| taskResources \| timesheets \| vatGSTTax \| vatGSTTaxSubmissions \| vendor \| vendorCompliance \| wellsFargoPaymentManager \| wipSchedule \| wipScheduleProject)[]` | Yes | Reporting areas. |
+| `glReportAudience` | `object` | No | GL report audience for the interactive custom report. |
+| `glReportType` | `object` | No | GL report type for the interactive custom report. |
+| `isStandardPeriodIncluded` | `boolean \| true \| false` | No | Indicates whether standard periods are included in the report. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glReportAudience full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glReportType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteInteractiveCustomReport
+
+`reports.deleteInteractiveCustomReport`
+
+Delete an interactive custom report. Deletes an interactive custom report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.reports.deleteInteractiveCustomReport({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the interactive custom report. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteStoredReport
+
+`reports.deleteStoredReport`
+
+Delete a stored report. Deletes a stored report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.reports.deleteStoredReport({ key: '124' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the stored report |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## download
+
+`reports.download`
+
+Download a report. Download a report stored in Intacct.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.download({ reportId: '1', outputType: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Unique identifier for the report. |
+| `outputType` | `html \| pdf \| csv \| excel \| text \| fec \| zip` | Yes | Format for the report output. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generalLedgerAccountBalance
+
+`reports.generalLedgerAccountBalance`
+
+Run the account balance report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.generalLedgerAccountBalance({
+	title1: 'General Ledger Account Balances - March 2026',
+	title2: 'NexCom Corporation | Reporting Book - Accrual | USD',
+	reportName: 'GL Account Balance Report - March 2026 (Accrual)',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			periodToDate: {
+				reportingPeriod: { id: 'March 2026' },
+				asOfDate: '2026-03-31',
+			},
+		},
+		dimensions: {
+			location: { id: 'US' },
+		},
+		glAccountRange: {
+			startingAccount: { id: '136' },
+			endingAccount: { id: '140' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Primary title displayed at the top of the account balance report. |
+| `title2` | `string \| number` | No | Secondary title displayed below the primary title for the account balance report. |
+| `footerText` | `string \| number` | No | Text displayed in the footer of the account balance report. |
+| `scheduledReportDate` | `string \| number` | No | Date the report is scheduled to run. If not provided, the report runs immediately. |
+| `reportName` | `string \| number` | Yes | Name assigned to the account balance report for identification and reference within the system. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Output format for the account balance report. |
+| `outputLocation` | `intacct \| cloud` | No | Storage location for the account balance report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Input parameters for the account balance report, including the time period, reporting book, dimensions, account filters, and output options. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  reportingAccountLabel?: {
+    includeReportingAccountLabel?: boolean | true | false,
+    reportingAccountSet?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  reportingBook?: string | number,
+  ownershipStructure?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  adjustmentBooks?: (string | number)[],
+  includeReportingBook?: boolean | true | false,
+  glAccountRange?: {
+    startingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  glReportingAccountRange?: {
+    startingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    project?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    task?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    class?: {
+      id?: string | number,
+      key?: string | number,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    asset?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    contract?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    item?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    productLine?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionTypes?: {
+    projectType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    taskGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    assetGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  subDimensions?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    includeVendor?: boolean | true | false,
+    includeCustomer?: boolean | true | false,
+    includeProject?: boolean | true | false,
+    includeEmployee?: boolean | true | false,
+    includeClass?: boolean | true | false,
+    includeContract?: boolean | true | false,
+    includeWarehouse?: boolean | true | false,
+    includeTask?: boolean | true | false,
+    includeAsset?: boolean | true | false,
+    includeCostType?: boolean | true | false
+  },
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    excludeLocationBlankPages?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    excludeDepartmentBlankPages?: boolean | true | false
+  },
+  showYTDBalances?: boolean | true | false,
+  showReportingCategory?: boolean | true | false,
+  showZeroBalanceAccounts?: all | onlyWithActivity | doNotShow,
+  includeStatisticalAccounts?: boolean | true | false,
+  txnPresentation?: summary | detail,
+  reportOrientation?: portrait | landscape
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generalLedgerAccountBalanceByDimension
+
+`reports.generalLedgerAccountBalanceByDimension`
+
+Run the account balance by dimension report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.generalLedgerAccountBalanceByDimension({
+	title1: 'General Ledger Account Balances by Dimension - March 2026',
+	title2: 'NexCom Corporation | Location, Department, Project | Reporting Book - Accrual | USD',
+	reportName: 'GL Account Balance by Dimension Report - March 2026 (Accrual)',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			periodToDate: {
+				reportingPeriod: { id: 'March 2026' },
+				asOfDate: '2026-03-31',
+			},
+		},
+		dimensions: {
+			location: { id: '1' },
+		},
+		accountSelection: 'range',
+		glAccountRange: [{
+			startingAccount: { id: '00___007' },
+			endingAccount: { id: '00___007' },
+		}],
+		showDimensionValues: {
+			location: { includeId: true },
+			account: { includeId: true },
+		},
+		contentSelection: 'actual',
+		reportingBook: 'ACCRUAL',
+		includeReportingBook: true,
+		showGrandTotals: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title to display at the top of the account balance by dimension report. |
+| `title2` | `string \| number` | No | Specifies the secondary title to display below the primary title for the account balance by dimension report. |
+| `footerText` | `string \| number` | No | Specifies the text to display in the footer of the account balance by dimension report. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date the report is scheduled to run. If not provided, the report will run immediately. |
+| `reportName` | `string \| number` | Yes | Specifies the name assigned to the account balance by dimension report, used for identification and reference purposes within the system. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format for the account balance by dimension report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the account balance by dimension report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the account balance by dimension report, including time period, reporting book, account selection, dimensions, and presentation options. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  reportingBook?: string | number,
+  ownershipStructure?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  adjustmentBooks?: (string | number)[],
+  includeReportingBook?: boolean | true | false,
+  contentSelection?: actual | budget | actualAndBudget,
+  budget?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  budgetComparison?: budgetThenActual | actualThenBudget,
+  showDifference?: boolean | true | false,
+  glAccountRange?: {
+    startingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  }[],
+  accountSelection?: range | multiple | all,
+  includeStatisticalAccounts?: boolean | true | false,
+  ignoreInactiveAccounts?: boolean | true | false,
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    project?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    task?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    class?: {
+      id?: string | number,
+      key?: string | number,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    asset?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    contract?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    item?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    productLine?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionTypes?: {
+    projectType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    taskGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    assetGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  subDimensions?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    includeVendor?: boolean | true | false,
+    includeCustomer?: boolean | true | false,
+    includeProject?: boolean | true | false,
+    includeEmployee?: boolean | true | false,
+    includeClass?: boolean | true | false,
+    includeContract?: boolean | true | false,
+    includeWarehouse?: boolean | true | false,
+    includeTask?: boolean | true | false,
+    includeAsset?: boolean | true | false,
+    includeCostType?: boolean | true | false
+  },
+  showDimensionValues?: {
+    location?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    department?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    employee?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    project?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    task?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    customer?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    vendor?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    warehouse?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    class?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    costType?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    asset?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    contract?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    affiliateEntity?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    item?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    account?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    }
+  },
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    excludeLocationBlankPages?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    excludeDepartmentBlankPages?: boolean | true | false
+  },
+  dimensionPresentation?: sideBySide | cascaded,
+  showSubtotals?: boolean | true | false,
+  showGrandTotals?: boolean | true | false,
+  showYTDBalances?: boolean | true | false,
+  fitToOnePage?: boolean | true | false,
+  reportOrientation?: portrait | landscape
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generalLedgerAccountGroupHierarchy
+
+`reports.generalLedgerAccountGroupHierarchy`
+
+Run the account group hierarchy report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.generalLedgerAccountGroupHierarchy({
+	title1: 'Account Group Hierarchy Report',
+	title2: 'Financial statement hierarchy as of March 2026',
+	reportName: 'Account Group Hierarchy Report - March 2026',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		reportingAccountLabel: {
+			includeReportingAccountLabel: true,
+			reportingAccountSet: { key: '1' },
+		},
+		accountGroupSource: 'userDefinedAccountGroups',
+		accountGroupType: 'accounts',
+		glAccountGroupRange: {
+			startingAccountGroup: { key: '381' },
+			endingAccountGroup: { key: '390' },
+		},
+		glAccountCategoryRange: {
+			startingAccountCategory: { key: '129' },
+			endingAccountCategory: { key: '138' },
+		},
+		glReportingAccountRange: {
+			startingReportingAccount: { key: '525' },
+			endingReportingAccount: { key: '525' },
+		},
+		reportOrientation: 'landscape',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title to display at the top of the account group hierarchy report. |
+| `title2` | `string \| number` | No | Specifies the secondary title to display below the primary title in the account group hierarchy report. |
+| `footerText` | `string \| number` | No | Specifies the text to display in the footer of the account group hierarchy report. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date to schedule the account group hierarchy report. If not provided, the report runs immediately. |
+| `reportName` | `string \| number` | Yes | Specifies the name assigned to the account group hierarchy report, used for identification and reference purposes within the system. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format for the account group hierarchy report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the account group hierarchy report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the account group hierarchy report, including reporting account labels, account group source, account group type, and account ranges. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  reportingAccountLabel?: {
+    includeReportingAccountLabel?: boolean | true | false,
+    reportingAccountSet?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  accountGroupSource?: systemAccountGroups | userDefinedAccountGroups,
+  accountGroupType?: allTypes | accounts | groups | statisticalAccounts | computation | category | statisticalCategory,
+  glAccountRange?: {
+    startingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  glAccountGroupRange?: {
+    startingAccountGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccountGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  glAccountCategoryRange?: {
+    startingAccountCategory?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccountCategory?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  glReportingAccountRange?: {
+    startingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  reportOrientation?: portrait | landscape
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generalLedgerDetails
+
+`reports.generalLedgerDetails`
+
+Run the GL details report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.generalLedgerDetails({
+	title1: 'General Ledger Detail Report - March 2026',
+	title2: 'March 2026 | North America Region | Reporting Book - Accrual',
+	reportName: 'General Ledger Detail Report - North America - March 2026',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			periodToDate: {
+				reportingPeriod: { id: 'March 2026' },
+				asOfDate: '2026-03-31',
+			},
+		},
+		dimensions: {
+			location: { id: '1' },
+		},
+		accountSelection: 'range',
+		glAccountRange: [{
+			startingAccount: { id: '00___007' },
+			endingAccount: { id: '00___007' },
+		}],
+		reportingBook: 'ACCRUAL',
+		includeReportingBook: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title to display at the top of the GL details report. |
+| `title2` | `string \| number` | No | Specifies the secondary title to display at the top of the GL details report. |
+| `footerText` | `string \| number` | No | Specifies the footer text to display at the bottom of the GL details report. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date the report is scheduled to run. If not provided, the report runs immediately. |
+| `reportName` | `string \| number` | Yes | A user-defined name assigned to the report execution.<br />This value is stored with the generated report and is used as a label to help identify and track<br />the report after submission.<br />This field does not reference or select a predefined report configuration and is not validated<br />against existing report definitions. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format of the GL details report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the generated GL details report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the GL details report, including time period, reporting book, dimensions, account filters, and output options. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  reportingAccountLabel?: {
+    includeReportingAccountLabel?: boolean | true | false,
+    reportingAccountSet?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  reportingBook?: string | number,
+  ownershipStructure?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  adjustmentBooks?: (string | number)[],
+  includeReportingBook?: boolean | true | false,
+  txnStateSelection?: postedTxnsOnly | unpostedTxnsOnly | postedAndUnpostedTxns,
+  txnStateFilter?: (draft | partiallyApproved | submitted | declined)[],
+  glAccountRange?: {
+    startingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  }[],
+  glReportingAccountRange?: {
+    startingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    endingReportingAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  }[],
+  accountSelection?: range | multiple | all,
+  includeStatisticalAccounts?: boolean | true | false,
+  glAccountGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensionReportStructure?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  txnFilter?: allLocation | thisLocation | childLocation,
+  dimensions?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    project?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    task?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    class?: {
+      id?: string | number,
+      key?: string | number,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    asset?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    contract?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    item?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    productLine?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionTypes?: {
+    projectType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    taskGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    assetGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  subDimensions?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    includeVendor?: boolean | true | false,
+    includeCustomer?: boolean | true | false,
+    includeProject?: boolean | true | false,
+    includeEmployee?: boolean | true | false,
+    includeClass?: boolean | true | false,
+    includeContract?: boolean | true | false,
+    includeWarehouse?: boolean | true | false,
+    includeTask?: boolean | true | false,
+    includeAsset?: boolean | true | false,
+    includeCostType?: boolean | true | false
+  },
+  showDimensionValues?: {
+    location?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    department?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    employee?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    project?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    task?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    customer?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    vendor?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    warehouse?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    class?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    costType?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    asset?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    contract?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    affiliateEntity?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    },
+    item?: {
+      includeId?: boolean | true | false,
+      includeName?: boolean | true | false,
+      includeIdName?: boolean | true | false
+    }
+  },
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    excludeLocationBlankPages?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    excludeDepartmentBlankPages?: boolean | true | false
+  },
+  reportOrientation?: portrait | landscape,
+  showZeroBalanceAccounts?: all | onlyWithActivity | doNotShow,
+  showDetail?: boolean | true | false,
+  documentNumberType?: referenceNumber | billInvoiceOrAdjustmentNumber,
+  showDimensionActivity?: boolean | true | false,
+  showNetChange?: boolean | true | false,
+  showTxnNumber?: boolean | true | false,
+  showYTDBalances?: boolean | true | false,
+  showAccountOnLines?: boolean | true | false,
+  showFilters?: boolean | true | false,
+  showTxnSubtotals?: boolean | true | false,
+  showOffsetDetails?: boolean | true | false,
+  showPeriodTotals?: boolean | true | false,
+  groupBy?: none | locationOnly | departmentOnly | locationAndDepartment | departmentAndLocation,
+  fitToOnePage?: boolean | true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generalLedgerTrialBalance
+
+`reports.generalLedgerTrialBalance`
+
+Run the trial balance report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.generalLedgerTrialBalance({
+	title1: 'General Ledger Trial Balance Report - March 2026',
+	title2: 'NexCom Corporation | Reporting Book - Accrual | USD',
+	reportName: 'GL Trial Balance Report - March 2026 (Accrual)',
+	outputType: 'html',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			periodToDate: {
+				reportingPeriod: { id: 'March 2026' },
+				asOfDate: '2026-03-31',
+			},
+		},
+		dimensions: {
+			location: { id: 'US' },
+		},
+		reportingBook: 'ACCRUAL',
+		includeReportingBook: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Specifies the primary title to display at the top of the trial balance report. |
+| `title2` | `string \| number` | No | Specifies the secondary title to display below the primary title for the trial balance report. |
+| `footerText` | `string \| number` | No | Specifies the text to display in the footer of the trial balance report. |
+| `scheduledReportDate` | `string \| number` | No | Indicates the date the report is scheduled to run. If not provided, the report will run immediately. |
+| `reportName` | `string \| number` | Yes | Specifies the name assigned to the trial balance report, used for identification and reference purposes within the system. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Indicates the output format for the trial balance report. |
+| `outputLocation` | `intacct \| cloud` | No | Indicates where to store the trial balance report. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | Defines the input parameters for the trial balance report, including time period, dimensions, reporting book, and various filters to customize the report. |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  reportingAccountLabel?: {
+    includeReportingAccountLabel?: boolean | true | false,
+    reportingAccountSet?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  reportingBook?: string | number,
+  ownershipStructure?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  adjustmentBooks?: (string | number)[],
+  includeReportingBook?: boolean | true | false,
+  dimensions?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    employee?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    project?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    task?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    class?: {
+      id?: string | number,
+      key?: string | number,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    asset?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    contract?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    item?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    productLine?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionTypes?: {
+    projectType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeType?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  dimensionGroups?: {
+    locationGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    departmentGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    vendorGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    customerGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    projectGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    employeeGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    classGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    contractGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    warehouseGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    itemGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    taskGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    assetGroup?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  subDimensions?: {
+    includeLocation?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    includeVendor?: boolean | true | false,
+    includeCustomer?: boolean | true | false,
+    includeProject?: boolean | true | false,
+    includeEmployee?: boolean | true | false,
+    includeClass?: boolean | true | false,
+    includeContract?: boolean | true | false,
+    includeWarehouse?: boolean | true | false,
+    includeTask?: boolean | true | false,
+    includeAsset?: boolean | true | false,
+    includeCostType?: boolean | true | false
+  },
+  individualReport?: {
+    includeLocation?: boolean | true | false,
+    excludeLocationBlankPages?: boolean | true | false,
+    includeDepartment?: boolean | true | false,
+    excludeDepartmentBlankPages?: boolean | true | false
+  },
+  excludeAdjustments?: boolean | true | false,
+  showYTDBalances?: boolean | true | false,
+  showZeroBalanceAccounts?: all | onlyWithActivity | doNotShow,
+  showStatisticalAccounts?: showStatisticalAccounts | onlyShowStatisticalAccounts | doNotShowStatisticalAccounts,
+  showDebitCreditBalances?: boolean | true | false,
+  reportOrientation?: portrait | landscape
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInteractiveCustomReport
+
+`reports.getInteractiveCustomReport`
+
+Get an interactive custom report. Returns detailed information for a specified interactive custom report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.getInteractiveCustomReport({ key: '24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the interactive custom report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Interactive custom reports enable you to build reports across a wide range of reporting areas. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  reportPath?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  createFromExistingReport?: boolean | string | null,
+  existingReportName?: string | number | boolean | null | null,
+  moduleName?: string | number | boolean | null,
+  addReportToMenu?: boolean | string | null,
+  reportType?: string | number | boolean | null,
+  fromLibrary?: string | number | boolean | null,
+  reportingAreas?: (string | number | boolean)[] | null,
+  glReportAudience?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  glReportType?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    name?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  isStandardPeriodIncluded?: boolean | string | null,
+  status?: string | number | boolean | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null,
+    createdByUser?: any | null,
+    modifiedByUser?: any | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`reports.getStatus`
+
+Report status. Retrieve status for a specified report job.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.getStatus({ reportId: '1', outputType: 'pdf', outputLocation: 'intacct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Name for the report. |
+| `outputType` | `html \| pdf \| csv \| excel \| text \| fec \| zip` | Yes | Format for the report output. |
+| `outputLocation` | `intacct \| cloud` | Yes | Location where the report output is stored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Report status response. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  reportId?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  name?: string | number | boolean | null | null,
+  outputType?: string | number | boolean | null,
+  outputLocation?: string | number | boolean | null,
+  cloudStore?: {
+    target?: string | number | boolean | null | null,
+    path?: string | number | boolean | null | null
+  } | null,
+  downloadURL?: string | number | boolean | null | null,
+  href?: string | number | boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoredReport
+
+`reports.getStoredReport`
+
+Get a stored report. Returns detailed information for a specified stored report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.getStoredReport({ key: '124' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the stored report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Stored reports associated with the specified user. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  reportType?: string | number | boolean | null,
+  reportTitle?: string | number | boolean | null,
+  moduleKey?: string | number | boolean | null,
+  localStore?: {
+    html?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    pdf?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    csv?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    excel?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    text?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    fec?: {
+      status?: string | number | boolean | null | null
+    } | null,
+    zip?: {
+      status?: string | number | boolean | null | null
+    } | null
+  } | null,
+  cloudStore?: {
+    status?: string | number | boolean | null | null
+  } | null,
+  user?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  audit?: {
+    createdDateTime?: string | number | boolean | null,
+    modifiedDateTime?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoredReportErrorRecord
+
+`reports.getStoredReportErrorRecord`
+
+Get a stored report error record. Returns detailed information for a specified stored report error record.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.getStoredReportErrorRecord({ key: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the stored report error record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object \| null` | No | Report store error log. |
+| `ia::meta` | `object \| null` | No | Metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  id?: string | number | boolean | null,
+  key?: string | number | boolean | null,
+  href?: string | number | boolean | null,
+  errorCode?: string | number | boolean | null,
+  errorDescription?: string | number | boolean | null,
+  reportType?: string | number | boolean | null,
+  createdDateTime?: string | number | boolean | null,
+  storedReport?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::operation?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  totalSuccess?: number | string | null,
+  totalError?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inventoryControlInventoryValuation
+
+`reports.inventoryControlInventoryValuation`
+
+Run an inventory valuation report. Runs an inventory valuation report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.inventoryControlInventoryValuation({
+	title1: 'Inventory valuation 2024',
+	title2: 'Items from A to Z',
+	footerText: '2024 report',
+	reportName: 'Inventory valuation 2024 A - Z',
+	outputType: 'pdf',
+	outputLocation: 'intacct',
+	parameters: {
+		asOfDate: '2024-12-31',
+		reportOn: 'itemId',
+		itemUPCFilter: {
+			itemFilter: { fromItemId: 'A', toItemId: 'Z' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Primary title for the report. |
+| `title2` | `string \| number` | No | Secondary title for the report. |
+| `footerText` | `string \| number` | No | Text of the footer included in the report. |
+| `scheduledReportDate` | `string \| number` | No | Specifies the date on which the report is scheduled to run. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Output format for the report. |
+| `outputLocation` | `intacct \| cloud` | No | Specifies where the report is stored and can be accessed. |
+| `reportName` | `string \| number` | No | Specifies the name used in report lists. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | parameters |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  asOfDate?: string | number,
+  reportOn?: itemId | UPC,
+  itemUPCFilter?: {
+    itemFilter?: {
+      fromItemId?: string | number,
+      toItemId?: string | number
+    }
+  } | {
+    itemOperator?: {
+      operator?: equals | notEqualTo | lessThan | lessThanOrEqual | greaterThan | greaterThanOrEqual | contains | doesNotContain | startsWith | endsWith | includes | excludes,
+      value?: string | number
+    }
+  } | {
+    upcFilter?: {
+      fromUPC?: string | number,
+      toUPC?: string | number
+    }
+  } | {
+    upcOperator?: {
+      operator?: equals | notEqualTo | lessThan | lessThanOrEqual | greaterThan | greaterThanOrEqual | contains | doesNotContain | startsWith | endsWith | includes | excludes,
+      value?: string | number
+    }
+  },
+  warehouseFilter?: {
+    fromWarehouseId?: string | number,
+    toWarehouseId?: string | number
+  },
+  productLine?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  minValue?: string | number,
+  maxValue?: string | number,
+  valueAppliesTo?: itemValue | itemUnitCost | itemQuantity | itemLastCost | dateOfLastActivityDays,
+  dateOfLastActivity?: dateLastSoldOrReceived | dateLastSold | dateLastReceived | daysSinceLastSoldOrReceived | daysSinceLastSold | daysSinceLastReceived,
+  showItemsWithZeroQuantity?: boolean | true | false,
+  excludeInactiveItems?: boolean | true | false,
+  excludeInactiveWarehouses?: boolean | true | false,
+  showActualCostForNegativeBalances?: boolean | true | false,
+  showQuantitiesWithSummaryValue?: boolean | true | false,
+  includeTransactionTotals?: boolean | true | false,
+  sortBy?: item | value | valueDescending | unitCost | unitCostDescending | quantity | quantityDescending | lastCost | lastCostDescending | dateOfLastActivity | dateOfLastActivityDescending,
+  summaryLevel?: detail | itemSummary | warehouseSummary,
+  locationFilter?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    runIndividualReport?: boolean | true | false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inventoryControlItemActivity
+
+`reports.inventoryControlItemActivity`
+
+Run an item activity report. Runs an item activity report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.inventoryControlItemActivity({
+	title1: 'Item activity through 2024',
+	title2: 'All items',
+	footerText: '2024 report',
+	reportName: 'Item activity 2024 all',
+	outputType: 'pdf',
+	outputLocation: 'intacct',
+	parameters: {
+		timePeriod: {
+			periodToDate: {
+				asOfDate: '2024-12-31',
+				reportingPeriod: { id: 'Inception to Date' },
+			},
+		},
+		reportOn: 'itemId',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title1` | `string \| number` | No | Primary title for the report. |
+| `title2` | `string \| number` | No | Secondary title for the report. |
+| `footerText` | `string \| number` | No | Text of the footer included in the report. |
+| `scheduledReportDate` | `string \| number` | No | Specifies the date on which the report is scheduled to run. |
+| `outputType` | `html \| pdf \| csv \| excel \| text` | No | Output format for the report. |
+| `outputLocation` | `intacct \| cloud` | No | Specifies where the report is stored and can be accessed. |
+| `reportName` | `string \| number` | No | Specifies the name used in report lists. |
+| `cloudStoreParameters` | `object` | No | Report cloud store options |
+| `parameters` | `object` | No | parameters |
+
+<AccordionGroup>
+<Accordion title="cloudStoreParameters full type">
+
+```text
+{
+  cloudStore?: string | number,
+  cloudStorage?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  path?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  timePeriod?: {
+    periodToDate?: {
+      reportingPeriod?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      asOfDate?: string | number
+    },
+    dateRange?: {
+      startDate?: string | number,
+      endDate?: string | number
+    }
+  },
+  reportOn?: itemId | UPC,
+  itemUPCFilter?: {
+    itemFilter?: {
+      fromItemId?: string | number,
+      toItemId?: string | number
+    }
+  } | {
+    itemOperator?: {
+      operator?: equals | notEqualTo | lessThan | lessThanOrEqual | greaterThan | greaterThanOrEqual | contains | doesNotContain | startsWith | endsWith | includes | excludes,
+      value?: string | number
+    }
+  } | {
+    upcFilter?: {
+      fromUPC?: string | number,
+      toUPC?: string | number
+    }
+  } | {
+    upcOperator?: {
+      operator?: equals | notEqualTo | lessThan | lessThanOrEqual | greaterThan | greaterThanOrEqual | contains | doesNotContain | startsWith | endsWith | includes | excludes,
+      value?: string | number
+    }
+  },
+  warehouseFilter?: {
+    fromWarehouseId?: string | number,
+    toWarehouseId?: string | number
+  },
+  productLine?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  includeStandaloneValueDocuments?: boolean | true | false,
+  excludeInactiveItems?: boolean | true | false,
+  excludeInactiveWarehouses?: boolean | true | false,
+  excludeItemsWithoutActivity?: boolean | true | false,
+  includeInTransitTotal?: boolean | true | false,
+  includeReservedTotal?: boolean | true | false,
+  includeAllocatedTotal?: boolean | true | false,
+  locationFilter?: {
+    location?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    runIndividualReport?: boolean | true | false
+  },
+  departmentFilter?: {
+    department?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    runIndividualReport?: boolean | true | false
+  },
+  txnFilter?: allLocations | thisLocation | childLocations
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInteractiveCustomReports
+
+`reports.listInteractiveCustomReports`
+
+List interactive custom reports. Returns a collection with a key, ID, and link for each interactive custom report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.listInteractiveCustomReports({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoredReportErrorRecords
+
+`reports.listStoredReportErrorRecords`
+
+List stored report error records. Returns a collection with a key, ID, and link for each stored report error record.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.listStoredReportErrorRecords({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoredReports
+
+`reports.listStoredReports`
+
+List stored reports. Returns a collection with a key, ID, and link for each stored report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.listStoredReports({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ia::result` | `object[] \| null` | No | — |
+| `ia::meta` | `object \| null` | No | Metadata for collection response |
+
+<AccordionGroup>
+<Accordion title="ia::result full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  href?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ia::meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  start?: number | string | null,
+  pageSize?: number | string | null,
+  next?: number | string | null | null,
+  previous?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveStoredReport
+
+`reports.retrieveStoredReport`
+
+Retrieve a stored report. Retrieve a stored report in different format or location.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.reports.retrieveStoredReport({ reportId: '123', outputType: 'pdf', outputLocation: 'intacct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Unique identifier for the stored report. |
+| `outputType` | `html \| pdf \| csv \| excel \| text \| fec \| zip` | Yes | Format for the report output. |
+| `outputLocation` | `intacct \| cloud` | Yes | Location where the report is stored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    reportId?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    name?: string | number | boolean | null | null,
+    outputType?: string | number | boolean | null,
+    outputLocation?: string | number | boolean | null,
+    href?: string | number | boolean | null | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateInteractiveCustomReport
+
+`reports.updateInteractiveCustomReport`
+
+Update an interactive custom report. Updates an existing interactive custom report by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.reports.updateInteractiveCustomReport({
+	key: '24',
+	status: 'active',
+	glReportType: { key: '2' },
+	glReportAudience: { key: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the interactive custom report. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `reportPath` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name for the interactive custom report. |
+| `createFromExistingReport` | `boolean \| true \| false` | No | Specifies whether the report is created based on an existing report. |
+| `existingReportName` | `string \| number \| null` | No | The name of an existing report the report is based on. Used when `createFromExistingReport` is set to `true`. |
+| `moduleName` | `generalLedger \| accountsPayable \| accountsReceivable \| cashManagement \| expenses \| inventoryControl \| orderEntry \| purchasing \| projects \| contracts \| construction \| taxes \| saasMetrics \| constructionPayroll \| realEstate \| consolidation \| fixedAssets \| time \| company` | No | The module or reporting area the report is associated with. |
+| `addReportToMenu` | `boolean \| true \| false` | No | Indicates whether the report is included in the UI menu. |
+| `reportType` | `interactiveCustomReportWriter \| interactiveVisualExplorer` | No | The type for the report. |
+| `fromLibrary` | `true \| false` | No | Indicates whether the report belongs to the ICRW Reports Library (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Report_libraries). |
+| `reportingAreas` | `(apAdjustments \| apBills \| apPaymentDetail \| apPayments \| apPaymentsLegacy \| apRetainageRelease \| apTransactions \| arAdjustments \| arInvoices \| arPaymentDetail \| arPayments \| arRetainageRelease \| arTransactions \| assignment \| assets \| bankDeposits \| bankReconciliationMatch \| buildKits \| chargeCard \| changeRequests \| checklist \| constructionReporting \| contractExpense \| contractMEAAllocationDetail \| contractMEABundle \| contractUsage \| contractBillingSchedules \| contractBillingTemplates \| contractExpenseSchedules \| contractRevenueSchedules \| contractRevenueTemplates \| contractSubledgerLinks \| contracts \| costing \| customer \| department \| depreciationSchedule \| depreciationScheduleDetail \| dropShipHistory \| employeeExpense \| employees \| glAccount \| glAccountGroup \| glBudget \| glBudgetVsActuals \| glDetail \| glDocumentDetail \| glDynamicAllocations \| glEntry \| glTransaction \| interEntityTransactions \| inventory \| inventoryDocumentEntryTracking \| item \| lienWaiverDetail \| location \| orderEntry \| orderEntryDocumentEntryTracking \| orderEntrySubtotals \| payrollReportCheck \| payrollReportCheckSummary \| payrollReportGrossPay \| payrollReportPTOActivity \| payrollReportPayModifier \| payrollReportTax \| payrollReportTaxSetup \| payrollReportTimecard \| payrollReportTimecardSummary \| projectChangeOrders \| projectContract \| projectContractBillingDetail \| projectContractBillingSummary \| projectContractLineDetail \| projectContractRateTableAPEntry \| projectContractRateTableCreditCardEntry \| projectContractRateTableEmployeeExpenseEntry \| projectContractRateTableGLEntry \| projectContractRateTablePurchaseOrderEntry \| projectContractRateTableTimesheetEntry \| projectDetail \| projectEstimates \| projectSummaryBillingDetail \| projects \| projectsTransactions \| purchaseDocumentEntryTracking \| purchaseOrder \| recurringOrderEntry \| revenueRecognitionSchedule \| saasMetrics \| tasks \| taskResources \| timesheets \| vatGSTTax \| vatGSTTaxSubmissions \| vendor \| vendorCompliance \| wellsFargoPaymentManager \| wipSchedule \| wipScheduleProject)[]` | No | Reporting areas. |
+| `glReportAudience` | `object` | No | GL report audience for the interactive custom report. |
+| `glReportType` | `object` | No | GL report type for the interactive custom report. |
+| `isStandardPeriodIncluded` | `boolean \| true \| false` | No | Indicates whether standard periods are included in the report. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glReportAudience full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glReportType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

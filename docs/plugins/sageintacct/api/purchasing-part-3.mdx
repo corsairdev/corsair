@@ -1,0 +1,1927 @@
+---
+title: "Sage Intacct API: Purchasing, part 3 of 3"
+sidebarTitle: "Purchasing (3/3)"
+description: "Sage Intacct API reference for Purchasing, part 3 of 3: 15 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `purchasing.updatePriceSchedule` to `purchasing.updateVendorGlGroup`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updatePriceSchedule
+
+`purchasing.updatePriceSchedule`
+
+Update a price schedule. Updates an existing purchasing price schedule by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.purchasing.updatePriceSchedule({ key: '99', discountPercent: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned key for the price schedule. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Description of the purchasing price schedule. |
+| `priceList` | `object` | No | Associated purchasing price list. |
+| `discountPercent` | `string \| number` | No | Discount percentage for all items in the associated price list. A positive value decreases prices; a negative value increases prices. |
+| `audit` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="priceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSecondaryVendor
+
+`purchasing.updateSecondaryVendor`
+
+Update a secondary vendor. Updates an existing secondary vendor by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateSecondaryVendor({ key: '99', printAs: 'Ace Plumbing & Hardware' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the secondary vendor. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | No | Name of the secondary vendor. |
+| `printAs` | `string \| number` | No | Name that will print on the check. Usually, this value is the vendor's pay-to contact name and the secondary vendor name. |
+| `primaryDocument` | `object` | No | The primary document associated with this secondary vendor. |
+| `generateInvoiceLienWaiver` | `boolean \| true \| false` | No | Indicates if an invoice lien waiver should be generated for this secondary vendor. |
+| `generatePaymentLienWaiver` | `doNotGenerate \| generateForAllPayments \| generateForJointCheckPaymentsOnly` | No | Indicates if a payemt lien waiver should be generated for this secondary vendor and under what conditions. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="primaryDocument full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSubtotalTemplate
+
+`purchasing.updateSubtotalTemplate`
+
+Update a subtotal template. Updates an existing subtotal template by setting field values. Changes that are made to a subtotal template that affect the amount or percent of a subtotal line will not apply to existing transaction definitions.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateSubtotalTemplate({
+	key: '30',
+	lines: [{ key: '28', subtotalType: 'charge', defaultValue: '25.00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the subtotal template. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lines` | `object[]` | No | Line item details for the subtotal template. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  description?: string | number,
+  subtotalType?: discount | charge,
+  lineNumber?: number | string,
+  valueType?: amount | percent,
+  defaultValue?: string | number,
+  isApportioned?: boolean | true | false,
+  apportionedAsSubtotal?: boolean | true | false,
+  txnType?: debit | credit | null,
+  applyToLineNumber?: number | string | null,
+  isTax?: boolean | true | false,
+  isAvalaraTax?: boolean | true | false | null,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  href?: any,
+  subtotalTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSubtotalTemplateLine
+
+`purchasing.updateSubtotalTemplateLine`
+
+Update a subtotal template line. Updates an existing subtotal template line object by setting field values. Changes that are made to a subtotal template that affect the amount or percent of a subtotal line will not apply to existing transaction definitions.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateSubtotalTemplateLine({
+	key: '28',
+	body: { subtotalType: 'charge', defaultValue: '25.00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the subtotal template line. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  description?: string | number,
+  subtotalType?: discount | charge,
+  lineNumber?: number | string,
+  valueType?: amount | percent,
+  defaultValue?: string | number,
+  isApportioned?: boolean | true | false,
+  apportionedAsSubtotal?: boolean | true | false,
+  txnType?: debit | credit | null,
+  applyToLineNumber?: number | string | null,
+  isTax?: boolean | true | false,
+  isAvalaraTax?: boolean | true | false | null,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  href?: any,
+  subtotalTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnAutomationPreference
+
+`purchasing.updateTxnAutomationPreference`
+
+Update a transaction automation preference. Updates an existing transaction automation preference by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnAutomationPreference({
+	key: '49',
+	body: {
+		entity: { key: '3' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction automation preference. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  entity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  sourceDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  targetDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnAutomationWithoutMatchPreference
+
+`purchasing.updateTxnAutomationWithoutMatchPreference`
+
+Update a transaction automation without match preference. Updates an existing transaction automation without match preference by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnAutomationWithoutMatchPreference({
+	key: '50',
+	body: {
+		entity: { key: '3' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction automation without match preference. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  entity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  targetDocumentType?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinition
+
+`purchasing.updateTxnDefinition`
+
+Update a transaction definition. Updates an existing purchasing transaction definition by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinition({
+	key: '23',
+	description: 'Purchase requisition for P&G',
+	enableRetainageTransactionPosting: true,
+	enableRetainageAdditionalPosting: true,
+	entitySettingDetail: [{ key: '239', 'ia::operation': 'delete' }, { key: '240', preserveNumberingSequence: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `docClass` | `quote \| order \| list \| invoice \| adjustment \| other` | No | Purchasing transaction template type. Template type determines whether certain fields appear on the transaction. |
+| `workflowCategory` | `quote \| order \| shipping \| invoice \| return` | No | Workflow category associated with a purchasing transaction. |
+| `disableTax` | `boolean \| true \| false` | No | Set to `true` to disable tax capture for the transaction. |
+| `enableUserOrGroupPermmission` | `any` | No | Set by Intacct; left out when sent. |
+| `enableUserOrGroupPermission` | `any` | No | Set by Intacct; left out when sent. |
+| `enableOverrideTax` | `boolean \| true \| false` | No | Set to `true` to enable users to override whether a line item is taxable. |
+| `enableNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to enable numbering sequence for the transaction. |
+| `preserveNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to preserve sequence numbers. |
+| `inheritDocumentNumber` | `boolean \| true \| false` | No | Set to `true` if transactions should inherit source document numbers. For example, a transaction could inherit a purchase order number. |
+| `xslTemplate` | `string \| number` | No | Document template to use for printed output (PDFs). |
+| `description` | `string \| number` | No | Description about the purchasing transaction definition. |
+| `inventoryUpdateType` | `no \| quantity \| value \| quantityAndValue` | No | Specify if inventory will be affected by the transaction and, if so, whether to track the quantity, value, or both. |
+| `txnPostingMethod` | `toAP \| toGL \| noPosting` | No | Specify whether the transaction post process creates a GL entry and, if so, whether it will post directly to the GL or to the AP sub-ledger. |
+| `partialConvertMethod` | `leaveTransactionOpen \| closeOriginalAndCreateBackOrder \| closeTransaction` | No | Specify how the system processes transactions that are partially complete. |
+| `affectsCost` | `any` | No | Set by Intacct; left out when sent. |
+| `exchangeRateType` | `object` | No | — |
+| `overrideExchangeRateType` | `boolean \| true \| false` | No | If set to `true`, users can edit both the exchange rate and the exchange rate type in transactions created from this definition. |
+| `showBaseCurrency` | `boolean \| true \| false` | No | Specifies whether the transaction amounts are displayed in both base currency and transaction currency. |
+| `enableCreditLimitCheck` | `boolean \| true \| false` | No | Specifies whether to enforce customer credit limit restrictions in transactions created from this definition. |
+| `freezeRecallValue` | `boolean \| true \| false` | No | Set to `true` to freeze recalled values. |
+| `overridePrice` | `boolean \| true \| false` | No | Set to `true` to allow users to override line item prices in transactions created from this definition. |
+| `hidePrice` | `boolean \| true \| false` | No | This field is applicable only if overridePrice is false. Set to `true` to allow users to hide line item prices in transactions created from this definition. |
+| `enableSubtotals` | `boolean \| true \| false` | No | Set to `true` to specify standard subtotals, such as tax or a discount, for resulting transactions. If set to true, you must add at least one subtotal detail. |
+| `showExpandedTaxDetails` | `boolean \| true \| false` | No | Set to `true` to show expanded tax details in the transaction user interface and in printed output. This field applies only to companies that use Avalara AvaTax or Sage Intacct Advanced Tax. |
+| `allowDepartmentOverride` | `boolean \| true \| false` | No | Set to `true` to allow users to override the department set for resulting transactions. |
+| `allowLocationOverride` | `boolean \| true \| false` | No | Set to 'true' to allow users to override the location set for resulting transactions. |
+| `requireSupplyOfPrices` | `boolean \| true \| false` | No | Set to `true` if prices must be supplied. |
+| `fixedMessage` | `string \| number` | No | Message displayed in the Print/Email document. |
+| `editPolicy` | `noEdit \| beforePrinting \| editInDraftOnly \| all` | No | Sets the edit permissions for this transaction type. By default, users cannot edit transactions after they are created. |
+| `deletePolicy` | `noDelete \| beforePrinting \| all` | No | Sets the delete permission for this transaction type. By default, users cannot delete transactions after they are created. |
+| `customerVendorEditRule` | `always \| exceptConvertedDocuments \| never \| null` | No | Allow users to change the customer in Draft or Pending transactions if the transaction has not been converted to another transaction, the transaction date is in an open period, and the transaction's payment status is not `Paid` or `Partially paid`. By default, users cannot change the customer. |
+| `printPayToContact` | `boolean \| true \| false` | No | Set to `true` to show the Pay to contact on printed purchasing transactions. |
+| `printReturnToContact` | `boolean \| true \| false` | No | Set to `true` to show the Return to contact on printed purchasing transactions. |
+| `printDeliverToContact` | `boolean \| true \| false` | No | Set to `true` to show the Deliver to contact on printed purchasing transactions. |
+| `allowEditingPayToContact` | `boolean \| true \| false` | No | Set to `true` to allow users to change the Pay-to contact during transaction entry. |
+| `allowEditingReturnToContact` | `boolean \| true \| false` | No | Set to `true` to allow users to change the Return-to contact during transaction entry. |
+| `allowEditingDeliverToContact` | `boolean \| true \| false` | No | Set to `true` to allow users to change the Deliver-to contact during transaction entry. |
+| `contactOneTitle` | `string \| number` | No | Use this field to change the Pay-to labels on the transaction and on the printed document. |
+| `contactTwoTitle` | `string \| number` | No | Use this field to change the Return-to labels on the transaction and on the printed document. |
+| `contactThreeTitle` | `string \| number` | No | Use this field to change the Deliver-to labels on the transaction and on the printed document. |
+| `enableWarnOnLowQuantity` | `boolean \| true \| false` | No | Indicates whether to alert the user if the quantity needed is greater than the ONHAND total in the selected warehouse. The warning also shows the ONORDER and ONHOLD totals. |
+| `warehouseSelectionMethod` | `sortByID \| sortByName \| warehouseWithAvailableInventory \| useTheDefaultWarehouse` | No | Determines how warehouses are presented to the user in the warehouse list in the transaction. |
+| `postToGL` | `boolean \| true \| false` | No | If `true` then the Additional GL posting account mapping can be set up for this transaction definition. |
+| `enableAllocations` | `boolean \| true \| false` | No | Set to `true` to enable Allocations in the transaction. |
+| `documentConversionPolicy` | `newDocumentOnly \| newDocumentOrConvert \| convertOnly \| null` | No | Specify whether transactions can be converted and added as new, standalone documents, or converted only from previous transactions in the workflow. |
+| `multiEntityRuleForTransaction` | `topLevelOrEntity \| topLevelOnly \| entityOnly` | No | Sets the context for where users can create transactions from this transaction definition within a multi-entity, shared environment. |
+| `subtotalTemplate` | `object` | No | Specifies the template for populating the transaction subtotals table. |
+| `lineLevelSimpleTax` | `boolean \| true \| false` | No | Set to `true` to enable line-level Simple Tax. |
+| `enableRetainage` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to 'true' to enable retainage. |
+| `enableRetainageTransactionPosting` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable retainage transaction postings. |
+| `enableRetainageAdditionalPosting` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable retainage additional postings. |
+| `enableAdditionalInformationScope` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable scoping included and excluded work. |
+| `enableAdditionalInformationSchedule` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable scheduling of work milestones. |
+| `enableInternalReference` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable identification of the internal resource who authorized the work. |
+| `enableExternalReference` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable identification of the external resource who authorized the work. |
+| `enableBond` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable addition of information about performance and payment bonds. |
+| `documentChangeType` | `noChange \| enableChange \| changeOrder \| null` | No | For companies subscribed to Construction, establish whether document values can be changed and how. |
+| `enablePrimaryDocumentWorkflow` | `boolean \| true \| false` | No | Set to 'true' to enable primary document workflow. |
+| `increaseOrDecreaseInventory` | `increase \| decrease` | No | Increases or decreases inventory. Sage Intacct auto assigns this value depending on Inventory totals selected. |
+| `reportingCategory` | `bidsAndQuotes \| purchaseOrders \| purchaseOrderChangeOrders \| purchaseReceivers \| purchaseOrderInvoices \| purchaseReturns \| purchaseCredits \| purchaseDebits \| purchaseClearingReceivers \| subcontractBids \| subcontracts \| subcontractChangeOrders \| subcontractInvoices \| internalSupplyRequisitions \| purchaseRequisitions \| blanketPurchaseOrdersOrVendorContracts \| grantRequests \| grantAwards \| null` | No | Establishes a reporting category that best reflects the purpose of the transaction definition so that similar documents can be grouped when building reports. This field is applicable for use with Interactive Custom Report Writer or Interactive Visual Explorer subscriptions only. |
+| `initialPriceList` | `object` | No | The first price list the system will evaluate when determining a suggested transaction price. |
+| `documentSequence` | `object` | No | The numbering sequence used to automatically number transactions. |
+| `specialPriceList` | `object` | No | When the layered price list feature is active, the special price list has higher priority over the initial price list. |
+| `updatePriceList` | `object` | No | The price list that is updated when a user saves a transaction. |
+| `apTerm` | `object` | No | Accounts Payable (AP) term, which determines the expiration date for quotes and the due date for invoices. |
+| `warehouse` | `object` | No | Default warehouse for resulting transactions. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `object` | No | — |
+| `additionalGLDetail` | `object[]` | No | When `txnPostingMethod` is set to `toAP` and `postToGL` is set to `true`, specify the GL account details for additional GL account posting. These accounts are used to reverse the previous transaction in the workflow. |
+| `accountPayableOrDirectGLDetail` | `object[]` | No | When `txnPostingMethod` is set to `toAP` or `toGL`, specify the AP or GL accounts to debit and credit. |
+| `inventoryTotalDetail` | `object[]` | No | Specifies the inventory running total that will be affected by resulting transactions and how the total will be affected. |
+| `subtotalDetail` | `object[]` | No | Provides details about the type of subtotals that are supported. |
+| `sourceDocumentDetail` | `object[]` | No | Provides document conversion details for resulting transactions. |
+| `enablePaymentApplicationCertification` | `boolean \| true \| false` | No | For companies subscribed to Construction, set to `true` to enable the subcontractor invoice workflow. |
+| `applicationDocumentCategory` | `application \| valuation \| invoice \| null` | No | Application document category for the purchasing transaction definition. |
+| `entitySettingDetail` | `object[]` | No | Provides details about the entities that can create transactions, and also includes settings for each entity, such as numbering sequences and document templates. |
+
+<AccordionGroup>
+<Accordion title="exchangeRateType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="subtotalTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="initialPriceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="documentSequence full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="specialPriceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="updatePriceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="apTerm full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="warehouse full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="additionalGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  isRetainage?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: any,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  status?: active | inactive,
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="accountPayableOrDirectGLDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  isOffset?: boolean | true | false,
+  isRetainage?: boolean | true | false,
+  txnType?: debit | credit,
+  moduleType?: any,
+  lineNumber?: number | string,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  location?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  itemGLGroup?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  warehouse?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  status?: active | inactive,
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="inventoryTotalDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  maintainType?: quantity | value | quantityAndValue,
+  operation?: add | subtract,
+  inventoryTotal?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotalDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  subtotalType?: discount | charge | null,
+  lineNumber?: number | string,
+  description?: string | number,
+  valueType?: amount | percent | null,
+  subtotalValue?: string | number,
+  isApportioned?: boolean | true | false,
+  apportionedAsSubtotal?: boolean | true | false,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  offsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  txnType?: debit | credit | null,
+  appliedToLineNumber?: number | string,
+  isTax?: boolean | true | false,
+  department?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  location?: any,
+  enableAvalaraTax?: boolean | true | false,
+  entity?: any,
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="sourceDocumentDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  sourceDocument?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entitySettingDetail full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  enableNumberingSequence?: boolean | true | false,
+  preserveNumberingSequence?: boolean | true | false,
+  canInheritSourceDocumentNumber?: boolean | true | false,
+  documentTemplate?: {
+    key?: string | number,
+    id?: string | number
+  },
+  subtotalTemplate?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  showExpandedTaxDetail?: boolean | true | false,
+  enableOverrideTax?: boolean | true | false,
+  enableLineLevelSimpleTax?: boolean | true | false,
+  entity?: {
+    href?: any,
+    key?: string | number,
+    id?: string | number
+  },
+  documentSequence?: {
+    key?: string | number,
+    href?: any,
+    id?: string | number
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  purchasingTxnDefinition?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionAdditionalGlDetail
+
+`purchasing.updateTxnDefinitionAdditionalGlDetail`
+
+Update an additional GL detail object. Updates an existing transaction definition additional GL detail object by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionAdditionalGlDetail({
+	key: '208',
+	glAccount: { id: '1400' },
+	purchasingTxnDefinition: { key: '64' },
+	isRetainage: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the additional GL detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `isOffset` | `boolean \| true \| false` | No | Set to `true` if the GL account specified in the `glAccount` field is an offset account. Each `itemGLGroup` and `warehouse` set must have one offset account. |
+| `isRetainage` | `boolean \| true \| false` | No | Set to `true` to indicate this is a retainage account line. |
+| `txnType` | `debit \| credit` | No | Specifies whether to debit or credit the corresponding GL account. |
+| `moduleType` | `any` | No | Set by Intacct; left out when sent. |
+| `lineNumber` | `number \| string` | No | Line number of the COGs GL detail on the transaction definition. If not provided, the system automatically assigns a unique line number. If you specify a `lineNumber` already used, the application sets other lines to unique numbers. The application uses this line number to post to the GL in the order provided. |
+| `glAccount` | `object` | No | The GL account to which the transaction posts for the mapped criteria set. |
+| `location` | `object` | No | Location associated with the transaction definition. |
+| `department` | `object` | No | Set the default department against which the line item will be recorded. |
+| `itemGLGroup` | `object` | No | The `itemGLgroup` and `warehouse` together form the criteria set for the account mapping. |
+| `warehouse` | `object` | No | The `itemGLgroup` and `warehouse` together form the criteria set for the account mapping. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="itemGLGroup full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="warehouse full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionApDirectGlDetail
+
+`purchasing.updateTxnDefinitionApDirectGlDetail`
+
+Update an Accounts Payable or direct GL account detail object. Updates an existing transaction definition Accounts Payable or direct GL account detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionApDirectGlDetail({
+	key: '208',
+	glAccount: { id: '1400' },
+	purchasingTxnDefinition: { key: '64' },
+	isRetainage: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition account detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `isOffset` | `boolean \| true \| false` | No | Set to `true` if the GL account specified in the `glAccount` field is an offset account. Each `itemGLGroup` and `warehouse` criteria set must have one offset account. |
+| `isRetainage` | `boolean \| true \| false` | No | Set to `true` to indicate this is a retainage account line. |
+| `txnType` | `debit \| credit` | No | Indicates whether to debit or credit the corresponding GL account. |
+| `moduleType` | `any` | No | Set by Intacct; left out when sent. |
+| `lineNumber` | `number \| string` | No | Line number of AP account detail on the transaction definition. If not provided, the system automatically assigns a unique line number. If you specify a `lineNumber` that is already used, the application sets other lines to unique numbers. The application uses this line number to post to the GL in the order provided. |
+| `glAccount` | `object` | No | The General Ledger account to which the transaction posts. |
+| `location` | `object` | No | Location associated with the transaction definition. |
+| `department` | `object` | No | Department associated with the transaction definition. |
+| `itemGLGroup` | `object` | No | The `itemGLgroup` and `warehouse` form the criteria set for the account mapping. |
+| `warehouse` | `object` | No | The `itemGLgroup` and `warehouse` together form the criteria set for the account mapping. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="itemGLGroup full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="warehouse full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionEntitySettingDetail
+
+`purchasing.updateTxnDefinitionEntitySettingDetail`
+
+Update a transaction definition entity detail object. Updates an existing transaction definition entity detail object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionEntitySettingDetail({
+	key: '54',
+	showExpandedTaxDetail: true,
+	enableOverrideTax: true,
+	enableLineLevelSimpleTax: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition entity detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `enableNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to enable numbering sequences to be set for transactions. |
+| `preserveNumberingSequence` | `boolean \| true \| false` | No | Set to `true` to ensure that numbers in a sequence are never skipped. Enabling this option can affect performance when a large volume of transactions is entered at the same time. |
+| `canInheritSourceDocumentNumber` | `boolean \| true \| false` | No | Set to `true` if transactions should inherit source document numbers. For example, a transaction could inherit a sales invoice number. |
+| `documentTemplate` | `object` | No | Specifies a printed document template to use as the default for printed output (PDFs) for the corresponding entity. The template for the transaction definition document is used if a template is not specified in this field. |
+| `subtotalTemplate` | `object` | No | If `enableSubtotals` is set to `true` in the owning transaction definition, you can specify the subtotal template to use to calculate subtotals. |
+| `showExpandedTaxDetail` | `boolean \| true \| false` | No | Set to `true` to show expanded tax details in the transaction user interface and in printed output. This field applies only to companies that use Avalara AvaTax or Sage Intacct Advanced Tax. |
+| `enableOverrideTax` | `boolean \| true \| false` | No | Set to `true` to enable users to override whether a line item is taxable. This field is only applicable if subtotals are enabled. |
+| `enableLineLevelSimpleTax` | `boolean \| true \| false` | No | Set to `true` to allow the tax rate to be overridden at the line level when using Simple Tax. This field is only applicable if subtotals are enabled. |
+| `entity` | `object` | No | Entity associated with the transaction definition. |
+| `documentSequence` | `object` | No | Specifies the numbering sequence to use to automatically number transactions for the corresponding entity. Omit a numbering sequence here if you want to use the numbering sequence defined for the owning transaction definition, or if you want converted transactions to inherit the source document number. |
+| `audit` | `object` | No | — |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="documentTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="subtotalTemplate full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="documentSequence full type">
+
+```text
+{
+  key?: string | number,
+  href?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionInventoryTotalDetail
+
+`purchasing.updateTxnDefinitionInventoryTotalDetail`
+
+Update a transaction definition inventory total detail object. Updates an existing transaction definition inventory total detail object by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionInventoryTotalDetail({
+	key: '191',
+	purchasingTxnDefinition: { key: '96' },
+	operation: 'subtract',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition inventory total detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `maintainType` | `quantity \| value \| quantityAndValue` | No | Specify whether to track the quantity, value, or both for the specified `inventoryTotal`. |
+| `operation` | `add \| subtract` | No | Specifies whether the inventory running total will increase or decrease when the user saves the transaction. |
+| `inventoryTotal` | `object` | No | Specifies the inventory running total that will be affected by the transaction. |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="inventoryTotal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionSourceDocumentDetail
+
+`purchasing.updateTxnDefinitionSourceDocumentDetail`
+
+Update a transaction definition source document detail object. Updates an existing transaction definition source document detail object by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionSourceDocumentDetail({
+	key: '78',
+	sourceDocument: { id: 'PO Return' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition source document detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `sourceDocument` | `object` | No | Specifies the transaction definition from which this transaction can be converted. For example, a purchasing invoice can be converted from a purchase order. |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="sourceDocument full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnDefinitionSubtotalDetail
+
+`purchasing.updateTxnDefinitionSubtotalDetail`
+
+Update a transaction definition subtotal detail object. Updates an existing transaction definition subtotal detail object by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnDefinitionSubtotalDetail({ key: '180', subtotalType: 'discount', txnType: 'credit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction definition subtotal detail object. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `subtotalType` | `discount \| charge \| null` | No | Specifies whether the subtotal type is `discount` or `charge`. |
+| `lineNumber` | `number \| string` | No | Line number to which the subtotal applies. |
+| `description` | `string \| number` | No | Description of the subtotal. |
+| `valueType` | `amount \| percent \| null` | No | Specifies the value type for the subtotal. |
+| `subtotalValue` | `string \| number` | No | Provide a default value for the subtotal. If `valueType` is `amount`, specify the amount of the subtotal. For example, 250. If `valueType` is `percent`, provide a percentage as a whole number. For example, specify 10 for 10%. End users can override the default subtotal value in the transaction. |
+| `isApportioned` | `boolean \| true \| false` | No | If set to `true`, the subtotal will be apportioned across all line items in the transaction. |
+| `apportionedAsSubtotal` | `boolean \| true \| false` | No | When this field is set to true, the system treats the apportioned amount as a separate subtotal exclusively for subledger posting, while still distributing the amount across all transaction line items. |
+| `glAccount` | `object` | No | Specifies the GL account to which the subtotal will post. |
+| `offsetGLAccount` | `object` | No | Specifies the offset GL account to which the subtotal will post. |
+| `txnType` | `debit \| credit \| null` | No | Specifies whether to debit or credit the account. |
+| `appliedToLineNumber` | `number \| string` | No | Specifies the subtotal line number to which the subtotal will apply. Sage Intacct treats the initial subtotal line as line number 0.<br />The first defined subtotal from the transaction definition is line number 1, the second defined subtotal is line number 2, and so on.<br /><br />The value of `appliedToLineNumber` is implicitly assumed to be 0. Taxes, all other charges, and discounts are computed at the line level.<br />This field does not apply if `enableLineLevelSimpleTax` is set to true in the owning transaction definition. |
+| `isTax` | `boolean \| true \| false` | No | Flags the subtotal as a tax. When the transaction posts, the tax will post separately based on the items in the transaction. Set this field to `true` for tax subtotal lines if your organization uses Simple Tax, Advanced Tax, or Avalara AvaTax. |
+| `department` | `object` | No | Specifies a default department for the subtotal. |
+| `location` | `any` | No | Set by Intacct; left out when sent. |
+| `enableAvalaraTax` | `boolean \| true \| false` | No | If set to `true`, the subtotal line item applies to AvaTax. This field applies only if your company uses Avalara AvaTax integration. |
+| `entity` | `any` | No | Set by Intacct; left out when sent. |
+| `purchasingTxnDefinition` | `object` | No | Header level details for the owning transaction definition object. |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="purchasingTxnDefinition full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTxnMatchTolerancePreference
+
+`purchasing.updateTxnMatchTolerancePreference`
+
+Update a transaction match tolerance preference. Updates an existing transaction match tolerance preference by setting field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateTxnMatchTolerancePreference({
+	key: '33',
+	body: { quantityTolerance: '10.00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the transaction match tolerance preference. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  moduleName?: any,
+  txnDefinitionToValidate?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  quantityTolerance?: string | number | null,
+  priceTolerance?: string | number | null,
+  href?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVendorGlGroup
+
+`purchasing.updateVendorGlGroup`
+
+Update a vendor GL group. Updates an existing vendor GL group by setting field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.purchasing.updateVendorGlGroup({ key: '99', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the vendor GL group. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
