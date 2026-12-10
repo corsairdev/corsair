@@ -765,7 +765,7 @@ export const outreachEndpointMeta = {
 	'auditLogs.list': {
 		riskLevel: 'read',
 		description:
-			"Get a Collection of Audit Logs. Audit log events are usually kept for 90 days. Each event names its `eventName` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
+			"Get a Collection of Audit Logs. Audit log events are usually kept for 90 days. Each event's type is in `eventName` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
 	},
 	'batchItems.get': {
 		riskLevel: 'read',
@@ -993,7 +993,7 @@ export const outreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"This is a non-standard case please read [this section](/api/common-patterns/#create-compliance-requests). Deletes a person's personal data from Outreach (GDPR request); it cannot be undone.",
+			"This is a non-standard case please read [this section](https://developers.outreach.io/api/common-patterns/#create-compliance-requests). Deletes a person's personal data from Outreach (GDPR request); it cannot be undone.",
 	},
 	'complianceRequests.get': {
 		riskLevel: 'read',
@@ -1118,12 +1118,12 @@ export const outreachEndpointMeta = {
 	'events.get': {
 		riskLevel: 'read',
 		description:
-			"Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event names its `eventName` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
+			"Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
 	},
 	'events.list': {
 		riskLevel: 'read',
 		description:
-			"Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event names its `eventName` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
+			"Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
 	},
 	'favorites.create': {
 		riskLevel: 'write',
@@ -1966,7 +1966,7 @@ export const outreachEndpointMeta = {
 	'users.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Changes a user, including their email, role, profile and locked state.',
+			"Update a User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Changes a user's name, title, role, profile and locked state (the email cannot be changed through the API).",
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',

@@ -98,6 +98,15 @@ async function webhookSecretFor(ctx: OutreachContext): Promise<string> {
 	return secret;
 }
 
+/** A filter value that writes out at least one condition (a scalar, a non-empty list). */
+// `unknown` because filter values are validated scalars, lists or maps.
+function hasCondition(value: unknown): boolean {
+	if (value === undefined || value === null) return false;
+	if (Array.isArray(value)) return value.length > 0;
+	if (typeof value === 'object') return Object.values(value).some(hasCondition);
+	return true;
+}
+
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
@@ -184,6 +193,16 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 			}
 		}
 
+		// A bulk action's filter that writes out no condition (`{}`, `{owner: {}}`)
+		// would run the action on ALL records it applies to (api/bulk-api).
+		const actionFilter = (
+			query.actionParams as Record<string, unknown> | undefined
+		)?.filter;
+		if (actionFilter !== undefined && !hasCondition(actionFilter)) {
+			throw new Error(
+				`outreach ${id}: actionParams.filter has no condition, so the action would run on all records. Give at least one condition, or leave the filter out to act on all of them.`,
+			);
+		}
 		const linkRead = OUTREACH_LINK_READS[operation.path];
 		if (linkRead) query[`fields[${linkRead.type}]`] = linkRead.fields.join(',');
 		const request: OutreachRequest = {
@@ -206,11 +225,20 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (WEBHOOK_WRITES.has(id)) {
-			body.attributes = {
-				// `unknown` because the attributes keep their validated types.
-				...((body.attributes ?? {}) as Record<string, unknown>),
-				secret: await webhookSecretFor(ctx),
-			};
+			// `unknown` because the attributes keep their validated types.
+			const attributes = (body.attributes ?? {}) as Record<string, unknown>;
+			// Turning a webhook off needs no signing secret, so deliveries can be
+			// stopped before one is stored. Any other change re-sends it.
+			const disableOnly =
+				id === 'webhooks.update' &&
+				attributes.active === false &&
+				Object.keys(attributes).every((name) => name === 'active');
+			if (!disableOnly) {
+				body.attributes = {
+					...attributes,
+					secret: await webhookSecretFor(ctx),
+				};
+			}
 		}
 		if (operation.request === 'json') {
 			request.body = outreachDocument(

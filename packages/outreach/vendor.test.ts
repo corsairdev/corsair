@@ -275,6 +275,36 @@ describe('Outreach API v2, literal docs examples', () => {
 		});
 	});
 
+	it('refuses a bulk filter with no condition instead of acting on all records', async () => {
+		respond([200, { data: { type: 'batch', id: 1 } }]);
+		// An empty list is already refused by the input schema.
+		const filters: Array<Record<string, Record<string, string>>> = [
+			{},
+			{ owner: {} },
+		];
+		for (const filter of filters) {
+			await expect(
+				createOutreachOperation('batches.modifyAccounts')(context(), {
+					actionParams: { filter, skipConfirmation: true },
+					attributes: { custom1: 'edit from bulk' },
+				}),
+			).rejects.toThrow(
+				'outreach batches.modifyAccounts: actionParams.filter has no condition',
+			);
+		}
+		expect(sent).toHaveLength(0);
+		// Leaving the filter out still means every record, as Outreach documents.
+		await createOutreachOperation('batches.modifyAccounts')(context(), {
+			attributes: { custom1: 'edit from bulk' },
+		});
+		expect(sent).toHaveLength(1);
+		expect(
+			[...(sent[0]?.url.searchParams.keys() ?? [])].some((key) =>
+				key.startsWith('actionParams[filter]'),
+			),
+		).toBe(false);
+	});
+
 	it('confirms a pending batch with actionParams[confirmedCount]', async () => {
 		respond([200, { data: { type: 'batch', id: 1156, attributes: {} } }]);
 		await createOutreachOperation('batches.confirm')(context(), {
@@ -362,6 +392,53 @@ describe('Outreach API v2, literal docs examples', () => {
 			),
 		).rejects.toThrow('No Outreach webhook secret is set');
 		expect(sent).toHaveLength(0);
+	});
+
+	it('turns a webhook off without a stored secret, and asks for one for any other change', async () => {
+		respond([
+			200,
+			{ data: { type: 'webhook', id: 1, attributes: { active: false } } },
+		]);
+		const off = await createOutreachOperation('webhooks.update')(
+			context({ tenantId: 'acme', webhookSecret: null }),
+			{ id: 1, attributes: { active: false } },
+		);
+		expect(sent[0]?.method).toBe('PATCH');
+		expect(sentDocument()).toEqual({
+			data: { type: 'webhook', id: 1, attributes: { active: false } },
+		});
+		expect(off).toMatchObject({ data: { attributes: { active: false } } });
+		await expect(
+			createOutreachOperation('webhooks.update')(
+				context({ tenantId: 'acme', webhookSecret: null }),
+				{ id: 1, attributes: { active: true } },
+			),
+		).rejects.toThrow('No Outreach webhook secret is set');
+		await expect(
+			createOutreachOperation('webhooks.update')(
+				context({ tenantId: 'acme', webhookSecret: null }),
+				{
+					id: 1,
+					attributes: { active: false, url: 'https://hooks.corsair.dev/other' },
+				},
+			),
+		).rejects.toThrow('No Outreach webhook secret is set');
+		expect(sent).toHaveLength(1);
+	});
+
+	it('reads a custom object whose name matches an Object.prototype member', async () => {
+		const record = {
+			type: 'constructor',
+			id: 7,
+			attributes: { name: 'kept' },
+		};
+		respond([200, { data: [record] }]);
+		const result = await createOutreachOperation('customObjects.list')(
+			context(),
+			{ objectName: 'constructor' },
+		);
+		expect(sent[0]?.url.pathname).toBe('/api/v2/customObjects/constructor');
+		expect(result).toMatchObject({ data: [{ attributes: { name: 'kept' } }] });
 	});
 
 	it('keeps the documented not-found error id and detail', async () => {

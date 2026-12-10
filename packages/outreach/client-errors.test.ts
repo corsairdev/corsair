@@ -179,6 +179,45 @@ describe('scrubbing (X64, Y11)', () => {
 		);
 	});
 
+	it('scrubs a sent secret even when it equals a schema word', () => {
+		// `payloadVersion` is a field name of webhooks.create, and here also the secret.
+		const error = withoutRequestData(
+			failed(
+				422,
+				{
+					method: 'POST',
+					url: '/webhooks',
+					body: {
+						data: {
+							type: 'webhook',
+							attributes: {
+								url: 'https://hooks.corsair.dev/outreach',
+								secret: 'payloadVersion',
+							},
+						},
+					},
+				},
+				{
+					errors: [
+						{
+							id: 'validationError',
+							detail: "Secret 'payloadVersion' is too weak.",
+						},
+					],
+				},
+			),
+			KEY,
+			OUTREACH_API_BASE,
+			outreachPlainValues('webhooks.create'),
+		);
+		expect(outreachPlainValues('webhooks.create').has('payloadVersion')).toBe(
+			true,
+		);
+		expect(error.message).toBe(
+			"Outreach 422: validationError: Secret '[REDACTED]' is too weak.",
+		);
+	});
+
 	it('drops emails and phone numbers the call never sent', () => {
 		const error = withoutRequestData(
 			failed(

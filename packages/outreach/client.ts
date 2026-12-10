@@ -376,10 +376,11 @@ export function withoutRequestData(
 	base: string = OUTREACH_API_BASE,
 	plain: ReadonlySet<string> = new Set(),
 ): ApiError {
+	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request).filter(
-			({ text }) => !isPlainValue(text, plain),
+			({ text }) => credentials.has(text) || !isPlainValue(text, plain),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonText(error.body)), sent);
@@ -901,7 +902,8 @@ export function withoutCredentialFields<T>(resource: T): T {
 	// `unknown` because the resource's fields are read one by one.
 	const record = resource as Record<string, unknown>;
 	const fields =
-		typeof record.type === 'string'
+		typeof record.type === 'string' &&
+		Object.prototype.hasOwnProperty.call(CREDENTIAL_FIELDS, record.type)
 			? CREDENTIAL_FIELDS[record.type]
 			: undefined;
 	if (
@@ -949,4 +951,35 @@ function isPlainValue(text: string, plain: ReadonlySet<string>): boolean {
 	return text
 		.split(',')
 		.every((part) => plain.has(part.trim().replace(/^[-+]/, '')));
+}
+
+/** Keys whose values are credentials (a password, a webhook secret, an API key). */
+const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
+
+/**
+ * Strings this call sent under a credential key. They are scrubbed from an
+ * error even when the same text is also a schema name or allowed value.
+ */
+function credentialStrings(request: ApiError['request']): Set<string> {
+	const found = new Set<string>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, credential: boolean) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (credential) found.add(value);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, credential);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	return found;
 }
