@@ -1,11 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	BinaryResponse,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 
 /**
  * The Microsoft Sentinel REST API (learn.microsoft.com/rest/api/securityinsights)
@@ -82,13 +77,6 @@ export type MicrosoftSentinelRequest = {
 	 * must be this route on ARM's own host (`nextLinkTarget`).
 	 */
 	nextLink?: string;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
-	/**
-	 * The header a 202 Accepted answer carries (`location`, the status URL):
-	 * when present it is returned instead of the body.
-	 */
-	acceptedHeader?: string;
 	/**
 	 * Values the input only takes from a documented list (enums): never
 	 * scrubbed from an error, since ARM's reason may name the value it
@@ -98,48 +86,24 @@ export type MicrosoftSentinelRequest = {
 };
 
 export type MicrosoftSentinelAnswer = {
-	/** The body of a 2xx (empty for 202 and 204). */
-	body?: BinaryResponse;
-	/** The `acceptedHeader` value of a 202. */
-	accepted?: string;
+	status: number;
+	/** The 2xx body as bytes (empty for most 202s and every 204). */
+	body: BinaryResponse;
+	/** `Location`: the status URL a 202 points at. */
+	location?: string;
+	/** `Retry-After` in seconds: how long a 202 asks to wait before polling. */
+	retryAfterSeconds?: number;
 };
 
-function configFor(key: string) {
-	return {
-		BASE: MICROSOFTSENTINEL_API_BASE,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeMicrosoftSentinelPathValue,
-		TIMEOUT: MICROSOFTSENTINEL_TIMEOUT_MS,
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
- * Core sleeps any `Retry-After` in full, however long, so it sends each
- * request once (`maxRetries: 0`) and `makeMicrosoftSentinelRequest` retries a
- * 429 itself. ARM's throttling guide: a 429 "includes a Retry-After value,
- * which specifies the number of seconds your application should wait (or
- * sleep) before sending the next request". Three retries at most and a minute
- * of waiting in all (Y64); a `Retry-After` that would take the wait past a
+ * ARM's throttling guide: a 429 "includes a Retry-After value, which
+ * specifies the number of seconds your application should wait (or sleep)
+ * before sending the next request". Three retries at most and a minute of
+ * waiting in all (Y64); a `Retry-After` that would take the wait past a
  * minute fails at once, so the 429 reaches the caller with its `retryAfter`.
  * ARM refuses a throttled request before the provider runs it, so writes are
  * retried too (R8).
  */
-export const MICROSOFTSENTINEL_RATE_LIMIT_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 30_000,
-	backoffMultiplier: 1,
-	headerNames: {
-		retryAfter: 'retry-after',
-	},
-};
-
 export const MICROSOFTSENTINEL_MAX_RETRIES = 3;
 export const MICROSOFTSENTINEL_MAX_TOTAL_WAIT_MS = 60_000;
 /** The wait when a 429 has no `Retry-After` (ARM documents one on every 429). */
@@ -160,14 +124,52 @@ export function microsoftSentinelRetryWaitMs(
 	return waited + wait > MICROSOFTSENTINEL_MAX_TOTAL_WAIT_MS ? undefined : wait;
 }
 
-// `unknown` because the value came from core's transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
+/** `Retry-After` as seconds: a number of seconds or an HTTP date (Y72). */
+export function retryAfterSeconds(header: string | null): number | undefined {
+	if (!header) return undefined;
+	const seconds = Number(header);
+	if (Number.isFinite(seconds) && seconds >= 0) return seconds;
+	const date = Date.parse(header);
+	if (Number.isNaN(date)) return undefined;
+	return Math.max(0, Math.round((date - Date.now()) / 1000));
+}
+
+/** The query string: a list repeats its key, a map goes out as `name[key]=value`. */
+// `unknown` because query values are validated scalars, lists or maps.
+export function microsoftSentinelQueryString(
+	query: Record<string, unknown> | undefined,
+): string {
+	const parts: string[] = [];
+	const add = (key: string, value: unknown) => {
+		if (value === undefined || value === null) return;
+		if (Array.isArray(value)) {
+			for (const item of value) add(key, item);
+		} else if (typeof value === 'object') {
+			for (const [inner, item] of Object.entries(value)) {
+				add(`${key}[${inner}]`, item);
+			}
+		} else {
+			parts.push(
+				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
+			);
+		}
+	};
+	for (const [key, value] of Object.entries(query ?? {})) add(key, value);
+	return parts.length > 0 ? `?${parts.join('&')}` : '';
+}
+
+/** The route with its path values encoded, as the URL takes them. */
+function encodedPath(
+	route: string,
+	values: Record<string, string> | undefined,
+): string {
+	return route.replace(/\{([^}]+)\}/g, (_, name: string) => {
+		const value = values?.[name];
+		if (value === undefined) {
+			throw new Error(`Sentinel path value ${name} is missing`);
+		}
+		return encodeMicrosoftSentinelPathValue(value);
+	});
 }
 
 /** The route's path with its values filled in, as ARM names it. */
@@ -225,72 +227,98 @@ export function nextLinkTarget(
 }
 
 /**
- * Sends one Sentinel call through core's transport and returns the 2xx body
- * as bytes, or the 202's accepted header. Retries a 429 as
- * `microsoftSentinelRetryWaitMs` allows and raises `ApiError` with the status
- * and ARM's reason.
+ * Sends one Sentinel call and returns the 2xx status, body and the headers a
+ * 202 carries (`Location`, `Retry-After`). Core's `request()` returns one
+ * header in place of the body on any 2xx and no status, so a 200 from a
+ * route that can answer 202 would lose its body; this call reads the answer
+ * itself. A `nextLink` is checked (`nextLinkTarget`) before the token goes
+ * anywhere and read with a GET. Retries a 429 as `microsoftSentinelRetryWaitMs`
+ * allows and raises `ApiError` with the status and ARM's reason, without the
+ * call's data.
  */
 export async function makeMicrosoftSentinelRequest(
 	ctx: MicrosoftSentinelCallContext,
 	options: MicrosoftSentinelRequest,
 ): Promise<MicrosoftSentinelAnswer> {
 	if (!ctx.key) throw new AuthMissingError('microsoftsentinel', 'api_key');
-	const config = configFor(ctx.key);
 	const page = options.nextLink
 		? nextLinkTarget(options.nextLink, options.path, options.pathParameters)
 		: undefined;
-	const requestOptions: ApiRequestOptions = {
-		// A next page is always a GET of the link, a POST list's too.
-		method: page ? 'GET' : options.method,
-		...(page
-			? {
-					url: page.url,
-					// The link carries api-version; a link without one gets the route's own.
-					query: { ...pickApiVersion(options.query), ...page.query },
-				}
-			: {
-					url: options.path,
-					path: options.pathParameters,
-					query: options.query,
-				}),
-		...(page || options.body === undefined
-			? {}
-			: { body: options.body, mediaType: 'application/json' }),
-		responseType: 'binary',
-		...(options.acceptedHeader
-			? { responseHeader: options.acceptedHeader }
-			: {}),
+	// A next page is always a GET of the link, a POST list's too.
+	const method = page ? 'GET' : options.method;
+	const url = page
+		? `${MICROSOFTSENTINEL_API_BASE}${page.url}${microsoftSentinelQueryString({ ...pickApiVersion(options.query), ...page.query })}`
+		: `${MICROSOFTSENTINEL_API_BASE}${encodedPath(options.path, options.pathParameters)}${microsoftSentinelQueryString(options.query)}`;
+	const sendsBody = !page && options.body !== undefined;
+	// What the error keeps of the call: the route template, never its values.
+	const sentRequest: ApiRequestOptions = {
+		method,
+		url: options.path,
+		path: options.pathParameters,
+		query: page ? page.query : options.query,
+		...(sendsBody ? { body: options.body } : {}),
 	};
 	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
-		try {
-			const answer = await request<unknown>(config, requestOptions, {
-				rateLimitConfig: MICROSOFTSENTINEL_RATE_LIMIT_CONFIG,
-			});
-			if (typeof answer === 'string' && answer.length > 0) {
-				return { accepted: answer };
-			}
-			return isBinaryResponse(answer) ? { body: answer } : {};
-		} catch (error) {
-			const wait =
-				error instanceof ApiError
-					? microsoftSentinelRetryWaitMs(error, attempt, waited)
-					: undefined;
-			if (wait !== undefined) {
-				waited += wait;
-				await new Promise((done) => setTimeout(done, wait));
-				continue;
-			}
-			if (error instanceof ApiError) {
-				throw withoutRequestData(
-					error,
-					ctx.key,
-					options.documented,
-					options.path,
-				);
-			}
-			throw error;
+		const response = await fetch(url, {
+			method,
+			headers: {
+				Accept: 'application/json',
+				...(sendsBody ? { 'Content-Type': 'application/json' } : {}),
+				Authorization: `Bearer ${ctx.key}`,
+			},
+			...(sendsBody ? { body: JSON.stringify(options.body) } : {}),
+			redirect: 'error',
+			signal: AbortSignal.timeout(MICROSOFTSENTINEL_TIMEOUT_MS),
+		}).catch((error: unknown) => {
+			// The transport's own reason (DNS, TLS, refused), never the URL.
+			throw new Error(
+				error instanceof Error && error.name === 'TimeoutError'
+					? `Sentinel ${method} timed out after ${MICROSOFTSENTINEL_TIMEOUT_MS / 1000} s`
+					: `Could not reach Azure Resource Manager: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		});
+		if (response.ok) {
+			const retry = retryAfterSeconds(response.headers.get('retry-after'));
+			const location = response.headers.get('location') ?? undefined;
+			return {
+				status: response.status,
+				body: {
+					bytes: new Uint8Array(await response.arrayBuffer()),
+					contentType: response.headers.get('content-type'),
+				},
+				...(location ? { location } : {}),
+				...(retry !== undefined ? { retryAfterSeconds: retry } : {}),
+			};
 		}
+		const text = await response.text().catch(() => '');
+		// `unknown` because the error body is untrusted provider JSON or text.
+		let errorBody: unknown = text;
+		try {
+			errorBody = JSON.parse(text);
+		} catch {
+			// Plain text or an HTML page: kept as text.
+		}
+		const retry = retryAfterSeconds(response.headers.get('retry-after'));
+		const error = new ApiError(
+			sentRequest,
+			{
+				url,
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body: errorBody,
+			},
+			`Sentinel ${response.status}`,
+			retry !== undefined ? { retryAfter: retry * 1000 } : undefined,
+		);
+		const wait = microsoftSentinelRetryWaitMs(error, attempt, waited);
+		if (wait !== undefined) {
+			waited += wait;
+			await new Promise((done) => setTimeout(done, wait));
+			continue;
+		}
+		throw withoutRequestData(error, ctx.key, options.documented, options.path);
 	}
 }
 
@@ -562,6 +590,9 @@ const LABEL_WORDS = new Set([
 	'date',
 	'endpoint',
 	'prepend',
+	'types',
+	'encryption',
+	'reference',
 ]);
 /** Words before `code` that make it a secret (`authorizationCode`), unlike `countryCode`. */
 const CODE_OWNERS = new Set([
@@ -621,7 +652,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const visit = (value: unknown, depth: number, secret: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if ((secret || value.length >= MIN_SCRUB_LENGTH) && !found.has(value)) {
+			// Never an empty string: it would match everywhere (Y91).
+			if (
+				value.length > 0 &&
+				(secret || value.length >= MIN_SCRUB_LENGTH) &&
+				!found.has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -664,13 +700,28 @@ function escapeRegExp(text: string): string {
 const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
+/** Microsoft's own addresses and hosts (`support@microsoft.com`, `management.azure.com`): kept (Y97). */
+const VENDOR_ADDRESS =
+	/(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:microsoft|azure|windows)\.(?:com|net)\b/g;
+
 function scrubText(text: string, sent: readonly SentString[]): string {
+	// The vendor's own addresses are protected first, so neither the email
+	// pattern nor a value the call sent can take them out (Y97).
+	const vendor = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
+	const isKept = (start: number, end: number) =>
+		vendor.some((range) => start < range.end && end > range.start);
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const match of text.matchAll(EMAIL)) {
 		const at = match.index ?? 0;
+		if (isKept(at, at + match[0].length)) continue;
 		marks.push({ start: at, end: at + match[0].length, label: '[email]' });
 	}
 	for (const item of sent) {
+		// An empty string matches everywhere and never advances the search (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -678,6 +729,7 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (isKept(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;
@@ -687,6 +739,7 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 			at !== -1;
 			at = text.indexOf(item.text, at + item.text.length)
 		) {
+			if (isKept(at, at + item.text.length)) continue;
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}

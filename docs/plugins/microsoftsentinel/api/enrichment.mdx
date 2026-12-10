@@ -27,92 +27,94 @@ await corsair.microsoftsentinel.api.enrichment.getDomainWhois({ domain: 'microso
 | `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
 | `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
 | `workspaceName` | `string` | No | The name of the workspace. |
-| `enrichmentType` | `main` | Yes | Enrichment type |
+| `enrichmentType` | `main` | Yes | Enrichment type main: main. |
 | `domain` | `string` | No | The domain name |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string \| null` | No | The domain for this whois record |
-| `server` | `string \| null` | No | The hostname of this registrar's whois server |
-| `created` | `string \| null` | No | The timestamp at which this record was created |
-| `updated` | `string \| null` | No | The timestamp at which this record was last updated |
-| `expires` | `string \| null` | No | The timestamp at which this record will expire |
-| `parsedWhois` | `object \| null` | No | The whois record for a given domain |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="parsedWhois full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  registrar?: {
-    name?: string | null,
-    abuseContactEmail?: string | null,
-    abuseContactPhone?: string | null,
-    ianaId?: string | null,
-    url?: string | null,
-    whoisServer?: string | null
-  } | null,
-  contacts?: {
-    admin?: {
+  domain?: string | null,
+  server?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  expires?: string | null,
+  parsedWhois?: {
+    registrar?: {
       name?: string | null,
-      org?: string | null,
-      street?: string[] | null,
-      city?: string | null,
-      state?: string | null,
-      postal?: string | null,
-      country?: string | null,
-      phone?: string | null,
-      fax?: string | null,
-      email?: string | null
+      abuseContactEmail?: string | null,
+      abuseContactPhone?: string | null,
+      ianaId?: string | null,
+      url?: string | null,
+      whoisServer?: string | null
     } | null,
-    billing?: {
-      name?: string | null,
-      org?: string | null,
-      street?: string[] | null,
-      city?: string | null,
-      state?: string | null,
-      postal?: string | null,
-      country?: string | null,
-      phone?: string | null,
-      fax?: string | null,
-      email?: string | null
+    contacts?: {
+      admin?: {
+        name?: string | null,
+        org?: string | null,
+        street?: string[] | null,
+        city?: string | null,
+        state?: string | null,
+        postal?: string | null,
+        country?: string | null,
+        phone?: string | null,
+        fax?: string | null,
+        email?: string | null
+      } | null,
+      billing?: {
+        name?: string | null,
+        org?: string | null,
+        street?: string[] | null,
+        city?: string | null,
+        state?: string | null,
+        postal?: string | null,
+        country?: string | null,
+        phone?: string | null,
+        fax?: string | null,
+        email?: string | null
+      } | null,
+      registrant?: {
+        name?: string | null,
+        org?: string | null,
+        street?: string[] | null,
+        city?: string | null,
+        state?: string | null,
+        postal?: string | null,
+        country?: string | null,
+        phone?: string | null,
+        fax?: string | null,
+        email?: string | null
+      } | null,
+      tech?: {
+        name?: string | null,
+        org?: string | null,
+        street?: string[] | null,
+        city?: string | null,
+        state?: string | null,
+        postal?: string | null,
+        country?: string | null,
+        phone?: string | null,
+        fax?: string | null,
+        email?: string | null
+      } | null
     } | null,
-    registrant?: {
-      name?: string | null,
-      org?: string | null,
-      street?: string[] | null,
-      city?: string | null,
-      state?: string | null,
-      postal?: string | null,
-      country?: string | null,
-      phone?: string | null,
-      fax?: string | null,
-      email?: string | null
-    } | null,
-    tech?: {
-      name?: string | null,
-      org?: string | null,
-      street?: string[] | null,
-      city?: string | null,
-      state?: string | null,
-      postal?: string | null,
-      country?: string | null,
-      phone?: string | null,
-      fax?: string | null,
-      email?: string | null
-    } | null
-  } | null,
-  nameServers?: string[] | null,
-  statuses?: string[] | null
-} | null
+    nameServers?: string[] | null,
+    statuses?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -136,33 +138,44 @@ await corsair.microsoftsentinel.api.enrichment.getIpGeodata({ enrichmentType: 'm
 | `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
 | `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
 | `workspaceName` | `string` | No | The name of the workspace. |
-| `enrichmentType` | `main` | Yes | Enrichment type |
+| `enrichmentType` | `main` | Yes | Enrichment type main: main. |
 | `ipAddress` | `string` | No | The dotted-decimal or colon-separated string representation of the IP address |
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `asn` | `string \| null` | No | The autonomous system number associated with this IP address |
-| `carrier` | `string \| null` | No | The name of the carrier for this IP address |
-| `city` | `string \| null` | No | The city this IP address is located in |
-| `cityConfidenceFactor` | `number \| null` | No | A numeric rating of confidence that the value in the 'city' field is correct, on a scale of 0-100 |
-| `continent` | `string \| null` | No | The continent this IP address is located on |
-| `country` | `string \| null` | No | The county this IP address is located in |
-| `countryConfidenceFactor` | `number \| null` | No | A numeric rating of confidence that the value in the 'country' field is correct on a scale of 0-100 |
-| `ipAddr` | `string \| null` | No | The dotted-decimal or colon-separated string representation of the IP address |
-| `ipRoutingType` | `string \| null` | No | A description of the connection type of this IP address |
-| `latitude` | `string \| null` | No | The latitude of this IP address |
-| `longitude` | `string \| null` | No | The longitude of this IP address |
-| `organization` | `string \| null` | No | The name of the organization for this IP address |
-| `organizationType` | `string \| null` | No | The type of the organization for this IP address |
-| `region` | `string \| null` | No | The geographic region this IP address is located in |
-| `state` | `string \| null` | No | The state this IP address is located in |
-| `stateConfidenceFactor` | `number \| null` | No | A numeric rating of confidence that the value in the 'state' field is correct on a scale of 0-100 |
-| `stateCode` | `string \| null` | No | The abbreviated name for the state this IP address is located in |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  asn?: string | null,
+  carrier?: string | null,
+  city?: string | null,
+  cityConfidenceFactor?: number | null,
+  continent?: string | null,
+  country?: string | null,
+  countryConfidenceFactor?: number | null,
+  ipAddr?: string | null,
+  ipRoutingType?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  organization?: string | null,
+  organizationType?: string | null,
+  region?: string | null,
+  state?: string | null,
+  stateConfidenceFactor?: number | null,
+  stateCode?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

@@ -520,6 +520,39 @@ describe('background calls (202)', () => {
 		).resolves.toEqual({ success: true });
 	});
 
+	it('returns how long ARM asks to wait before polling (Retry-After)', async () => {
+		const status = `${ARM}/subscriptions/${SUBSCRIPTION}/providers/Microsoft.SecurityInsights/locations/eastus/operationStatuses/3f0c5ba8?api-version=2025-10-01-preview`;
+		respond([[202, undefined, { location: status, 'retry-after': '15' }]]);
+		await expect(
+			run('fileImports.delete', {
+				fileImportId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			}),
+		).resolves.toEqual({
+			status: 'Running',
+			location: status,
+			retryAfterSeconds: 15,
+		});
+	});
+
+	it('treats a 200 from a route that can answer 202 as finished, keeping its body', async () => {
+		const imported = {
+			name: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			type: 'Microsoft.SecurityInsights/FileImports',
+			properties: { state: 'Ingested' },
+		};
+		respond([[200, imported, { location: `${ARM}/ignored` }]]);
+		await expect(
+			run('fileImports.delete', {
+				fileImportId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			}),
+		).resolves.toEqual({
+			success: true,
+			status: 200,
+			note: 'Sentinel fileImports.delete answered with a body; the route is documented without one',
+			body: imported,
+		});
+	});
+
 	it('starts an analytics rule run and returns its status URL', async () => {
 		const status = `${ARM}${WORKSPACE_PATH}/alertRules/73e01a99-5cd7-4139-a149-9f2736ff2ab5/triggeredAnalyticsRuleRuns/e3d4c2b1-0000-4000-8000-000000000000?api-version=2025-10-01-preview`;
 		respond([[202, undefined, { location: status }]]);
@@ -704,6 +737,64 @@ describe('file imports', () => {
 		expect(error.message).toBe(
 			'Could not download the error file of file import 73e01a99-5cd7-4139-a149-9f2736ff2ab5: Azure Storage refused the link (403); the link may have expired, so read the import again with fileImports.get and retry',
 		);
+	});
+
+	it("gives each failure of the error file download its own reason, from core's real messages (Y55, Y86)", async () => {
+		const errors =
+			'https://sentinelimportswus2.blob.core.windows.net/78c2e51a/errors.json?sig=ZXJyb3Jz';
+		const imported = created(SAS);
+		const withErrors = {
+			...imported,
+			properties: {
+				...imported.properties,
+				errorFile: { fileContentUri: errors, fileName: 'errors.json' },
+			},
+		};
+		const cases: Array<[typeof errorFileDownload.deps, string]> = [
+			[
+				{
+					resolve: async () => ['20.60.0.1'],
+					transport: async () => ({
+						status: 404,
+						headers: {},
+						body: (async function* () {})(),
+					}),
+				},
+				'the file is gone (404); Sentinel deletes import files after filesValidUntilTimeUTC',
+			],
+			[
+				{
+					resolve: async () => ['20.60.0.1'],
+					transport: async () => ({
+						status: 200,
+						headers: { 'content-length': String(30 * 1024 * 1024) },
+						body: (async function* () {})(),
+						cancel: () => undefined,
+					}),
+				},
+				'The file is larger than the 25 MB limit.',
+			],
+			[
+				{
+					resolve: async () => {
+						throw new Error('getaddrinfo ENOTFOUND');
+					},
+				},
+				'Azure Storage could not be reached',
+			],
+		];
+		for (const [deps, reason] of cases) {
+			sent = [];
+			respond([[200, withErrors]]);
+			errorFileDownload.deps = deps;
+			const error = (await run('fileImports.downloadErrorFile', {
+				fileImportId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			}).catch((caught: unknown) => caught)) as Error;
+			expect(error.message).toBe(
+				`Could not download the error file of file import 73e01a99-5cd7-4139-a149-9f2736ff2ab5: ${reason}`,
+			);
+			expect(error.message).not.toContain('sig=');
+		}
 	});
 
 	it('says when an import has no error file', async () => {
@@ -1023,5 +1114,95 @@ describe('errors', () => {
 		expect(error.retryAfter).toBe(120_000);
 		expect(error.message).toContain('TooManyRequests');
 		expect(sent).toHaveLength(1);
+	});
+
+	it('reports a write that landed with an unexpected answer as done, never as an error (Y90)', async () => {
+		respond([
+			[200, '<html><body>OK</body></html>', { 'content-type': 'text/html' }],
+		]);
+		await expect(
+			run('incidentComments.createOrUpdate', {
+				incidentId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+				incidentCommentId: '4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014',
+				properties: { message: 'Checked.' },
+			}),
+		).resolves.toEqual({
+			success: true,
+			status: 200,
+			note: 'Sentinel incidentComments.createOrUpdate answered with an HTML page, not JSON',
+			body: '<html><body>OK</body></html>',
+		});
+		respond([
+			[
+				200,
+				'<html><body>Sign in</body></html>',
+				{ 'content-type': 'text/html' },
+			],
+		]);
+		await expect(run('incidents.list', {})).rejects.toThrow('incidents.list');
+	});
+
+	it("keeps Microsoft's own addresses in a reason, even when the call sent them (Y97)", async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: 'BadRequest',
+						message:
+							"Watchlist 'Partner list' source 'microsoft.com' is not allowed; see https://learn.microsoft.com/azure/sentinel or write to support@microsoft.com",
+					},
+				},
+			],
+		]);
+		const error = (await run('watchlists.createOrUpdate', {
+			watchlistAlias: 'partners',
+			properties: {
+				displayName: 'Partner list',
+				provider: 'microsoft.com',
+				source: 'microsoft.com',
+				itemsSearchKey: 'Domain',
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Sentinel 400: BadRequest Watchlist '[REDACTED]' source 'microsoft.com' is not allowed; see https://learn.microsoft.com/azure/sentinel or write to support@microsoft.com",
+		);
+	});
+
+	it('finishes the scrub when the call sent empty strings, under secret-named and plain fields (Y91)', async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: 'BadRequest',
+						message: "Data connector 'Okta' needs a client secret",
+					},
+				},
+			],
+		]);
+		const error = (await run('dataConnectors.createOrUpdate', {
+			dataConnectorId: 'Okta',
+			kind: 'RestApiPoller',
+			properties: {
+				connectorDefinitionName: 'Okta',
+				auth: {
+					type: 'OAuth2',
+					clientId: '',
+					clientSecret: '',
+					grantType: 'client_credentials',
+					tokenEndpoint: 'https://contoso.okta.com/oauth2/v1/token',
+				},
+				dcrConfig: {
+					streamName: 'Okta',
+					dataCollectionEndpoint: 'https://dce.example',
+					dataCollectionRuleImmutableId: 'dcr-1',
+				},
+				request: { apiEndpoint: 'https://contoso.okta.com/api/v1/logs' },
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Sentinel 400: BadRequest Data connector '[REDACTED]' needs a client secret",
+		);
 	});
 });

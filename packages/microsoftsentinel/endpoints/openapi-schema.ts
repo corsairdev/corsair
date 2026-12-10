@@ -135,6 +135,15 @@ function resolve(value: unknown): unknown {
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
  * when a member is not a plain object.
  */
+/** Keys an allOf member may carry and still fold into the merged object. */
+const FOLDED_KEYS = new Set([
+	'required',
+	'readOnly',
+	'description',
+	'title',
+	'nullable',
+]);
+
 // `unknown` because allOf members are raw provider JSON Schema documents, resolved and checked below.
 function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
@@ -149,8 +158,13 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
-		// A string or number member (allOf used to attach a description to a $ref).
-		if (part.type !== 'object' && !isRecord(part.properties)) return undefined;
+		// A member that only adds `required`, `readOnly` or a description folds
+		// into the object (Y95); a string or number member (allOf attaching a
+		// description to a $ref) does not merge.
+		const onlyMeta = Object.keys(part).every((key) => FOLDED_KEYS.has(key));
+		if (part.type !== 'object' && !isRecord(part.properties) && !onlyMeta) {
+			return undefined;
+		}
 		if (isRecord(part.properties)) {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither
@@ -345,6 +359,11 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						// The parent's own `required` list counts too (Y95).
+						required: [
+							...(Array.isArray(merged.required) ? merged.required : []),
+							...(Array.isArray(value.required) ? value.required : []),
+						],
 					},
 					mode,
 					cache,
@@ -573,6 +592,12 @@ export const MicrosoftSentinelAcceptedSchema = z
 			.describe(
 				'The status URL Sentinel answered with (the `Location` header).',
 			),
+		retryAfterSeconds: z
+			.number()
+			.optional()
+			.describe(
+				'How long Sentinel asks to wait before polling (the `Retry-After` header).',
+			),
 	})
 	.strict();
 
@@ -586,10 +611,32 @@ function buildOutputSchema(
 	// The top-level response stays non-null: a null or empty body is malformed.
 	else
 		schema = schemaFromOpenApi(operation.output, 'response', definitionCache);
-	return operation.accepted
-		? z.union([MicrosoftSentinelAcceptedSchema, schema])
-		: schema;
+	if (operation.accepted)
+		schema = z.union([MicrosoftSentinelAcceptedSchema, schema]);
+	// A write that landed is never reported as an error (Y90).
+	return operation.method === 'GET'
+		? schema
+		: z.union([schema, MicrosoftSentinelLandedSchema]);
 }
+
+/**
+ * What a write returns when Sentinel answered 2xx with a body the route does
+ * not document (none, HTML, another shape): it landed, so it is reported as
+ * done, with the status and the raw answer (Y90).
+ */
+export const MicrosoftSentinelLandedSchema = z
+	.object({
+		success: z.literal(true),
+		status: z.number().describe('The 2xx status Sentinel answered with.'),
+		note: z
+			.string()
+			.describe(
+				'What was unexpected about the answer; the write itself landed.',
+			),
+		// `unknown` because the answer did not match what the route documents.
+		body: z.unknown().optional().describe('The answer as Sentinel sent it.'),
+	})
+	.strict();
 
 /** The response schema of one manifest definition (what a read of that shape returns). */
 export function microsoftsentinelDefinitionOutputSchema(

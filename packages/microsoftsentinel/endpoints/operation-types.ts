@@ -19,7 +19,19 @@ export type MicrosoftSentinelAccepted = {
 	status: 'Running';
 	operationId?: string;
 	location?: string;
-	jobInstanceId?: string;
+	retryAfterSeconds?: number;
+};
+
+/**
+ * What a write returns when Sentinel answered 2xx with a body the route does not
+ * document (none, HTML, another shape): the write landed, so it is reported
+ * as done with the status and the raw answer, never as an error (Y90).
+ */
+export type MicrosoftSentinelLanded = {
+	success: true;
+	status: number;
+	note: string;
+	body?: unknown;
 };
 
 export const MICROSOFTSENTINEL_OPERATION_IDS = [
@@ -344,7 +356,7 @@ export type MicrosoftSentinelActionResponseProperties =
 		workflowId?: string | null;
 	};
 
-/** The type of the automation rule action. */
+/** The type of the automation rule action. ModifyProperties: Modify an object's properties; RunPlaybook: Run a playbook on an object; AddIncidentTask: Add a task to an incident object. */
 export type MicrosoftSentinelActionType = string;
 
 /** List all the actions. */
@@ -462,7 +474,7 @@ export type MicrosoftSentinelAddIncidentTaskActionProperties = {
 	description?: string | null;
 };
 
-/** Alert detail */
+/** Alert detail DisplayName: Alert display name; Severity: Alert severity. */
 export type MicrosoftSentinelAlertDetail = string;
 
 /** Settings for how to dynamically override alert static details */
@@ -479,7 +491,7 @@ export type MicrosoftSentinelAlertDetailsOverride = {
 	alertDynamicProperties?: Array<MicrosoftSentinelAlertPropertyMapping> | null;
 };
 
-/** The V3 alert property */
+/** The V3 alert property AlertLink: Alert's link; ConfidenceLevel: Confidence level property; ConfidenceScore: Confidence score; ExtendedLinks: Extended links to the alert; ProductName: Product name alert property; ProviderName: Provider name alert property; ProductComponentName: Product component name alert property; RemediationSteps: Remediation steps alert property; Techniques: Techniques alert... */
 export type MicrosoftSentinelAlertProperty = string;
 
 /** A single alert property mapping to override */
@@ -498,7 +510,7 @@ export type MicrosoftSentinelAlertRule = MicrosoftSentinelProxyResource & {
 	etag?: string | null;
 };
 
-/** The kind of the alert rule */
+/** The kind of the alert rule Scheduled: Scheduled; MicrosoftSecurityIncidentCreation: MicrosoftSecurityIncidentCreation; Fusion: Fusion. */
 export type MicrosoftSentinelAlertRuleKind = string;
 
 /** Alert rule template. */
@@ -562,10 +574,10 @@ export type MicrosoftSentinelAlertRulesList = {
 	nextLink?: string | null;
 };
 
-/** The severity of the alert */
+/** The severity of the alert High: High severity; Medium: Medium severity; Low: Low severity; Informational: Informational severity. */
 export type MicrosoftSentinelAlertSeverity = string;
 
-/** The lifecycle status of the alert. */
+/** The lifecycle status of the alert. Unknown: Unknown value; New: New alert; Resolved: Alert closed after handling; Dismissed: Alert dismissed as false positive; InProgress: Alert is being handled. */
 export type MicrosoftSentinelAlertStatus = string;
 
 /** Alerts data type for data connectors. */
@@ -663,7 +675,7 @@ export type MicrosoftSentinelAnomalyTimelineItem =
 		reasons?: Array<string> | null;
 	};
 
-/** The directionality of this mail message */
+/** The directionality of this mail message Unknown: Unknown; Inbound: Inbound; Outbound: Outbound; Intraorg: Intraorg. */
 export type MicrosoftSentinelAntispamMailDirection = string;
 
 /** Model for authentication with the API Key. Will result in additional header on the request (default behavior) to the remote server: 'ApiKeyName: ApiKeyIdentifier ApiKey'. If 'IsApiKeyInPostPayload' is true it will send it in the body of the request and not the header. */
@@ -723,6 +735,7 @@ export type MicrosoftSentinelAutomationRuleBooleanCondition = {
 	innerConditions?: Array<MicrosoftSentinelAutomationRuleConditionVariants> | null;
 };
 
+/** And: Evaluates as true if all the item conditions are evaluated as true; Or: Evaluates as true if at least one of the item conditions are evaluated as true. */
 export type MicrosoftSentinelAutomationRuleBooleanConditionSupportedOperator =
 	string;
 
@@ -767,9 +780,11 @@ export type MicrosoftSentinelAutomationRuleProperties = {
 	createdBy?: MicrosoftSentinelClientInfo | null;
 };
 
+/** Alerts: Evaluate the condition on the alerts; Labels: Evaluate the condition on the labels; Tactics: Evaluate the condition on the tactics; Comments: Evaluate the condition on the comments. */
 export type MicrosoftSentinelAutomationRulePropertyArrayChangedConditionSupportedArrayType =
 	string;
 
+/** Added: Evaluate the condition on items added to the array. */
 export type MicrosoftSentinelAutomationRulePropertyArrayChangedConditionSupportedChangeType =
 	string;
 
@@ -779,9 +794,11 @@ export type MicrosoftSentinelAutomationRulePropertyArrayChangedValuesCondition =
 		changeType?: MicrosoftSentinelAutomationRulePropertyArrayChangedConditionSupportedChangeType | null;
 	};
 
+/** AnyItem: Evaluate the condition as true if any item fulfills it; AllItems: Evaluate the condition as true if all the items fulfill it. */
 export type MicrosoftSentinelAutomationRulePropertyArrayConditionSupportedArrayConditionType =
 	string;
 
+/** CustomDetails: Evaluate the condition on the custom detail keys; CustomDetailValues: Evaluate the condition on a custom detail's values. */
 export type MicrosoftSentinelAutomationRulePropertyArrayConditionSupportedArrayType =
 	string;
 
@@ -791,12 +808,15 @@ export type MicrosoftSentinelAutomationRulePropertyArrayValuesCondition = {
 	itemConditions?: Array<MicrosoftSentinelAutomationRuleConditionVariants> | null;
 };
 
+/** ChangedFrom: Evaluate the condition on the previous value of the property; ChangedTo: Evaluate the condition on the updated value of the property. */
 export type MicrosoftSentinelAutomationRulePropertyChangedConditionSupportedChangedType =
 	string;
 
+/** IncidentSeverity: Evaluate the condition on the incident severity; IncidentStatus: Evaluate the condition on the incident status; IncidentOwner: Evaluate the condition on the incident owner. */
 export type MicrosoftSentinelAutomationRulePropertyChangedConditionSupportedPropertyType =
 	string;
 
+/** Equals: Evaluates if the property equals at least one of the condition values; NotEquals: Evaluates if the property does not equal any of the condition values; Contains: Evaluates if the property contains at least one of the condition values; NotContains: Evaluates if the property does not contain any of the condition values; StartsWith: Evaluates if the property starts with any of the conditio... */
 export type MicrosoftSentinelAutomationRulePropertyConditionSupportedOperator =
 	string;
 
@@ -919,7 +939,7 @@ export type MicrosoftSentinelBillingStatistic =
 		etag?: string | null;
 	};
 
-/** The kind of the billing statistic */
+/** The kind of the billing statistic SapSolutionUsage: SapSolutionUsage. */
 export type MicrosoftSentinelBillingStatisticKind = string;
 
 /** List of all Microsoft Sentinel billing statistics. */
@@ -1047,7 +1067,7 @@ export type MicrosoftSentinelCcpAuthConfigVariants =
 	| MicrosoftSentinelOracleAuthModel
 	| MicrosoftSentinelSessionAuthModel;
 
-/** Type of paging */
+/** Type of paging Basic: Basic; APIKey: APIKey; OAuth2: OAuth2; AWS: AWS; GCP: GCP; Session: Session; JwtToken: JwtToken; GitHub: GitHub; ServiceBus: ServiceBus; Oracle: Oracle; None: None. */
 export type MicrosoftSentinelCcpAuthType = string;
 
 /** A custom response configuration for a rule. */
@@ -1130,15 +1150,16 @@ export type MicrosoftSentinelConditionProperties = {
 	conditionConnective?: MicrosoftSentinelConnective | null;
 };
 
+/** Property: Evaluate an object property value; PropertyArray: Evaluate an object array property value; PropertyChanged: Evaluate an object property changed value; PropertyArrayChanged: Evaluate an object array property changed value; Boolean: Apply a boolean operator (e.g AND, OR) to conditions. */
 export type MicrosoftSentinelConditionType = string;
 
-/** The confidence level of this alert. */
+/** The confidence level of this alert. Unknown: Unknown confidence, the is the default value; Low: Low confidence, meaning we have some doubts this is indeed malicious or part of an attack; High: High confidence that the alert is true positive malicious. */
 export type MicrosoftSentinelConfidenceLevel = string;
 
-/** The confidence score calculation status, i.e. indicating if score calculation is pending for this alert, not applicable or final. */
+/** The confidence score calculation status, i.e. indicating if score calculation is pending for this alert, not applicable or final. NotApplicable: Score will not be calculated for this alert as it is not supported by virtual analyst; InProcess: No score was set yet and calculation is in progress; NotFinal: Score is calculated and shown as part of the alert, but may be updated again at a later tim... */
 export type MicrosoftSentinelConfidenceScoreStatus = string;
 
-/** The authentication kind used to poll the data */
+/** The authentication kind used to poll the data Basic: Basic; OAuth2: OAuth2; APIKey: APIKey. */
 export type MicrosoftSentinelConnectAuthKind = string;
 
 /** Expansion result connected entities */
@@ -1149,7 +1170,7 @@ export type MicrosoftSentinelConnectedEntity = {
 	additionalData?: MicrosoftSentinelJsonValue | null;
 };
 
-/** Represents boolean connectives used to join clauses in conditions. */
+/** Represents boolean connectives used to join clauses in conditions. And: 'And' connective; Or: 'Or' connective. */
 export type MicrosoftSentinelConnective = string;
 
 /** The criteria by which we determine whether the connector is connected or not. For Example, use a KQL query to check if the expected data type is flowing). */
@@ -1202,7 +1223,7 @@ export type MicrosoftSentinelConnectorDefinitionsResourceProvider = {
 	requiredPermissions?: MicrosoftSentinelResourceProviderRequiredPermissions | null;
 };
 
-/** The content type of a source control path. */
+/** The content type of a source control path. AnalyticsRule: AnalyticsRule; AutomationRule: AutomationRule; HuntingQuery: HuntingQuery; Parser: Parser; Playbook: Playbook; Workbook: Workbook. */
 export type MicrosoftSentinelContentType = string;
 
 /** The Custom permissions required for the connector. */
@@ -1288,7 +1309,7 @@ export type MicrosoftSentinelDataConnector = MicrosoftSentinelProxyResource & {
 	etag?: string | null;
 };
 
-/** Describes the state of user's authorization for a connector kind. */
+/** Describes the state of user's authorization for a connector kind. Valid: Valid; Invalid: Invalid. */
 export type MicrosoftSentinelDataConnectorAuthorizationState = string;
 
 /** Common field for data type in data connectors. */
@@ -1314,17 +1335,17 @@ export type MicrosoftSentinelDataConnectorDefinitionArmCollectionWrapper = {
 	nextLink?: string | null;
 };
 
-/** The kind of the data connector definitions */
+/** The kind of the data connector definitions Customizable: Customizable. */
 export type MicrosoftSentinelDataConnectorDefinitionKind = string;
 
 /** An Azure resource, which encapsulate the entire info requires to display a data connector page in Azure portal, and the info required to define data connections. */
 export type MicrosoftSentinelDataConnectorDefinitionVariants =
 	MicrosoftSentinelCustomizableConnectorDefinition;
 
-/** The kind of the data connector */
+/** The kind of the data connector AzureActiveDirectory: AzureActiveDirectory; AzureSecurityCenter: AzureSecurityCenter; MicrosoftCloudAppSecurity: MicrosoftCloudAppSecurity; ThreatIntelligence: ThreatIntelligence; Office365: Office365; AmazonWebServicesCloudTrail: AmazonWebServicesCloudTrail; AzureAdvancedThreatProtection: AzureAdvancedThreatProtection; MicrosoftDefenderAdvancedThreatProtection: M... */
 export type MicrosoftSentinelDataConnectorKind = string;
 
-/** Describes the state of user's license for a connector kind. */
+/** Describes the state of user's license for a connector kind. Valid: Valid; Invalid: Invalid; Unknown: Unknown. */
 export type MicrosoftSentinelDataConnectorLicenseState = string;
 
 /** List all the data connectors. */
@@ -1375,16 +1396,16 @@ export type MicrosoftSentinelDataTypeDefinitions = {
 	dataType?: string | null;
 };
 
-/** Describe whether this data type connection is enabled or not. */
+/** Describe whether this data type connection is enabled or not. Enabled: Enabled; Disabled: Disabled. */
 export type MicrosoftSentinelDataTypeState = string;
 
-/** Indicates whether the file was deleted from the storage account. */
+/** Indicates whether the file was deleted from the storage account. Deleted: The file was deleted; NotDeleted: The file was not deleted; Unspecified: Unspecified. */
 export type MicrosoftSentinelDeleteStatus = string;
 
-/** The delivery action of this mail message like Delivered, Blocked, Replaced etc */
+/** The delivery action of this mail message like Delivered, Blocked, Replaced etc Unknown: Unknown; DeliveredAsSpam: DeliveredAsSpam; Delivered: Delivered; Blocked: Blocked; Replaced: Replaced. */
 export type MicrosoftSentinelDeliveryAction = string;
 
-/** The delivery location of this mail message like Inbox, JunkFolder etc */
+/** The delivery location of this mail message like Inbox, JunkFolder etc Unknown: Unknown; Inbox: Inbox; JunkFolder: JunkFolder; DeletedFolder: DeletedFolder; Quarantine: Quarantine; External: External; Failed: Failed; Dropped: Dropped; Forwarded: Forwarded. */
 export type MicrosoftSentinelDeliveryLocation = string;
 
 /** Description about a deployment. */
@@ -1401,7 +1422,7 @@ export type MicrosoftSentinelDeployment = {
 	deploymentLogsUrl?: string | null;
 };
 
-/** Status while trying to fetch the deployment information. */
+/** Status while trying to fetch the deployment information. Success: Success; Unauthorized: Unauthorized; NotFound: NotFound. */
 export type MicrosoftSentinelDeploymentFetchStatus = string;
 
 /** Information regarding a deployment. */
@@ -1414,10 +1435,10 @@ export type MicrosoftSentinelDeploymentInfo = {
 	message?: string | null;
 };
 
-/** Status while trying to fetch the deployment information. */
+/** Status while trying to fetch the deployment information. Success: Success; Canceled: Canceled; Failed: Failed. */
 export type MicrosoftSentinelDeploymentResult = string;
 
-/** The current state of the deployment. */
+/** The current state of the deployment. In_Progress: In_Progress; Completed: Completed; Queued: Queued; Canceling: Canceling. */
 export type MicrosoftSentinelDeploymentState = string;
 
 /** Represents a dns entity. */
@@ -1445,7 +1466,7 @@ export type MicrosoftSentinelDnsEntityProperties =
 export type MicrosoftSentinelDynamics365CheckRequirementsProperties =
 	MicrosoftSentinelDataConnectorTenantId;
 
-/** The elevation token associated with the process. */
+/** The elevation token associated with the process. Default: Default elevation token; Full: Full elevation token; Limited: Limited elevation token. */
 export type MicrosoftSentinelElevationToken = string;
 
 /** Whois information for a given domain and associated metadata */
@@ -1668,7 +1689,7 @@ export type MicrosoftSentinelEntityMapping = {
 /** The V3 type of the mapped entity */
 export type MicrosoftSentinelEntityMappingType = string;
 
-/** The entity provider that is synced. */
+/** The entity provider that is synced. ActiveDirectory: ActiveDirectory; AzureActiveDirectory: AzureActiveDirectory. */
 export type MicrosoftSentinelEntityProviders = string;
 
 /** Specific entity query. */
@@ -1712,7 +1733,7 @@ export type MicrosoftSentinelEntityQueryItemPropertiesDataTypesItem = {
 export type MicrosoftSentinelEntityQueryItemVariants =
 	MicrosoftSentinelInsightQueryItem;
 
-/** The kind of the entity query */
+/** The kind of the entity query Expansion: Expansion; Insight: Insight; Activity: Activity. */
 export type MicrosoftSentinelEntityQueryKind = string;
 
 /** List of all the entity queries. */
@@ -1730,6 +1751,7 @@ export type MicrosoftSentinelEntityQueryTemplate =
 		kind?: MicrosoftSentinelEntityQueryTemplateKind | null;
 	};
 
+/** Activity: Activity; Insight: Insight; SecurityAlert: SecurityAlert; Bookmark: Bookmark; Expansion: Expansion; GuidedInsight: GuidedInsight; Anomaly: Anomaly. */
 export type MicrosoftSentinelEntityQueryTemplateKind = string;
 
 /** List of all the entity query templates. */
@@ -1762,7 +1784,7 @@ export type MicrosoftSentinelEntityTimelineItemVariants =
 	| MicrosoftSentinelBookmarkTimelineItem
 	| MicrosoftSentinelSecurityAlertTimelineItem;
 
-/** The entity query kind */
+/** The entity query kind Activity: activity; Bookmark: bookmarks; SecurityAlert: security alerts; Anomaly: anomaly. */
 export type MicrosoftSentinelEntityTimelineKind = string;
 
 /** The entity timeline result operation response. */
@@ -1800,7 +1822,7 @@ export type MicrosoftSentinelEntityVariants =
 	| MicrosoftSentinelSubmissionMailEntity
 	| MicrosoftSentinelUrlEntity;
 
-/** The event grouping aggregation kinds */
+/** The event grouping aggregation kinds SingleAlert: SingleAlert; AlertPerResult: AlertPerResult. */
 export type MicrosoftSentinelEventGroupingAggregationKind = string;
 
 /** Event grouping settings property bag. */
@@ -1895,10 +1917,10 @@ export type MicrosoftSentinelFileEntityProperties =
 		hostEntityId?: string | null;
 	};
 
-/** The format of the file */
+/** The format of the file CSV: A CSV file; JSON: A JSON file; Unspecified: A file of other format. */
 export type MicrosoftSentinelFileFormat = string;
 
-/** The hash algorithm type. */
+/** The hash algorithm type. Unknown: Unknown hash algorithm; MD5: MD5 hash type; SHA1: SHA1 hash type; SHA256: SHA256 hash type; SHA256AC: SHA256 Authenticode hash type. */
 export type MicrosoftSentinelFileHashAlgorithm = string;
 
 /** Represents a file hash entity. */
@@ -1924,7 +1946,7 @@ export type MicrosoftSentinelFileImport = MicrosoftSentinelProxyResource & {
 	properties?: MicrosoftSentinelFileImportProperties | null;
 };
 
-/** The content type of this file. */
+/** The content type of this file. BasicIndicator: File containing records with the core fields of an indicator, plus the observables to construct the STIX pattern; StixIndicator: File containing STIX indicators; Unspecified: File containing other records. */
 export type MicrosoftSentinelFileImportContentType = string;
 
 /** List all the file imports. */
@@ -1965,7 +1987,7 @@ export type MicrosoftSentinelFileImportProperties = {
 	importValidUntilTimeUTC?: string | null;
 };
 
-/** The state of the file import. */
+/** The state of the file import. FatalError: A fatal error has occurred while ingesting the file; Ingested: The file has been ingested; IngestedWithErrors: The file has been ingested with errors; InProgress: The file ingestion is in progress; Invalid: The file is invalid; WaitingForUpload: Waiting for the file to be uploaded; Unspecified: Unspecified state. */
 export type MicrosoftSentinelFileImportState = string;
 
 /** Represents a file. */
@@ -1982,7 +2004,7 @@ export type MicrosoftSentinelFileMetadata = {
 	deleteStatus?: MicrosoftSentinelDeleteStatus | null;
 };
 
-/** The boolean value the metadata is for. */
+/** The boolean value the metadata is for. true: true; false: false. */
 export type MicrosoftSentinelFlag = string;
 
 /** Represents Fusion alert rule. */
@@ -2087,7 +2109,7 @@ export type MicrosoftSentinelGeoLocation = {
 	state?: string | null;
 };
 
-/** the query kind */
+/** the query kind Insight: Insight. */
 export type MicrosoftSentinelGetInsightsError = string;
 
 /** GetInsights Query Errors. */
@@ -2189,7 +2211,7 @@ export type MicrosoftSentinelHostEntityProperties =
 		osVersion?: string | null;
 	};
 
-/** The HTTP method, default value GET. */
+/** The HTTP method, default value GET. GET: GET; POST: POST; PUT: PUT; DELETE: DELETE. */
 export type MicrosoftSentinelHttpMethodVerb = string;
 
 /** Represents a Hunt in Azure Security Insights. */
@@ -2250,9 +2272,9 @@ export type MicrosoftSentinelHuntProperties = {
 	displayName?: string | null;
 	/** The description of the hunt */
 	description?: string | null;
-	/** The status of the hunt. */
+	/** The status of the hunt. New: New; Active: Active; Closed: Closed; Backlog: Backlog; Approved: Approved; Succeeded: Succeeded; Failed: Failed; InProgress: InProgress. */
 	status?: string | null;
-	/** The hypothesis status of the hunt. */
+	/** The hypothesis status of the hunt. Unknown: Unknown; Invalidated: Invalidated; Validated: Validated. */
 	hypothesisStatus?: string | null;
 	/** A list of mitre attack tactics the hunt is associated with */
 	attackTactics?: Array<MicrosoftSentinelAttackTactic> | null;
@@ -2368,10 +2390,10 @@ export type MicrosoftSentinelIncidentBookmarkList = {
 	value?: Array<MicrosoftSentinelHuntingBookmark> | null;
 };
 
-/** The reason the incident was closed */
+/** The reason the incident was closed Undetermined: Incident classification was undetermined; TruePositive: Incident was true positive; BenignPositive: Incident was benign positive; FalsePositive: Incident was false positive. */
 export type MicrosoftSentinelIncidentClassification = string;
 
-/** The classification reason the incident was closed with */
+/** The classification reason the incident was closed with SuspiciousActivity: Classification reason was suspicious activity; SuspiciousButExpected: Classification reason was suspicious but expected; IncorrectAlertLogic: Classification reason was incorrect alert logic; InaccurateData: Classification reason was inaccurate data. */
 export type MicrosoftSentinelIncidentClassificationReason = string;
 
 /** Represents an incident comment */
@@ -2447,7 +2469,7 @@ export type MicrosoftSentinelIncidentLabel = {
 	labelType?: MicrosoftSentinelIncidentLabelType | null;
 };
 
-/** The type of the label */
+/** The type of the label User: Label manually created by a user; AutoAssigned: Label automatically created by the system. */
 export type MicrosoftSentinelIncidentLabelType = string;
 
 /** List all the incidents. */
@@ -2531,10 +2553,10 @@ export type MicrosoftSentinelIncidentPropertiesAction = {
 	labels?: Array<MicrosoftSentinelIncidentLabel> | null;
 };
 
-/** The severity of the incident */
+/** The severity of the incident High: High severity; Medium: Medium severity; Low: Low severity; Informational: Informational severity. */
 export type MicrosoftSentinelIncidentSeverity = string;
 
-/** The status of the incident */
+/** The status of the incident New: An active incident which isn't being handled currently; Active: An active incident which is being handled; Closed: A non-active incident. */
 export type MicrosoftSentinelIncidentStatus = string;
 
 /** Describes incident task properties */
@@ -2571,7 +2593,7 @@ export type MicrosoftSentinelIncidentTaskProperties = {
 	lastModifiedBy?: MicrosoftSentinelClientInfo | null;
 };
 
-/** The status of the task */
+/** The status of the task New: A new task; Completed: A completed task. */
 export type MicrosoftSentinelIncidentTaskStatus = string;
 
 /** Represents an indicator in Azure Security Insights. */
@@ -2590,7 +2612,7 @@ export type MicrosoftSentinelIndicatorObservablesItem = {
 	value?: string | null;
 };
 
-/** Describes how to ingest the records in the file. */
+/** Describes how to ingest the records in the file. IngestOnlyIfAllAreValid: No records should be ingested when invalid records are detected; IngestAnyValidRecords: Valid records should still be ingested when invalid records are detected; Unspecified: Unspecified. */
 export type MicrosoftSentinelIngestionMode = string;
 
 /** Represents Insight Query. */
@@ -2820,7 +2842,7 @@ export type MicrosoftSentinelJobProperties = {
 	errorMessage?: string | null;
 };
 
-/** The provisioning state of the workspace manager job */
+/** The provisioning state of the workspace manager job Succeeded: Succeeded; InProgress: InProgress; Canceled: Canceled; Failed: Failed. */
 export type MicrosoftSentinelJobProvisioningState = string;
 
 /** Model for API authentication with JWT. Simple exchange between user name + password to access token. */
@@ -3077,10 +3099,10 @@ export type MicrosoftSentinelMalwareEntityProperties =
 		processEntityIds?: Array<string> | null;
 	};
 
-/** Grouping matching method. When method is Selected at least one of groupByEntities, groupByAlertDetails, groupByCustomDetails must be provided and not empty. */
+/** Grouping matching method. When method is Selected at least one of groupByEntities, groupByAlertDetails, groupByCustomDetails must be provided and not empty. AllEntities: Grouping alerts into a single incident if all the entities match; AnyAlert: Grouping any alerts triggered by this rule into a single incident; Selected: Grouping alerts into a single incident if the selected entities, custom de... */
 export type MicrosoftSentinelMatchingMethod = string;
 
-/** Operator used for list of dependencies in criteria array. */
+/** Operator used for list of dependencies in criteria array. AND: AND; OR: OR. */
 export type MicrosoftSentinelMetadataDependencyOperator = string;
 
 /** List of all the metadata. */
@@ -3162,10 +3184,10 @@ export type MicrosoftSentinelMicrosoftSecurityIncidentCreationAlertRuleTemplateP
 		severitiesFilter?: Array<MicrosoftSentinelAlertSeverity> | null;
 	};
 
-/** The alerts' productName on which the cases will be generated */
+/** The alerts' productName on which the cases will be generated Microsoft Cloud App Security: Microsoft Cloud App Security; Azure Security Center: Azure Security Center; Azure Advanced Threat Protection: Azure Advanced Threat Protection; Azure Active Directory Identity Protection: Azure Active Directory Identity Protection; Azure Security Center for IoT: Azure Security Center for IoT. */
 export type MicrosoftSentinelMicrosoftSecurityProductName = string;
 
-/** The current mode of the workspace manager configuration */
+/** The current mode of the workspace manager configuration Enabled: The workspace manager configuration is enabled; Disabled: The workspace manager configuration is disabled. */
 export type MicrosoftSentinelMode = string;
 
 /** Data type for Microsoft Threat Intelligence Platforms data connector. */
@@ -3216,7 +3238,7 @@ export type MicrosoftSentinelOAuthModel = MicrosoftSentinelCcpAuthConfig & {
 	accessTokenPrepend?: string | null;
 };
 
-/** The operating system type. */
+/** The operating system type. Linux: Host with Linux operating system; Windows: Host with Windows operating system; Android: Host with Android operating system; IOS: Host with IOS operating system; Unknown: Host with Unknown operating system. */
 export type MicrosoftSentinelOSFamily = string;
 
 /** Office365 Project requirements check properties. */
@@ -3345,10 +3367,10 @@ export type MicrosoftSentinelOracleAuthModel =
 		pemFile?: string | null;
 	};
 
-/** The type of the owner the hunt is assigned to. */
+/** The type of the owner the hunt is assigned to. Unknown: The hunt owner type is unknown; User: The hunt owner type is an AAD user; Group: The hunt owner type is an AAD group. */
 export type MicrosoftSentinelOwnerType = string;
 
-/** The package kind */
+/** The package kind Solution: Solution; Standalone: Standalone. */
 export type MicrosoftSentinelPackageKind = string;
 
 export type MicrosoftSentinelPlaybookActionProperties = {
@@ -3451,10 +3473,10 @@ export type MicrosoftSentinelPropertyConditionProperties =
 		conditionProperties?: MicrosoftSentinelAutomationRulePropertyValuesCondition | null;
 	};
 
-/** The scope on which the user should have permissions, in order to be able to create connections. */
+/** The scope on which the user should have permissions, in order to be able to create connections. Subscription: Subscription; ResourceGroup: ResourceGroup; Workspace: Workspace. */
 export type MicrosoftSentinelProviderPermissionsScope = string;
 
-/** The triggered analytics rule run provisioning state */
+/** The triggered analytics rule run provisioning state Accepted: Accepted; InProgress: InProgress; Succeeded: Succeeded; Failed: Failed; Canceled: Canceled. */
 export type MicrosoftSentinelProvisioningState = string;
 
 /** The resource model definition for a Azure Resource Manager proxy resource. It will not have tags and a location */
@@ -3468,7 +3490,7 @@ export type MicrosoftSentinelPullRequest = {
 	state?: MicrosoftSentinelPullRequestState | null;
 };
 
-/** Status of the pull request. */
+/** Status of the pull request. Open: Open; Closed: Closed. */
 export type MicrosoftSentinelPullRequestState = string;
 
 /** PurviewAudit requirements check properties. */
@@ -3565,7 +3587,7 @@ export type MicrosoftSentinelReevaluateResponse = {
 	lastEvaluatedTimeUtc?: string | null;
 };
 
-/** the hive that holds the registry key. */
+/** the hive that holds the registry key. HKEY_LOCAL_MACHINE: HKEY_LOCAL_MACHINE; HKEY_CLASSES_ROOT: HKEY_CLASSES_ROOT; HKEY_CURRENT_CONFIG: HKEY_CURRENT_CONFIG; HKEY_USERS: HKEY_USERS; HKEY_CURRENT_USER_LOCAL_SETTINGS: HKEY_CURRENT_USER_LOCAL_SETTINGS; HKEY_PERFORMANCE_DATA: HKEY_PERFORMANCE_DATA; HKEY_PERFORMANCE_NLSTEXT: HKEY_PERFORMANCE_NLSTEXT; HKEY_PERFORMANCE_TEXT: HKEY_PERFORMANCE_TEXT; HKE... */
 export type MicrosoftSentinelRegistryHive = string;
 
 /** Represents a registry key entity. */
@@ -3606,7 +3628,7 @@ export type MicrosoftSentinelRegistryValueEntityProperties =
 		valueType?: MicrosoftSentinelRegistryValueKind | null;
 	};
 
-/** Specifies the data types to use when storing values in the registry, or identifies the data type of a value in the registry. */
+/** Specifies the data types to use when storing values in the registry, or identifies the data type of a value in the registry. None: None; Unknown: Unknown value type; String: String value type; ExpandString: ExpandString value type; Binary: Binary value type; DWord: DWord value type; MultiString: MultiString value type; QWord: QWord value type. */
 export type MicrosoftSentinelRegistryValueKind = string;
 
 /** Represents a relation between two resources */
@@ -3668,7 +3690,7 @@ export type MicrosoftSentinelRepoList = {
 	nextLink?: string | null;
 };
 
-/** The type of repository. */
+/** The type of repository. Github: Github; AzureDevOps: AzureDevOps. */
 export type MicrosoftSentinelRepoType = string;
 
 /** metadata of a repository. */
@@ -3699,7 +3721,7 @@ export type MicrosoftSentinelRepositoryAccess = {
 	installationId?: string | null;
 };
 
-/** The kind of repository access credentials */
+/** The kind of repository access credentials OAuth: OAuth; PAT: PAT; App: App. */
 export type MicrosoftSentinelRepositoryAccessKind = string;
 
 /** Credentials to access repository. */
@@ -3819,7 +3841,7 @@ export type MicrosoftSentinelRestApiPollerRequestPagingConfig = {
 	pageSizeParameterName?: string | null;
 };
 
-/** Type of paging */
+/** Type of paging LinkHeader: LinkHeader; NextPageToken: NextPageToken; NextPageUrl: NextPageUrl; PersistentToken: PersistentToken; PersistentLinkHeader: PersistentLinkHeader; Offset: Offset; CountBasedPaging: CountBasedPaging. */
 export type MicrosoftSentinelRestApiPollerRequestPagingKind = string;
 
 /** Billing statistic about the Microsoft Sentinel solution for SAP Usage */
@@ -4089,7 +4111,7 @@ export type MicrosoftSentinelSecurityMLAnalyticsSettingsDataSource = {
 	dataTypes?: Array<string> | null;
 };
 
-/** The kind of security ML analytics settings */
+/** The kind of security ML analytics settings Anomaly: Anomaly. */
 export type MicrosoftSentinelSecurityMLAnalyticsSettingsKind = string;
 
 /** List all the SecurityMLAnalyticsSettings */
@@ -4156,7 +4178,7 @@ export type MicrosoftSentinelSessionAuthModel =
 		sessionLoginRequestUri?: string | null;
 	};
 
-/** The kind of the setting */
+/** The kind of the setting Anomalies: Anomalies; EyesOn: EyesOn; EntityAnalytics: EntityAnalytics; Ueba: Ueba. */
 export type MicrosoftSentinelSettingKind = string;
 
 /** List of all the settings. */
@@ -4175,7 +4197,7 @@ export type MicrosoftSentinelSettings = MicrosoftSentinelProxyResource & {
 	etag?: string | null;
 };
 
-/** The anomaly SecurityMLAnalyticsSettings status */
+/** The anomaly SecurityMLAnalyticsSettings status Production: Anomaly settings status in Production mode; Flighting: Anomaly settings status in Flighting mode. */
 export type MicrosoftSentinelSettingsStatus = string;
 
 /** The Setting. */
@@ -4185,7 +4207,7 @@ export type MicrosoftSentinelSettingsVariants =
 	| MicrosoftSentinelEyesOn
 	| MicrosoftSentinelUeba;
 
-/** The direction to sort the results by. */
+/** The direction to sort the results by. ASC: Indicates that the query should be sorted from lowest-to-highest value; DESC: Indicates that the query should be sorted from lowest-to-highest value. */
 export type MicrosoftSentinelSortingDirection = string;
 
 /** Represents a SourceControl in Azure Security Insights. */
@@ -4234,16 +4256,16 @@ export type MicrosoftSentinelSourceControlProperties = {
 	pullRequest?: MicrosoftSentinelPullRequest | null;
 };
 
-/** Source type of the content */
+/** Source type of the content LocalWorkspace: LocalWorkspace; Community: Community; Solution: Solution; SourceRepository: SourceRepository. */
 export type MicrosoftSentinelSourceKind = string;
 
-/** The sourceType of the watchlist */
+/** The sourceType of the watchlist Local: The source from local file; AzureStorage: The source from Azure storage. */
 export type MicrosoftSentinelSourceType = string;
 
-/** State of recommendation. */
+/** State of recommendation. Active: Recommendation is active; InProgress: Recommendation is in progress; Dismissed: Recommendation has been dismissed; CompletedByUser: Recommendation has been completed by user; CompletedBySystem: Recommendation has been completed by the system. */
 export type MicrosoftSentinelState = string;
 
-/** The status of the hunt. */
+/** The status of the hunt. New: New; Active: Active; Closed: Closed; Backlog: Backlog; Approved: Approved; Succeeded: Succeeded; Failed: Failed; InProgress: InProgress. */
 export type MicrosoftSentinelStatus = string;
 
 /** Represents a submission mail entity. */
@@ -4279,7 +4301,7 @@ export type MicrosoftSentinelSubmissionMailEntityProperties =
 		reportType?: string | null;
 	};
 
-/** Type of support for content item */
+/** Type of support for content item Microsoft: Microsoft; Partner: Partner; Community: Community. */
 export type MicrosoftSentinelSupportTier = string;
 
 /** Threat Intelligence Platforms data connector required properties. */
@@ -4346,7 +4368,7 @@ export type MicrosoftSentinelTIObjectCommonProperties = {
 	relationshipHints?: Array<MicrosoftSentinelRelationshipHint> | null;
 };
 
-/** The kind of the TI object */
+/** The kind of the TI object AttackPattern: A TI object that represents an attack pattern; Identity: A TI object that represents an identity; Indicator: A TI object that represents an indicator; Relationship: A TI object that represents a relationship between two TI objects; ThreatActor: A TI object that represents a threat actor. */
 export type MicrosoftSentinelTIObjectKind = string;
 
 /** Represents a threat intelligence object in Azure Security Insights. */
@@ -4357,7 +4379,7 @@ export type MicrosoftSentinelTIObjectVariants =
 	| MicrosoftSentinelRelationship
 	| MicrosoftSentinelThreatActor;
 
-/** The alert rule template status. */
+/** The alert rule template status. Installed: Alert rule template installed. and can not use more then once; Available: Alert rule template is available; NotAvailable: Alert rule template is not available. */
 export type MicrosoftSentinelTemplateStatus = string;
 
 /** Represents a threat actor in Azure Security Insights. */
@@ -4552,7 +4574,7 @@ export type MicrosoftSentinelThreatIntelligenceParsedPatternTypeValue = {
 	value?: string | null;
 };
 
-/** The kind of the threat intelligence entity */
+/** The kind of the threat intelligence entity indicator: Entity represents threat intelligence indicator in the system. */
 export type MicrosoftSentinelThreatIntelligenceResourceInnerKind = string;
 
 /** List of available columns for sorting */
@@ -4563,7 +4585,7 @@ export type MicrosoftSentinelThreatIntelligenceSortingCriteria = {
 	sortOrder?: MicrosoftSentinelThreatIntelligenceSortingOrder | null;
 };
 
-/** Sorting order (ascending/descending/unsorted). */
+/** Sorting order (ascending/descending/unsorted). unsorted: unsorted; ascending: ascending; descending: descending. */
 export type MicrosoftSentinelThreatIntelligenceSortingOrder = string;
 
 /** Threat Intelligence TAXII data connector required properties. */
@@ -4598,7 +4620,7 @@ export type MicrosoftSentinelTimelineResultsMetadata = {
 	errors?: Array<MicrosoftSentinelTimelineError> | null;
 };
 
-/** The operation against the threshold that triggers alert rule. */
+/** The operation against the threshold that triggers alert rule. GreaterThan: GreaterThan; LessThan: LessThan; Equal: Equal; NotEqual: NotEqual. */
 export type MicrosoftSentinelTriggerOperator = string;
 
 /** The triggered analytics rule run */
@@ -4629,8 +4651,10 @@ export type MicrosoftSentinelTriggeredAnalyticsRuleRuns = {
 	nextLink?: string | null;
 };
 
+/** Incidents: Trigger on Incidents; Alerts: Trigger on Alerts. */
 export type MicrosoftSentinelTriggersOn = string;
 
+/** Created: Trigger on created objects; Updated: Trigger on updated objects. */
 export type MicrosoftSentinelTriggersWhen = string;
 
 /** Settings with single toggle. */
@@ -4641,7 +4665,7 @@ export type MicrosoftSentinelUeba = MicrosoftSentinelSettings & {
 	properties?: MicrosoftSentinelUebaProperties | null;
 };
 
-/** The data source that enriched by ueba. */
+/** The data source that enriched by ueba. AuditLogs: AuditLogs; AzureActivity: AzureActivity; SecurityEvent: SecurityEvent; SigninLogs: SigninLogs. */
 export type MicrosoftSentinelUebaDataSources = string;
 
 /** Ueba property bag. */
@@ -4683,7 +4707,7 @@ export type MicrosoftSentinelValidationError = {
 	errorMessages?: Array<string> | null;
 };
 
-/** The version of the source control. */
+/** The version of the source control. V1: V1; V2: V2. */
 export type MicrosoftSentinelVersion = string;
 
 /** Warning response structure. */
@@ -4701,7 +4725,7 @@ export type MicrosoftSentinelWarningBody = {
 	details?: Array<MicrosoftSentinelWarningBody> | null;
 };
 
-/** The type of repository. */
+/** The type of repository. SourceControlWarning_DeleteServicePrincipal: SourceControlWarning_DeleteServicePrincipal; SourceControlWarning_DeletePipelineFromAzureDevOps: SourceControlWarning_DeletePipelineFromAzureDevOps; SourceControlWarning_DeleteWorkflowAndSecretFromGitHub: SourceControlWarning_DeleteWorkflowAndSecretFromGitHub; SourceControlWarning_DeleteRoleAssignment: SourceControlWarning_Del... */
 export type MicrosoftSentinelWarningCode = string;
 
 /** Represents a Watchlist in Azure Security Insights. */
@@ -4808,7 +4832,7 @@ export type MicrosoftSentinelWatchlistProperties = {
 	provisioningState?: MicrosoftSentinelWatchlistProvisioningState | null;
 };
 
-/** The provisioning state of the watchlist */
+/** The provisioning state of the watchlist New: New; InProgress: InProgress; Uploading: Uploading; Deleting: Deleting; Succeeded: Succeeded; Failed: Failed; Canceled: Canceled. */
 export type MicrosoftSentinelWatchlistProvisioningState = string;
 
 /** Detail about the webhook object. */
@@ -5107,7 +5131,7 @@ export type MicrosoftSentinelMetadataSupport = {
 	link?: string | null;
 };
 
-/** Insights Column type. */
+/** Insights Column type. Number: Number; String: String; Date: Date; Entity: Entity. */
 export type MicrosoftSentinelOutputType = string;
 
 /** Describes package properties */
@@ -6099,7 +6123,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** Enrichment type */
+		/** Enrichment type main: main. */
 		enrichmentType: 'main';
 		/** The domain name */
 		domain?: string;
@@ -6111,7 +6135,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** Enrichment type */
+		/** Enrichment type main: main. */
 		enrichmentType: 'main';
 		/** The dotted-decimal or colon-separated string representation of the IP address */
 		ipAddress?: string;
@@ -6197,7 +6221,7 @@ export type MicrosoftSentinelOperationInputs = {
 		workspaceName?: string;
 		/** entity ID */
 		entityId: string;
-		/** The Kind parameter for queries */
+		/** The Kind parameter for queries Insight: insight. */
 		kind: 'Insight';
 		/** The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. */
 		nextLink?: string;
@@ -6261,7 +6285,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** The entity query kind we want to fetch */
+		/** The entity query kind we want to fetch Activity: Activity; Insight: Insight; SecurityAlert: SecurityAlert; Bookmark: Bookmark; Expansion: Expansion; GuidedInsight: GuidedInsight; Anomaly: Anomaly. */
 		kind?:
 			| 'Activity'
 			| 'Insight'
@@ -6290,7 +6314,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** The entity template query kind we want to fetch */
+		/** The entity template query kind we want to fetch Activity: Activity; Insight: Insight; SecurityAlert: SecurityAlert; Bookmark: Bookmark; Expansion: Expansion; GuidedInsight: GuidedInsight; Anomaly: Anomaly. */
 		kind?:
 			| 'Activity'
 			| 'Insight'
@@ -7368,7 +7392,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** TI type */
+		/** TI type main: main. */
 		tiType: 'main';
 		/** Query properties */
 		properties?: MicrosoftSentinelQueryProperties;
@@ -7382,7 +7406,7 @@ export type MicrosoftSentinelOperationInputs = {
 		resourceGroupName?: string;
 		/** The name of the workspace. */
 		workspaceName?: string;
-		/** TI type */
+		/** TI type main: main. */
 		tiType: 'main';
 		/** Represents a condition used to query for TI objects. */
 		condition?: MicrosoftSentinelQueryCondition;
@@ -7742,22 +7766,30 @@ export type MicrosoftSentinelOperationInputs = {
 };
 
 export type MicrosoftSentinelOperationOutputs = {
-	'alertRuleActions.createOrUpdate': MicrosoftSentinelActionResponse;
-	'alertRuleActions.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'alertRuleActions.createOrUpdate':
+		| MicrosoftSentinelActionResponse
+		| MicrosoftSentinelLanded;
+	'alertRuleActions.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'alertRuleActions.get': MicrosoftSentinelActionResponse;
 	'alertRuleActions.list': MicrosoftSentinelActionsList;
 	'alertRuleRuns.get': MicrosoftSentinelTriggeredAnalyticsRuleRun;
 	'alertRuleRuns.list': MicrosoftSentinelTriggeredAnalyticsRuleRuns;
 	'alertRuleTemplates.get': MicrosoftSentinelAlertRuleTemplateVariants;
 	'alertRuleTemplates.list': MicrosoftSentinelAlertRuleTemplatesList;
-	'alertRules.createOrUpdate': MicrosoftSentinelAlertRuleVariants;
-	'alertRules.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'alertRules.createOrUpdate':
+		| MicrosoftSentinelAlertRuleVariants
+		| MicrosoftSentinelLanded;
+	'alertRules.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'alertRules.get': MicrosoftSentinelAlertRuleVariants;
 	'alertRules.list': MicrosoftSentinelAlertRulesList;
 	'alertRules.triggerRun':
@@ -7765,180 +7797,280 @@ export type MicrosoftSentinelOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'automationRules.createOrUpdate': MicrosoftSentinelAutomationRule;
-	'automationRules.delete': MicrosoftSentinelJsonValue;
+		  }
+		| MicrosoftSentinelLanded;
+	'automationRules.createOrUpdate':
+		| MicrosoftSentinelAutomationRule
+		| MicrosoftSentinelLanded;
+	'automationRules.delete':
+		| MicrosoftSentinelJsonValue
+		| MicrosoftSentinelLanded;
 	'automationRules.get': MicrosoftSentinelAutomationRule;
 	'automationRules.list': MicrosoftSentinelAutomationRulesList;
 	'billingStatistics.get': MicrosoftSentinelBillingStatisticVariants;
 	'billingStatistics.list': MicrosoftSentinelBillingStatisticList;
-	'bookmarkRelations.createOrUpdate': MicrosoftSentinelRelation;
-	'bookmarkRelations.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'bookmarkRelations.createOrUpdate':
+		| MicrosoftSentinelRelation
+		| MicrosoftSentinelLanded;
+	'bookmarkRelations.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'bookmarkRelations.get': MicrosoftSentinelRelation;
 	'bookmarkRelations.list': MicrosoftSentinelRelationList;
-	'bookmarks.createOrUpdate': MicrosoftSentinelBookmark;
-	'bookmarks.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'bookmarks.expand': MicrosoftSentinelBookmarkExpandResponse;
+	'bookmarks.createOrUpdate':
+		| MicrosoftSentinelBookmark
+		| MicrosoftSentinelLanded;
+	'bookmarks.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'bookmarks.expand':
+		| MicrosoftSentinelBookmarkExpandResponse
+		| MicrosoftSentinelLanded;
 	'bookmarks.get': MicrosoftSentinelBookmark;
 	'bookmarks.list': MicrosoftSentinelBookmarkList;
 	'contentPackages.get': MicrosoftSentinelPackageModel;
-	'contentPackages.install': MicrosoftSentinelPackageModel;
+	'contentPackages.install':
+		| MicrosoftSentinelPackageModel
+		| MicrosoftSentinelLanded;
 	'contentPackages.list': MicrosoftSentinelPackageList;
-	'contentPackages.uninstall': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'contentTemplates.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'contentPackages.uninstall':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'contentTemplates.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'contentTemplates.get': MicrosoftSentinelTemplateModel;
-	'contentTemplates.install': MicrosoftSentinelTemplateModel;
+	'contentTemplates.install':
+		| MicrosoftSentinelTemplateModel
+		| MicrosoftSentinelLanded;
 	'contentTemplates.list': MicrosoftSentinelTemplateList;
-	'dataConnectorDefinitions.createOrUpdate': MicrosoftSentinelDataConnectorDefinitionVariants;
-	'dataConnectorDefinitions.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'dataConnectorDefinitions.createOrUpdate':
+		| MicrosoftSentinelDataConnectorDefinitionVariants
+		| MicrosoftSentinelLanded;
+	'dataConnectorDefinitions.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'dataConnectorDefinitions.get': MicrosoftSentinelDataConnectorDefinitionVariants;
 	'dataConnectorDefinitions.list': MicrosoftSentinelDataConnectorDefinitionArmCollectionWrapper;
-	'dataConnectors.checkRequirements': MicrosoftSentinelDataConnectorRequirementsState;
-	'dataConnectors.connect': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataConnectors.createOrUpdate': MicrosoftSentinelDataConnectorVariants;
-	'dataConnectors.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataConnectors.disconnect': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'dataConnectors.checkRequirements':
+		| MicrosoftSentinelDataConnectorRequirementsState
+		| MicrosoftSentinelLanded;
+	'dataConnectors.connect':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'dataConnectors.createOrUpdate':
+		| MicrosoftSentinelDataConnectorVariants
+		| MicrosoftSentinelLanded;
+	'dataConnectors.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'dataConnectors.disconnect':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'dataConnectors.get': MicrosoftSentinelDataConnectorVariants;
 	'dataConnectors.list': MicrosoftSentinelDataConnectorList;
-	'enrichment.getDomainWhois': MicrosoftSentinelEnrichmentDomainWhois;
-	'enrichment.getIpGeodata': MicrosoftSentinelEnrichmentIpGeodata;
-	'entities.expand': MicrosoftSentinelEntityExpandResponse;
+	'enrichment.getDomainWhois':
+		| MicrosoftSentinelEnrichmentDomainWhois
+		| MicrosoftSentinelLanded;
+	'enrichment.getIpGeodata':
+		| MicrosoftSentinelEnrichmentIpGeodata
+		| MicrosoftSentinelLanded;
+	'entities.expand':
+		| MicrosoftSentinelEntityExpandResponse
+		| MicrosoftSentinelLanded;
 	'entities.get': MicrosoftSentinelEntityVariants;
-	'entities.getInsights': MicrosoftSentinelEntityGetInsightsResponse;
-	'entities.getTimeline': MicrosoftSentinelEntityTimelineResponse;
+	'entities.getInsights':
+		| MicrosoftSentinelEntityGetInsightsResponse
+		| MicrosoftSentinelLanded;
+	'entities.getTimeline':
+		| MicrosoftSentinelEntityTimelineResponse
+		| MicrosoftSentinelLanded;
 	'entities.list': MicrosoftSentinelEntityList;
 	'entities.listQueries': MicrosoftSentinelGetQueriesResponse;
-	'entities.runPlaybook': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'entityQueries.createOrUpdate': MicrosoftSentinelEntityQueryVariants;
-	'entityQueries.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'entities.runPlaybook':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'entityQueries.createOrUpdate':
+		| MicrosoftSentinelEntityQueryVariants
+		| MicrosoftSentinelLanded;
+	'entityQueries.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'entityQueries.get': MicrosoftSentinelEntityQueryVariants;
 	'entityQueries.list': MicrosoftSentinelEntityQueryList;
 	'entityQueryTemplates.get': MicrosoftSentinelEntityQueryTemplateVariants;
 	'entityQueryTemplates.list': MicrosoftSentinelEntityQueryTemplateList;
 	'entityRelations.get': MicrosoftSentinelRelation;
 	'entityRelations.list': MicrosoftSentinelRelationList;
-	'fileImports.create': MicrosoftSentinelFileImport;
+	'fileImports.create': MicrosoftSentinelFileImport | MicrosoftSentinelLanded;
 	'fileImports.delete':
 		| MicrosoftSentinelAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftSentinelLanded;
 	'fileImports.downloadErrorFile': FileOutput;
 	'fileImports.get': MicrosoftSentinelFileImport;
 	'fileImports.list': MicrosoftSentinelFileImportList;
-	'huntComments.createOrUpdate': MicrosoftSentinelHuntComment;
-	'huntComments.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'huntComments.createOrUpdate':
+		| MicrosoftSentinelHuntComment
+		| MicrosoftSentinelLanded;
+	'huntComments.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'huntComments.get': MicrosoftSentinelHuntComment;
 	'huntComments.list': MicrosoftSentinelHuntCommentList;
-	'huntRelations.createOrUpdate': MicrosoftSentinelHuntRelation;
-	'huntRelations.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'huntRelations.createOrUpdate':
+		| MicrosoftSentinelHuntRelation
+		| MicrosoftSentinelLanded;
+	'huntRelations.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'huntRelations.get': MicrosoftSentinelHuntRelation;
 	'huntRelations.list': MicrosoftSentinelHuntRelationList;
-	'hunts.createOrUpdate': MicrosoftSentinelHunt;
-	'hunts.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'hunts.createOrUpdate': MicrosoftSentinelHunt | MicrosoftSentinelLanded;
+	'hunts.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'hunts.get': MicrosoftSentinelHunt;
 	'hunts.list': MicrosoftSentinelHuntList;
-	'incidentComments.createOrUpdate': MicrosoftSentinelIncidentComment;
-	'incidentComments.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'incidentComments.createOrUpdate':
+		| MicrosoftSentinelIncidentComment
+		| MicrosoftSentinelLanded;
+	'incidentComments.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'incidentComments.get': MicrosoftSentinelIncidentComment;
 	'incidentComments.list': MicrosoftSentinelIncidentCommentList;
-	'incidentRelations.createOrUpdate': MicrosoftSentinelRelation;
-	'incidentRelations.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'incidentRelations.createOrUpdate':
+		| MicrosoftSentinelRelation
+		| MicrosoftSentinelLanded;
+	'incidentRelations.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'incidentRelations.get': MicrosoftSentinelRelation;
 	'incidentRelations.list': MicrosoftSentinelRelationList;
-	'incidentTasks.createOrUpdate': MicrosoftSentinelIncidentTask;
-	'incidentTasks.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'incidentTasks.createOrUpdate':
+		| MicrosoftSentinelIncidentTask
+		| MicrosoftSentinelLanded;
+	'incidentTasks.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'incidentTasks.get': MicrosoftSentinelIncidentTask;
 	'incidentTasks.list': MicrosoftSentinelIncidentTaskList;
-	'incidents.createOrUpdate': MicrosoftSentinelIncident;
-	'incidents.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'incidents.createOrUpdate':
+		| MicrosoftSentinelIncident
+		| MicrosoftSentinelLanded;
+	'incidents.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'incidents.get': MicrosoftSentinelIncident;
 	'incidents.list': MicrosoftSentinelIncidentList;
-	'incidents.listAlerts': MicrosoftSentinelIncidentAlertList;
-	'incidents.listBookmarks': MicrosoftSentinelIncidentBookmarkList;
-	'incidents.listEntities': MicrosoftSentinelIncidentEntitiesResponse;
-	'incidents.runPlaybook': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'metadata.create': MicrosoftSentinelMetadataModel;
-	'metadata.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'incidents.listAlerts':
+		| MicrosoftSentinelIncidentAlertList
+		| MicrosoftSentinelLanded;
+	'incidents.listBookmarks':
+		| MicrosoftSentinelIncidentBookmarkList
+		| MicrosoftSentinelLanded;
+	'incidents.listEntities':
+		| MicrosoftSentinelIncidentEntitiesResponse
+		| MicrosoftSentinelLanded;
+	'incidents.runPlaybook':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'metadata.create': MicrosoftSentinelMetadataModel | MicrosoftSentinelLanded;
+	'metadata.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'metadata.get': MicrosoftSentinelMetadataModel;
 	'metadata.list': MicrosoftSentinelMetadataList;
-	'metadata.update': MicrosoftSentinelMetadataModel;
-	'mlAnalyticsSettings.createOrUpdate': MicrosoftSentinelSecurityMLAnalyticsSettingVariants;
-	'mlAnalyticsSettings.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'metadata.update': MicrosoftSentinelMetadataModel | MicrosoftSentinelLanded;
+	'mlAnalyticsSettings.createOrUpdate':
+		| MicrosoftSentinelSecurityMLAnalyticsSettingVariants
+		| MicrosoftSentinelLanded;
+	'mlAnalyticsSettings.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'mlAnalyticsSettings.get': MicrosoftSentinelSecurityMLAnalyticsSettingVariants;
 	'mlAnalyticsSettings.list': MicrosoftSentinelSecurityMLAnalyticsSettingsList;
-	'officeConsents.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'officeConsents.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'officeConsents.get': MicrosoftSentinelOfficeConsent;
 	'officeConsents.list': MicrosoftSentinelOfficeConsentList;
-	'onboardingStates.create': MicrosoftSentinelSentinelOnboardingState;
-	'onboardingStates.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'onboardingStates.create':
+		| MicrosoftSentinelSentinelOnboardingState
+		| MicrosoftSentinelLanded;
+	'onboardingStates.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'onboardingStates.get': MicrosoftSentinelSentinelOnboardingState;
 	'onboardingStates.list': MicrosoftSentinelSentinelOnboardingStatesList;
 	'operations.list': MicrosoftSentinelOperationsList;
@@ -7948,86 +8080,139 @@ export type MicrosoftSentinelOperationOutputs = {
 	'productTemplates.list': MicrosoftSentinelProductTemplateList;
 	'recommendations.get': MicrosoftSentinelRecommendation;
 	'recommendations.list': MicrosoftSentinelRecommendationList;
-	'recommendations.reevaluate': MicrosoftSentinelReevaluateResponse;
-	'recommendations.update': MicrosoftSentinelRecommendation;
-	'settings.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'recommendations.reevaluate':
+		| MicrosoftSentinelReevaluateResponse
+		| MicrosoftSentinelLanded;
+	'recommendations.update':
+		| MicrosoftSentinelRecommendation
+		| MicrosoftSentinelLanded;
+	'settings.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'settings.get': MicrosoftSentinelSettingsVariants;
 	'settings.list': MicrosoftSentinelSettingList;
-	'settings.update': MicrosoftSentinelSettingsVariants;
-	'sourceControls.create': MicrosoftSentinelSourceControl;
-	'sourceControls.delete': MicrosoftSentinelWarning;
+	'settings.update':
+		| MicrosoftSentinelSettingsVariants
+		| MicrosoftSentinelLanded;
+	'sourceControls.create':
+		| MicrosoftSentinelSourceControl
+		| MicrosoftSentinelLanded;
+	'sourceControls.delete': MicrosoftSentinelWarning | MicrosoftSentinelLanded;
 	'sourceControls.get': MicrosoftSentinelSourceControl;
 	'sourceControls.list': MicrosoftSentinelSourceControlList;
-	'sourceControls.listRepositories': MicrosoftSentinelRepoList;
-	'threatIndicators.appendTags': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'threatIndicators.createNew': MicrosoftSentinelThreatIntelligenceInformationVariants;
-	'threatIndicators.createOrUpdate': MicrosoftSentinelThreatIntelligenceInformationVariants;
-	'threatIndicators.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'sourceControls.listRepositories':
+		| MicrosoftSentinelRepoList
+		| MicrosoftSentinelLanded;
+	'threatIndicators.appendTags':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
+	'threatIndicators.createNew':
+		| MicrosoftSentinelThreatIntelligenceInformationVariants
+		| MicrosoftSentinelLanded;
+	'threatIndicators.createOrUpdate':
+		| MicrosoftSentinelThreatIntelligenceInformationVariants
+		| MicrosoftSentinelLanded;
+	'threatIndicators.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'threatIndicators.get': MicrosoftSentinelThreatIntelligenceInformationVariants;
 	'threatIndicators.list': MicrosoftSentinelThreatIntelligenceInformationList;
 	'threatIndicators.listMetrics': MicrosoftSentinelThreatIntelligenceMetricsList;
-	'threatIndicators.query': MicrosoftSentinelThreatIntelligenceInformationList;
-	'threatIndicators.replaceTags': MicrosoftSentinelThreatIntelligenceInformationVariants;
-	'threatIntelligence.count': MicrosoftSentinelThreatIntelligenceCount;
-	'threatIntelligence.query': MicrosoftSentinelThreatIntelligenceList;
-	'watchlistItems.createOrUpdate': MicrosoftSentinelWatchlistItem;
-	'watchlistItems.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'threatIndicators.query':
+		| MicrosoftSentinelThreatIntelligenceInformationList
+		| MicrosoftSentinelLanded;
+	'threatIndicators.replaceTags':
+		| MicrosoftSentinelThreatIntelligenceInformationVariants
+		| MicrosoftSentinelLanded;
+	'threatIntelligence.count':
+		| MicrosoftSentinelThreatIntelligenceCount
+		| MicrosoftSentinelLanded;
+	'threatIntelligence.query':
+		| MicrosoftSentinelThreatIntelligenceList
+		| MicrosoftSentinelLanded;
+	'watchlistItems.createOrUpdate':
+		| MicrosoftSentinelWatchlistItem
+		| MicrosoftSentinelLanded;
+	'watchlistItems.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'watchlistItems.get': MicrosoftSentinelWatchlistItem;
 	'watchlistItems.list': MicrosoftSentinelWatchlistItemList;
-	'watchlists.createOrUpdate': MicrosoftSentinelWatchlist;
+	'watchlists.createOrUpdate':
+		| MicrosoftSentinelWatchlist
+		| MicrosoftSentinelLanded;
 	'watchlists.delete':
 		| MicrosoftSentinelAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftSentinelLanded;
 	'watchlists.get': MicrosoftSentinelWatchlist;
 	'watchlists.list': MicrosoftSentinelWatchlistList;
-	'workspaceManagerAssignments.createOrUpdate': MicrosoftSentinelWorkspaceManagerAssignment;
-	'workspaceManagerAssignments.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'workspaceManagerAssignments.createOrUpdate':
+		| MicrosoftSentinelWorkspaceManagerAssignment
+		| MicrosoftSentinelLanded;
+	'workspaceManagerAssignments.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'workspaceManagerAssignments.get': MicrosoftSentinelWorkspaceManagerAssignment;
 	'workspaceManagerAssignments.list': MicrosoftSentinelWorkspaceManagerAssignmentList;
-	'workspaceManagerConfigurations.createOrUpdate': MicrosoftSentinelWorkspaceManagerConfiguration;
-	'workspaceManagerConfigurations.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'workspaceManagerConfigurations.createOrUpdate':
+		| MicrosoftSentinelWorkspaceManagerConfiguration
+		| MicrosoftSentinelLanded;
+	'workspaceManagerConfigurations.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'workspaceManagerConfigurations.get': MicrosoftSentinelWorkspaceManagerConfiguration;
 	'workspaceManagerConfigurations.list': MicrosoftSentinelWorkspaceManagerConfigurationList;
-	'workspaceManagerGroups.createOrUpdate': MicrosoftSentinelWorkspaceManagerGroup;
-	'workspaceManagerGroups.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'workspaceManagerGroups.createOrUpdate':
+		| MicrosoftSentinelWorkspaceManagerGroup
+		| MicrosoftSentinelLanded;
+	'workspaceManagerGroups.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'workspaceManagerGroups.get': MicrosoftSentinelWorkspaceManagerGroup;
 	'workspaceManagerGroups.list': MicrosoftSentinelWorkspaceManagerGroupList;
-	'workspaceManagerJobs.create': MicrosoftSentinelJob;
-	'workspaceManagerJobs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'workspaceManagerJobs.create': MicrosoftSentinelJob | MicrosoftSentinelLanded;
+	'workspaceManagerJobs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'workspaceManagerJobs.get': MicrosoftSentinelJob;
 	'workspaceManagerJobs.list': MicrosoftSentinelJobList;
-	'workspaceManagerMembers.createOrUpdate': MicrosoftSentinelWorkspaceManagerMember;
-	'workspaceManagerMembers.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'workspaceManagerMembers.createOrUpdate':
+		| MicrosoftSentinelWorkspaceManagerMember
+		| MicrosoftSentinelLanded;
+	'workspaceManagerMembers.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftSentinelLanded;
 	'workspaceManagerMembers.get': MicrosoftSentinelWorkspaceManagerMember;
 	'workspaceManagerMembers.list': MicrosoftSentinelWorkspaceManagerMembersList;
 };

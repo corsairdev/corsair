@@ -133,7 +133,8 @@ function downloadReason(error: unknown): string {
 	if (/\(404\)/.test(message)) {
 		return 'the file is gone (404); Sentinel deletes import files after filesValidUntilTimeUTC';
 	}
-	if (/too large|exceeds/i.test(message)) return message;
+	// Core's size cap: "The file is larger than the 25 MB limit."
+	if (/larger than|too large|exceeds/i.test(message)) return message;
 	if (/Could not resolve/.test(message))
 		return 'Azure Storage could not be reached';
 	return message;
