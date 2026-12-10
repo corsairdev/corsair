@@ -1,0 +1,55 @@
+/**
+ * Y50: a link that carries its own credentials works for whoever holds it.
+ * Answers keep their links without user info or signing parameters (`sig`,
+ * `signature`, `token`, `access_key`, `X-Amz-*`, Azure SAS fields...),
+ * wherever the link sits. The operations below answer with the link itself
+ * and keep it whole.
+ */
+
+/** Operations whose answer is the signed link (Y32: destructive, or a gated read). */
+export const TIPALTI_KEEP_LINKS: ReadonlySet<string> = new Set<string>([]);
+
+/** Query parameters that sign or authorize a link. */
+const SIGNING_PARAM =
+	/^(x-amz-.*|x-goog-.*|sig|signature|token|access_token|access_key|accesskey|apikey|api_key|key-pair-id|policy|se|sp|sv|sr|st|skoid|sktid|skt|ske|sks|skv)$/i;
+
+/** How deep an answer is walked. */
+const MAX_DEPTH = 16;
+
+/** An `http(s)` URL without user info or signing parameters; other text as is. */
+export function withoutLinkCredentials(value: string): string {
+	if (!/^https?:\/\//i.test(value)) return value;
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		return value;
+	}
+	const signed = [...url.searchParams.keys()].filter((name) =>
+		SIGNING_PARAM.test(name),
+	);
+	if (!url.username && !url.password && signed.length === 0) return value;
+	url.username = '';
+	url.password = '';
+	for (const name of signed) url.searchParams.delete(name);
+	return url.toString();
+}
+
+/** A copy of `value` with every link's credentials removed. */
+// `unknown` because answers are untrusted JSON until the output schema parses them.
+export function withoutAnyLinkCredentials(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string') return withoutLinkCredentials(value);
+	if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) {
+		return value;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutAnyLinkCredentials(item, depth + 1));
+	}
+	if (value instanceof Uint8Array) return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, inner]) => [
+			key,
+			withoutAnyLinkCredentials(inner, depth + 1),
+		]),
+	);
+}

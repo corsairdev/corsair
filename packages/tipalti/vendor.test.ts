@@ -1,0 +1,333 @@
+// Tipalti's own behaviour, from its docs: error bodies ("API responses", "HTTP status codes" and the
+// 400/409/500 examples on each reference page), the 429 body and headers ("Rate limit"), payee
+// payment method numbers (masked here, rule 15) and the review rules that need a vendor body.
+import { createTipaltiOperation } from './endpoints';
+import { tipaltiEndpointMeta } from './endpoints/catalog';
+import type { TipaltiContext } from './index';
+
+const ACCESS_TOKEN = 'at-5e8c1a7d3b9f2e64c0a1';
+const API = 'https://api-p.tipalti.com/api/v1';
+const PAYEE_ID = '3468489550001234567890000';
+
+type Sent = { url: string; method: string; body: unknown };
+let sent: Sent[] = [];
+
+/** Answers each call with the next [status, body, headers] in `answers`. */
+// `unknown` because each case answers its own JSON body.
+function respond(answers: Array<[number, unknown, Record<string, string>?]>) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: String(request?.url ?? input),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			body: init?.body ?? request?.body,
+		});
+		const answer = answers.shift();
+		if (!answer) throw new Error('unmocked fetch');
+		const [status, body, headers] = answer;
+		return new Response(body === undefined ? null : JSON.stringify(body), {
+			status,
+			headers: {
+				...(body === undefined ? {} : { 'content-type': 'application/json' }),
+				...headers,
+			},
+		});
+	});
+}
+
+beforeEach(() => {
+	sent = [];
+});
+afterEach(() => jest.restoreAllMocks());
+
+function context(): TipaltiContext {
+	return {
+		key: ACCESS_TOKEN,
+		keys: {},
+		options: {},
+		db: {},
+		$getAccountId: async () => '',
+	} as unknown as TipaltiContext;
+}
+
+async function failure(call: Promise<unknown>): Promise<Error> {
+	try {
+		await call;
+	} catch (error) {
+		return error as Error;
+	}
+	throw new Error('expected the call to fail');
+}
+
+describe('errors (API responses, HTTP status codes)', () => {
+	it("keeps the documented 400 body's code, parameter, doc link and trace id (Y10, Y51)", async () => {
+		// The 400 "Response example" on every reference page, verbatim.
+		respond([
+			[
+				400,
+				{
+					errors: [
+						{
+							code: 'GNRL-123456',
+							message: 'Error message',
+							docUrl: 'https://documentation.tipalti.com',
+							parameter: 'invalidParameterName',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
+				},
+			],
+		]);
+		const error = await failure(
+			createTipaltiOperation('payees.list')(context(), {}),
+		);
+		expect(error.message).toBe(
+			'Tipalti 400: GNRL-123456: Error message (parameter invalidParameterName); see https://documentation.tipalti.com (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
+	});
+
+	it("keeps the 409 conflict reason on a closed payee's update", async () => {
+		// "Update payee": the 409 "Response example".
+		respond([
+			[
+				409,
+				{
+					errors: [
+						{
+							code: 'PYEE-100013',
+							message: 'Closed account cannot be updated',
+							parameter: 'isAccountClosed',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
+				},
+			],
+		]);
+		const error = await failure(
+			createTipaltiOperation('payees.update')(context(), {
+				id: PAYEE_ID,
+				isAccountClosed: false,
+			}),
+		);
+		expect(error.message).toBe(
+			'Tipalti 409: PYEE-100013: Closed account cannot be updated (parameter isAccountClosed) (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
+	});
+
+	it('keeps the trace id of a 500 and a 404, which carry no message', async () => {
+		respond([
+			[500, { traceId: 'ab12c3456d7890123efg4h56ijk789lm' }],
+			[404, { traceId: 'cd34e5678f9012345ghi6j78klm901no' }],
+		]);
+		const serverError = await failure(
+			createTipaltiOperation('payments.get')(context(), { id: PAYEE_ID }),
+		);
+		expect(serverError.message).toBe(
+			'Tipalti 500: Internal Server Error (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
+		const notFound = await failure(
+			createTipaltiOperation('payments.get')(context(), { id: PAYEE_ID }),
+		);
+		expect(notFound.message).toBe(
+			'Tipalti 404: Not Found (trace cd34e5678f9012345ghi6j78klm901no)',
+		);
+	});
+
+	it("reads the 429 body's Content and fails at once past a minute's Retry-After", async () => {
+		respond([
+			[
+				429,
+				{
+					Content:
+						'API calls quota exceeded! The maximum number of requests allowed: 1500 per 1m',
+				},
+				{ 'retry-after': '120' },
+			],
+		]);
+		const error = await failure(
+			createTipaltiOperation('payments.list')(context(), {}),
+		);
+		expect(error.message).toBe(
+			'Tipalti 429: API calls quota exceeded! The maximum number of requests allowed: 1500 per 1m',
+		);
+		expect(sent).toHaveLength(1);
+	});
+});
+
+describe('masking (rule 15, Y44)', () => {
+	// "Update payee payment method": the eCheck response example.
+	const ECHECK = {
+		nameOnAccount: 'John Doe',
+		accountNumber: '123456789',
+		bankName: 'Bank of America',
+		accountType: 'SAVINGS',
+		bankCode: '026009593',
+		iban: 'US12345678901234567890',
+		swift: 'BOFAUS3N',
+		ifsc: 'BOFA0000001',
+		branchCode: '1234',
+		bankGiroNumber: '123-4567',
+		bankAddress: '100 N Tryon St, Charlotte, NC 28202, USA',
+	};
+	const MASKED = {
+		...ECHECK,
+		accountNumber: '****6789',
+		iban: '****7890',
+		bankGiroNumber: '****4567',
+	};
+	const payee = {
+		id: PAYEE_ID,
+		refCode: 'PAYEE-1042',
+		status: 'ACTIVE',
+		paymentMethod: {
+			paymentMethodType: 'E_CHECK',
+			currency: 'USD',
+			paymentMethodInformation: ECHECK,
+		},
+	};
+
+	it.each([
+		['payees.get', { id: PAYEE_ID }, payee],
+		['payees.update', { id: PAYEE_ID, status: 'ACTIVE' }, payee],
+		['payees.create', { refCode: 'PAYEE-1042' }, payee],
+		[
+			'payees.list',
+			{},
+			{ totalCount: 1, pageInfo: { hasNextPage: false }, items: [payee] },
+		],
+		[
+			'payees.updatePaymentMethod',
+			{
+				id: PAYEE_ID,
+				paymentMethodType: 'E_CHECK',
+				paymentMethodInformation: ECHECK,
+			},
+			{
+				paymentMethodType: 'E_CHECK',
+				currency: 'USD',
+				paymentMethodInformation: ECHECK,
+			},
+		],
+	] as const)('%s masks the same bank numbers', async (id, args, answer) => {
+		respond([[200, answer]]);
+		const result = await createTipaltiOperation(id)(context(), args as never);
+		const text = JSON.stringify(result);
+		expect(text).toContain(JSON.stringify(MASKED).slice(1, -1));
+		for (const value of [
+			'"accountNumber":"123456789"',
+			'US12345678901234567890',
+			'"bankGiroNumber":"123-4567"',
+		]) {
+			expect(text).not.toContain(value);
+		}
+		// Bank identifiers stay: they name the bank, not the account.
+		expect(text).toContain('BOFAUS3N');
+	});
+});
+
+describe('risk levels (rule 3, Y29, Y33, Y38)', () => {
+	it('rates money movement, payee payment changes and payout settings destructive', () => {
+		const levels = Object.fromEntries(
+			Object.entries(tipaltiEndpointMeta).map(([id, meta]) => [
+				id,
+				meta.riskLevel,
+			]),
+		);
+		for (const id of [
+			'paymentBatches.create',
+			'invoiceBatches.create',
+			'payees.create',
+			'payees.update',
+			'payees.updatePaymentMethod',
+			'payees.createInvitation',
+			'paymentTerms.create',
+			'paymentTerms.update',
+			'taxCodes.update',
+		]) {
+			expect([id, levels[id]]).toEqual([id, 'destructive']);
+		}
+		expect(levels['taxCodes.create']).toBe('write');
+		expect(levels['customFields.updateValueOption']).toBe('write');
+		expect(tipaltiEndpointMeta['payees.update'].irreversible).toBe(true);
+	});
+});
+
+describe('review 3 rules (Y43, Y47, Y49)', () => {
+	it('fails closed when a test sends a call it did not queue (Y43)', async () => {
+		jest.restoreAllMocks();
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+			throw new Error(`unmocked fetch: ${String(input).split('?')[0]}`);
+		});
+		const error = await failure(
+			createTipaltiOperation('payees.get')(context(), { id: PAYEE_ID }),
+		);
+		expect(error.message).toContain('unmocked fetch');
+	});
+
+	it("keeps zod's reason for a wrong type (Y47)", async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('payees.list')(context(), {
+				'page-size': 'twenty',
+			} as never),
+		);
+		expect(error.message).toContain(
+			'page-size: Invalid input: expected number',
+		);
+		expect(error.message).not.toContain('twenty');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('names the fields a nested object takes when a key is unknown (Y47)', async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('paymentBatches.create')(context(), {
+				paymentInstructions: [
+					{
+						payeeId: PAYEE_ID,
+						amountSubmitted: {
+							amount: 11,
+							currency: 'USD',
+							memo: 'Dana Okafor',
+						},
+						refCode: 'PAY-20871',
+					},
+				],
+			} as never),
+		);
+		expect(error.message).toContain(
+			'paymentInstructions.0.amountSubmitted: 1 unknown field; this object takes amount, currency',
+		);
+		expect(error.message).not.toContain('Dana Okafor');
+		expect(error.message).not.toContain('memo');
+	});
+
+	it('keeps the enum values Tipalti quotes back (Y49)', async () => {
+		respond([
+			[
+				400,
+				{
+					errors: [
+						{
+							code: 'PYEE-100021',
+							message:
+								'Status BLOCKED requires a status reason for payee Harbor Coffee Roasters',
+							parameter: 'statusReason',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
+				},
+			],
+		]);
+		const error = await failure(
+			createTipaltiOperation('payees.update')(context(), {
+				id: PAYEE_ID,
+				status: 'BLOCKED',
+				contactInformation: { companyName: 'Harbor Coffee Roasters' },
+			}),
+		);
+		expect(error.message).toContain('Status BLOCKED requires a status reason');
+		expect(error.message).toContain('(parameter statusReason)');
+		expect(error.message).not.toContain('Harbor Coffee Roasters');
+	});
+});
