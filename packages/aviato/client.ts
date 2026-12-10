@@ -1,7 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://data.api.aviato.co';
 
@@ -23,7 +22,6 @@ export async function sendAviato(
 	path: string,
 	query: URLSearchParams,
 	body: Record<string, unknown> | undefined,
-	input: Record<string, unknown>,
 	retryAdmission: boolean,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('aviato', 'api_key');
@@ -78,10 +76,13 @@ export async function sendAviato(
 			}
 		}
 		if (response.ok) return data;
-		const vendor = asErrorRecord(data);
-		const redact = redactProviderText(key, input);
-		const detail =
-			typeof vendor.message === 'string' ? redact(vendor.message) : undefined;
+		const detail = {
+			400: 'Invalid request',
+			401: 'Unauthorized',
+			404: 'Record not found',
+			429: 'Rate limited',
+			503: 'Search admission or invocation is temporarily unavailable. Retry later.',
+		}[response.status];
 		throw new ApiError(
 			{ method, url: route },
 			{

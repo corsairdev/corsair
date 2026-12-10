@@ -45,3 +45,53 @@ it('requires the export ID and constrains the link expiry', () => {
 			.success,
 	).toBe(false);
 });
+
+it.each(['companies.search', 'people.search'] as const)(
+	'validates single-column sorts and filter groups for %s',
+	(id) => {
+		const schema = getAviatoInputSchema(id);
+		const filter = { name: { operation: 'eq', value: 'Acme' } };
+		const dsl = { filters: [filter], limit: 1, offset: 0 };
+		expect(schema.safeParse({ dsl: { ...dsl, sort: [] } }).success).toBe(true);
+		expect(schema.safeParse({ dsl: { ...dsl, sort: [{}] } }).success).toBe(
+			false,
+		);
+		expect(
+			schema.safeParse({
+				dsl: {
+					...dsl,
+					filters: [{ ...filter, headcount: { operation: 'gt', value: 10 } }],
+				},
+			}).success,
+		).toBe(false);
+		expect(
+			schema.safeParse({ dsl: { ...dsl, filters: [{ AND: filter.name }] } })
+				.success,
+		).toBe(false);
+
+		let nested: object = filter;
+		for (let count = 0; count < 100; count++) nested = { AND: [nested] };
+		expect(
+			schema.safeParse({ dsl: { ...dsl, filters: [nested] } }).success,
+		).toBe(true);
+		expect(
+			schema.safeParse({ dsl: { ...dsl, filters: [{ AND: [nested] }] } })
+				.success,
+		).toBe(false);
+	},
+);
+
+it('enforces 1-based page and bounded per-page counts on relationship reads', () => {
+	const schema = getAviatoInputSchema('companies.listEmployees');
+	const args = { id: 'companyID' };
+	expect(schema.safeParse({ ...args, page: 1, perPage: 1 }).success).toBe(true);
+	expect(schema.safeParse({ ...args, page: 0, perPage: 1 }).success).toBe(
+		false,
+	);
+	expect(schema.safeParse({ ...args, page: 1, perPage: 0 }).success).toBe(
+		false,
+	);
+	expect(schema.safeParse({ ...args, page: 1, perPage: 101 }).success).toBe(
+		false,
+	);
+});

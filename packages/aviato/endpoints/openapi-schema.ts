@@ -433,8 +433,46 @@ export function aviatoOperationFor(id: string): AviatoOperationDefinition {
 	return operation;
 }
 
+function validateFilterGroups(filters: unknown, depth = 0): boolean {
+	if (!Array.isArray(filters) || depth > 100) return false;
+	return filters.every((filter) => {
+		if (!isRecord(filter)) return false;
+		const keys = Object.keys(filter);
+		if (keys.length !== 1) return false;
+		const key = keys[0];
+		return key === 'AND' || key === 'OR'
+			? validateFilterGroups(filter[key], depth + 1)
+			: true;
+	});
+}
+
 function buildInputSchema(operation: AviatoOperationDefinition): z.ZodType {
-	return schemaFromOpenApi(operation.input, 'request', new Map());
+	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id !== 'companies.search' && operation.id !== 'people.search')
+		return schema;
+	const dslRules = z.unknown().superRefine((input, ctx) => {
+		const dsl = isRecord(input) ? input.dsl : undefined;
+		if (!isRecord(dsl)) return;
+		if (dsl.filters !== undefined && !validateFilterGroups(dsl.filters)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['dsl', 'filters'],
+				message:
+					'Use one filter column or a group per object, with at most 100 nested groups',
+			});
+		}
+		if (
+			Array.isArray(dsl.sort) &&
+			dsl.sort.some((item) => !isRecord(item) || Object.keys(item).length !== 1)
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['dsl', 'sort'],
+				message: 'Use exactly one column in each sort item',
+			});
+		}
+	});
+	return dslRules.pipe(schema);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

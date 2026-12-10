@@ -2,7 +2,7 @@
 // fetched 2026-12-09); aviato-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. Keep this file and the manifest in sync with the vendor contract.
 
 export type AviatoJsonValue =
 	| null
@@ -1509,7 +1509,7 @@ export type AviatoSourcingLanguage = {
 /** The proficiency level of a person in a language */
 export type AviatoSourcingLanguageProficiency = string;
 
-/** This object represents the detailed location data of the entity. The below placetypes are the only placetypes that we support in the Who's On First gazetter. The returned IDs are valid Who's On First location ids. See [https://github.com/whosonfirst/whosonfirst-placetypes](this page) for a… */
+/** This object represents the detailed location data of the entity. The below placetypes are the only placetypes that we support in the Who's On First gazetter. The returned IDs are valid Who's On First location ids. See [this page](https://github.com/whosonfirst/whosonfirst-placetypes) for a… */
 export type AviatoSourcingLocationDetail = {
 	continent?: AviatoSourcingLocationPlace | null;
 	country?: AviatoSourcingLocationPlace | null;
@@ -1583,7 +1583,7 @@ export type AviatoSourcingPatentData = {
 /** This object represents an email address of a person. */
 export type AviatoSourcingPersonEmail = {
 	/** The email address of the person. */
-	email?: AviatoSourcingEmailType | null;
+	email?: string | null;
 	/** The type of email address (work, personal, student) */
 	type?: string | null;
 	/** The Aviato ID of the company this email is associated with. (Only present for work emails) */

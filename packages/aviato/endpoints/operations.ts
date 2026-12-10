@@ -48,23 +48,6 @@ function hasLookup(values: Record<string, unknown>): boolean {
 	);
 }
 
-function checkFilters(filters: unknown, depth = 1): void {
-	if (depth > 100)
-		throw new Error('Aviato accepts at most 100 nested filter groups');
-	if (!Array.isArray(filters)) return; // The route schema rejects a non-array.
-	for (const filter of filters) {
-		if (
-			typeof filter !== 'object' ||
-			filter === null ||
-			Object.keys(filter).length !== 1
-		) {
-			throw new Error('Each Aviato filter must specify one column, AND, or OR');
-		}
-		if ('AND' in filter) checkFilters(filter.AND, depth + 1);
-		if ('OR' in filter) checkFilters(filter.OR, depth + 1);
-	}
-}
-
 export function createAviatoOperation<Id extends AviatoOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -74,14 +57,6 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 > {
 	return async (ctx, args) => {
 		const operation = aviatoOperationFor(id);
-		if (
-			args &&
-			'dsl' in args &&
-			typeof args.dsl === 'object' &&
-			args.dsl &&
-			'filters' in args.dsl
-		)
-			checkFilters(args.dsl.filters);
 		const parsed = getAviatoInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
 			const field = maskedIssuePath(
@@ -136,7 +111,6 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 			path,
 			query,
 			operation.request === 'json' ? body : undefined,
-			values,
 			searchIds.has(id),
 		);
 		const result = getAviatoOutputSchema(id).safeParse(output);

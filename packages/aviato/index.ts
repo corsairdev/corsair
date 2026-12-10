@@ -85,10 +85,13 @@ export type InternalAviatoPlugin = BaseAviatoPlugin<AviatoPluginOptions>;
 export type ExternalAviatoPlugin<T extends AviatoPluginOptions> =
 	BaseAviatoPlugin<T>;
 
+export function aviato(): ExternalAviatoPlugin<AviatoPluginOptions>;
 export function aviato<const T extends AviatoPluginOptions>(
-	// Safe: every AviatoPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: AviatoPluginOptions & T = {} as AviatoPluginOptions & T,
-): ExternalAviatoPlugin<T> {
+	incomingOptions: AviatoPluginOptions & T,
+): ExternalAviatoPlugin<T>;
+export function aviato(
+	incomingOptions: AviatoPluginOptions = {},
+): ExternalAviatoPlugin<AviatoPluginOptions> {
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,

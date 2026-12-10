@@ -224,7 +224,7 @@ export const aviatoEndpointMeta = {
 	'people.getContactInfoBulk': {
 		riskLevel: 'read',
 		description:
-			'Get contact info (emails, phones) for multiple people at once. Max 100 at a time. Only charges credits for people with contact data found. At most 100 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint.',
+			'Get email contact information for multiple people at once. Max 100 at a time. Only charges credits for people with contact data found. At most 100 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint.',
 	},
 	'people.getEmail': {
 		riskLevel: 'read',
@@ -259,7 +259,7 @@ export const aviatoEndpointMeta = {
 	'people.search': {
 		riskLevel: 'read',
 		description:
-			'Search for people using the Aviato DSL. See the [DSL documentation](/aviato-dsl/aviato-dsl-v-1). There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000.',
+			'Search for people using the Aviato DSL. See the [DSL documentation](https://docs.data.aviato.co/aviato-dsl/aviato-dsl-v-1). There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000.',
 	},
 	'people.searchSimple': {
 		riskLevel: 'read',

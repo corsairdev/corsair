@@ -198,12 +198,15 @@ it(
 	process.env.CI ? 10_000 : 5_000,
 );
 
-it('keeps the vendor message shape while scrubbing submitted values and the key', async () => {
+it('preserves the HTTP error without forwarding free-form provider data', async () => {
 	fetchMock.mockImplementationOnce(
 		wire(
 			'GET',
 			'/company/enrich?website=example.com',
-			{ message: 'website example.com was rejected for mock-aviato-key' },
+			{
+				message:
+					'website example.com was rejected for mock-aviato-key, account owner Jane Doe',
+			},
 			undefined,
 			{ status: 400 },
 		),
@@ -213,7 +216,7 @@ it('keeps the vendor message shape while scrubbing submitted values and the key'
 		.catch((failure: unknown) => failure);
 	expect(error).toMatchObject({
 		status: 400,
-		body: { message: 'website [REDACTED] was rejected for [REDACTED]' },
+		body: { message: 'Invalid request' },
 	});
 });
 
@@ -232,13 +235,4 @@ it('prefers the scoped tenant key and uses the factory key only for the default 
 			'endpoint',
 		),
 	).rejects.toThrow();
-});
-
-const testKey = process.env.AVIATO_API_KEY;
-(testKey ? it : it.skip)('reads the live team credit balance', async () => {
-	jest.restoreAllMocks();
-	const live = createCorsair({ plugins: [aviato({ key: testKey })] }).aviato;
-	await expect(live.api.billing.getBalance({})).resolves.toHaveProperty(
-		'balance',
-	);
 });

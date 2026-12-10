@@ -1,0 +1,12 @@
+import { createCorsair } from 'corsair/core';
+import { aviato } from './index';
+
+const testKey = process.env.AVIATO_API_KEY;
+if (!testKey)
+	process.stderr.write('Skipping Aviato live test: AVIATO_API_KEY is unset\n');
+(testKey ? it : it.skip)('reads the live team credit balance', async () => {
+	const live = createCorsair({ plugins: [aviato({ key: testKey })] }).aviato;
+	await expect(live.api.billing.getBalance({})).resolves.toHaveProperty(
+		'balance',
+	);
+});
