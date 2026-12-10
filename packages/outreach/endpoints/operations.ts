@@ -221,7 +221,7 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 		let bodyOnly = false;
 		let result = await makeOutreachRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
-		// proxy or login page, never a Outreach answer.
+		// proxy or login page, never an Outreach answer.
 		if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 			throw new Error(`Outreach ${id} answered with an HTML page, not JSON`);
 		}

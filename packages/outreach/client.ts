@@ -467,8 +467,8 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
- * The reason in a Outreach error body: `message`, `error` (a string or an object
- * with a message), `detail` (a string or a list of validation entries) or
+ * The reason in an Outreach error body: `message`, `error` (a string, an object
+ * with a message, or an OAuth 2 code beside `error_description`), `detail` (a string or a list of validation entries) or
  * `errors`. A bare text body counts unless it is an HTML page.
  */
 // `unknown` because the body is untrusted provider JSON or text.
@@ -482,7 +482,16 @@ export function outreachErrorMessage(
 			? // `unknown` because an error body's fields are narrowed one by one below.
 				(body as Record<string, unknown>)
 			: {};
+	// An OAuth 2 error (RFC 6749 section 5.2): a code in `error`, the reason in
+	// `error_description` (`invalid_token: The access token is invalid`).
+	const oauthReason =
+		typeof fields.error === 'string' &&
+		typeof fields.error_description === 'string' &&
+		fields.error_description.trim().length > 0
+			? `${fields.error.trim()}: ${fields.error_description.trim()}`
+			: undefined;
 	let reason =
+		oauthReason ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??

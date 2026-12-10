@@ -441,12 +441,21 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			// A response keeps unknown keys (see SchemaMode). A request object at any depth
+			// accepts only its declared fields, unless the spec gives it a map of extra values.
+			let objectSchema: z.ZodType = z.object(shape).passthrough();
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = z
+					.object(shape)
+					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
+			} else if (
+				strict &&
+				value.additionalProperties !== true &&
+				Object.keys(properties).length > 0
+			) {
+				// An object the spec declares no fields for (an import's `records`) stays free-form.
+				objectSchema = z.object(shape).strict();
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];

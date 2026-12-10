@@ -559,6 +559,27 @@ describe('inputs', () => {
 		expect(sent).toHaveLength(0);
 	});
 
+	it('refuses an unknown key inside the document at any depth (Y36)', async () => {
+		respond([201, { data: prospect }]);
+		const create = createOutreachOperation('prospects.create');
+		for (const input of [
+			{ attributes: { firstName: 'Sally', fristName: 'Sally' } },
+			{
+				attributes: { firstName: 'Sally' },
+				relationships: {
+					account: { data: { type: 'account', id: 1, name: 'Acme' } },
+				},
+			},
+		]) {
+			// `never` because the unknown key is the point of the test.
+			const error = await create(context(), input as never).catch(
+				(caught: unknown) => caught,
+			);
+			expect((error as Error).message).toMatch(/unknown|Unrecognized/i);
+		}
+		expect(sent).toHaveLength(0);
+	});
+
 	it('refuses a value outside a list the reference gives only in prose (Y17)', async () => {
 		respond([201, { data: { type: 'task', id: 1 } }]);
 		const create = createOutreachOperation('tasks.create');

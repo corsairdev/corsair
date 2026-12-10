@@ -81,6 +81,24 @@ describe('rebuilt errors keep the documented reason (Y10)', () => {
 			"Outreach 415: unsupportedMediaType: Expected Content-Type header to be 'application/vnd.api+json'.",
 		);
 	});
+	it('reads error_description beside an OAuth 2 error code (Y30)', () => {
+		// The OAuth 2 error shape (RFC 6749 section 5.2) the token endpoint at
+		// api.outreach.io/oauth/token answers in; Outreach documents no API body for it.
+		const error = withoutRequestData(
+			failed(
+				401,
+				{ method: 'GET', url: '/prospects' },
+				{
+					error: 'invalid_token',
+					error_description: 'The access token is invalid',
+				},
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Outreach 401: invalid_token: The access token is invalid',
+		);
+	});
 });
 
 describe('scrubbing (X64, Y11)', () => {

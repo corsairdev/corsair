@@ -1142,7 +1142,7 @@ export const outreachEndpointMeta = {
 	'imports.generateUploadLink': {
 		riskLevel: 'destructive',
 		description:
-			'### Upload Action Generates a link, an URL at which the file should be uploaded, and a storage key, a reference for the upload. Returns a presigned S3 `uploadUrl` with `uploadHeaders` and the `storageKey` to pass to an import action after uploading the CSV there. Answers a presigned upload URL that works for anyone holding it until it expires.',
+			'Generates a link, a URL at which the file should be uploaded, and a storage key, a reference for the upload. Returns a presigned S3 `uploadUrl` with `uploadHeaders` and the `storageKey` to pass to an import action after uploading the CSV there. Answers a presigned upload URL that works for anyone holding it until it expires.',
 	},
 	'imports.get': {
 		riskLevel: 'read',
@@ -1166,7 +1166,7 @@ export const outreachEndpointMeta = {
 	},
 	'imports.validateUpload': {
 		riskLevel: 'read',
-		description: '### Validate Upload Action Validates the uploaded file.',
+		description: 'Validates the uploaded file.',
 	},
 	'kaiaRecordings.get': {
 		riskLevel: 'read',
@@ -1551,9 +1551,9 @@ export const outreachEndpointMeta = {
 			"Update a Role. Where you fall within your organization's structure.",
 	},
 	'rulesets.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a New Ruleset. A reusable set of behaviors to be applied to Sequences.',
+			'Create a New Ruleset. A reusable set of behaviors to be applied to Sequences. Sets whether opted-out prospects can be added to sequences and whether emails carry unsubscribe links.',
 	},
 	'rulesets.delete': {
 		riskLevel: 'destructive',
@@ -1571,9 +1571,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Rulesets. A reusable set of behaviors to be applied to Sequences.',
 	},
 	'rulesets.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Ruleset. A reusable set of behaviors to be applied to Sequences.',
+			'Update a Ruleset. A reusable set of behaviors to be applied to Sequences. Changes whether opted-out prospects can be added to sequences and whether emails carry unsubscribe links, for every sequence that uses the ruleset.',
 	},
 	'schema.get': {
 		riskLevel: 'read',
