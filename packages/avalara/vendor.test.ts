@@ -296,6 +296,31 @@ describe('error reasons (Y10, Y30)', () => {
 		);
 	});
 
+	it('keeps the field at fault and whose fault it is (Y51)', () => {
+		// developer.avalara.com/avatax/errors/ValueRequiredError, -0- filled in.
+		expect(
+			avalaraErrorReason({
+				error: {
+					code: 'ValueRequiredError',
+					message: 'Field Amount is required.',
+					target: 'IncorrectData',
+					details: [
+						{
+							code: 'ValueRequiredError',
+							number: 5,
+							message: 'Field Amount is required.',
+							description: 'Please provide a value for Amount.',
+							refersTo: 'Lines[0].Amount',
+							severity: 'Error',
+						},
+					],
+				},
+			}),
+		).toBe(
+			'ValueRequiredError: Field Amount is required. (target IncorrectData); Please provide a value for Amount.; refers to Lines[0].Amount',
+		);
+	});
+
 	it('reads problem details with field errors', () => {
 		expect(
 			avalaraErrorReason({
@@ -469,19 +494,35 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 			[
 				200,
 				{
-					itemImageId: 'img-1',
-					itemId: 56789,
-					imageUrl:
-						'https://avatax-items.blob.core.windows.net/i/1.png?sv=2024-11-04&sig=Zm9v',
+					id: 9001,
+					accountId: 2000134479,
+					category: 'Filing',
+					message: 'A filing calendar needs your review.',
+					actionLink:
+						'https://files.avalara.com/notice/9001.pdf?sv=2024-11-04&se=2026-12-11&sig=Zm9v',
 				},
 			],
 		]);
+		const notification = await createAvalaraOperation('notifications.get')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{ id: 9001 },
+		);
+		expect(notification.actionLink).toBe(
+			'https://files.avalara.com/notice/9001.pdf',
+		);
+	});
+
+	it("keeps an item image's link whole, behind approval (Y54)", async () => {
+		const imageUrl =
+			'https://avatax-items.blob.core.windows.net/i/1.png?sv=2024-11-04&sig=Zm9v';
+		respond([[200, { itemImageId: 'img-1', itemId: 56789, imageUrl }]]);
 		const image = await createAvalaraOperation('items.getProductImage')(
 			context(KEY, { accountId: ACCOUNT_ID }),
 			{ companyId: 12345, itemId: 56789, imageId: 'img-1' },
 		);
-		expect(image.imageUrl).toBe(
-			'https://avatax-items.blob.core.windows.net/i/1.png',
+		expect(image.imageUrl).toBe(imageUrl);
+		expect(avalaraEndpointMeta['items.getProductImage'].riskLevel).toBe(
+			'destructive',
 		);
 	});
 

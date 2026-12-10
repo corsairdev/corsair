@@ -3033,9 +3033,9 @@ export const avalaraEndpointMeta = {
 			'Retrieves the premium classification for an ItemCode and SystemCode.',
 	},
 	'items.getProductImage': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Get the image file for the specified image ID linked to the item. This endpoint allows users to retrieve and display product images in user interfaces or to verify the current image associated with a specific item.',
+			"Get the image file for the specified image ID linked to the item. This endpoint allows users to retrieve and display product images in user interfaces or to verify the current image associated with a specific item. The answer's `imageUrl` is the image file's link, which may carry its own access signature, so the call needs approval.",
 	},
 	'items.getSyncTaxCodeRecommendations': {
 		riskLevel: 'read',

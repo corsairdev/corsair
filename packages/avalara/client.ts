@@ -541,12 +541,27 @@ function avataxErrorObject(error: Record<string, unknown>): string | undefined {
 	const message =
 		textOf(error.message) ??
 		(details[0] ? textOf(details[0].message) : undefined);
+	// Y51: `refersTo` names the field at fault and `target` says whose fault it is
+	// (IncorrectData = the caller's input, HttpRequest, Unknown); both are documented hints.
 	const extra = details
-		.flatMap((detail) => [textOf(detail.message), textOf(detail.description)])
+		.flatMap((detail) => [
+			textOf(detail.message),
+			textOf(detail.description),
+			typeof detail.refersTo === 'string' && detail.refersTo
+				? `refers to ${detail.refersTo}`
+				: undefined,
+		])
 		.filter(
 			(text): text is string => typeof text === 'string' && text !== message,
 		);
-	const head = code && message ? `${code}: ${message}` : (message ?? code);
+	const target =
+		typeof error.target === 'string' &&
+		error.target &&
+		error.target !== 'Unknown'
+			? error.target
+			: undefined;
+	const said = code && message ? `${code}: ${message}` : (message ?? code);
+	const head = said && target ? `${said} (target ${target})` : said;
 	const parts = [head, ...new Set(extra)].filter(
 		(part): part is string => typeof part === 'string' && part.length > 0,
 	);

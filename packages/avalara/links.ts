@@ -7,7 +7,10 @@
  */
 
 /** Operations whose answer is the signed link (Y32: destructive, or a gated read). */
-export const AVALARA_KEEP_LINKS: ReadonlySet<string> = new Set<string>([]);
+export const AVALARA_KEEP_LINKS: ReadonlySet<string> = new Set<string>([
+	// Y54: the only way to the item's image; the call needs approval (SECRET_READS).
+	'items.getProductImage',
+]);
 
 /** Query parameters that sign or authorize a link. */
 const SIGNING_PARAM =
