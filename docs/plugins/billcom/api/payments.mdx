@@ -39,27 +39,27 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
 | `billPayments` | `object[] \| null` | No | List of bill payments. When a payment is applied to a bill, the bill payment is identified by a bill payment `id`. The value begins with `blp`. |
 | `description` | `string \| null` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string \| null` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. |
-| `fundingAccount` | `object \| null` | No | — |
+| `fundingAccount` | `object \| null` | No | Payment funding information |
 | `amount` | `number \| null` | No | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
-| `processingOptions` | `object \| null` | No | — |
+| `processingOptions` | `object \| null` | No | Payment processing options |
 | `transactionNumber` | `string \| null` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `confirmationNumber` | `string \| null` | No | BILL-generated bill payment confirmation value |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Payment status. |
 | `exchangeRate` | `number \| null` | No | Exchange rate for the payment in an international currency (not USD) |
 | `fundingAmount` | `number \| null` | No | Payment amount in USD |
 | `onlinePayment` | `boolean \| null` | No | Payment source. * `true`: Payment is made with BILL (online) * `false`: Payment is made outside BILL and then recorded in BILL (offline) |
-| `disbursementType` | `string & any \| null` | No | — |
+| `disbursementType` | `string \| null` | No | Disbursement type. This value is set when you create a payment. See `disbursementInfo` for information about the disbursement method used when BILL processes your payment. |
 | `remittanceEmail` | `string \| null` | No | Remittance email address set for the vendor |
 | `createdTime` | `string \| null` | No | Payment created date and time |
 | `updatedTime` | `string \| null` | No | Payment updated date and time |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the payment. The value begins with `006`. |
 | `voidInfo` | `object[] \| null` | No | Void request information |
-| `disbursementStatus` | `string & any \| null` | No | — |
-| `disbursementInfo` | `object \| null` | No | — |
-| `paymentPurpose` | `object \| null` | No | — |
+| `disbursementStatus` | `string \| null` | No | Payment disbursement status |
+| `disbursementInfo` | `object \| null` | No | Payment disbursement information. This information is based on the disbursement method used when BILL processes your payment. For example, when BILL processes an ACH payment, `disbursementInfo` includes the `sentDate` and `arrivesByDate` fields. |
+| `paymentPurpose` | `object \| null` | No | Payment purpose information |
 | `cardFundingPurpose` | `string \| null` | No | Card funding purpose |
 | `cancelRequestSubmitted` | `boolean \| null` | No | This field is set as `true` if a cancel payment request is submitted. **Note**: If the payment is cancelled, the payment `status` is set as `CANCELLED`. |
-| `singleStatus` | `string & any \| null` | No | — |
+| `singleStatus` | `string \| null` | No | Unified payment status. This field provides BILL payment lifecycle updates based on the `status` and `disbursementStatus` values in the response. See [Single status payment values](https://developer.bill.com/docs/single-status-payment-values) in the Guides section for the list of available values. |
 
 <AccordionGroup>
 <Accordion title="billPayments full type">
@@ -81,9 +81,9 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
 
 ```text
 {
-  type?: string & any | null,
+  type?: string | null,
   id?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -93,8 +93,8 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
 {
   requestPayFaster?: boolean | null,
   createBill?: boolean | null,
-  requestCheckDeliveryType?: string & any | null
-}& any | null
+  requestCheckDeliveryType?: string | null
+} | null
 ```
 </Accordion>
 
@@ -104,8 +104,8 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
 {
   id?: string | null,
   requestedBy?: string | null,
-  type?: string & any | null,
-  status?: string & any | null,
+  type?: string | null,
+  status?: string | null,
   reason?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null
@@ -123,32 +123,32 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
     arrivesByDate?: string | null,
     checkNumber?: number | null,
     trackingInformation?: string | null
-  }& any | null,
+  } | null,
   achDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null
-  }& any | null,
+  } | null,
   rppsDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     traceNumber?: number | null,
     batchNumber?: number | null
-  }& any | null,
+  } | null,
   internationalDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     amount?: number | null,
-    disbursementSubType?: string & any | null
-  }& any | null,
+    disbursementSubType?: string | null
+  } | null,
   vcardDisbursement?: {
     arrivesByDate?: string | null,
     validUntil?: string | null,
     last4CardNumber?: string | null
-  }& any | null,
+  } | null,
   walletDisbursement?: {
     arrivesByDate?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 
@@ -160,8 +160,8 @@ await corsair.billcom.api.payments.cancel({ paymentId: 'stp01HFSUTKDLRBY6vqz' })
   code?: {
     name?: string | null,
     value?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -198,10 +198,10 @@ await corsair.billcom.api.payments.create({
 | `description` | `string` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. If the funding account `type` is set as `WALLET` or `AP_CARD`, `processDate` is required. For other funding account types, if `processDate` is not set, the date is automatically set as the next US business day. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. |
 | `exchangeRateBatchId` | `number` | No | Exchange rate batch ID. This field is required for paying international vendors when the vendor bill currency is not `USD`. Get the current BILL exchange rate and exchange rate batch ID with `GET /v3/payments/exchange-rate`. |
-| `fundingAccount` | `object` | Yes | — |
+| `fundingAccount` | `object` | Yes | Payment funding information (Bank account, card account, or wallet) |
 | `amount` | `number` | Yes | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. **Note**: You cannot overpay a bill. |
-| `processingOptions` | `object` | Yes | — |
-| `paymentPurpose` | `object` | No | — |
+| `processingOptions` | `object` | Yes | Payment processing options |
+| `paymentPurpose` | `object` | No | Payment purpose information for compliance with international payment rules of the vendor country. This one-time configuration is required for enabling electronic payments to international vendors. You can set `paymentPurpose` at the time of creating a vendor, updating vendor details, or creating a payment. To set `paymentPurpose` at the time of creating a payment, use the information from `GET /v3/vendors/{vendorId}/configuration`. **Note**: Set `paymentPurpose` only when it is required. Vendor countries, like Japan, do not require any payment purpose information. For such countries, setting `paymentPurpose` in your request results in an error response. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set `paymentPurpose`. |
 | `transactionNumber` | `string` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `cardFundingPurpose` | `string` | No | Card funding purpose. This field is required for the `CARD_ACCOUNT` funding account `type` if BILL cannot identify the vendor industry. See [Get card funding purpose](https://developer.bill.com/reference/listcardfundingpurposes) for more information. |
 | `vendorCredits` | `object[]` | No | Vendor credits applied to the bill payment. To edit the vendor credit amount applied to the bill, set the same vendor credit `id` in your payment request. To apply an additional vendor credit to the bill, set the new vendor credit `id` in your payment request. |
@@ -211,9 +211,9 @@ await corsair.billcom.api.payments.create({
 
 ```text
 {
-  type: (BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD)& any,
+  type: BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD,
   id?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -223,8 +223,8 @@ await corsair.billcom.api.payments.create({
 {
   requestPayFaster?: boolean,
   createBill?: boolean,
-  requestCheckDeliveryType?: (STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY)& any
-}& any
+  requestCheckDeliveryType?: STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY
+}
 ```
 </Accordion>
 
@@ -235,8 +235,8 @@ await corsair.billcom.api.payments.create({
   text?: string,
   code?: {
     name: string
-  }& any
-}& any
+  }
+}
 ```
 </Accordion>
 
@@ -264,27 +264,27 @@ await corsair.billcom.api.payments.create({
 | `billPayments` | `object[] \| null` | No | List of bill payments. When a payment is applied to a bill, the bill payment is identified by a bill payment `id`. The value begins with `blp`. |
 | `description` | `string \| null` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string \| null` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. |
-| `fundingAccount` | `object \| null` | No | — |
+| `fundingAccount` | `object \| null` | No | Payment funding information |
 | `amount` | `number \| null` | No | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
-| `processingOptions` | `object \| null` | No | — |
+| `processingOptions` | `object \| null` | No | Payment processing options |
 | `transactionNumber` | `string \| null` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `confirmationNumber` | `string \| null` | No | BILL-generated bill payment confirmation value |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Payment status. |
 | `exchangeRate` | `number \| null` | No | Exchange rate for the payment in an international currency (not USD) |
 | `fundingAmount` | `number \| null` | No | Payment amount in USD |
 | `onlinePayment` | `boolean \| null` | No | Payment source. * `true`: Payment is made with BILL (online) * `false`: Payment is made outside BILL and then recorded in BILL (offline) |
-| `disbursementType` | `string & any \| null` | No | — |
+| `disbursementType` | `string \| null` | No | Disbursement type. This value is set when you create a payment. See `disbursementInfo` for information about the disbursement method used when BILL processes your payment. |
 | `remittanceEmail` | `string \| null` | No | Remittance email address set for the vendor |
 | `createdTime` | `string \| null` | No | Payment created date and time |
 | `updatedTime` | `string \| null` | No | Payment updated date and time |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the payment. The value begins with `006`. |
 | `voidInfo` | `object[] \| null` | No | Void request information |
-| `disbursementStatus` | `string & any \| null` | No | — |
-| `disbursementInfo` | `object \| null` | No | — |
-| `paymentPurpose` | `object \| null` | No | — |
+| `disbursementStatus` | `string \| null` | No | Payment disbursement status |
+| `disbursementInfo` | `object \| null` | No | Payment disbursement information. This information is based on the disbursement method used when BILL processes your payment. For example, when BILL processes an ACH payment, `disbursementInfo` includes the `sentDate` and `arrivesByDate` fields. |
+| `paymentPurpose` | `object \| null` | No | Payment purpose information |
 | `cardFundingPurpose` | `string \| null` | No | Card funding purpose |
 | `cancelRequestSubmitted` | `boolean \| null` | No | This field is set as `true` if a cancel payment request is submitted. **Note**: If the payment is cancelled, the payment `status` is set as `CANCELLED`. |
-| `singleStatus` | `string & any \| null` | No | — |
+| `singleStatus` | `string \| null` | No | Unified payment status. This field provides BILL payment lifecycle updates based on the `status` and `disbursementStatus` values in the response. See [Single status payment values](https://developer.bill.com/docs/single-status-payment-values) in the Guides section for the list of available values. |
 
 <AccordionGroup>
 <Accordion title="billPayments full type">
@@ -306,9 +306,9 @@ await corsair.billcom.api.payments.create({
 
 ```text
 {
-  type?: string & any | null,
+  type?: string | null,
   id?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -318,8 +318,8 @@ await corsair.billcom.api.payments.create({
 {
   requestPayFaster?: boolean | null,
   createBill?: boolean | null,
-  requestCheckDeliveryType?: string & any | null
-}& any | null
+  requestCheckDeliveryType?: string | null
+} | null
 ```
 </Accordion>
 
@@ -329,8 +329,8 @@ await corsair.billcom.api.payments.create({
 {
   id?: string | null,
   requestedBy?: string | null,
-  type?: string & any | null,
-  status?: string & any | null,
+  type?: string | null,
+  status?: string | null,
   reason?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null
@@ -348,32 +348,32 @@ await corsair.billcom.api.payments.create({
     arrivesByDate?: string | null,
     checkNumber?: number | null,
     trackingInformation?: string | null
-  }& any | null,
+  } | null,
   achDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null
-  }& any | null,
+  } | null,
   rppsDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     traceNumber?: number | null,
     batchNumber?: number | null
-  }& any | null,
+  } | null,
   internationalDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     amount?: number | null,
-    disbursementSubType?: string & any | null
-  }& any | null,
+    disbursementSubType?: string | null
+  } | null,
   vcardDisbursement?: {
     arrivesByDate?: string | null,
     validUntil?: string | null,
     last4CardNumber?: string | null
-  }& any | null,
+  } | null,
   walletDisbursement?: {
     arrivesByDate?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 
@@ -385,8 +385,8 @@ await corsair.billcom.api.payments.create({
   code?: {
     name?: string | null,
     value?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -419,9 +419,9 @@ await corsair.billcom.api.payments.createBulk({
 | `description` | `string` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. When the vendor bill currency is not `USD` (For example, `EUR`), the payment `processDate` for this vendor must be the next US business day. If the funding account `type` is set as `WALLET` or `AP_CARD`, `processDate` is required. For other funding account types, if `processDate` is not set, the date is automatically set as the next US business day. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. |
 | `exchangeRateBatchId` | `number` | No | Exchange rate batch ID. This field is required for paying international vendors when the vendor bill currency is not `USD`. Get the current BILL exchange rate and exchange rate batch ID with `GET /v3/payments/exchange-rate` or `POST /v3/payments/exchange-rate` (for multiple international vendors). |
-| `fundingAccount` | `object` | Yes | — |
+| `fundingAccount` | `object` | Yes | Payment funding information |
 | `payments` | `object[]` | No | — |
-| `processingOptions` | `object` | No | — |
+| `processingOptions` | `object` | No | Payment processing options |
 | `transactionNumber` | `string` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `cardFundingPurpose` | `string` | No | Card funding purpose. This field is required for the `CARD_ACCOUNT` funding account `type` if BILL cannot identify the vendor industry. See [Get card funding purpose](https://developer.bill.com/reference/listcardfundingpurposes) for more information. |
 
@@ -430,9 +430,9 @@ await corsair.billcom.api.payments.createBulk({
 
 ```text
 {
-  type: (BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD)& any,
+  type: BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD,
   id?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -455,8 +455,8 @@ await corsair.billcom.api.payments.createBulk({
 ```text
 {
   requestPayFaster?: boolean,
-  requestCheckDeliveryType?: (STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY)& any
-}& any
+  requestCheckDeliveryType?: STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -490,22 +490,22 @@ await corsair.billcom.api.payments.createBulk({
   description?: string | null,
   processDate?: string | null,
   fundingAccount?: {
-    type?: string & any | null,
+    type?: string | null,
     id?: string | null
-  }& any | null,
+  } | null,
   amount?: number | null,
   processingOptions?: {
     requestPayFaster?: boolean | null,
     createBill?: boolean | null,
-    requestCheckDeliveryType?: string & any | null
-  }& any | null,
+    requestCheckDeliveryType?: string | null
+  } | null,
   transactionNumber?: string | null,
   confirmationNumber?: string | null,
-  status?: string & any | null,
+  status?: string | null,
   exchangeRate?: number | null,
   fundingAmount?: number | null,
   onlinePayment?: boolean | null,
-  disbursementType?: string & any | null,
+  disbursementType?: string | null,
   remittanceEmail?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null,
@@ -513,13 +513,13 @@ await corsair.billcom.api.payments.createBulk({
   voidInfo?: {
     id?: string | null,
     requestedBy?: string | null,
-    type?: string & any | null,
-    status?: string & any | null,
+    type?: string | null,
+    status?: string | null,
     reason?: string | null,
     createdTime?: string | null,
     updatedTime?: string | null
   }[] | null,
-  disbursementStatus?: string & any | null,
+  disbursementStatus?: string | null,
   disbursementInfo?: {
     isVoidable?: boolean | null,
     checkDisbursement?: {
@@ -527,42 +527,42 @@ await corsair.billcom.api.payments.createBulk({
       arrivesByDate?: string | null,
       checkNumber?: number | null,
       trackingInformation?: string | null
-    }& any | null,
+    } | null,
     achDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null
-    }& any | null,
+    } | null,
     rppsDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null,
       traceNumber?: number | null,
       batchNumber?: number | null
-    }& any | null,
+    } | null,
     internationalDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null,
       amount?: number | null,
-      disbursementSubType?: string & any | null
-    }& any | null,
+      disbursementSubType?: string | null
+    } | null,
     vcardDisbursement?: {
       arrivesByDate?: string | null,
       validUntil?: string | null,
       last4CardNumber?: string | null
-    }& any | null,
+    } | null,
     walletDisbursement?: {
       arrivesByDate?: string | null
-    }& any | null
-  }& any | null,
+    } | null
+  } | null,
   paymentPurpose?: {
     text?: string | null,
     code?: {
       name?: string | null,
       value?: string | null
-    }& any | null
-  }& any | null,
+    } | null
+  } | null,
   cardFundingPurpose?: string | null,
   cancelRequestSubmitted?: boolean | null,
-  singleStatus?: string & any | null
+  singleStatus?: string | null
 }[] | null
 ```
 </Accordion>
@@ -603,27 +603,27 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
 | `billPayments` | `object[] \| null` | No | List of bill payments. When a payment is applied to a bill, the bill payment is identified by a bill payment `id`. The value begins with `blp`. |
 | `description` | `string \| null` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string \| null` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. |
-| `fundingAccount` | `object \| null` | No | — |
+| `fundingAccount` | `object \| null` | No | Payment funding information |
 | `amount` | `number \| null` | No | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
-| `processingOptions` | `object \| null` | No | — |
+| `processingOptions` | `object \| null` | No | Payment processing options |
 | `transactionNumber` | `string \| null` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `confirmationNumber` | `string \| null` | No | BILL-generated bill payment confirmation value |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Payment status. |
 | `exchangeRate` | `number \| null` | No | Exchange rate for the payment in an international currency (not USD) |
 | `fundingAmount` | `number \| null` | No | Payment amount in USD |
 | `onlinePayment` | `boolean \| null` | No | Payment source. * `true`: Payment is made with BILL (online) * `false`: Payment is made outside BILL and then recorded in BILL (offline) |
-| `disbursementType` | `string & any \| null` | No | — |
+| `disbursementType` | `string \| null` | No | Disbursement type. This value is set when you create a payment. See `disbursementInfo` for information about the disbursement method used when BILL processes your payment. |
 | `remittanceEmail` | `string \| null` | No | Remittance email address set for the vendor |
 | `createdTime` | `string \| null` | No | Payment created date and time |
 | `updatedTime` | `string \| null` | No | Payment updated date and time |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the payment. The value begins with `006`. |
 | `voidInfo` | `object[] \| null` | No | Void request information |
-| `disbursementStatus` | `string & any \| null` | No | — |
-| `disbursementInfo` | `object \| null` | No | — |
-| `paymentPurpose` | `object \| null` | No | — |
+| `disbursementStatus` | `string \| null` | No | Payment disbursement status |
+| `disbursementInfo` | `object \| null` | No | Payment disbursement information. This information is based on the disbursement method used when BILL processes your payment. For example, when BILL processes an ACH payment, `disbursementInfo` includes the `sentDate` and `arrivesByDate` fields. |
+| `paymentPurpose` | `object \| null` | No | Payment purpose information |
 | `cardFundingPurpose` | `string \| null` | No | Card funding purpose |
 | `cancelRequestSubmitted` | `boolean \| null` | No | This field is set as `true` if a cancel payment request is submitted. **Note**: If the payment is cancelled, the payment `status` is set as `CANCELLED`. |
-| `singleStatus` | `string & any \| null` | No | — |
+| `singleStatus` | `string \| null` | No | Unified payment status. This field provides BILL payment lifecycle updates based on the `status` and `disbursementStatus` values in the response. See [Single status payment values](https://developer.bill.com/docs/single-status-payment-values) in the Guides section for the list of available values. |
 
 <AccordionGroup>
 <Accordion title="billPayments full type">
@@ -645,9 +645,9 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
 
 ```text
 {
-  type?: string & any | null,
+  type?: string | null,
   id?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -657,8 +657,8 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
 {
   requestPayFaster?: boolean | null,
   createBill?: boolean | null,
-  requestCheckDeliveryType?: string & any | null
-}& any | null
+  requestCheckDeliveryType?: string | null
+} | null
 ```
 </Accordion>
 
@@ -668,8 +668,8 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
 {
   id?: string | null,
   requestedBy?: string | null,
-  type?: string & any | null,
-  status?: string & any | null,
+  type?: string | null,
+  status?: string | null,
   reason?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null
@@ -687,32 +687,32 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
     arrivesByDate?: string | null,
     checkNumber?: number | null,
     trackingInformation?: string | null
-  }& any | null,
+  } | null,
   achDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null
-  }& any | null,
+  } | null,
   rppsDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     traceNumber?: number | null,
     batchNumber?: number | null
-  }& any | null,
+  } | null,
   internationalDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     amount?: number | null,
-    disbursementSubType?: string & any | null
-  }& any | null,
+    disbursementSubType?: string | null
+  } | null,
   vcardDisbursement?: {
     arrivesByDate?: string | null,
     validUntil?: string | null,
     last4CardNumber?: string | null
-  }& any | null,
+  } | null,
   walletDisbursement?: {
     arrivesByDate?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 
@@ -724,8 +724,8 @@ await corsair.billcom.api.payments.get({ paymentId: 'stp01HFSUTKDLRBY6vqz' });
   code?: {
     name?: string | null,
     value?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -829,22 +829,22 @@ await corsair.billcom.api.payments.list({});
   description?: string | null,
   processDate?: string | null,
   fundingAccount?: {
-    type?: string & any | null,
+    type?: string | null,
     id?: string | null
-  }& any | null,
+  } | null,
   amount?: number | null,
   processingOptions?: {
     requestPayFaster?: boolean | null,
     createBill?: boolean | null,
-    requestCheckDeliveryType?: string & any | null
-  }& any | null,
+    requestCheckDeliveryType?: string | null
+  } | null,
   transactionNumber?: string | null,
   confirmationNumber?: string | null,
-  status?: string & any | null,
+  status?: string | null,
   exchangeRate?: number | null,
   fundingAmount?: number | null,
   onlinePayment?: boolean | null,
-  disbursementType?: string & any | null,
+  disbursementType?: string | null,
   remittanceEmail?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null,
@@ -852,13 +852,13 @@ await corsair.billcom.api.payments.list({});
   voidInfo?: {
     id?: string | null,
     requestedBy?: string | null,
-    type?: string & any | null,
-    status?: string & any | null,
+    type?: string | null,
+    status?: string | null,
     reason?: string | null,
     createdTime?: string | null,
     updatedTime?: string | null
   }[] | null,
-  disbursementStatus?: string & any | null,
+  disbursementStatus?: string | null,
   disbursementInfo?: {
     isVoidable?: boolean | null,
     checkDisbursement?: {
@@ -866,42 +866,42 @@ await corsair.billcom.api.payments.list({});
       arrivesByDate?: string | null,
       checkNumber?: number | null,
       trackingInformation?: string | null
-    }& any | null,
+    } | null,
     achDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null
-    }& any | null,
+    } | null,
     rppsDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null,
       traceNumber?: number | null,
       batchNumber?: number | null
-    }& any | null,
+    } | null,
     internationalDisbursement?: {
       sentDate?: string | null,
       arrivesByDate?: string | null,
       amount?: number | null,
-      disbursementSubType?: string & any | null
-    }& any | null,
+      disbursementSubType?: string | null
+    } | null,
     vcardDisbursement?: {
       arrivesByDate?: string | null,
       validUntil?: string | null,
       last4CardNumber?: string | null
-    }& any | null,
+    } | null,
     walletDisbursement?: {
       arrivesByDate?: string | null
-    }& any | null
-  }& any | null,
+    } | null
+  } | null,
   paymentPurpose?: {
     text?: string | null,
     code?: {
       name?: string | null,
       value?: string | null
-    }& any | null
-  }& any | null,
+    } | null
+  } | null,
   cardFundingPurpose?: string | null,
   cancelRequestSubmitted?: boolean | null,
-  singleStatus?: string & any | null
+  singleStatus?: string | null
 }[] | null
 ```
 </Accordion>
@@ -938,7 +938,7 @@ await corsair.billcom.api.payments.listOptions({ vendorId: '00901ZTKAMYJXLRP3gd4
 |------|------|----------|-------------|
 | `vendorId` | `string \| null` | No | BILL-generated ID of the vendor to be paid. The value begins with `009`. |
 | `amount` | `number \| null` | No | Vendor payment amount |
-| `fundingOptions` | `object \| null` | No | — |
+| `fundingOptions` | `object \| null` | No | Funding options |
 
 <AccordionGroup>
 <Accordion title="fundingOptions full type">
@@ -967,9 +967,9 @@ await corsair.billcom.api.payments.listOptions({ vendorId: '00901ZTKAMYJXLRP3gd4
     feeInfo?: {
       amount?: number | null,
       rate?: number | null
-    }& any | null
+    } | null
   }[] | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -995,7 +995,7 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `paymentId` | `string` | Yes | BILL-generated ID of the payment. The value begins with `stp`. |
-| `type` | `(VOID_AND_CREDIT \| VOID_AND_REISSUE) & any` | Yes | — |
+| `type` | `VOID_AND_CREDIT \| VOID_AND_REISSUE` | Yes | Void payment request type |
 | `reason` | `string` | Yes | Void payment request reason |
 
 
@@ -1011,27 +1011,27 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
 | `billPayments` | `object[] \| null` | No | List of bill payments. When a payment is applied to a bill, the bill payment is identified by a bill payment `id`. The value begins with `blp`. |
 | `description` | `string \| null` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string \| null` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. |
-| `fundingAccount` | `object \| null` | No | — |
+| `fundingAccount` | `object \| null` | No | Payment funding information |
 | `amount` | `number \| null` | No | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
-| `processingOptions` | `object \| null` | No | — |
+| `processingOptions` | `object \| null` | No | Payment processing options |
 | `transactionNumber` | `string \| null` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `confirmationNumber` | `string \| null` | No | BILL-generated bill payment confirmation value |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Payment status. |
 | `exchangeRate` | `number \| null` | No | Exchange rate for the payment in an international currency (not USD) |
 | `fundingAmount` | `number \| null` | No | Payment amount in USD |
 | `onlinePayment` | `boolean \| null` | No | Payment source. * `true`: Payment is made with BILL (online) * `false`: Payment is made outside BILL and then recorded in BILL (offline) |
-| `disbursementType` | `string & any \| null` | No | — |
+| `disbursementType` | `string \| null` | No | Disbursement type. This value is set when you create a payment. See `disbursementInfo` for information about the disbursement method used when BILL processes your payment. |
 | `remittanceEmail` | `string \| null` | No | Remittance email address set for the vendor |
 | `createdTime` | `string \| null` | No | Payment created date and time |
 | `updatedTime` | `string \| null` | No | Payment updated date and time |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the payment. The value begins with `006`. |
 | `voidInfo` | `object[] \| null` | No | Void request information |
-| `disbursementStatus` | `string & any \| null` | No | — |
-| `disbursementInfo` | `object \| null` | No | — |
-| `paymentPurpose` | `object \| null` | No | — |
+| `disbursementStatus` | `string \| null` | No | Payment disbursement status |
+| `disbursementInfo` | `object \| null` | No | Payment disbursement information. This information is based on the disbursement method used when BILL processes your payment. For example, when BILL processes an ACH payment, `disbursementInfo` includes the `sentDate` and `arrivesByDate` fields. |
+| `paymentPurpose` | `object \| null` | No | Payment purpose information |
 | `cardFundingPurpose` | `string \| null` | No | Card funding purpose |
 | `cancelRequestSubmitted` | `boolean \| null` | No | This field is set as `true` if a cancel payment request is submitted. **Note**: If the payment is cancelled, the payment `status` is set as `CANCELLED`. |
-| `singleStatus` | `string & any \| null` | No | — |
+| `singleStatus` | `string \| null` | No | Unified payment status. This field provides BILL payment lifecycle updates based on the `status` and `disbursementStatus` values in the response. See [Single status payment values](https://developer.bill.com/docs/single-status-payment-values) in the Guides section for the list of available values. |
 
 <AccordionGroup>
 <Accordion title="billPayments full type">
@@ -1053,9 +1053,9 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
 
 ```text
 {
-  type?: string & any | null,
+  type?: string | null,
   id?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -1065,8 +1065,8 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
 {
   requestPayFaster?: boolean | null,
   createBill?: boolean | null,
-  requestCheckDeliveryType?: string & any | null
-}& any | null
+  requestCheckDeliveryType?: string | null
+} | null
 ```
 </Accordion>
 
@@ -1076,8 +1076,8 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
 {
   id?: string | null,
   requestedBy?: string | null,
-  type?: string & any | null,
-  status?: string & any | null,
+  type?: string | null,
+  status?: string | null,
   reason?: string | null,
   createdTime?: string | null,
   updatedTime?: string | null
@@ -1095,32 +1095,32 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
     arrivesByDate?: string | null,
     checkNumber?: number | null,
     trackingInformation?: string | null
-  }& any | null,
+  } | null,
   achDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null
-  }& any | null,
+  } | null,
   rppsDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     traceNumber?: number | null,
     batchNumber?: number | null
-  }& any | null,
+  } | null,
   internationalDisbursement?: {
     sentDate?: string | null,
     arrivesByDate?: string | null,
     amount?: number | null,
-    disbursementSubType?: string & any | null
-  }& any | null,
+    disbursementSubType?: string | null
+  } | null,
   vcardDisbursement?: {
     arrivesByDate?: string | null,
     validUntil?: string | null,
     last4CardNumber?: string | null
-  }& any | null,
+  } | null,
   walletDisbursement?: {
     arrivesByDate?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 
@@ -1132,8 +1132,8 @@ await corsair.billcom.api.payments.void({ paymentId: 'stp01HFSUTKDLRBY6vqz', rea
   code?: {
     name?: string | null,
     value?: string | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

@@ -171,18 +171,26 @@ describe('OAuth client credentials (Get started with BILL OAuth)', () => {
 		expect(sent).toHaveLength(3);
 	});
 
-	it('asks the account to connect again when BILL refuses the client', async () => {
-		respond([[401, { error: 'invalid_client' }]]);
-		await expect(
-			keyBuilder(
-				{
-					tenantId: 'oauth-refused',
-					meteredOperationId: 'vendors.list',
-					keys: keysOf({ api_key: 'cs-revoked', client_id: CLIENT_ID }),
-				},
-				'endpoint',
-			),
-		).rejects.toBeInstanceOf(AuthMissingError);
+	it('asks the account to connect again when BILL refuses the client, with its reason', async () => {
+		// The token endpoint's documented 401 body (POST /authx/token reference).
+		respond([
+			[
+				401,
+				{ message: 'AUTHX-102 invalid_client, details=Client is invalid.' },
+			],
+		]);
+		const refused = keyBuilder(
+			{
+				tenantId: 'oauth-refused',
+				meteredOperationId: 'vendors.list',
+				keys: keysOf({ api_key: 'cs-revoked', client_id: CLIENT_ID }),
+			},
+			'endpoint',
+		);
+		await expect(refused).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(refused).rejects.toThrow(
+			'HTTP 401: AUTHX-102 invalid_client, details=Client is invalid.',
+		);
 		expect(sent[0]?.url).toBe('https://auth.bill.com/authx/token');
 	});
 });

@@ -66,6 +66,35 @@ function sameClientCredential(
 }
 
 /**
+ * BILL's reason for refusing a token request, without the client values. The
+ * token endpoint documents `{ message: "AUTHX-102 invalid_client, details=Client
+ * is invalid." }`; an OAuth-style `{ error, error_description }` is read too.
+ */
+function tokenErrorReason(
+	text: string,
+	credential: BillcomClientCredential,
+): string | undefined {
+	// `unknown` because the error body is untrusted JSON.
+	let body: unknown;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+	if (typeof body !== 'object' || body === null) return undefined;
+	const fields = body as Record<string, unknown>;
+	const parts = [fields.message, fields.error, fields.error_description].filter(
+		(part): part is string => typeof part === 'string' && part.trim() !== '',
+	);
+	if (parts.length === 0) return undefined;
+	let reason = parts.join(': ').slice(0, 300);
+	for (const value of [credential.clientSecret, credential.clientId]) {
+		if (value) reason = reason.split(value).join('[REDACTED]');
+	}
+	return reason;
+}
+
+/**
  * The client credentials grant: the developer app's client ID and secret go to
  * `POST /authx/token` as a form (client_secret_post) for a Bearer token that
  * lasts `expires_in` seconds (3600 in BILL's docs).
@@ -88,12 +117,22 @@ async function mintToken(credential: BillcomClientCredential): Promise<Token> {
 		throw new Error('Could not reach the BILL token endpoint');
 	});
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const reason = tokenErrorReason(
+			await response.text().catch(() => ''),
+			credential,
+		);
+		const why = reason ? `: ${reason}` : '';
 		// A wrong, revoked or other-environment client: ask the account to connect again.
 		if (response.status === 400 || response.status === 401) {
-			throw new AuthMissingError('billcom', 'api_key');
+			throw new AuthMissingError(
+				'billcom',
+				'api_key',
+				`BILL refused the client credentials (HTTP ${response.status}${why}). Connect the account again with a client ID and secret from the same environment.`,
+			);
 		}
-		throw new Error(`BILL token exchange failed with HTTP ${response.status}`);
+		throw new Error(
+			`BILL token exchange failed with HTTP ${response.status}${why}`,
+		);
 	}
 	const parsed = tokenResponse.safeParse(
 		await response.json().catch(() => undefined),
@@ -206,15 +245,30 @@ async function signIn(credential: BillcomSignIn): Promise<string> {
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
 		const errors = loginError.safeParse(body);
-		const code = errors.success ? errors.data[0]?.code : undefined;
+		const first = errors.success ? errors.data[0] : undefined;
+		const code = first?.code;
+		// BILL's reason (`BDC_1101: ...`), without the sign-in values.
+		let reason = [code, first?.message?.slice(0, 300)]
+			.filter((part) => part !== undefined && part !== '')
+			.join(': ');
+		for (const value of [
+			credential.password,
+			credential.devKey,
+			credential.username,
+		]) {
+			if (value) reason = reason.split(value).join('[REDACTED]');
+		}
+		const why = reason ? `: ${reason}` : '';
 		// BDC_1101 wrong username/password, BDC_1102 wrong developer key: ask the
 		// account to connect again. BDC_1144: the hourly sign-in limit (200).
 		if (code === 'BDC_1101' || code === 'BDC_1102' || response.status === 401) {
-			throw new AuthMissingError('billcom', 'api_key');
+			throw new AuthMissingError(
+				'billcom',
+				'api_key',
+				`BILL refused the sign-in (HTTP ${response.status}${why}). Connect the account again with its developer key, username and password.`,
+			);
 		}
-		throw new Error(
-			`BILL sign-in failed with HTTP ${response.status}${code ? ` (${code})` : ''}`,
-		);
+		throw new Error(`BILL sign-in failed with HTTP ${response.status}${why}`);
 	}
 	const parsed = loginResponse.safeParse(body);
 	if (!parsed.success) throw new Error('Invalid BILL sign-in response');

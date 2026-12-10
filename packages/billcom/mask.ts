@@ -5,6 +5,10 @@
  * payee, so answers and webhook events keep only the last 4 characters
  * (`****2333`). Rule 15 / X68: credential-like and banking values in reads are
  * dropped or masked.
+ *
+ * A Spend & Expense receipt's `url` is the presigned upload URL the image went
+ * up with (BILL's "Add a transaction receipt" reuses it), which still writes to
+ * that slot, so receipts keep only their `uuid` and `filename` (Y20, Y32).
  */
 
 /** Fields masked wherever they appear inside a bank account object. */
@@ -45,6 +49,10 @@ export function maskBillcomBankDetails(
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
+		if (key === 'receipts' && Array.isArray(inner)) {
+			result[key] = inner.map(withoutReceiptUrl);
+			continue;
+		}
 		if (
 			typeof inner === 'string' &&
 			(ALWAYS.has(key) || (bankAccount && BANK_FIELDS.has(key)))
@@ -57,6 +65,19 @@ export function maskBillcomBankDetails(
 		result[key] = maskBillcomBankDetails(inner, innerIsBank, depth + 1);
 	}
 	return result;
+}
+
+// `unknown` because a receipt is untrusted JSON.
+function withoutReceiptUrl(receipt: unknown): unknown {
+	if (
+		typeof receipt !== 'object' ||
+		receipt === null ||
+		Array.isArray(receipt)
+	) {
+		return receipt;
+	}
+	const { url: _url, ...rest } = receipt as Record<string, unknown>;
+	return rest;
 }
 
 /** Operations whose whole answer (or each listed item) is a bank account. */

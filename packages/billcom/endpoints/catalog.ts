@@ -1451,7 +1451,7 @@ export const billcomEndpointMeta = {
 			'Create a new invoice. See Invoices in the Guides section for more information, sample requests, and responses.',
 	},
 	'invoices.createPaymentLink': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Get an invoice payment link. In the response, BILL sends you a payment link based on the provided invoice and customer information. You can send the invoice payment link to your customer for getting paid by the customer. With this link, the customer can complete the invoice payment without the need to set up a BILL account. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. **Note**: You get valid invoice payment links only for customers that are NOT connected with your organization in the BILL network. See Invoices in the Guides section for more information, sample requests, and responses.',
 	},
@@ -1685,7 +1685,7 @@ export const billcomEndpointMeta = {
 			'Get a list of available values for the `industry` field for an organization. Use this information to set the `industry` field in your `POST /v3/partner/organizations` or `PATCH /v3/organizations/{organizationId}` request.',
 	},
 	'organizations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. See Organizations and Users in the Guides section for more information, sample requests, and responses.',
 	},
@@ -2035,9 +2035,9 @@ export const billcomEndpointMeta = {
 			'Create a new reimbursement. See Reimbursements in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.reimbursements.createUploadUrl': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses.',
+			'Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
 	},
 	'spend.reimbursements.delete': {
 		riskLevel: 'destructive',
@@ -2074,9 +2074,9 @@ export const billcomEndpointMeta = {
 			'Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. See 3-D Secure - BILL Spend & Expense in the BILL Help Center to learn more about 3D Secure at BILL.',
 	},
 	'spend.transactions.createUploadUrl': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses.',
+			'Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
 	},
 	'spend.transactions.deleteReceipt': {
 		riskLevel: 'destructive',

@@ -495,18 +495,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
-		// A multipart upload: every field and each file's name was sent.
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			for (const [name, part] of value.entries()) {
-				visit(
-					typeof part === 'string' ? part : part.name,
-					depth + 1,
-					secret || SECRET_KEY.test(name),
-					sentBody,
-				);
-			}
-			return;
-		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -519,7 +507,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
-	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]

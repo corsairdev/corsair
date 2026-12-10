@@ -58,6 +58,27 @@ function patternOf(value: unknown): RegExp | undefined {
 /** A number written as a digit string ("100", "9.5"). */
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
+const ANNOTATIONS: ReadonlySet<string> = new Set([
+	'description',
+	'title',
+	'example',
+	'examples',
+	'default',
+	'deprecated',
+	'externalDocs',
+]);
+
+/** An allOf member that only describes (`{ description }` beside a `$ref`): it adds no rule. */
+// `unknown` because allOf members are raw provider JSON Schema.
+function isAnnotationOnly(value: unknown): value is OpenApiDocument {
+	return (
+		isRecord(value) &&
+		Object.keys(value).every(
+			(key) => ANNOTATIONS.has(key) || key.startsWith('x-'),
+		)
+	);
+}
+
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
 	return typeof value.description === 'string'
 		? schema.describe(value.description)
@@ -151,6 +172,7 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	const properties: Record<string, unknown> = {};
 	const required: string[] = [];
 	for (const member of members) {
+		if (isAnnotationOnly(member)) continue;
 		let part = resolve(member);
 		if (isRecord(part) && Array.isArray(part.allOf)) {
 			part = mergeAllOf(part.allOf);
@@ -312,7 +334,9 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
-		const merged = mergeAllOf(value.allOf);
+		const notes = value.allOf.filter(isAnnotationOnly);
+		const members = value.allOf.filter((member) => !isAnnotationOnly(member));
+		const merged = mergeAllOf(members);
 		const schema = merged
 			? schemaFromOpenApi(
 					{
@@ -325,10 +349,21 @@ function schemaFromOpenApi(
 					mode,
 					cache,
 				)
-			: value.allOf
-					.map((member) => schemaFromOpenApi(member, mode, cache))
-					.reduce((left, right) => z.intersection(left, right));
-		return withDescription(nullable ? schema.nullable() : schema, value);
+			: members.length === 1
+				? schemaFromOpenApi(members[0], mode, cache)
+				: members.length === 0
+					? // `unknown` because an allOf of annotations only declares no type.
+						z.unknown()
+					: members
+							.map((member) => schemaFromOpenApi(member, mode, cache))
+							.reduce((left, right) => z.intersection(left, right));
+		const description =
+			value.description ??
+			notes.find((note) => typeof note.description === 'string')?.description;
+		return withDescription(nullable ? schema.nullable() : schema, {
+			...value,
+			description,
+		});
 	}
 
 	let schema: z.ZodType;
@@ -449,10 +484,11 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// A request object refuses unknown keys at every depth unless the spec opens
+			// it (`additionalProperties: true`): the vendor would get them, or they'd be
+			// dropped. Responses keep unknown keys (see SchemaMode).
 			let objectSchema =
-				strict && value.additionalProperties === false
+				strict && value.additionalProperties !== true
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -511,14 +547,9 @@ export function billcomOperationFor(id: string): BillcomOperationDefinition {
 }
 
 function buildInputSchema(operation: BillcomOperationDefinition): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// Unless the top level is the JSON body itself, every field is a path, query
-	// or header parameter or the whole body (a list, a file), so an unknown key
-	// can only be a mistake: it would be dropped silently.
-	return (operation.request !== 'json' || operation.bodyField !== undefined) &&
-		schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	// Request objects are strict (schemaFromOpenApi), so the top level refuses a
+	// key no field takes instead of dropping it or sending it on (Y18, Y36).
+	return schemaFromOpenApi(operation.input, 'request', new Map());
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

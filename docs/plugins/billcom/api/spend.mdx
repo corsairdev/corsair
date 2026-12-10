@@ -70,7 +70,7 @@ await corsair.billcom.api.spend.budgetMembers.get({ budgetId: 'a3c1e5f7-2b4d-4f6
 | `limit` | `number \| null` | No | Funds assigned to the user in the current budget period |
 | `recurringLimit` | `number \| null` | No | Funds assigned to the user in all future budget periods |
 | `recurring` | `boolean \| null` | No | Set as `true` if the user receives the `recurringLimit` funds in all future budget periods. |
-| `budgetRole` | `string & any \| null` | No | — |
+| `budgetRole` | `string \| null` | No | Budget user role |
 | `name` | `string \| null` | No | User display name |
 | `retired` | `boolean \| null` | No | Set as `true` if the budget member is retired |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` if all the budget funds are shared with the user |
@@ -123,7 +123,7 @@ await corsair.billcom.api.spend.budgetMembers.list({ budgetId: 'a3c1e5f7-2b4d-4f
   limit?: number | null,
   recurringLimit?: number | null,
   recurring?: boolean | null,
-  budgetRole?: string & any | null,
+  budgetRole?: string | null,
   name?: string | null,
   retired?: boolean | null,
   shareBudgetFunds?: boolean | null
@@ -161,7 +161,7 @@ await corsair.billcom.api.spend.budgetMembers.upsert({
 | `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
 | `limit` | `number` | No | Funds assigned to the user in the current budget period. **Note**: This field is required with `shareBudgetFunds` is set as `false`. |
 | `recurringLimit` | `number` | No | Funds assigned to the user in all future budget periods. **Note**: This field is required when `shareBudgetFunds` is set as `false`. |
-| `role` | `(MEMBER \| OWNER \| OBSERVER) & any` | No | — |
+| `role` | `MEMBER \| OWNER \| OBSERVER` | No | Budget user role |
 | `shareBudgetFunds` | `boolean` | No | Set as `true` to share all the budget funds with the user. **Note**: You cannot set this field as `true` when either `limit` or `recurringLimit` is set. |
 
 
@@ -176,7 +176,7 @@ await corsair.billcom.api.spend.budgetMembers.upsert({
 | `limit` | `number \| null` | No | Funds assigned to the user in the current budget period |
 | `recurringLimit` | `number \| null` | No | Funds assigned to the user in all future budget periods |
 | `recurring` | `boolean \| null` | No | Set as `true` if the user receives the `recurringLimit` funds in all future budget periods. |
-| `budgetRole` | `string & any \| null` | No | — |
+| `budgetRole` | `string \| null` | No | Budget user role |
 | `name` | `string \| null` | No | User display name |
 | `retired` | `boolean \| null` | No | Set as `true` if the budget member is retired |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` if all the budget funds are shared with the user |
@@ -221,7 +221,7 @@ await corsair.billcom.api.spend.budgetMembers.upsertMany({
   userId: string,
   limit?: number,
   recurringLimit?: number,
-  role?: (MEMBER | OWNER | OBSERVER)& any,
+  role?: MEMBER | OWNER | OBSERVER,
   shareBudgetFunds?: boolean
 }[]
 ```
@@ -268,7 +268,7 @@ await corsair.billcom.api.spend.budgets.create({
 | `members` | `string[]` | No | List of BILL-generated user IDs or UUIDs of budget members |
 | `observers` | `string[]` | No | List of BILL-generated user IDs or UUIDs of budget observers |
 | `expirationDate` | `string \| null` | No | Budget expiration date. This value is in the `yyyy-MM-dd` format. |
-| `recurringInterval` | `(NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY) & any` | Yes | — |
+| `recurringInterval` | `NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY` | Yes | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
 | `recurMonth` | `number` | No | The month in which the budget will recur. Set this field only when `recurringInterval` is set as `QUARTERLY` or `YEARLY`. The default value is the current month. |
 | `timezone` | `string` | No | Timezone in which the budget funds are reset. The default value is the timezone of the company's billing address. Set this field in the `US/{time_zone}` format. For example, `US/Pacific` or `US/Mountain`. |
 | `autoAddUsers` | `boolean` | No | Set as `true` to automatically add all new users to this budget |
@@ -281,7 +281,7 @@ await corsair.billcom.api.spend.budgets.create({
 | `limitlessGoal` | `number` | No | Spend goal for a limitless budget. **Note**: You can set this field when `limitlessOverspend` is set as `true`. |
 | `recurringLimit` | `number` | No | Spend limit for all future budget periods. **Note**: This field is required when `recurringInterval` is set as any value other than `NONE`. |
 | `overspendBuffer` | `number` | No | Spend amount allowed above the budget limit before transactions are declined. **Note**: You cannot set this field when `limitlessOverspend` is set as `true` or for budgets with `recurringInterval` as `DAILY` or `WEEKLY`. |
-| `shareFunds` | `(DO_NOT_SHARE \| SHARE_MANUALLY) & any` | No | — |
+| `shareFunds` | `DO_NOT_SHARE \| SHARE_MANUALLY` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
 
 
 
@@ -296,7 +296,7 @@ await corsair.billcom.api.spend.budgets.create({
 | `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
 | `startDate` | `string \| null` | No | Budget start date |
 | `expirationDate` | `string \| null` | No | Budget expiration date |
-| `recurringInterval` | `string & any \| null` | No | — |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
 | `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
 | `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
 | `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
@@ -306,11 +306,11 @@ await corsair.billcom.api.spend.budgets.create({
 | `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
 | `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
 | `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
-| `shareFunds` | `string & any \| null` | No | — |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
 | `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
 | `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
 | `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
 
 <AccordionGroup>
 <Accordion title="currentPeriod full type">
@@ -326,8 +326,8 @@ await corsair.billcom.api.spend.budgets.create({
     cleared?: number | null,
     pending?: number | null,
     total?: number | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -397,7 +397,7 @@ await corsair.billcom.api.spend.budgets.get({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e
 | `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
 | `startDate` | `string \| null` | No | Budget start date |
 | `expirationDate` | `string \| null` | No | Budget expiration date |
-| `recurringInterval` | `string & any \| null` | No | — |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
 | `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
 | `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
 | `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
@@ -407,11 +407,11 @@ await corsair.billcom.api.spend.budgets.get({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e
 | `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
 | `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
 | `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
-| `shareFunds` | `string & any \| null` | No | — |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
 | `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
 | `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
 | `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
 
 <AccordionGroup>
 <Accordion title="currentPeriod full type">
@@ -427,8 +427,8 @@ await corsair.billcom.api.spend.budgets.get({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e
     cleared?: number | null,
     pending?: number | null,
     total?: number | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -481,7 +481,7 @@ await corsair.billcom.api.spend.budgets.list({});
   retired?: boolean | null,
   startDate?: string | null,
   expirationDate?: string | null,
-  recurringInterval?: string & any | null,
+  recurringInterval?: string | null,
   timezone?: string | null,
   autoAddUsers?: boolean | null,
   receiptRequired?: boolean | null,
@@ -491,7 +491,7 @@ await corsair.billcom.api.spend.budgets.list({});
   parentBudgetId?: string | null,
   parentBudgetUuid?: string | null,
   budgetGroup?: boolean | null,
-  shareFunds?: string & any | null,
+  shareFunds?: string | null,
   recurringLimit?: number | null,
   limitlessOverspend?: boolean | null,
   limitlessGoal?: number | null,
@@ -505,8 +505,8 @@ await corsair.billcom.api.spend.budgets.list({});
       cleared?: number | null,
       pending?: number | null,
       total?: number | null
-    }& any | null
-  }& any | null
+    } | null
+  } | null
 }[] | null
 ```
 </Accordion>
@@ -536,7 +536,7 @@ await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8
 | `name` | `string` | No | Budget name |
 | `description` | `string` | No | Budget description |
 | `expirationDate` | `string \| null` | No | Budget expiration date. This value is in the `yyyy-MM-dd` format. |
-| `recurringInterval` | `(NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY) & any` | No | — |
+| `recurringInterval` | `NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
 | `recurMonth` | `number` | No | The month in which the budget will recur. Set this field only when `recurringInterval` is set as `QUARTERLY` or `YEARLY`. The default value is the current month. |
 | `timezone` | `string` | No | Timezone in which the budget funds are reset. The default value is the timezone of the company's billing address. Set this field in the `US/{time_zone}` format. For example, `US/Pacific` or `US/Mountain`. |
 | `autoAddUsers` | `boolean` | No | Set as `true` to automatically add all new users to this budget |
@@ -547,7 +547,7 @@ await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8
 | `limitlessGoal` | `number` | No | Spend goal for a limitless budget. **Note**: You can set this field when `limitlessOverspend` is set as `true`. |
 | `recurringLimit` | `number` | No | Spend limit for all future budget periods. **Note**: This field is required when `recurringInterval` is set as any value other than `NONE`. |
 | `overspendBuffer` | `number` | No | Spend amount allowed above the budget limit before transactions are declined. **Note**: You cannot set this field when `limitlessOverspend` is set as `true` or for budgets with `recurringInterval` as `DAILY` or `WEEKLY`. |
-| `shareFunds` | `(DO_NOT_SHARE \| SHARE_MANUALLY) & any` | No | — |
+| `shareFunds` | `DO_NOT_SHARE \| SHARE_MANUALLY` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
 
 
 
@@ -562,7 +562,7 @@ await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8
 | `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
 | `startDate` | `string \| null` | No | Budget start date |
 | `expirationDate` | `string \| null` | No | Budget expiration date |
-| `recurringInterval` | `string & any \| null` | No | — |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
 | `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
 | `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
 | `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
@@ -572,11 +572,11 @@ await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8
 | `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
 | `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
 | `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
-| `shareFunds` | `string & any \| null` | No | — |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
 | `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
 | `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
 | `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
 
 <AccordionGroup>
 <Accordion title="currentPeriod full type">
@@ -592,8 +592,8 @@ await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8
     cleared?: number | null,
     pending?: number | null,
     total?: number | null
-  }& any | null
-}& any | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -639,13 +639,13 @@ await corsair.billcom.api.spend.cardPayments.list({});
 ```text
 {
   id?: string | null,
-  status?: string & any | null,
+  status?: string | null,
   submittedDate?: string | null,
   postedDate?: string | null,
   amount?: number | null,
-  method?: string & any | null,
+  method?: string | null,
   accountNumber?: string | null,
-  network?: string & any | null
+  network?: string | null
 }[] | null
 ```
 </Accordion>
@@ -700,13 +700,13 @@ await corsair.billcom.api.spend.cards.create({
 | `lastFour` | `string \| null` | No | Last four digits of the card number |
 | `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
 | `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
-| `status` | `string & any \| null` | No | — |
-| `deletedReason` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
 | `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
 | `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 
@@ -717,7 +717,7 @@ await corsair.billcom.api.spend.cards.create({
 {
   limit?: number | null,
   spent?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -743,7 +743,7 @@ await corsair.billcom.api.spend.cards.delete({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
-| `reason` | `(CANCELLED \| LOST \| STOLEN \| MISPLACED) & any \| null` | No | — |
+| `reason` | `CANCELLED \| LOST \| STOLEN \| MISPLACED \| null` | No | Delete card reason |
 
 
 
@@ -791,13 +791,13 @@ await corsair.billcom.api.spend.cards.freeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-
 | `lastFour` | `string \| null` | No | Last four digits of the card number |
 | `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
 | `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
-| `status` | `string & any \| null` | No | — |
-| `deletedReason` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
 | `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
 | `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 
@@ -808,7 +808,7 @@ await corsair.billcom.api.spend.cards.freeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-
 {
   limit?: number | null,
   spent?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -851,13 +851,13 @@ await corsair.billcom.api.spend.cards.get({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4
 | `lastFour` | `string \| null` | No | Last four digits of the card number |
 | `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
 | `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
-| `status` | `string & any \| null` | No | — |
-| `deletedReason` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
 | `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
 | `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 
@@ -868,7 +868,7 @@ await corsair.billcom.api.spend.cards.get({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4
 {
   limit?: number | null,
   spent?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -954,16 +954,16 @@ await corsair.billcom.api.spend.cards.list({});
   lastFour?: string | null,
   validThru?: string | null,
   expirationDate?: string | null,
-  status?: string & any | null,
-  deletedReason?: string & any | null,
-  type?: string & any | null,
+  status?: string | null,
+  deletedReason?: string | null,
+  type?: string | null,
   shareBudgetFunds?: boolean | null,
   recurring?: boolean | null,
   recurringLimit?: number | null,
   currentPeriod?: {
     limit?: number | null,
     spent?: number | null
-  }& any | null,
+  } | null,
   createdTime?: string | null,
   updatedTime?: string | null
 }[] | null
@@ -1009,13 +1009,13 @@ await corsair.billcom.api.spend.cards.unfreeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1
 | `lastFour` | `string \| null` | No | Last four digits of the card number |
 | `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
 | `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
-| `status` | `string & any \| null` | No | — |
-| `deletedReason` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
 | `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
 | `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 
@@ -1026,7 +1026,7 @@ await corsair.billcom.api.spend.cards.unfreeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1
 {
   limit?: number | null,
   spent?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1076,13 +1076,13 @@ await corsair.billcom.api.spend.cards.update({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-
 | `lastFour` | `string \| null` | No | Last four digits of the card number |
 | `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
 | `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
-| `status` | `string & any \| null` | No | — |
-| `deletedReason` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
 | `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
 | `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
 | `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
-| `currentPeriod` | `object \| null` | No | — |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 
@@ -1093,7 +1093,7 @@ await corsair.billcom.api.spend.cards.update({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-
 {
   limit?: number | null,
   spent?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1129,7 +1129,7 @@ await corsair.billcom.api.spend.creditInfo.get({});
 
 ```text
 {
-  network?: string & any | null,
+  network?: string | null,
   balance?: number | null,
   creditLimit?: number | null,
   availableCreditLimit?: number | null
@@ -1170,7 +1170,7 @@ await corsair.billcom.api.spend.customFieldRules.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `type` | `(VISIBILITY \| FILTER) & any` | Yes | — |
+| `type` | `VISIBILITY \| FILTER` | Yes | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. * `FILTER`: Not supported yet. A request with this type is rejected. |
 | `conditions` | `object[]` | Yes | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
 | `visibilityEntries` | `object[]` | No | Custom fields that the rule shows. Required, and must have at least one entry, for `VISIBILITY` rules. |
 
@@ -1179,8 +1179,8 @@ await corsair.billcom.api.spend.customFieldRules.create({
 
 ```text
 {
-  conditionType: (TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD)& any,
-  operator: (IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO)& any,
+  conditionType: TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD,
+  operator: IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO,
   values: string[],
   customFieldId?: string
 }[]
@@ -1205,7 +1205,7 @@ await corsair.billcom.api.spend.customFieldRules.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
 | `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
 | `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
 | `createdTime` | `string \| null` | No | Created date and time |
@@ -1215,8 +1215,8 @@ await corsair.billcom.api.spend.customFieldRules.create({
 
 ```text
 {
-  conditionType?: string & any | null,
-  operator?: string & any | null,
+  conditionType?: string | null,
+  operator?: string | null,
   values?: string[] | null,
   customFieldId?: string | null
 }[] | null
@@ -1293,7 +1293,7 @@ await corsair.billcom.api.spend.customFieldRules.get({ ruleId: 'f8b6d0e2-7a9c-4e
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
 | `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
 | `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
 | `createdTime` | `string \| null` | No | Created date and time |
@@ -1303,8 +1303,8 @@ await corsair.billcom.api.spend.customFieldRules.get({ ruleId: 'f8b6d0e2-7a9c-4e
 
 ```text
 {
-  conditionType?: string & any | null,
-  operator?: string & any | null,
+  conditionType?: string | null,
+  operator?: string | null,
   values?: string[] | null,
   customFieldId?: string | null
 }[] | null
@@ -1363,10 +1363,10 @@ await corsair.billcom.api.spend.customFieldRules.list({});
 ```text
 {
   uuid?: string | null,
-  type?: string & any | null,
+  type?: string | null,
   conditions?: {
-    conditionType?: string & any | null,
-    operator?: string & any | null,
+    conditionType?: string | null,
+    operator?: string | null,
     values?: string[] | null,
     customFieldId?: string | null
   }[] | null,
@@ -1416,8 +1416,8 @@ await corsair.billcom.api.spend.customFieldRules.update({
 
 ```text
 {
-  conditionType: (TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD)& any,
-  operator: (IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO)& any,
+  conditionType: TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD,
+  operator: IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO,
   values: string[],
   customFieldId?: string
 }[]
@@ -1442,7 +1442,7 @@ await corsair.billcom.api.spend.customFieldRules.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
 | `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
 | `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
 | `createdTime` | `string \| null` | No | Created date and time |
@@ -1452,8 +1452,8 @@ await corsair.billcom.api.spend.customFieldRules.update({
 
 ```text
 {
-  conditionType?: string & any | null,
-  operator?: string & any | null,
+  conditionType?: string | null,
+  operator?: string | null,
   values?: string[] | null,
   customFieldId?: string | null
 }[] | null
@@ -1516,7 +1516,7 @@ await corsair.billcom.api.spend.customFields.create({
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
 | `name` | `string \| null` | No | Custom field name |
 | `description` | `string \| null` | No | Custom field description |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
 | `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
 | `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
 | `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
@@ -1591,7 +1591,7 @@ await corsair.billcom.api.spend.customFields.get({ customFieldId: '4f7c2d1e-9b3a
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
 | `name` | `string \| null` | No | Custom field name |
 | `description` | `string \| null` | No | Custom field description |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
 | `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
 | `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
 | `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
@@ -1649,7 +1649,7 @@ await corsair.billcom.api.spend.customFields.list({});
   uuid?: string | null,
   name?: string | null,
   description?: string | null,
-  type?: string & any | null,
+  type?: string | null,
   multiSelect?: boolean | null,
   allowCustomValues?: boolean | null,
   minimumAmountForRequirement?: number | null,
@@ -1706,7 +1706,7 @@ await corsair.billcom.api.spend.customFields.update({ customFieldId: '4f7c2d1e-9
 | `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
 | `name` | `string \| null` | No | Custom field name |
 | `description` | `string \| null` | No | Custom field description |
-| `type` | `string & any \| null` | No | — |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
 | `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
 | `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
 | `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
@@ -1913,7 +1913,6 @@ await corsair.billcom.api.spend.reimbursements.addReceipt({ reimbursementId: 'e7
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[]
@@ -1941,7 +1940,7 @@ await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
-| `action` | `(APPROVE \| DENY) & any` | Yes | — |
+| `action` | `APPROVE \| DENY` | Yes | Reimbursement action. Set this field as `APPROVE` or `DENY`. |
 | `note` | `string` | No | Reimbursement action note |
 
 
@@ -1953,7 +1952,7 @@ await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 
 | `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
 | `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
 | `amount` | `number \| null` | No | Reimbursement amount |
-| `fulfillmentType` | `string & any \| null` | No | — |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
 | `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
 | `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
 | `merchantName` | `string \| null` | No | Merchant name for the expense |
@@ -1961,8 +1960,8 @@ await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 
 | `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
 | `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
 | `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
-| `status` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
 | `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
 | `batchAmount` | `number \| null` | No | ACH batch amount |
 | `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
@@ -1979,10 +1978,10 @@ await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 
 ```text
 {
   actorId?: string | null,
-  actorRole?: string & any | null,
+  actorRole?: string | null,
   occurredTime?: string | null,
   note?: string | null,
-  status?: string & any | null
+  status?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1991,7 +1990,6 @@ await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -2086,7 +2084,7 @@ await corsair.billcom.api.spend.reimbursements.create({
 | `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
 | `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
 | `amount` | `number \| null` | No | Reimbursement amount |
-| `fulfillmentType` | `string & any \| null` | No | — |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
 | `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
 | `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
 | `merchantName` | `string \| null` | No | Merchant name for the expense |
@@ -2094,8 +2092,8 @@ await corsair.billcom.api.spend.reimbursements.create({
 | `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
 | `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
 | `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
-| `status` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
 | `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
 | `batchAmount` | `number \| null` | No | ACH batch amount |
 | `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
@@ -2112,10 +2110,10 @@ await corsair.billcom.api.spend.reimbursements.create({
 ```text
 {
   actorId?: string | null,
-  actorRole?: string & any | null,
+  actorRole?: string | null,
   occurredTime?: string | null,
   note?: string | null,
-  status?: string & any | null
+  status?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2124,7 +2122,6 @@ await corsair.billcom.api.spend.reimbursements.create({
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -2158,9 +2155,9 @@ await corsair.billcom.api.spend.reimbursements.create({
 
 `spend.reimbursements.createUploadUrl`
 
-Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses.
+Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.billcom.api.spend.reimbursements.createUploadUrl({});
@@ -2267,7 +2264,7 @@ await corsair.billcom.api.spend.reimbursements.get({ reimbursementId: 'e7a5c9d1-
 | `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
 | `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
 | `amount` | `number \| null` | No | Reimbursement amount |
-| `fulfillmentType` | `string & any \| null` | No | — |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
 | `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
 | `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
 | `merchantName` | `string \| null` | No | Merchant name for the expense |
@@ -2275,8 +2272,8 @@ await corsair.billcom.api.spend.reimbursements.get({ reimbursementId: 'e7a5c9d1-
 | `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
 | `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
 | `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
-| `status` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
 | `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
 | `batchAmount` | `number \| null` | No | ACH batch amount |
 | `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
@@ -2293,10 +2290,10 @@ await corsair.billcom.api.spend.reimbursements.get({ reimbursementId: 'e7a5c9d1-
 ```text
 {
   actorId?: string | null,
-  actorRole?: string & any | null,
+  actorRole?: string | null,
   occurredTime?: string | null,
   note?: string | null,
-  status?: string & any | null
+  status?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2305,7 +2302,6 @@ await corsair.billcom.api.spend.reimbursements.get({ reimbursementId: 'e7a5c9d1-
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -2375,7 +2371,7 @@ await corsair.billcom.api.spend.reimbursements.list({});
   id?: string | null,
   uuid?: string | null,
   amount?: number | null,
-  fulfillmentType?: string & any | null,
+  fulfillmentType?: string | null,
   fundRequestAmount?: number | null,
   fundRequestBudgetAmount?: number | null,
   merchantName?: string | null,
@@ -2383,23 +2379,22 @@ await corsair.billcom.api.spend.reimbursements.list({});
   submittedTime?: string | null,
   occurredDate?: string | null,
   retired?: boolean | null,
-  status?: string & any | null,
-  type?: string & any | null,
+  status?: string | null,
+  type?: string | null,
   batchId?: string | null,
   batchAmount?: number | null,
   statusHistory?: {
     actorId?: string | null,
-    actorRole?: string & any | null,
+    actorRole?: string | null,
     occurredTime?: string | null,
     note?: string | null,
-    status?: string & any | null
+    status?: string | null
   }[] | null,
   budgetId?: string | null,
   budgetUuid?: string | null,
   userId?: string | null,
   userUuid?: string | null,
   receipts?: {
-    url?: string | null,
     filename?: string | null,
     uuid?: string | null
   }[] | null,
@@ -2471,7 +2466,7 @@ await corsair.billcom.api.spend.reimbursements.update({ reimbursementId: 'e7a5c9
 | `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
 | `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
 | `amount` | `number \| null` | No | Reimbursement amount |
-| `fulfillmentType` | `string & any \| null` | No | — |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
 | `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
 | `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
 | `merchantName` | `string \| null` | No | Merchant name for the expense |
@@ -2479,8 +2474,8 @@ await corsair.billcom.api.spend.reimbursements.update({ reimbursementId: 'e7a5c9
 | `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
 | `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
 | `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
-| `status` | `string & any \| null` | No | — |
-| `type` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
 | `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
 | `batchAmount` | `number \| null` | No | ACH batch amount |
 | `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
@@ -2497,10 +2492,10 @@ await corsair.billcom.api.spend.reimbursements.update({ reimbursementId: 'e7a5c9
 ```text
 {
   actorId?: string | null,
-  actorRole?: string & any | null,
+  actorRole?: string | null,
   occurredTime?: string | null,
   note?: string | null,
-  status?: string & any | null
+  status?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2509,7 +2504,6 @@ await corsair.billcom.api.spend.reimbursements.update({ reimbursementId: 'e7a5c9
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -2567,7 +2561,6 @@ await corsair.billcom.api.spend.transactions.addReceipt({ transactionId: 'a9c7e1
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[]
@@ -2595,7 +2588,7 @@ await corsair.billcom.api.spend.transactions.answer3dsChallenge({ acsTransaction
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `acsTransactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction. You receive this transaction ID in the `spend.three-ds-challenge.created` webhook notification. |
-| `action` | `(ACCEPT \| REJECT) & any` | Yes | — |
+| `action` | `ACCEPT \| REJECT` | Yes | 3D Secure action. Set this field as `ACCEPT` or `REJECT`. |
 
 
 
@@ -2604,7 +2597,7 @@ await corsair.billcom.api.spend.transactions.answer3dsChallenge({ acsTransaction
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the 3D Secure response |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | 3D Secure challenge status |
 
 
 
@@ -2614,9 +2607,9 @@ await corsair.billcom.api.spend.transactions.answer3dsChallenge({ acsTransaction
 
 `spend.transactions.createUploadUrl`
 
-Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses.
+Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.billcom.api.spend.transactions.createUploadUrl({});
@@ -2697,7 +2690,7 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 | `childTransactionUuids` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
 | `isLocked` | `boolean \| null` | No | Set as `true` if the transaction is locked |
 | `isReconciled` | `boolean \| null` | No | Set as `true` if the transaction is reconciled |
-| `transactionType` | `string & any \| null` | No | — |
+| `transactionType` | `string \| null` | No | Transaction type. |
 | `parentTransactionId` | `string \| null` | No | BILL-generated ID of the parent transaction. This field is set on child transactions when a parent transaction is split. |
 | `userId` | `string \| null` | No | BILL-generated ID of the user who created the transaction |
 | `userUuid` | `string \| null` | No | BILL-generated UUID of the user who created the transaction |
@@ -2711,10 +2704,10 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 | `originalAuthTransactionId` | `string \| null` | No | BILL-generated ID of the originating authorization transaction |
 | `originalAuthTransactionUuid` | `string \| null` | No | BILL-generated UUID of the originating authorization transaction. After a transaction is authorized, it is set as cleared when it is complete. The `originalAuthTransactionUuid` ties the cleared transaction to the authorized transaction. The value is `null` when the transaction is not authorized. |
 | `isCredit` | `boolean \| null` | No | Set as `true` if the transaction is a credit |
-| `currencyData` | `object \| null` | No | — |
+| `currencyData` | `object \| null` | No | Transaction currency information |
 | `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required to complete the transaction |
 | `reviewRequired` | `boolean \| null` | No | Set as `true` if a review is required to complete the transaction |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Transaction status |
 | `occurredTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 | `authorizedTime` | `string \| null` | No | Transaction authorized date and time |
@@ -2722,14 +2715,14 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 | `pointsAwarded` | `number \| null` | No | Points awarded for the transaction. This value is `0` until the transaction is cleared. **Note**: Only `ADMIN` users can view any awarded points. |
 | `customFields` | `object[] \| null` | No | Transaction custom fields information |
 | `receipts` | `object[] \| null` | No | List of receipts attached to the transaction |
-| `network` | `string & any \| null` | No | — |
+| `network` | `string \| null` | No | Transaction network type. |
 | `isParent` | `boolean \| null` | No | Set as `true` if the transaction is the parent of another transaction |
 | `reviews` | `object[] \| null` | No | Transaction review information |
 | `amount` | `number \| null` | No | Transaction amount including fees. When `amount` is negative, the transaction is a reversal or refund. * **Reversal**: For a reversal (cancel before funds are settled), `transactionType` is set as `AUTHORIZATION` and `amount` is a negative value. * **Refund**: For a refund (cancel after funds are settled), `transactionType` is set as `CLEAR` and `amount` is a negative value. |
 | `transactedAmount` | `number \| null` | No | Transaction amount not including fees |
 | `fees` | `number \| null` | No | Sum of transaction fees (including `foreignExchangeFee`) |
 | `foreignExchangeFee` | `number \| null` | No | Foreign exchange fee for the transaction (if any) |
-| `receiptStatus` | `string & any \| null` | No | — |
+| `receiptStatus` | `string \| null` | No | Receipt status. |
 | `matchedClearTransactionId` | `string \| null` | No | BILL-generated ID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
 | `matchedClearTransactionUuid` | `string \| null` | No | BILL-generated UUID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
 | `accountingIntegrationTransactions` | `object[] \| null` | No | Accounting system integration information |
@@ -2737,14 +2730,14 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 | `cardId` | `string \| null` | No | BILL-generated ID of the card used to make the transaction |
 | `cardUuid` | `string \| null` | No | BILL-generated UUID of the card used to make the transaction |
 | `cardLastFour` | `string \| null` | No | Last four digits of the card number used to make the transaction |
-| `cardType` | `string & any \| null` | No | — |
-| `receiptSyncStatus` | `string & any \| null` | No | — |
+| `cardType` | `string \| null` | No | Type of the card used to make the transaction |
+| `receiptSyncStatus` | `string \| null` | No | Transaction receipt sync status. |
 | `merchantCategoryCode` | `string \| null` | No | Merchant category code |
 | `declineReason` | `string \| null` | No | Human-readable transaction decline reason. This field is available when `transactionType` is set as `DECLINE`. |
 | `declineInternalReasonCode` | `string \| null` | No | Transaction decline reason code. This field is available when `transactionType` is set as `DECLINE`. |
 | `cardPresent` | `boolean \| null` | No | Set as `true` if a physical card was present for the transaction |
-| `merchantLocation` | `object \| null` | No | — |
-| `disputeStatus` | `string & any \| null` | No | — |
+| `merchantLocation` | `object \| null` | No | Merchant location information for the transaction. This information is available when `cardPresent` is set as `true`. |
+| `disputeStatus` | `string \| null` | No | Dispute status for the transaction. This information is available when the transaction has been disputed. |
 
 <AccordionGroup>
 <Accordion title="currencyData full type">
@@ -2756,7 +2749,7 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
   originalCurrencyAmount?: string | null,
   originalCurrencyCode?: string | null,
   symbol?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -2782,7 +2775,6 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -2824,9 +2816,9 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
 
 ```text
 {
-  approverType?: string & any | null,
+  approverType?: string | null,
   reviewedTime?: string | null,
-  status?: string & any | null,
+  status?: string | null,
   userId?: string | null,
   userUuid?: string | null,
   userName?: string | null
@@ -2842,7 +2834,7 @@ await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d
   state?: string | null,
   postalCode?: string | null,
   country?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2896,7 +2888,7 @@ await corsair.billcom.api.spend.transactions.list({});
   childTransactionUuids?: string[] | null,
   isLocked?: boolean | null,
   isReconciled?: boolean | null,
-  transactionType?: string & any | null,
+  transactionType?: string | null,
   parentTransactionId?: string | null,
   userId?: string | null,
   userUuid?: string | null,
@@ -2916,10 +2908,10 @@ await corsair.billcom.api.spend.transactions.list({});
     originalCurrencyAmount?: string | null,
     originalCurrencyCode?: string | null,
     symbol?: string | null
-  }& any | null,
+  } | null,
   receiptRequired?: boolean | null,
   reviewRequired?: boolean | null,
-  status?: string & any | null,
+  status?: string | null,
   occurredTime?: string | null,
   updatedTime?: string | null,
   authorizedTime?: string | null,
@@ -2938,11 +2930,10 @@ await corsair.billcom.api.spend.transactions.list({});
     }[] | null
   }[] | null,
   receipts?: {
-    url?: string | null,
     filename?: string | null,
     uuid?: string | null
   }[] | null,
-  network?: string & any | null,
+  network?: string | null,
   isParent?: boolean | null,
   reviews?: {
     id?: string | null,
@@ -2957,7 +2948,7 @@ await corsair.billcom.api.spend.transactions.list({});
   transactedAmount?: number | null,
   fees?: number | null,
   foreignExchangeFee?: number | null,
-  receiptStatus?: string & any | null,
+  receiptStatus?: string | null,
   matchedClearTransactionId?: string | null,
   matchedClearTransactionUuid?: string | null,
   accountingIntegrationTransactions?: {
@@ -2971,9 +2962,9 @@ await corsair.billcom.api.spend.transactions.list({});
     syncRequestId?: string | null
   }[] | null,
   reviewers?: {
-    approverType?: string & any | null,
+    approverType?: string | null,
     reviewedTime?: string | null,
-    status?: string & any | null,
+    status?: string | null,
     userId?: string | null,
     userUuid?: string | null,
     userName?: string | null
@@ -2981,8 +2972,8 @@ await corsair.billcom.api.spend.transactions.list({});
   cardId?: string | null,
   cardUuid?: string | null,
   cardLastFour?: string | null,
-  cardType?: string & any | null,
-  receiptSyncStatus?: string & any | null,
+  cardType?: string | null,
+  receiptSyncStatus?: string | null,
   merchantCategoryCode?: string | null,
   declineReason?: string | null,
   declineInternalReasonCode?: string | null,
@@ -2992,8 +2983,8 @@ await corsair.billcom.api.spend.transactions.list({});
     state?: string | null,
     postalCode?: string | null,
     country?: string | null
-  }& any | null,
-  disputeStatus?: string & any | null
+  } | null,
+  disputeStatus?: string | null
 }[] | null
 ```
 </Accordion>
@@ -3134,7 +3125,7 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 | `childTransactionUuids` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
 | `isLocked` | `boolean \| null` | No | Set as `true` if the transaction is locked |
 | `isReconciled` | `boolean \| null` | No | Set as `true` if the transaction is reconciled |
-| `transactionType` | `string & any \| null` | No | — |
+| `transactionType` | `string \| null` | No | Transaction type. |
 | `parentTransactionId` | `string \| null` | No | BILL-generated ID of the parent transaction. This field is set on child transactions when a parent transaction is split. |
 | `userId` | `string \| null` | No | BILL-generated ID of the user who created the transaction |
 | `userUuid` | `string \| null` | No | BILL-generated UUID of the user who created the transaction |
@@ -3148,10 +3139,10 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 | `originalAuthTransactionId` | `string \| null` | No | BILL-generated ID of the originating authorization transaction |
 | `originalAuthTransactionUuid` | `string \| null` | No | BILL-generated UUID of the originating authorization transaction. After a transaction is authorized, it is set as cleared when it is complete. The `originalAuthTransactionUuid` ties the cleared transaction to the authorized transaction. The value is `null` when the transaction is not authorized. |
 | `isCredit` | `boolean \| null` | No | Set as `true` if the transaction is a credit |
-| `currencyData` | `object \| null` | No | — |
+| `currencyData` | `object \| null` | No | Transaction currency information |
 | `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required to complete the transaction |
 | `reviewRequired` | `boolean \| null` | No | Set as `true` if a review is required to complete the transaction |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Transaction status |
 | `occurredTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
 | `authorizedTime` | `string \| null` | No | Transaction authorized date and time |
@@ -3159,14 +3150,14 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 | `pointsAwarded` | `number \| null` | No | Points awarded for the transaction. This value is `0` until the transaction is cleared. **Note**: Only `ADMIN` users can view any awarded points. |
 | `customFields` | `object[] \| null` | No | Transaction custom fields information |
 | `receipts` | `object[] \| null` | No | List of receipts attached to the transaction |
-| `network` | `string & any \| null` | No | — |
+| `network` | `string \| null` | No | Transaction network type. |
 | `isParent` | `boolean \| null` | No | Set as `true` if the transaction is the parent of another transaction |
 | `reviews` | `object[] \| null` | No | Transaction review information |
 | `amount` | `number \| null` | No | Transaction amount including fees. When `amount` is negative, the transaction is a reversal or refund. * **Reversal**: For a reversal (cancel before funds are settled), `transactionType` is set as `AUTHORIZATION` and `amount` is a negative value. * **Refund**: For a refund (cancel after funds are settled), `transactionType` is set as `CLEAR` and `amount` is a negative value. |
 | `transactedAmount` | `number \| null` | No | Transaction amount not including fees |
 | `fees` | `number \| null` | No | Sum of transaction fees (including `foreignExchangeFee`) |
 | `foreignExchangeFee` | `number \| null` | No | Foreign exchange fee for the transaction (if any) |
-| `receiptStatus` | `string & any \| null` | No | — |
+| `receiptStatus` | `string \| null` | No | Receipt status. |
 | `matchedClearTransactionId` | `string \| null` | No | BILL-generated ID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
 | `matchedClearTransactionUuid` | `string \| null` | No | BILL-generated UUID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
 | `accountingIntegrationTransactions` | `object[] \| null` | No | Accounting system integration information |
@@ -3174,14 +3165,14 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 | `cardId` | `string \| null` | No | BILL-generated ID of the card used to make the transaction |
 | `cardUuid` | `string \| null` | No | BILL-generated UUID of the card used to make the transaction |
 | `cardLastFour` | `string \| null` | No | Last four digits of the card number used to make the transaction |
-| `cardType` | `string & any \| null` | No | — |
-| `receiptSyncStatus` | `string & any \| null` | No | — |
+| `cardType` | `string \| null` | No | Type of the card used to make the transaction |
+| `receiptSyncStatus` | `string \| null` | No | Transaction receipt sync status. |
 | `merchantCategoryCode` | `string \| null` | No | Merchant category code |
 | `declineReason` | `string \| null` | No | Human-readable transaction decline reason. This field is available when `transactionType` is set as `DECLINE`. |
 | `declineInternalReasonCode` | `string \| null` | No | Transaction decline reason code. This field is available when `transactionType` is set as `DECLINE`. |
 | `cardPresent` | `boolean \| null` | No | Set as `true` if a physical card was present for the transaction |
-| `merchantLocation` | `object \| null` | No | — |
-| `disputeStatus` | `string & any \| null` | No | — |
+| `merchantLocation` | `object \| null` | No | Merchant location information for the transaction. This information is available when `cardPresent` is set as `true`. |
+| `disputeStatus` | `string \| null` | No | Dispute status for the transaction. This information is available when the transaction has been disputed. |
 
 <AccordionGroup>
 <Accordion title="currencyData full type">
@@ -3193,7 +3184,7 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
   originalCurrencyAmount?: string | null,
   originalCurrencyCode?: string | null,
   symbol?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -3219,7 +3210,6 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 
 ```text
 {
-  url?: string | null,
   filename?: string | null,
   uuid?: string | null
 }[] | null
@@ -3261,9 +3251,9 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
 
 ```text
 {
-  approverType?: string & any | null,
+  approverType?: string | null,
   reviewedTime?: string | null,
-  status?: string & any | null,
+  status?: string | null,
   userId?: string | null,
   userUuid?: string | null,
   userName?: string | null
@@ -3279,7 +3269,7 @@ await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8
   state?: string | null,
   postalCode?: string | null,
   country?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3359,7 +3349,7 @@ await corsair.billcom.api.spend.users.create({
 | `firstName` | `string` | Yes | User first name |
 | `lastName` | `string` | Yes | User last name |
 | `email` | `string` | Yes | User email address |
-| `role` | `(ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER) & any` | Yes | — |
+| `role` | `ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER` | Yes | User role. * `ADMIN`: The user manages the account with full access to settings, people, and activity. * `AUDITOR`: The user can view account activity and export activity for use in other systems. * `BOOKKEEPER`: The user helps the `ADMIN` with account management, and has view-only access to activity. * `MEMBER`: The user is able to spend company funds for assigned budgets. |
 | `dateOfBirth` | `string` | No | User date of birth. The value is in the `yyyy-MM-dd` format. |
 | `phoneNumber` | `string` | No | User phone number |
 
@@ -3379,7 +3369,7 @@ await corsair.billcom.api.spend.users.create({
 | `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
 | `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
 | `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
-| `role` | `string & any \| null` | No | — |
+| `role` | `string \| null` | No | User role |
 | `phoneNumber` | `string \| null` | No | User phone number |
 | `createdTime` | `string \| null` | No | User created date and time |
 
@@ -3451,7 +3441,7 @@ await corsair.billcom.api.spend.users.get({ userId: '00601QZKWRXTLPJM8s1e' });
 | `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
 | `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
 | `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
-| `role` | `string & any \| null` | No | — |
+| `role` | `string \| null` | No | User role |
 | `phoneNumber` | `string \| null` | No | User phone number |
 | `createdTime` | `string \| null` | No | User created date and time |
 
@@ -3488,7 +3478,7 @@ await corsair.billcom.api.spend.users.getCurrent({});
 | `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
 | `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
 | `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
-| `role` | `string & any \| null` | No | — |
+| `role` | `string \| null` | No | User role |
 | `phoneNumber` | `string \| null` | No | User phone number |
 | `createdTime` | `string \| null` | No | User created date and time |
 
@@ -3542,7 +3532,7 @@ await corsair.billcom.api.spend.users.list({});
   useCompanyMailingAddress?: boolean | null,
   smsOptIn?: boolean | null,
   hasDateOfBirth?: boolean | null,
-  role?: string & any | null,
+  role?: string | null,
   phoneNumber?: string | null,
   createdTime?: string | null
 }[] | null
@@ -3574,7 +3564,7 @@ await corsair.billcom.api.spend.users.update({ userId: '00601QZKWRXTLPJM8s1e', r
 | `firstName` | `string` | No | User first name |
 | `lastName` | `string` | No | User last name |
 | `email` | `string` | No | User email address |
-| `role` | `(ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER) & any` | No | — |
+| `role` | `ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER` | No | User role. * `ADMIN`: The user manages the account with full access to settings, people, and activity. * `AUDITOR`: The user can view account activity and export activity for use in other systems. * `BOOKKEEPER`: The user helps the `ADMIN` with account management, and has view-only access to activity. * `MEMBER`: The user is able to spend company funds for assigned budgets. |
 | `dateOfBirth` | `string` | No | User date of birth. The value is in the `yyyy-MM-dd` format. |
 | `phoneNumber` | `string` | No | User phone number |
 
@@ -3594,7 +3584,7 @@ await corsair.billcom.api.spend.users.update({ userId: '00601QZKWRXTLPJM8s1e', r
 | `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
 | `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
 | `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
-| `role` | `string & any \| null` | No | — |
+| `role` | `string \| null` | No | User role |
 | `phoneNumber` | `string \| null` | No | User phone number |
 | `createdTime` | `string \| null` | No | User created date and time |
 

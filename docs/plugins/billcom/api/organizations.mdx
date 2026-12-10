@@ -36,16 +36,16 @@ await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY
 | `archived` | `boolean \| null` | No | Set as `true` if the organization is archived. You cannot archive an organization with the API. |
 | `name` | `string \| null` | No | Organization name |
 | `displayName` | `string \| null` | No | Organization display name (DBA trade name) |
-| `address` | `object \| null` | No | — |
-| `mailingAddress` | `object \| null` | No | — |
+| `address` | `object \| null` | No | Organization physical address |
+| `mailingAddress` | `object \| null` | No | Organization mailing address |
 | `phone` | `string \| null` | No | Organization phone number |
-| `companyOwner` | `object \| null` | No | — |
+| `companyOwner` | `object \| null` | No | Company owner information |
 | `taxId` | `string \| null` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
-| `taxIdType` | `string & any \| null` | No | — |
+| `taxIdType` | `string \| null` | No | Organization tax ID type. |
 | `industry` | `string \| null` | No | Organization industry |
-| `businessCategory` | `string & any \| null` | No | — |
-| `accountType` | `string & any \| null` | No | — |
-| `processingOptions` | `object \| null` | No | — |
+| `businessCategory` | `string \| null` | No | Organization business category. |
+| `accountType` | `string \| null` | No | Organization account type. |
+| `processingOptions` | `object \| null` | No | Organization processing options |
 | `partnerName` | `string \| null` | No | Partner name. This field is available only when select BILL partners create an organization. Partner name is part of the information that BILL uses to identify partners. |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
@@ -60,9 +60,9 @@ await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY
   city?: string | null,
   stateOrProvince?: string | null,
   zipOrPostalCode?: string | null,
-  country?: string & any | null,
+  country?: string | null,
   countryName?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -75,9 +75,9 @@ await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY
   city?: string | null,
   stateOrProvince?: string | null,
   zipOrPostalCode?: string | null,
-  country?: string & any | null,
+  country?: string | null,
   countryName?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -87,7 +87,7 @@ await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY
 {
   name?: string | null,
   dateOfBirth?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -98,7 +98,7 @@ await corsair.billcom.api.organizations.get({ organizationId: '00802DEVKGROHKDIY
   mailingAddressSameAsPhysical?: boolean | null,
   individualTransferOut?: boolean | null,
   individualTransferIn?: boolean | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -144,7 +144,7 @@ await corsair.billcom.api.organizations.getPricePlan({ organizationId: '00802DEV
 ```text
 {
   type?: string | null,
-  name?: string & any | null,
+  name?: string | null,
   tier?: number | null,
   quantity?: number | null,
   price?: number | null
@@ -188,7 +188,7 @@ await corsair.billcom.api.organizations.listIndustries({});
 
 Update details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. See Organizations and Users in the Guides section for more information, sample requests, and responses.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.billcom.api.organizations.update({
@@ -204,16 +204,16 @@ await corsair.billcom.api.organizations.update({
 | `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
 | `name` | `string` | No | Organization name |
 | `displayName` | `string` | No | Organization display name (DBA trade name) |
-| `address` | `object` | No | — |
-| `mailingAddress` | `object` | No | — |
+| `address` | `object` | No | Organization physical address |
+| `mailingAddress` | `object` | No | Organization mailing address |
 | `phone` | `string` | No | Organization phone number |
-| `companyOwner` | `object` | No | — |
+| `companyOwner` | `object` | No | Company owner information |
 | `taxId` | `string` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
-| `taxIdType` | `(EIN \| SSN) & any` | No | — |
+| `taxIdType` | `EIN \| SSN` | No | Organization tax ID type |
 | `industry` | `string` | No | Organization industry |
-| `businessCategory` | `(CORPORATION \| LLC \| NON_PROFIT \| GOVERNMENT \| SOLE_PROPRIETOR \| INDIVIDUAL \| TRUST \| UNKNOWN) & any` | No | — |
-| `accountType` | `(BUSINESS \| CONTRACTOR \| EMPLOYEE_OR_INDIVIDUAL \| OTHER \| CONSUMER) & any` | No | — |
-| `processingOptions` | `object` | No | — |
+| `businessCategory` | `CORPORATION \| LLC \| NON_PROFIT \| GOVERNMENT \| SOLE_PROPRIETOR \| INDIVIDUAL \| TRUST \| UNKNOWN` | No | Organization business category |
+| `accountType` | `BUSINESS \| CONTRACTOR \| EMPLOYEE_OR_INDIVIDUAL \| OTHER \| CONSUMER` | No | Organization account type |
+| `processingOptions` | `object` | No | Organization processing options |
 
 <AccordionGroup>
 <Accordion title="address full type">
@@ -225,8 +225,8 @@ await corsair.billcom.api.organizations.update({
   city?: string,
   stateOrProvince?: string,
   zipOrPostalCode?: string,
-  country?: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
-}& any
+  country?: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
 ```
 </Accordion>
 
@@ -239,8 +239,8 @@ await corsair.billcom.api.organizations.update({
   city?: string,
   stateOrProvince?: string,
   zipOrPostalCode?: string,
-  country?: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
-}& any
+  country?: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
 ```
 </Accordion>
 
@@ -250,7 +250,7 @@ await corsair.billcom.api.organizations.update({
 {
   name?: string,
   dateOfBirth?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -261,7 +261,7 @@ await corsair.billcom.api.organizations.update({
   mailingAddressSameAsPhysical?: boolean,
   individualTransferOut?: boolean,
   individualTransferIn?: boolean
-}& any
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -276,16 +276,16 @@ await corsair.billcom.api.organizations.update({
 | `archived` | `boolean \| null` | No | Set as `true` if the organization is archived. You cannot archive an organization with the API. |
 | `name` | `string \| null` | No | Organization name |
 | `displayName` | `string \| null` | No | Organization display name (DBA trade name) |
-| `address` | `object \| null` | No | — |
-| `mailingAddress` | `object \| null` | No | — |
+| `address` | `object \| null` | No | Organization physical address |
+| `mailingAddress` | `object \| null` | No | Organization mailing address |
 | `phone` | `string \| null` | No | Organization phone number |
-| `companyOwner` | `object \| null` | No | — |
+| `companyOwner` | `object \| null` | No | Company owner information |
 | `taxId` | `string \| null` | No | Organization tax ID. This value is required by the IRS for tax purposes. |
-| `taxIdType` | `string & any \| null` | No | — |
+| `taxIdType` | `string \| null` | No | Organization tax ID type. |
 | `industry` | `string \| null` | No | Organization industry |
-| `businessCategory` | `string & any \| null` | No | — |
-| `accountType` | `string & any \| null` | No | — |
-| `processingOptions` | `object \| null` | No | — |
+| `businessCategory` | `string \| null` | No | Organization business category. |
+| `accountType` | `string \| null` | No | Organization account type. |
+| `processingOptions` | `object \| null` | No | Organization processing options |
 | `partnerName` | `string \| null` | No | Partner name. This field is available only when select BILL partners create an organization. Partner name is part of the information that BILL uses to identify partners. |
 | `createdTime` | `string \| null` | No | Created date and time |
 | `updatedTime` | `string \| null` | No | Updated date and time |
@@ -300,9 +300,9 @@ await corsair.billcom.api.organizations.update({
   city?: string | null,
   stateOrProvince?: string | null,
   zipOrPostalCode?: string | null,
-  country?: string & any | null,
+  country?: string | null,
   countryName?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -315,9 +315,9 @@ await corsair.billcom.api.organizations.update({
   city?: string | null,
   stateOrProvince?: string | null,
   zipOrPostalCode?: string | null,
-  country?: string & any | null,
+  country?: string | null,
   countryName?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -327,7 +327,7 @@ await corsair.billcom.api.organizations.update({
 {
   name?: string | null,
   dateOfBirth?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -338,7 +338,7 @@ await corsair.billcom.api.organizations.update({
   mailingAddressSameAsPhysical?: boolean | null,
   individualTransferOut?: boolean | null,
   individualTransferIn?: boolean | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

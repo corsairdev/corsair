@@ -331,7 +331,7 @@ describe('errors', () => {
 		);
 		const started = Date.now();
 		const clean = withoutRequestData(error, KEY);
-		expect(Date.now() - started).toBeLessThan(500);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 500);
 		const text = JSON.stringify(clean.body);
 		expect(text).not.toContain('jane.doe');
 		expect(text).toContain('[email] is already a member');

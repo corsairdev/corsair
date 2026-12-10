@@ -34,7 +34,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -45,7 +45,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -53,14 +53,14 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -78,7 +78,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -90,7 +90,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -104,7 +104,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -113,7 +113,7 @@ await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -148,15 +148,15 @@ await corsair.billcom.api.invoices.create({
 | `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
 | `paymentTermId` | `string` | No | — |
-| `customer` | `object` | Yes | — |
+| `customer` | `object` | Yes | Customer contact information. * Set the customer `id` for associating an existing customer to the invoice * Set `name` and `email` for creating a new customer with the invoice. In the response, a new BILL-generated customer `id` is available. |
 | `invoiceLineItems` | `object[]` | Yes | Invoice line item information |
-| `processingOptions` | `object` | No | — |
+| `processingOptions` | `object` | No | Invoice processing options |
 | `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
-| `classifications` | `object` | No | — |
+| `classifications` | `object` | No | General ledger classifications information for the invoice |
 | `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
 | `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
 | `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object` | No | — |
+| `convenienceFee` | `object` | No | Convenience fee information. The customer is charged the convenience fee when they pay the invoice using a card. To set the convenience fee, `enableCardPayment` must be set as `true`. |
 
 <AccordionGroup>
 <Accordion title="customer full type">
@@ -166,8 +166,8 @@ await corsair.billcom.api.invoices.create({
   id?: string,
   name?: string,
   email?: string,
-  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
-}& any
+  invoiceCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+}
 ```
 </Accordion>
 
@@ -185,7 +185,7 @@ await corsair.billcom.api.invoices.create({
     jobId?: string,
     locationId?: string,
     itemId?: string
-  }& any,
+  },
   taxable?: boolean
 }[]
 ```
@@ -196,7 +196,7 @@ await corsair.billcom.api.invoices.create({
 ```text
 {
   sendEmail?: boolean
-}& any
+}
 ```
 </Accordion>
 
@@ -208,7 +208,7 @@ await corsair.billcom.api.invoices.create({
   departmentId?: string,
   jobId?: string,
   locationId?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -217,7 +217,7 @@ await corsair.billcom.api.invoices.create({
 ```text
 {
   percentage?: number
-}& any
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -230,7 +230,7 @@ await corsair.billcom.api.invoices.create({
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -241,7 +241,7 @@ await corsair.billcom.api.invoices.create({
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -249,14 +249,14 @@ await corsair.billcom.api.invoices.create({
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -274,7 +274,7 @@ await corsair.billcom.api.invoices.create({
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -286,7 +286,7 @@ await corsair.billcom.api.invoices.create({
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -300,7 +300,7 @@ await corsair.billcom.api.invoices.create({
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -309,7 +309,7 @@ await corsair.billcom.api.invoices.create({
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -324,7 +324,7 @@ await corsair.billcom.api.invoices.create({
 
 Get an invoice payment link. In the response, BILL sends you a payment link based on the provided invoice and customer information. You can send the invoice payment link to your customer for getting paid by the customer. With this link, the customer can complete the invoice payment without the need to set up a BILL account. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. **Note**: You get valid invoice payment links only for customers that are NOT connected with your organization in the BILL network. See Invoices in the Guides section for more information, sample requests, and responses.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.billcom.api.invoices.createPaymentLink({ invoiceId: '00e01QJHIBCVGJIV2q1k', customerId: '0cu01AFKYWQCKHRT0b55', email: 'ap@harborcoffee.co' });
@@ -377,7 +377,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -388,7 +388,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -396,14 +396,14 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -421,7 +421,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -433,7 +433,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -447,7 +447,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -456,7 +456,7 @@ await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -505,7 +505,7 @@ await corsair.billcom.api.invoices.list({});
 {
   id?: string | null,
   archived?: boolean | null,
-  recordStatus?: string & any | null,
+  recordStatus?: string | null,
   invoiceNumber?: string | null,
   invoiceDate?: string | null,
   dueDate?: string | null,
@@ -516,7 +516,7 @@ await corsair.billcom.api.invoices.list({});
   dueAmount?: number | null,
   scheduledAmount?: number | null,
   creditAmount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   exchangeRate?: number | null,
   createdBy?: string | null,
   createdTime?: string | null,
@@ -533,14 +533,14 @@ await corsair.billcom.api.invoices.list({});
       jobId?: string | null,
       locationId?: string | null,
       itemId?: string | null
-    }& any | null,
+    } | null,
     taxable?: boolean | null
   }[] | null,
   payToChartOfAccountId?: string | null,
   payments?: {
     id?: string | null,
     amount?: number | null,
-    status?: string & any | null,
+    status?: string | null,
     date?: string | null
   }[] | null,
   classifications?: {
@@ -548,16 +548,16 @@ await corsair.billcom.api.invoices.list({});
     departmentId?: string | null,
     jobId?: string | null,
     locationId?: string | null
-  }& any | null,
+  } | null,
   salesTaxItemId?: string | null,
   salesTaxTotal?: number | null,
   salesTaxPercentage?: number | null,
   enableCardPayment?: boolean | null,
   convenienceFee?: {
     percentage?: number | null
-  }& any | null,
+  } | null,
   invoicePdfId?: string | null,
-  nonFinanceableReason?: string & any | null
+  nonFinanceableReason?: string | null
 }[] | null
 ```
 </Accordion>
@@ -592,7 +592,7 @@ await corsair.billcom.api.invoices.recordPayment({
 |------|------|----------|-------------|
 | `customerId` | `string` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
 | `paymentDate` | `string` | Yes | Invoice payment date. The value is in the `yyyy-MM-dd` format. |
-| `paymentType` | `(CASH \| CHECK \| CREDIT_CARD \| ACH \| PAYPAL \| OTHER \| WALLET \| VIRTUAL_CARD) & any` | Yes | — |
+| `paymentType` | `CASH \| CHECK \| CREDIT_CARD \| ACH \| PAYPAL \| OTHER \| WALLET \| VIRTUAL_CARD` | Yes | Payment type |
 | `amount` | `number` | Yes | Payment amount |
 | `description` | `string` | No | Payment description |
 | `invoices` | `object[]` | Yes | List of invoice payments |
@@ -621,7 +621,7 @@ await corsair.billcom.api.invoices.recordPayment({
 | `paymentDate` | `string \| null` | No | Invoice payment date. The value is in the `yyyy-MM-dd` format. |
 | `amount` | `number \| null` | No | Payment amount |
 | `unappliedAmount` | `number \| null` | No | Unapplied payment amount |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Payment status. |
 | `description` | `string \| null` | No | Payment description |
 | `invoices` | `object[] \| null` | No | List of invoice payments |
 
@@ -634,7 +634,7 @@ await corsair.billcom.api.invoices.recordPayment({
   payments?: {
     id?: string | null,
     amount?: number | null,
-    status?: string & any | null,
+    status?: string | null,
     date?: string | null
   }[] | null
 }[] | null
@@ -658,7 +658,7 @@ Update the number of line items in an invoice. You can also update other invoice
 await corsair.billcom.api.invoices.replace({
 	invoiceId: '00e01QJHIBCVGJIV2q1k',
 	customer: { id: '0cu01AFKYWQCKHRT0b55' },
-	invoiceLineItems: [{ description: 'Premium drummer gloves', amount: 29.99, quantity: 1 }, {
+	invoiceLineItems: [{ description: 'Premium drummer gloves', price: 29.99, quantity: 1 }, {
 		id: '0il01QZKWRXTLPJM1a1',
 		description: 'Classic extreme drum sticks',
 		price: 14.99,
@@ -681,15 +681,15 @@ await corsair.billcom.api.invoices.replace({
 | `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
 | `paymentTermId` | `string` | No | — |
-| `customer` | `object` | Yes | — |
+| `customer` | `object` | Yes | Customer contact information. * Set the customer `id` for associating an existing customer to the invoice. * Set `name` and `email` for creating a new customer with the invoice. In the response, a new BILL-generated customer `id` is available. |
 | `invoiceLineItems` | `object[]` | Yes | Invoice line item information |
-| `processingOptions` | `object` | No | — |
+| `processingOptions` | `object` | No | Invoice processing options |
 | `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
-| `classifications` | `object` | No | — |
+| `classifications` | `object` | No | General ledger classifications information for the invoice |
 | `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
 | `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
 | `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object` | No | — |
+| `convenienceFee` | `object` | No | Convenience fee information. The customer is charged the convenience fee when they pay the invoice using a card. To set the convenience fee, `enableCardPayment` must be set as `true`. |
 | `invoicePdfId` | `string` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. **Note**: You can get the list of invoice attachments with `GET /v3/attachments/invoices/{invoiceId}`. All the attachments in the list (including the invoice PDF) are sent as email attachments when you send the invoice to the customer. |
 
 <AccordionGroup>
@@ -700,8 +700,8 @@ await corsair.billcom.api.invoices.replace({
   id?: string,
   name?: string,
   email?: string,
-  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
-}& any
+  invoiceCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+}
 ```
 </Accordion>
 
@@ -720,7 +720,7 @@ await corsair.billcom.api.invoices.replace({
     jobId?: string,
     locationId?: string,
     itemId?: string
-  }& any,
+  },
   taxable?: boolean
 }[]
 ```
@@ -731,7 +731,7 @@ await corsair.billcom.api.invoices.replace({
 ```text
 {
   sendEmail?: boolean
-}& any
+}
 ```
 </Accordion>
 
@@ -743,7 +743,7 @@ await corsair.billcom.api.invoices.replace({
   departmentId?: string,
   jobId?: string,
   locationId?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -752,7 +752,7 @@ await corsair.billcom.api.invoices.replace({
 ```text
 {
   percentage?: number
-}& any
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -765,7 +765,7 @@ await corsair.billcom.api.invoices.replace({
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -776,7 +776,7 @@ await corsair.billcom.api.invoices.replace({
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -784,14 +784,14 @@ await corsair.billcom.api.invoices.replace({
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -809,7 +809,7 @@ await corsair.billcom.api.invoices.replace({
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -821,7 +821,7 @@ await corsair.billcom.api.invoices.replace({
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -835,7 +835,7 @@ await corsair.billcom.api.invoices.replace({
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -844,7 +844,7 @@ await corsair.billcom.api.invoices.replace({
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -879,7 +879,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -890,7 +890,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -898,14 +898,14 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -923,7 +923,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -935,7 +935,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -949,7 +949,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -958,7 +958,7 @@ await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' }
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -990,8 +990,8 @@ await corsair.billcom.api.invoices.send({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
-| `replyTo` | `object` | Yes | — |
-| `recipient` | `object` | Yes | — |
+| `replyTo` | `object` | Yes | Invoice sender information |
+| `recipient` | `object` | Yes | Invoice recipient information |
 
 <AccordionGroup>
 <Accordion title="replyTo full type">
@@ -999,7 +999,7 @@ await corsair.billcom.api.invoices.send({
 ```text
 {
   userId: string
-}& any
+}
 ```
 </Accordion>
 
@@ -1008,7 +1008,7 @@ await corsair.billcom.api.invoices.send({
 ```text
 {
   to: string[]
-}& any
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1054,14 +1054,14 @@ await corsair.billcom.api.invoices.update({
 | `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
 | `paymentTermId` | `string` | No | — |
-| `customer` | `object` | No | — |
+| `customer` | `object` | No | Customer contact information. * Set the customer `id` for associating an existing customer to the invoice. * Set `name` and `email` for creating a new customer with the invoice. In the response, a new BILL-generated customer `id` is available. |
 | `invoiceLineItems` | `object[]` | No | Invoice line item information |
-| `processingOptions` | `object` | No | — |
+| `processingOptions` | `object` | No | Invoice processing options |
 | `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
-| `classifications` | `object` | No | — |
+| `classifications` | `object` | No | General ledger classifications information for the invoice |
 | `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
 | `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object` | No | — |
+| `convenienceFee` | `object` | No | Convenience fee information. The customer is charged the convenience fee when they pay the invoice using a card. To set the convenience fee, `enableCardPayment` must be set as `true`. |
 | `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
 | `invoicePdfId` | `string` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. **Note**: You can get the list of invoice attachments with `GET /v3/attachments/invoices/{invoiceId}`. All the attachments in the list (including the invoice PDF) are sent as email attachments when you send the invoice to the customer. |
 
@@ -1073,8 +1073,8 @@ await corsair.billcom.api.invoices.update({
   id?: string,
   name?: string,
   email?: string,
-  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
-}& any
+  invoiceCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+}
 ```
 </Accordion>
 
@@ -1093,7 +1093,7 @@ await corsair.billcom.api.invoices.update({
     jobId?: string,
     locationId?: string,
     itemId?: string
-  }& any,
+  },
   taxable?: boolean
 }[]
 ```
@@ -1104,7 +1104,7 @@ await corsair.billcom.api.invoices.update({
 ```text
 {
   sendEmail?: boolean
-}& any
+}
 ```
 </Accordion>
 
@@ -1116,7 +1116,7 @@ await corsair.billcom.api.invoices.update({
   departmentId?: string,
   jobId?: string,
   locationId?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -1125,7 +1125,7 @@ await corsair.billcom.api.invoices.update({
 ```text
 {
   percentage?: number
-}& any
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1138,7 +1138,7 @@ await corsair.billcom.api.invoices.update({
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
 | `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
-| `recordStatus` | `string & any \| null` | No | — |
+| `recordStatus` | `string \| null` | No | Invoice record status. When `recordStatus` is `ACTIVE`, `archived` is set as `false`. For any other `recordStatus` value, `archived` is set as `true`. |
 | `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
 | `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
 | `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
@@ -1149,7 +1149,7 @@ await corsair.billcom.api.invoices.update({
 | `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
 | `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
 | `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Invoice status. |
 | `exchangeRate` | `number \| null` | No | Invoice exchange rate |
 | `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
 | `createdTime` | `string \| null` | No | Invoice created time |
@@ -1157,14 +1157,14 @@ await corsair.billcom.api.invoices.update({
 | `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
 | `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
 | `payments` | `object[] \| null` | No | Invoice payments information |
-| `classifications` | `object \| null` | No | — |
+| `classifications` | `object \| null` | No | General ledger classifications information for the invoice |
 | `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
 | `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
 | `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
 | `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
-| `convenienceFee` | `object \| null` | No | — |
+| `convenienceFee` | `object \| null` | No | Convenience fee information |
 | `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
-| `nonFinanceableReason` | `string & any \| null` | No | — |
+| `nonFinanceableReason` | `string \| null` | No | Reason the invoice is not eligible for financing. This field is empty when the invoice is eligible or the reason is not available. * `INACTIVE`: Invoice is inactive. * `PAID_BY_CUSTOMER`: Invoice was paid by the customer. * `ALREADY_FINANCED_OR_SCHEDULED_TO_FINANCE`: Invoice was already financed or is scheduled for automatic financing. * `ALREADY_FINANCED`: Invoice was already financed and can't be financed again. * `AWAITING_CUSTOMER_ACCEPTANCE`: Your customer hasn't accepted the invoice yet. When they do, we'll determine eligibility * `INSUFFICIENT_CREDIT`: You don't have enough available credit. * `BELOW_MINIMUM_AMOUNT`: Invoice doesn't meet the required minimum amount. * `UNABLE_TO_FINANCE`: Unable to finance this invoice at this time. * `DUE_DATE_NOT_ELIGIBLE`: Due date is later than Invoice Financing allows. * `NO_LONGER_ELIGIBLE`: Invoice is no longer eligible for financing. * `PAST_DUE_BALANCE_REPAY_CURRENT_AMOUNT_DUE`: You have a past due balance. To finance more invoices, repay the current amount due. * `APPLICATION_NOT_APPROVED`: We're unable to approve your Invoice Financing application at this time. * `AMOUNT_INCREASED_NOT_APPROVED`: Invoice amount was increased after it was sent and your customer hasn't approved it. You can revert the invoice to the original amount or wait for the customer to approve the new amount. * `AUTO_FINANCING_SCHEDULED`: Invoice is scheduled for automatic financing. * `FINANCING_IN_PROGRESS`: Invoice is already in the process of being financed. * `ELIGIBILITY_UNKNOWN_CONTACT_SUPPORT`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. * `BANK_ACCOUNT_WAITING_PERIOD_OR_MFA_NOT_ENABLED`: Bank account is either new and has a 7 day waiting period or you need to setup MFA to ensure your account is protected. * `UNDEFINED`: Unable to identify the financing eligibility of this invoice. Contact support directly for more information. |
 
 <AccordionGroup>
 <Accordion title="invoiceLineItems full type">
@@ -1182,7 +1182,7 @@ await corsair.billcom.api.invoices.update({
     jobId?: string | null,
     locationId?: string | null,
     itemId?: string | null
-  }& any | null,
+  } | null,
   taxable?: boolean | null
 }[] | null
 ```
@@ -1194,7 +1194,7 @@ await corsair.billcom.api.invoices.update({
 {
   id?: string | null,
   amount?: number | null,
-  status?: string & any | null,
+  status?: string | null,
   date?: string | null
 }[] | null
 ```
@@ -1208,7 +1208,7 @@ await corsair.billcom.api.invoices.update({
   departmentId?: string | null,
   jobId?: string | null,
   locationId?: string | null
-}& any | null
+} | null
 ```
 </Accordion>
 
@@ -1217,7 +1217,7 @@ await corsair.billcom.api.invoices.update({
 ```text
 {
   percentage?: number | null
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

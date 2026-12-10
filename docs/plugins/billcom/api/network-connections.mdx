@@ -25,7 +25,7 @@ await corsair.billcom.api.networkConnections.accept({ networkId: '0194683672', t
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `networkId` | `string` | Yes | Payment Network ID (PNI) of the customer or vendor that sent the invitation. BILL uses the PNI to send and receive electronic payments. |
-| `type` | `(VENDOR \| CUSTOMER) & any` | Yes | — |
+| `type` | `VENDOR \| CUSTOMER` | Yes | Type of organization that sent the invitation. * Select `VENDOR` to accept a connection request from a vendor * Select `CUSTOMER` to accept a connection request from a customer |
 | `id` | `string \| null` | No | BILL-generated ID of the existing vendor or customer record in your organization that you want to connect with. The value begins with `009` (vendor) or `0cu` (customer). When you set this field, you cannot set `name` in your request. |
 | `name` | `string \| null` | No | Name of the new vendor or customer record that you want to add in your organization. BILL creates a new record with this name. When you set this field, you cannot set `id` in your request. |
 
@@ -126,7 +126,7 @@ await corsair.billcom.api.networkConnections.getCustomer({ customerId: '0cu01AFK
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the customer or vendor record in your organization |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Network invitation status. |
 | `networkId` | `string \| null` | No | Payment Network ID (PNI). BILL uses the PNI to send and receive electronic payments. |
 
 
@@ -158,7 +158,7 @@ await corsair.billcom.api.networkConnections.getVendor({ vendorId: '00901ZTKAMYJ
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | BILL-generated ID of the customer or vendor record in your organization |
-| `status` | `string & any \| null` | No | — |
+| `status` | `string \| null` | No | Network invitation status. |
 | `networkId` | `string \| null` | No | Payment Network ID (PNI). BILL uses the PNI to send and receive electronic payments. |
 
 
@@ -183,8 +183,8 @@ await corsair.billcom.api.networkConnections.inviteCustomer({ customerId: '0cu01
 |------|------|----------|-------------|
 | `customerId` | `string` | Yes | BILL-generated ID of the customer record in your organization. The value begins with `0cu`. |
 | `networkId` | `string` | Yes | Payment Network ID (PNI) of the organization you want to connect with. For a verified national vendor, the value begins with `0rv`. BILL uses the PNI to send and receive electronic payments. You can retrieve `networkId` from your `GET /v3/network` search result. |
-| `networkType` | `(BILL \| RPPS) & any` | Yes | — |
-| `rppsInformation` | `object \| null` | No | — |
+| `networkType` | `BILL \| RPPS` | Yes | Network type. * Select `BILL` for BILL Network * Select `RPPS` for verified national vendor network |
+| `rppsInformation` | `object \| null` | No | Additional information required if `networkType` is `RPPS` |
 
 <AccordionGroup>
 <Accordion title="rppsInformation full type">
@@ -193,7 +193,7 @@ await corsair.billcom.api.networkConnections.inviteCustomer({ customerId: '0cu01
 {
   accountNumber: string,
   addressId?: string
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -228,8 +228,8 @@ await corsair.billcom.api.networkConnections.inviteVendor({ vendorId: '00901ZTKA
 |------|------|----------|-------------|
 | `vendorId` | `string` | Yes | BILL-generated ID of the vendor record in your organization. The value begins with `009`. |
 | `networkId` | `string` | Yes | Payment Network ID (PNI) of the organization you want to connect with. For a verified national vendor, the value begins with `0rv`. BILL uses the PNI to send and receive electronic payments. You can retrieve `networkId` from your `GET /v3/network` search result. |
-| `networkType` | `(BILL \| RPPS) & any` | Yes | — |
-| `rppsInformation` | `object \| null` | No | — |
+| `networkType` | `BILL \| RPPS` | Yes | Network type. * Select `BILL` for BILL Network * Select `RPPS` for verified national vendor network |
+| `rppsInformation` | `object \| null` | No | Additional information required if `networkType` is `RPPS` |
 
 <AccordionGroup>
 <Accordion title="rppsInformation full type">
@@ -238,7 +238,7 @@ await corsair.billcom.api.networkConnections.inviteVendor({ vendorId: '00901ZTKA
 {
   accountNumber: string,
   addressId?: string
-}& any | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

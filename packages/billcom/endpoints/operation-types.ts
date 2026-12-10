@@ -5655,8 +5655,6 @@ export type BillcomProgramNetworkType = string;
 
 /** DTO representing an image from the Spend API. */
 export type BillcomReceiptImage = {
-	/** Uploaded receipt URL */
-	url?: string | null;
 	/** Receipt file name */
 	filename?: string | null;
 	/** BILL-generated UUID for the receipt image */

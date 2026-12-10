@@ -193,6 +193,23 @@ describe('bodies that are a list or a nested object', () => {
 		expect(sent).toHaveLength(0);
 	});
 
+	it('refuses an unknown key inside a nested request object (Y36)', async () => {
+		respond({ id: 'stp01QZKWRXTLPJM6c4e', amount: 1250.5 });
+		await expect(
+			createBillcomOperation('payments.create')(context(), {
+				billId: '00n01JNHWMHHHZIJ0e27',
+				amount: 1250.5,
+				fundingAccount: {
+					type: 'BANK_ACCOUNT',
+					id: 'bac01123ABC456DEF789',
+					autoApprove: true,
+				},
+				processingOptions: { requestPayFaster: false },
+			} as never),
+		).rejects.toThrow('Invalid input for billcom payments.create');
+		expect(sent).toHaveLength(0);
+	});
+
 	it('asks for exchange rates with the requests list as the body', async () => {
 		respond({ exchangeRateBatchId: 4127, exchangeRates: [] });
 		await createBillcomOperation('exchangeRates.getMany')(context(), {
@@ -382,4 +399,32 @@ it('keeps the documented fields of a listed bill', () => {
 		'00n02GPMKBOIAFAdxulc',
 	]);
 	expect(parsed.results[1]?.billLineItems[1]?.amount).toBe(80);
+});
+
+it("leaves a receipt's presigned upload URL out of a transaction read (Y20, Y32)", async () => {
+	respond({
+		id: 'dHJhbnNhY3Rpb246MTIzNDU2',
+		uuid: '3b8f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70',
+		receipts: [
+			{
+				url: 'https://bill-receipts.s3.amazonaws.com/upload/3b8f2c1e?X-Amz-Signature=5d1c',
+				filename: 'harbor-coffee-receipt.jpg',
+				uuid: '9ddf9db2-210c-45cc-a5b8-c25f3f741721',
+			},
+		],
+	});
+	const transaction = await createBillcomOperation('spend.transactions.get')(
+		context(),
+		{ transactionId: '3b8f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70' },
+	);
+	expect(sent[0]?.url).toBe(
+		`${GATEWAY}/spend/transactions/3b8f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70`,
+	);
+	expect(transaction.receipts).toEqual([
+		{
+			filename: 'harbor-coffee-receipt.jpg',
+			uuid: '9ddf9db2-210c-45cc-a5b8-c25f3f741721',
+		},
+	]);
+	expect(JSON.stringify(transaction)).not.toContain('X-Amz-Signature');
 });

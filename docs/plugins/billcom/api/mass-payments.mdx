@@ -32,9 +32,9 @@ await corsair.billcom.api.massPayments.create({
 | `description` | `string` | No | Bill payment description. This value is included in the check memo or in the bank descriptor for electronic payments. |
 | `processDate` | `string` | No | Payment process date in the `yyyy-MM-dd` format. On this date, BILL starts processing the payment and starts withdrawing funds from the sender's funding account. When the vendor bill currency is not `USD` (For example, `EUR`), the payment `processDate` for this vendor must be the next US business day. If the funding account `type` is set as `WALLET` or `AP_CARD`, `processDate` is required. For other funding account types, if `processDate` is not set, the date is automatically set as the next US business day. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. |
 | `exchangeRateBatchId` | `number` | No | Exchange rate batch ID. This field is required for paying international vendors when the vendor bill currency is not `USD`. Get the current BILL exchange rate and exchange rate batch ID with `GET /v3/payments/exchange-rate` or `POST /v3/payments/exchange-rate` (for multiple international vendors). |
-| `fundingAccount` | `object` | Yes | — |
+| `fundingAccount` | `object` | Yes | Payment funding information |
 | `payments` | `object[]` | No | — |
-| `processingOptions` | `object` | No | — |
+| `processingOptions` | `object` | No | Payment processing options |
 | `transactionNumber` | `string` | No | Payment transaction reference used as an external identifier. You can set this field as a unique alphanumeric value for your system to track the payment transaction. The value must be 50 characters or fewer. If you do not set `transactionNumber`, BILL sets this field as a unique alphanumeric payment identification value. |
 | `cardFundingPurpose` | `string` | No | Card funding purpose. This field is required for the `CARD_ACCOUNT` funding account `type` if BILL cannot identify the vendor industry. See [Get card funding purpose](https://developer.bill.com/reference/listcardfundingpurposes) for more information. |
 
@@ -43,9 +43,9 @@ await corsair.billcom.api.massPayments.create({
 
 ```text
 {
-  type: (BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD)& any,
+  type: BANK_ACCOUNT | CARD_ACCOUNT | WALLET | AP_CARD,
   id?: string
-}& any
+}
 ```
 </Accordion>
 
@@ -68,8 +68,8 @@ await corsair.billcom.api.massPayments.create({
 ```text
 {
   requestPayFaster?: boolean,
-  requestCheckDeliveryType?: (STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY)& any
-}& any
+  requestCheckDeliveryType?: STANDARD | UPS_1DAY | UPS_2DAY | UPS_3DAY | RTP_DELIVERY
+}
 ```
 </Accordion>
 </AccordionGroup>
