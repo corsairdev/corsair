@@ -1,7 +1,7 @@
 ---
 title: "Amazon Selling Partner API: Reports"
 sidebarTitle: "Reports"
-description: "Amazon Selling Partner API reference for Reports: 9 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Reports: 10 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -72,7 +72,7 @@ await corsair.amazonsellingpartner.api.reports.cancelReportSchedule({ reportSche
 
 `reports.createReport`
 
-Requests a report of the given reportType for the marketplaces given (optionally for a date range and with reportOptions). Amazon builds it asynchronously: poll reports.getReport until processingStatus is DONE, then reports.getReportDocument. Body: reportOptions, reportType (required), dataStartTime, dataEndTime, marketplaceIds (required). Amazon allows createReport 1 calls a minute (burst 15).
+Requests a report of the given reportType for the marketplaces given (optionally for a date range and with reportOptions). Amazon builds it asynchronously: poll reports.getReport until processingStatus is DONE, then reports.downloadReportDocument returns the document. Body: reportOptions, reportType (required), dataStartTime, dataEndTime, marketplaceIds (required). Amazon allows createReport 1 call a minute (burst 15).
 
 **Risk:** `write`
 
@@ -110,9 +110,9 @@ await corsair.amazonsellingpartner.api.reports.createReport({
 
 `reports.createReportSchedule`
 
-Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced with this one. Body: reportType (required), marketplaceIds (required), reportOptions, period (required), nextReportCreationTime. Amazon allows createReportSchedule 1.3 calls a minute (burst 10).
+Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced with this one. Body: reportType (required), marketplaceIds (required), reportOptions, period (required), nextReportCreationTime. A schedule for the same report type and marketplaces is cancelled and replaced by this one, as reports.cancelReportSchedule would cancel it. Amazon allows createReportSchedule 1.3 calls a minute (burst 10).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.amazonsellingpartner.api.reports.createReportSchedule({
@@ -140,6 +140,41 @@ await corsair.amazonsellingpartner.api.reports.createReportSchedule({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `reportScheduleId` | `string \| null` | No | The identifier for the report schedule. This identifier is unique only in combination with a seller ID. |
+
+
+
+---
+
+## downloadReportDocument
+
+`reports.downloadReportDocument`
+
+Reads a report document and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Get the reportDocumentId from reports.getReport once its processingStatus is DONE. Documents over 25 MB are refused: request a shorter date range. Query: restricted. Amazon allows downloadReportDocument 1 call a minute (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.downloadReportDocument({ reportDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDocumentId` | `string` | Yes | The identifier for the report document. |
+| `restricted` | `boolean` | No | Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
 
 
 
@@ -189,7 +224,7 @@ await corsair.amazonsellingpartner.api.reports.getReport({ reportId: 'ID323' });
 
 `reports.getReportDocument`
 
-Returns the information required for retrieving a report document's contents. Query: enableContentEncodingUrlHeader. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getReportDocument 1 calls a minute (burst 15).
+Returns the information required for retrieving a report document's contents. Query: enableContentEncodingUrlHeader, restricted. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. reports.downloadReportDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getReportDocument 1 call a minute (burst 15).
 
 **Risk:** `destructive`
 
@@ -203,6 +238,7 @@ await corsair.amazonsellingpartner.api.reports.getReportDocument({ reportDocumen
 |------|------|----------|-------------|
 | `reportDocumentId` | `string` | Yes | The identifier for the report document. |
 | `enableContentEncodingUrlHeader` | `boolean` | No | When `true`, the Content-Encoding header on the returned URL is set to `gzip` instead of the default `identity` when `compressionAlgorithm` is `GZIP`. This allows automatic decompression by HTTP clients. |
+| `restricted` | `boolean` | No | Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. |
 
 
 

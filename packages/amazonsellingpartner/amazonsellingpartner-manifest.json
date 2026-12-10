@@ -2223,6 +2223,31 @@
 			}
 		},
 		{
+			"id": "dataKiosk.downloadDocument",
+			"method": "GET",
+			"path": "/dataKiosk/2023-11-15/documents/{documentId}#file",
+			"tag": "queries",
+			"summary": "Download a Data Kiosk document",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"documentId": {
+						"type": "string",
+						"description": "The identifier for the Data Kiosk document.",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"documentId"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedDocument"
+			}
+		},
+		{
 			"id": "dataKiosk.getDocument",
 			"method": "GET",
 			"path": "/dataKiosk/2023-11-15/documents/{documentId}",
@@ -3697,6 +3722,31 @@
 			},
 			"output": {
 				"$ref": "CreateFeedDocumentResponse"
+			}
+		},
+		{
+			"id": "feeds.downloadFeedDocument",
+			"method": "GET",
+			"path": "/feeds/2021-06-30/documents/{feedDocumentId}#file",
+			"tag": "feeds",
+			"summary": "Download a feed document",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"feedDocumentId": {
+						"type": "string",
+						"description": "The identifier of the feed document.",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"feedDocumentId"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedDocument"
 			}
 		},
 		{
@@ -6811,6 +6861,48 @@
 				"required": [
 					"sellerFulfillmentOrderId",
 					"packageNumber"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedFile"
+			}
+		},
+		{
+			"id": "fulfillmentOutbound.downloadOrderDeliveryPhoto",
+			"method": "GET",
+			"path": "/fulfillment/outbound/2026-07-04/orders/{orderId}#deliveryPhoto",
+			"tag": "fulfillmentOutbound",
+			"summary": "Download a package's delivery photo",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"fulfillmentServiceId": {
+						"type": "string",
+						"maxLength": 40,
+						"description": "The identifier of the fulfillment service used for this operation.",
+						"x-corsair-in": "header",
+						"x-corsair-header": "x-amzn-fulfillment-service-id",
+						"x-corsair-name": "x-amzn-fulfillment-service-id"
+					},
+					"orderId": {
+						"type": "string",
+						"maxLength": 40,
+						"description": "The ID of the order you want to retrieve.",
+						"x-corsair-in": "path"
+					},
+					"packageId": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 40,
+						"description": "The package's packageId, as fulfillmentOutbound.getOrder lists it.",
+						"x-corsair-in": "select"
+					}
+				},
+				"required": [
+					"orderId",
+					"packageId"
 				]
 			},
 			"output": {
@@ -10628,6 +10720,129 @@
 			}
 		},
 		{
+			"id": "productTypeDefinitions.getSchema",
+			"method": "GET",
+			"path": "/definitions/2020-09-01/productTypes/{productType}#schema",
+			"tag": "definitions",
+			"summary": "Get a product type's JSON Schema",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"productType": {
+						"type": "string",
+						"description": "The Amazon product type name.",
+						"x-corsair-in": "path"
+					},
+					"sellerId": {
+						"type": "string",
+						"description": "A selling partner identifier. When provided, seller-specific requirements and values are populated within the product type definition schema, such as brand names associated with the selling partner.",
+						"x-corsair-in": "query"
+					},
+					"marketplaceIds": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "A comma-delimited list of Amazon marketplace identifiers for the request. Note: This parameter is limited to one marketplaceId at this time.",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					},
+					"productTypeVersion": {
+						"type": "string",
+						"default": "LATEST",
+						"description": "The version of the Amazon product type to retrieve. Defaults to \"LATEST\". Prerelease versions of product type definitions may be retrieved with \"RELEASE_CANDIDATE\". If no prerelease version is currently available, the \"LATEST\" live version will be provided.",
+						"x-corsair-in": "query"
+					},
+					"requirements": {
+						"type": "string",
+						"enum": [
+							"LISTING",
+							"LISTING_PRODUCT_ONLY",
+							"LISTING_OFFER_ONLY"
+						],
+						"default": "LISTING",
+						"description": "The name of the requirements set to retrieve requirements for.",
+						"x-corsair-in": "query"
+					},
+					"requirementsEnforced": {
+						"type": "string",
+						"enum": [
+							"ENFORCED",
+							"NOT_ENFORCED"
+						],
+						"default": "ENFORCED",
+						"description": "Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable structural validation of individual attributes without all the required attributes being present (such as for partial updates).",
+						"x-corsair-in": "query"
+					},
+					"locale": {
+						"type": "string",
+						"enum": [
+							"DEFAULT",
+							"ar",
+							"ar_AE",
+							"de",
+							"de_DE",
+							"en",
+							"en_AE",
+							"en_AU",
+							"en_CA",
+							"en_GB",
+							"en_IN",
+							"en_SG",
+							"en_US",
+							"es",
+							"es_ES",
+							"es_MX",
+							"es_US",
+							"fr",
+							"fr_CA",
+							"fr_FR",
+							"it",
+							"it_IT",
+							"ja",
+							"ja_JP",
+							"nl",
+							"nl_NL",
+							"pl",
+							"pl_PL",
+							"pt",
+							"pt_BR",
+							"pt_PT",
+							"sv",
+							"sv_SE",
+							"tr",
+							"tr_TR",
+							"zh",
+							"zh_CN",
+							"zh_TW"
+						],
+						"default": "DEFAULT",
+						"description": "Locale for retrieving display labels and other presentation details. Defaults to the default language of the first marketplace in the request.",
+						"x-corsair-in": "query"
+					},
+					"parentageLevel": {
+						"type": "string",
+						"enum": [
+							"NONE",
+							"CHILD",
+							"PARENT"
+						],
+						"description": "The parentage level of the listing to retrieve a schema for. When provided, the schema is simplified by resolving all conditional logic related to the specified parentage level, resulting in a smaller schema with fewer conditions.",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"productType",
+					"marketplaceIds"
+				]
+			},
+			"output": {
+				"$ref": "ProductTypeSchemaDocument"
+			}
+		},
+		{
 			"id": "productTypeDefinitions.searchDefinitionsProductTypes",
 			"method": "GET",
 			"path": "/definitions/2020-09-01/productTypes",
@@ -11268,6 +11483,36 @@
 			}
 		},
 		{
+			"id": "reports.downloadReportDocument",
+			"method": "GET",
+			"path": "/reports/2021-06-30/documents/{reportDocumentId}#file",
+			"tag": "reports",
+			"summary": "Download a report document",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"reportDocumentId": {
+						"type": "string",
+						"description": "The identifier for the report document.",
+						"x-corsair-in": "path"
+					},
+					"restricted": {
+						"type": "boolean",
+						"description": "Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports.",
+						"x-corsair-in": "select"
+					}
+				},
+				"required": [
+					"reportDocumentId"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedDocument"
+			}
+		},
+		{
 			"id": "reports.getReport",
 			"method": "GET",
 			"path": "/reports/2021-06-30/reports/{reportId}",
@@ -11312,6 +11557,11 @@
 						"type": "boolean",
 						"description": "When `true`, the Content-Encoding header on the returned URL is set to `gzip` instead of the default `identity` when `compressionAlgorithm` is `GZIP`. This allows automatic decompression by HTTP clients.",
 						"x-corsair-in": "query"
+					},
+					"restricted": {
+						"type": "boolean",
+						"description": "Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports.",
+						"x-corsair-in": "select"
 					}
 				},
 				"required": [
@@ -24670,6 +24920,37 @@
 			"required": [
 				"url"
 			]
+		},
+		"DownloadedDocument": {
+			"type": "object",
+			"required": [
+				"contentType",
+				"size",
+				"compressed"
+			],
+			"properties": {
+				"contentType": {
+					"type": "string",
+					"description": "The document's media type, from the download's Content-Type."
+				},
+				"size": {
+					"type": "integer",
+					"description": "The document size in bytes, after decompression."
+				},
+				"compressed": {
+					"type": "boolean",
+					"description": "True when Amazon stored the document GZIP-compressed (it is returned decompressed)."
+				},
+				"content": {
+					"type": "string",
+					"description": "The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text."
+				},
+				"contentBase64": {
+					"type": "string",
+					"description": "The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet)."
+				}
+			},
+			"description": "A document downloaded through its presigned link, which is not returned."
 		},
 		"DownloadedFile": {
 			"type": "object",
@@ -42702,20 +42983,15 @@
 			}
 		},
 		"OtpDetails": {
-			"description": "One-time password (OTP) details of the return item.",
+			"description": "One-time password (OTP) details of the return item. The one-time password itself is left out: it confirms the return was delivered to the seller, so it is a credential and reads never return it.",
 			"type": "object",
 			"properties": {
-				"otp": {
-					"description": "One-time password to validate the return delivered to the seller.",
-					"type": "string"
-				},
 				"validTill": {
 					"description": "The UNIX timestamp of when the verification code expires.",
 					"type": "integer"
 				}
 			},
 			"required": [
-				"otp",
 				"validTill"
 			]
 		},
@@ -46668,6 +46944,29 @@
 			},
 			"description": "A list of Amazon product types with definitions available."
 		},
+		"ProductTypeSchemaDocument": {
+			"type": "object",
+			"required": [
+				"size",
+				"schema"
+			],
+			"properties": {
+				"checksum": {
+					"type": "string",
+					"description": "Amazon's checksum of the schema document."
+				},
+				"size": {
+					"type": "integer",
+					"description": "The schema document size in bytes."
+				},
+				"schema": {
+					"type": "object",
+					"additionalProperties": {},
+					"description": "The product type schema (JSON Schema, Amazon product type vocabulary)."
+				}
+			},
+			"description": "A product type schema downloaded through its presigned link, which is not returned."
+		},
 		"ProductTypeVersion": {
 			"type": "object",
 			"required": [
@@ -47221,16 +47520,13 @@
 		"ProofOfDelivery": {
 			"type": "object",
 			"properties": {
-				"deliveryPhotoUrl": {
-					"type": "string",
-					"description": "URL of the delivery photo."
-				},
 				"receivedBy": {
 					"type": "string",
 					"description": "The name of the person who received the package."
 				}
 			},
-			"description": "Proof of delivery information for a package."
+			"description": "Proof of delivery information for a package. The delivery photo link is left out, as the 2020-07-01 delivery image link is: fulfillmentOutbound.downloadOrderDeliveryPhoto returns the photo.",
+			"required": []
 		},
 		"PropertyGroup": {
 			"type": "object",

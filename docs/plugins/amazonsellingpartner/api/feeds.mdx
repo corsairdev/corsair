@@ -1,7 +1,7 @@
 ---
 title: "Amazon Selling Partner API: Feeds"
 sidebarTitle: "Feeds"
-description: "Amazon Selling Partner API reference for Feeds: 6 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Feeds: 7 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -79,7 +79,7 @@ await corsair.amazonsellingpartner.api.feeds.createFeed({
 
 `feeds.createFeedDocument`
 
-Creates a feed document for the feed type that you specify. This operation returns a presigned URL for uploading the feed document contents. It also returns a `feedDocumentId` value that you can pass in with a subsequent call to the `createFeed` operation. Body: contentType (required). The answer holds a presigned upload URL that writes the feed document for whoever has it; upload the feed there, then call feeds.createFeed. Amazon allows createFeedDocument 30 calls a minute (burst 15).
+Creates a feed document for the feed type that you specify. This operation returns a presigned URL for uploading the feed document contents. It also returns a `feedDocumentId` value that you can pass in with a subsequent call to the `createFeed` operation. Body: contentType (required). Upload the feed with an HTTP PUT of its content to the returned url, with the same Content-Type as contentType, within 5 minutes; then call feeds.createFeed with the feedDocumentId. The answer holds a presigned upload URL that writes the feed document for whoever has it; upload the feed there, then call feeds.createFeed. Amazon allows createFeedDocument 30 calls a minute (burst 15).
 
 **Risk:** `destructive`
 
@@ -101,6 +101,40 @@ await corsair.amazonsellingpartner.api.feeds.createFeedDocument({ contentType: '
 |------|------|----------|-------------|
 | `feedDocumentId` | `string \| null` | No | The identifier of the feed document. |
 | `url` | `string \| null` | No | The presigned URL for uploading the feed contents. This URL expires after 5 minutes. |
+
+
+
+---
+
+## downloadFeedDocument
+
+`feeds.downloadFeedDocument`
+
+Reads a feed document, usually a feed's processing report (resultFeedDocumentId from feeds.getFeed), and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Documents over 25 MB are refused. Amazon allows downloadFeedDocument 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.downloadFeedDocument({ feedDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedDocumentId` | `string` | Yes | The identifier of the feed document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
 
 
 
@@ -147,7 +181,7 @@ await corsair.amazonsellingpartner.api.feeds.getFeed({ feedId: 'feedId1' });
 
 `feeds.getFeedDocument`
 
-Returns the information required for retrieving a feed document's contents. Query: enableContentEncodingUrlHeader. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getFeedDocument 1.3 calls a minute (burst 10).
+Returns the information required for retrieving a feed document's contents. Query: enableContentEncodingUrlHeader. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. feeds.downloadFeedDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getFeedDocument 1.3 calls a minute (burst 10).
 
 **Risk:** `destructive`
 

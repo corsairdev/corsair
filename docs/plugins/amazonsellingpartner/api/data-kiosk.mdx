@@ -1,7 +1,7 @@
 ---
 title: "Amazon Selling Partner API: Data Kiosk"
 sidebarTitle: "Data Kiosk"
-description: "Amazon Selling Partner API reference for Data Kiosk: 5 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Data Kiosk: 6 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -42,7 +42,7 @@ await corsair.amazonsellingpartner.api.dataKiosk.cancelQuery({ queryId: 'QueryId
 
 `dataKiosk.createQuery`
 
-Creates a Data Kiosk query request. Note: The retention of a query varies based on the fields requested. Each field within a schema is annotated with a `@resultRetention` directive that defines how long a query containing that field will be retained. When a query contains multiple fields with different retentions, the shortest (minimum) retention is applied. The retention of a query's resulting documents always matches the retention of the query. Body: query (required), paginationToken. Amazon allows createQuery 1 calls a minute (burst 15).
+Creates a Data Kiosk query request. Note: The retention of a query varies based on the fields requested. Each field within a schema is annotated with a `@resultRetention` directive that defines how long a query containing that field will be retained. When a query contains multiple fields with different retentions, the shortest (minimum) retention is applied. The retention of a query's resulting documents always matches the retention of the query. Body: query (required), paginationToken. Amazon allows createQuery 1 call a minute (burst 15).
 
 **Risk:** `write`
 
@@ -69,11 +69,45 @@ await corsair.amazonsellingpartner.api.dataKiosk.createQuery({ query: 'query {sa
 
 ---
 
+## downloadDocument
+
+`dataKiosk.downloadDocument`
+
+Reads a Data Kiosk query's result document (dataDocumentId or errorDocumentId from dataKiosk.getQuery) and downloads it through its link (which expires in 5 minutes and is never returned), and returns it as text (JSON Lines). Documents over 25 MB are refused: narrow the query. Amazon allows downloadDocument 1 call a minute (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.dataKiosk.downloadDocument({ documentId: 'DocumentId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | The identifier for the Data Kiosk document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
+
+
+
+---
+
 ## getDocument
 
 `dataKiosk.getDocument`
 
-Returns the information required for retrieving a Data Kiosk document's contents. See the `createQuery` operation for details about document retention. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDocument 1 calls a minute (burst 15).
+Returns the information required for retrieving a Data Kiosk document's contents. See the `createQuery` operation for details about document retention. The link expires in 5 minutes. dataKiosk.downloadDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDocument 1 call a minute (burst 15).
 
 **Risk:** `destructive`
 

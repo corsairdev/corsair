@@ -90,6 +90,7 @@ export const amazonsellingpartnerEndpointsNested = {
 	dataKiosk: {
 		cancelQuery: op('dataKiosk.cancelQuery'),
 		createQuery: op('dataKiosk.createQuery'),
+		downloadDocument: op('dataKiosk.downloadDocument'),
 		getDocument: op('dataKiosk.getDocument'),
 		getQueries: op('dataKiosk.getQueries'),
 		getQuery: op('dataKiosk.getQuery'),
@@ -152,6 +153,7 @@ export const amazonsellingpartnerEndpointsNested = {
 		cancelFeed: op('feeds.cancelFeed'),
 		createFeed: op('feeds.createFeed'),
 		createFeedDocument: op('feeds.createFeedDocument'),
+		downloadFeedDocument: op('feeds.downloadFeedDocument'),
 		getFeed: op('feeds.getFeed'),
 		getFeedDocument: op('feeds.getFeedDocument'),
 		getFeeds: op('feeds.getFeeds'),
@@ -275,6 +277,9 @@ export const amazonsellingpartnerEndpointsNested = {
 		createOrder: op('fulfillmentOutbound.createOrder'),
 		deliveryOffers: op('fulfillmentOutbound.deliveryOffers'),
 		downloadDeliveryImage: op('fulfillmentOutbound.downloadDeliveryImage'),
+		downloadOrderDeliveryPhoto: op(
+			'fulfillmentOutbound.downloadOrderDeliveryPhoto',
+		),
 		getFeatureInventory: op('fulfillmentOutbound.getFeatureInventory'),
 		getFeatureSKU: op('fulfillmentOutbound.getFeatureSKU'),
 		getFeatures: op('fulfillmentOutbound.getFeatures'),
@@ -394,6 +399,7 @@ export const amazonsellingpartnerEndpointsNested = {
 		getDefinitionsProductType: op(
 			'productTypeDefinitions.getDefinitionsProductType',
 		),
+		getSchema: op('productTypeDefinitions.getSchema'),
 		searchDefinitionsProductTypes: op(
 			'productTypeDefinitions.searchDefinitionsProductTypes',
 		),
@@ -413,6 +419,7 @@ export const amazonsellingpartnerEndpointsNested = {
 		cancelReportSchedule: op('reports.cancelReportSchedule'),
 		createReport: op('reports.createReport'),
 		createReportSchedule: op('reports.createReportSchedule'),
+		downloadReportDocument: op('reports.downloadReportDocument'),
 		getReport: op('reports.getReport'),
 		getReportDocument: op('reports.getReportDocument'),
 		getReportSchedule: op('reports.getReportSchedule'),
@@ -736,6 +743,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 	'dataKiosk.createQuery': amazonsellingpartnerSchemaEntry(
 		'dataKiosk.createQuery',
 	),
+	'dataKiosk.downloadDocument': amazonsellingpartnerSchemaEntry(
+		'dataKiosk.downloadDocument',
+	),
 	'dataKiosk.getDocument': amazonsellingpartnerSchemaEntry(
 		'dataKiosk.getDocument',
 	),
@@ -843,6 +853,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 	'feeds.createFeed': amazonsellingpartnerSchemaEntry('feeds.createFeed'),
 	'feeds.createFeedDocument': amazonsellingpartnerSchemaEntry(
 		'feeds.createFeedDocument',
+	),
+	'feeds.downloadFeedDocument': amazonsellingpartnerSchemaEntry(
+		'feeds.downloadFeedDocument',
 	),
 	'feeds.getFeed': amazonsellingpartnerSchemaEntry('feeds.getFeed'),
 	'feeds.getFeedDocument': amazonsellingpartnerSchemaEntry(
@@ -1071,6 +1084,10 @@ export const amazonsellingpartnerEndpointSchemas = {
 	'fulfillmentOutbound.downloadDeliveryImage': amazonsellingpartnerSchemaEntry(
 		'fulfillmentOutbound.downloadDeliveryImage',
 	),
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto':
+		amazonsellingpartnerSchemaEntry(
+			'fulfillmentOutbound.downloadOrderDeliveryPhoto',
+		),
 	'fulfillmentOutbound.getFeatureInventory': amazonsellingpartnerSchemaEntry(
 		'fulfillmentOutbound.getFeatureInventory',
 	),
@@ -1316,6 +1333,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 		amazonsellingpartnerSchemaEntry(
 			'productTypeDefinitions.getDefinitionsProductType',
 		),
+	'productTypeDefinitions.getSchema': amazonsellingpartnerSchemaEntry(
+		'productTypeDefinitions.getSchema',
+	),
 	'productTypeDefinitions.searchDefinitionsProductTypes':
 		amazonsellingpartnerSchemaEntry(
 			'productTypeDefinitions.searchDefinitionsProductTypes',
@@ -1349,6 +1369,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 	),
 	'reports.createReportSchedule': amazonsellingpartnerSchemaEntry(
 		'reports.createReportSchedule',
+	),
+	'reports.downloadReportDocument': amazonsellingpartnerSchemaEntry(
+		'reports.downloadReportDocument',
 	),
 	'reports.getReport': amazonsellingpartnerSchemaEntry('reports.getReport'),
 	'reports.getReportDocument': amazonsellingpartnerSchemaEntry(
@@ -1760,37 +1783,37 @@ export const amazonsellingpartnerEndpointMeta = {
 	'appIntegrations.createNotification': {
 		riskLevel: 'destructive',
 		description:
-			'Create a notification for sellers in Seller Central. Body: templateId (required), notificationParameters (required), marketplaceId. Shows the notification to the seller in Seller Central. Amazon allows createNotification 1 calls a second (burst 5).',
+			'Create a notification for sellers in Seller Central. Body: templateId (required), notificationParameters (required), marketplaceId. Shows the notification to the seller in Seller Central. Amazon allows createNotification 1 call a second (burst 5).',
 	},
 	'appIntegrations.deleteNotifications': {
 		riskLevel: 'destructive',
 		description:
-			"Remove your application's notifications from the Appstore notifications dashboard. Body: templateId (required), deletionReason (required). Removes the app's notifications from the seller's Seller Central. Amazon allows deleteNotifications 1 calls a second (burst 5).",
+			"Remove your application's notifications from the Appstore notifications dashboard. Body: templateId (required), deletionReason (required). Removes the app's notifications from the seller's Seller Central. Amazon allows deleteNotifications 1 call a second (burst 5).",
 	},
 	'appIntegrations.recordActionFeedback': {
 		riskLevel: 'write',
 		description:
-			"Records the seller's response to a notification. Body: feedbackActionCode (required). Amazon allows recordActionFeedback 1 calls a second (burst 5).",
+			"Records the seller's response to a notification. Body: feedbackActionCode (required). Amazon allows recordActionFeedback 1 call a second (burst 5).",
 	},
 	'awd.cancelInbound': {
 		riskLevel: 'destructive',
 		description:
-			'Cancels an AWD Inbound order and its associated shipment. Cancels the inbound order and its shipments. Amazon allows cancelInbound 1 calls a second (burst 1).',
+			'Cancels an AWD Inbound order and its associated shipment. Cancels the inbound order and its shipments. Amazon allows cancelInbound 1 call a second (burst 1).',
 	},
 	'awd.checkInboundEligibility': {
 		riskLevel: 'read',
 		description:
-			'Determines if the packages you specify are eligible for an AWD inbound order and contains error details for ineligible packages. Body: packagesToInbound (required). Amazon allows checkInboundEligibility 1 calls a second (burst 1).',
+			'Determines if the packages you specify are eligible for an AWD inbound order and contains error details for ineligible packages. Body: packagesToInbound (required). Amazon allows checkInboundEligibility 1 call a second (burst 1).',
 	},
 	'awd.confirmInbound': {
 		riskLevel: 'destructive',
 		description:
-			'Confirms an AWD inbound order in `DRAFT` status. Commits the inbound order to Amazon Warehousing and Distribution; storage and processing fees apply. Amazon allows confirmInbound 1 calls a second (burst 1).',
+			'Confirms an AWD inbound order in `DRAFT` status. Commits the inbound order to Amazon Warehousing and Distribution; storage and processing fees apply. Amazon allows confirmInbound 1 call a second (burst 1).',
 	},
 	'awd.confirmOutbound': {
 		riskLevel: 'destructive',
 		description:
-			"Confirms an AWD outbound order for a set of shipments that contain items that must be outbound to a destination node. You can confirm the order only if it's in an`ELIGIBLE` state. Commits the outbound order: AWD ships the inventory out, with fees. Amazon allows confirmOutbound 1 calls a second (burst 1).",
+			"Confirms an AWD outbound order for a set of shipments that contain items that must be outbound to a destination node. You can confirm the order only if it's in an`ELIGIBLE` state. Commits the outbound order: AWD ships the inventory out, with fees. Amazon allows confirmOutbound 1 call a second (burst 1).",
 	},
 	'awd.confirmReplenishmentOrder': {
 		riskLevel: 'destructive',
@@ -1800,12 +1823,12 @@ export const amazonsellingpartnerEndpointMeta = {
 	'awd.createInbound': {
 		riskLevel: 'write',
 		description:
-			'Creates a draft AWD inbound order with a list of packages for inbound shipment. The operation creates one shipment per order. Body: externalReferenceId, originAddress (required), packagesToInbound (required), preferences. Amazon allows createInbound 1 calls a second (burst 1).',
+			'Creates a draft AWD inbound order with a list of packages for inbound shipment. The operation creates one shipment per order. Body: externalReferenceId, originAddress (required), packagesToInbound (required), preferences. Amazon allows createInbound 1 call a second (burst 1).',
 	},
 	'awd.createOutbound': {
 		riskLevel: 'write',
 		description:
-			'Creates a draft AWD outbound order with the specified products. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Body: orderPreferences, packagesToOutbound, productsToOutbound. Amazon allows createOutbound 1 calls a second (burst 1).',
+			'Creates a draft AWD outbound order with the specified products. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Body: orderPreferences, packagesToOutbound, productsToOutbound. Amazon allows createOutbound 1 call a second (burst 1).',
 	},
 	'awd.createReplenishmentOrder': {
 		riskLevel: 'write',
@@ -1825,17 +1848,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'awd.getInboundShipmentLabels': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieves the box labels for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the label URL is available. Query: pageType, formatType. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getInboundShipmentLabels 1 calls a second (burst 2).',
+			'Retrieves the box labels for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the label URL is available. Query: pageType, formatType. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getInboundShipmentLabels 1 call a second (burst 2).',
 	},
 	'awd.getLabelPageTypes': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the available label page types for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the pageTypes are available. Amazon allows getLabelPageTypes 1 calls a second (burst 2).',
+			'Retrieves the available label page types for a shipment ID that you specify. This is an asynchronous operation. If the label status is `GENERATED`, then the pageTypes are available. Amazon allows getLabelPageTypes 1 call a second (burst 2).',
 	},
 	'awd.getOutbound': {
 		riskLevel: 'read',
 		description:
-			'Retrieves an AWD outbound order with a set of shipments that contain items that are outbound into a destination channel. If the order is not eligible, the validation errors field is included in the order response. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Amazon allows getOutbound 1 calls a second (burst 1).',
+			'Retrieves an AWD outbound order with a set of shipments that contain items that are outbound into a destination channel. If the order is not eligible, the validation errors field is included in the order response. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Amazon allows getOutbound 1 call a second (burst 1).',
 	},
 	'awd.getReplenishmentOrder': {
 		riskLevel: 'read',
@@ -1845,7 +1868,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'awd.listInboundShipments': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a summary of all the inbound AWD shipments associated with a merchant, with the ability to apply optional filters. Query: sortBy, sortOrder, shipmentStatus, updatedAfter, updatedBefore, maxResults, nextToken. Amazon allows listInboundShipments 1 calls a second (burst 1).',
+			'Retrieves a summary of all the inbound AWD shipments associated with a merchant, with the ability to apply optional filters. Query: sortBy, sortOrder, shipmentStatus, updatedAfter, updatedBefore, maxResults, nextToken. Amazon allows listInboundShipments 1 call a second (burst 1).',
 	},
 	'awd.listInventory': {
 		riskLevel: 'read',
@@ -1855,7 +1878,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'awd.listOutbounds': {
 		riskLevel: 'read',
 		description:
-			'Retrieves all outbound AWD orders (with optional filters) that pertain to a merchant. By default, orders are sorted by the `updatedAt` attribute in descending order. Query: updatedAfter, updatedBefore, sortOrder, maxResults, nextToken. Amazon allows listOutbounds 1 calls a second (burst 1).',
+			'Retrieves all outbound AWD orders (with optional filters) that pertain to a merchant. By default, orders are sorted by the `updatedAt` attribute in descending order. Query: updatedAfter, updatedBefore, sortOrder, maxResults, nextToken. Amazon allows listOutbounds 1 call a second (burst 1).',
 	},
 	'awd.listReplenishmentOrders': {
 		riskLevel: 'read',
@@ -1865,17 +1888,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'awd.updateInbound': {
 		riskLevel: 'write',
 		description:
-			'Updates an AWD inbound order that is in `DRAFT` status and not yet confirmed. Use this operation to update the `packagesToInbound`, `originAddress` and `preferences` attributes. Body: inboundOrder (required). Amazon allows updateInbound 1 calls a second (burst 1).',
+			'Updates an AWD inbound order that is in `DRAFT` status and not yet confirmed. Use this operation to update the `packagesToInbound`, `originAddress` and `preferences` attributes. Body: inboundOrder (required). Amazon allows updateInbound 1 call a second (burst 1).',
 	},
 	'awd.updateInboundShipmentTransportDetails': {
 		riskLevel: 'write',
 		description:
-			'Updates transport details for an AWD shipment. Body: trackingDetails (required). Amazon allows updateInboundShipmentTransportDetails 1 calls a second (burst 1).',
+			'Updates transport details for an AWD shipment. Body: trackingDetails (required). Amazon allows updateInboundShipmentTransportDetails 1 call a second (burst 1).',
 	},
 	'awd.updateOutbound': {
 		riskLevel: 'write',
 		description:
-			'Updates an AWD outbound order that is in `DRAFT`, `ELIGIBLE`, or `INELIGIBLE` status. This API allows updates on `productsToOutbound` and `orderPreferences` attributes only. Any updates will restart the outbound order validation. Body: outboundOrder (required). Amazon allows updateOutbound 1 calls a second (burst 1).',
+			'Updates an AWD outbound order that is in `DRAFT`, `ELIGIBLE`, or `INELIGIBLE` status. This API allows updates on `productsToOutbound` and `orderPreferences` attributes only. Any updates will restart the outbound order validation. Body: outboundOrder (required). Amazon allows updateOutbound 1 call a second (burst 1).',
 	},
 	'catalogItems.getCatalogItem': {
 		riskLevel: 'read',
@@ -1930,12 +1953,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'dataKiosk.createQuery': {
 		riskLevel: 'write',
 		description:
-			"Creates a Data Kiosk query request. Note: The retention of a query varies based on the fields requested. Each field within a schema is annotated with a `@resultRetention` directive that defines how long a query containing that field will be retained. When a query contains multiple fields with different retentions, the shortest (minimum) retention is applied. The retention of a query's resulting documents always matches the retention of the query. Body: query (required), paginationToken. Amazon allows createQuery 1 calls a minute (burst 15).",
+			"Creates a Data Kiosk query request. Note: The retention of a query varies based on the fields requested. Each field within a schema is annotated with a `@resultRetention` directive that defines how long a query containing that field will be retained. When a query contains multiple fields with different retentions, the shortest (minimum) retention is applied. The retention of a query's resulting documents always matches the retention of the query. Body: query (required), paginationToken. Amazon allows createQuery 1 call a minute (burst 15).",
+	},
+	'dataKiosk.downloadDocument': {
+		riskLevel: 'read',
+		description:
+			"Reads a Data Kiosk query's result document (dataDocumentId or errorDocumentId from dataKiosk.getQuery) and downloads it through its link (which expires in 5 minutes and is never returned), and returns it as text (JSON Lines). Documents over 25 MB are refused: narrow the query. Amazon allows downloadDocument 1 call a minute (burst 15).",
 	},
 	'dataKiosk.getDocument': {
 		riskLevel: 'destructive',
 		description:
-			"Returns the information required for retrieving a Data Kiosk document's contents. See the `createQuery` operation for details about document retention. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDocument 1 calls a minute (burst 15).",
+			"Returns the information required for retrieving a Data Kiosk document's contents. See the `createQuery` operation for details about document retention. The link expires in 5 minutes. dataKiosk.downloadDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDocument 1 call a minute (burst 15).",
 	},
 	'dataKiosk.getQueries': {
 		riskLevel: 'read',
@@ -1960,27 +1988,27 @@ export const amazonsellingpartnerEndpointMeta = {
 	'easyShip.createScheduledPackage': {
 		riskLevel: 'destructive',
 		description:
-			'Schedules an Easy Ship order and returns the scheduled package information. This operation does the following: * Specifies the time slot and handover method for the order to be scheduled for delivery. * Updates the Easy Ship order status. * Generates a shipping label and an invoice. Calling `createScheduledPackage` also generates a warranty document if you specify a `SerialNumber` value. To get these documents, see How to get invoice, shipping label, and warranty documents. * Shows the status of Easy Ship orders when you call the `getOrders` operation of the Selling Partner API for Orders and examine the `EasyShipShipmentStatus` property in the response body. See the Shipping Label, Invoice, and Warranty columns in the Marketplace Support Table to see which documents are supported in each marketplace. Body: amazonOrderId (required), marketplaceId (required), packageDetails (required). Books the Amazon carrier pickup or drop-off slot and creates the label. Amazon allows createScheduledPackage 1 calls a second (burst 5).',
+			'Schedules an Easy Ship order and returns the scheduled package information. This operation does the following: * Specifies the time slot and handover method for the order to be scheduled for delivery. * Updates the Easy Ship order status. * Generates a shipping label and an invoice. Calling `createScheduledPackage` also generates a warranty document if you specify a `SerialNumber` value. To get these documents, see How to get invoice, shipping label, and warranty documents. * Shows the status of Easy Ship orders when you call the `getOrders` operation of the Selling Partner API for Orders and examine the `EasyShipShipmentStatus` property in the response body. See the Shipping Label, Invoice, and Warranty columns in the Marketplace Support Table to see which documents are supported in each marketplace. Body: amazonOrderId (required), marketplaceId (required), packageDetails (required). Books the Amazon carrier pickup or drop-off slot and creates the label. Amazon allows createScheduledPackage 1 call a second (burst 5).',
 	},
 	'easyShip.createScheduledPackageBulk': {
 		riskLevel: 'destructive',
 		description:
-			"This operation automatically schedules a time slot for all the `amazonOrderId`s given as input, generating the associated shipping labels, along with other compliance documents according to the marketplace (refer to the marketplace document support table). Developers calling this operation may optionally assign a `packageDetails` object, allowing them to input a preferred time slot for each order in ther request. In this case, Amazon will try to schedule the respective packages using their optional settings. On the other hand, *i.e.*, if the time slot is not provided, Amazon will then pick the earliest time slot possible. Regarding the shipping label's file format, external developers are able to choose between PDF or ZPL, and Amazon will create the label accordingly. This operation returns an array composed of the scheduled packages, and a short-lived URL pointing to a zip file containing the generated shipping labels and the other documents enabled for your marketplace. If at least an order couldn't be scheduled, then Amazon adds the `rejectedOrders` list into the response, which contains an entry for each order Amazon couldn't process. Each entry is composed of an error message describing the reason of the failure, so that sellers can take action. The table below displays the supported request and burst maximum rates:. Body: marketplaceId (required), orderScheduleDetailsList (required), labelFormat (required). Restricted data (easyShip API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Books a carrier slot and creates labels for every order given; the answer holds a presigned link to the labels that works for whoever has it. Amazon allows createScheduledPackageBulk 1 calls a second (burst 5).",
+			"This operation automatically schedules a time slot for all the `amazonOrderId`s given as input, generating the associated shipping labels, along with other compliance documents according to the marketplace (refer to the marketplace document support table). Developers calling this operation may optionally assign a `packageDetails` object, allowing them to input a preferred time slot for each order in ther request. In this case, Amazon will try to schedule the respective packages using their optional settings. On the other hand, *i.e.*, if the time slot is not provided, Amazon will then pick the earliest time slot possible. Regarding the shipping label's file format, external developers are able to choose between PDF or ZPL, and Amazon will create the label accordingly. This operation returns an array composed of the scheduled packages, and a short-lived URL pointing to a zip file containing the generated shipping labels and the other documents enabled for your marketplace. If at least an order couldn't be scheduled, then Amazon adds the `rejectedOrders` list into the response, which contains an entry for each order Amazon couldn't process. Each entry is composed of an error message describing the reason of the failure, so that sellers can take action. Body: marketplaceId (required), orderScheduleDetailsList (required), labelFormat (required). Restricted data (easyShip API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Books a carrier slot and creates labels for every order given; the answer holds a presigned link to the labels that works for whoever has it. Amazon allows createScheduledPackageBulk 1 call a second (burst 5).",
 	},
 	'easyShip.getScheduledPackage': {
 		riskLevel: 'read',
 		description:
-			'Returns information about a package, including dimensions, weight, time slot information for handover, invoice and item information, and status. Query: amazonOrderId (required), marketplaceId (required). Amazon allows getScheduledPackage 1 calls a second (burst 5).',
+			'Returns information about a package, including dimensions, weight, time slot information for handover, invoice and item information, and status. Query: amazonOrderId (required), marketplaceId (required). Amazon allows getScheduledPackage 1 call a second (burst 5).',
 	},
 	'easyShip.listHandoverSlots': {
 		riskLevel: 'read',
 		description:
-			'Returns time slots available for Easy Ship orders to be scheduled based on the package weight and dimensions that the seller specifies. This operation is available for scheduled and unscheduled orders based on marketplace support. See Get Time Slots in the Marketplace Support Table. This operation can return time slots that have either pickup or drop-off handover methods - see Supported Handover Methods in the Marketplace Support Table. Body: marketplaceId (required), amazonOrderId (required), packageDimensions (required), packageWeight (required). Amazon allows listHandoverSlots 1 calls a second (burst 5).',
+			'Returns time slots available for Easy Ship orders to be scheduled based on the package weight and dimensions that the seller specifies. This operation is available for scheduled and unscheduled orders based on marketplace support. See Get Time Slots in the Marketplace Support Table. This operation can return time slots that have either pickup or drop-off handover methods - see Supported Handover Methods in the Marketplace Support Table. Body: marketplaceId (required), amazonOrderId (required), packageDimensions (required), packageWeight (required). Amazon allows listHandoverSlots 1 call a second (burst 5).',
 	},
 	'easyShip.updateScheduledPackages': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the time slot for handing over the package indicated by the specified `scheduledPackageId`. You can get the new `slotId` value for the time slot by calling the `listHandoverSlots` operation before making another `patch` call. See the Update Package column in the Marketplace Support Table to see which marketplaces this operation is supported in. Body: marketplaceId (required), updatePackageDetailsList (required). Moves the carrier pickup or drop-off to the new slot. Amazon allows updateScheduledPackages 1 calls a second (burst 5).',
+			'Updates the time slot for handing over the package indicated by the specified `scheduledPackageId`. You can get the new `slotId` value for the time slot by calling the `listHandoverSlots` operation before making another `patch` call. See the Update Package column in the Marketplace Support Table to see which marketplaces this operation is supported in. Body: marketplaceId (required), updatePackageDetailsList (required). Moves the carrier pickup or drop-off to the new slot. Amazon allows updateScheduledPackages 1 call a second (burst 5).',
 	},
 	'externalFulfillmentInventory.batchInventory': {
 		riskLevel: 'destructive',
@@ -2057,12 +2085,12 @@ export const amazonsellingpartnerEndpointMeta = {
 	'externalFulfillmentShipments.updateSandboxShipment': {
 		riskLevel: 'write',
 		description:
-			'Updates a sandbox shipment on marketplace behalf. Supports status changes, invoice availability, and transport capacity updates. Body: updateType (required), updates.',
+			'Updates a sandbox shipment on marketplace behalf. Supports status changes, invoice availability, and transport capacity updates. Body: updateType (required), updates. Sandbox only (externalFulfillmentShipments API): answers only with environment sandbox; the plugin refuses it in production.',
 	},
 	'fbaInboundEligibility.getItemEligibilityPreview': {
 		riskLevel: 'read',
 		description:
-			"This operation gets an eligibility preview for an item that you specify. You can specify the type of eligibility preview that you want (INBOUND or COMMINGLING). For INBOUND previews, you can specify the marketplace in which you want to determine the item's eligibility. Query: marketplaceIds, asin (required), program (required). Amazon allows getItemEligibilityPreview 1 calls a second (burst 1).",
+			"This operation gets an eligibility preview for an item that you specify. You can specify the type of eligibility preview that you want (INBOUND or COMMINGLING). For INBOUND previews, you can specify the marketplace in which you want to determine the item's eligibility. Query: marketplaceIds, asin (required), program (required). Amazon allows getItemEligibilityPreview 1 call a second (burst 1).",
 	},
 	'fbaInventory.addInventory': {
 		riskLevel: 'write',
@@ -2082,7 +2110,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'fbaInventory.getInventorySummaries': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of inventory summaries. The summaries returned depend on the presence or absence of the startDateTime, sellerSkus and sellerSku parameters: - All inventory summaries with available details are returned when the startDateTime, sellerSkus and sellerSku parameters are omitted. - When startDateTime is provided, the operation returns inventory summaries that have had changes after the date and time specified. The sellerSkus and sellerSku parameters are ignored. Important: To avoid errors, use both startDateTime and nextToken to get the next page of inventory summaries that have changed after the date and time specified. - When the sellerSkus parameter is provided, the operation returns inventory summaries for only the specified sellerSkus. The sellerSku parameter is ignored. - When the sellerSku parameter is provided, the operation returns inventory summaries for only the specified sellerSku. Note: The parameters associated with this operation may contain special characters that must be encoded to successfully call the API. Usage Plan: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation, when available. The table above indicates the default rate and burst values for this operation. Query: details, granularityType (required), granularityId (required), startDateTime, sellerSkus, sellerSku, nextToken, marketplaceIds (required). Amazon allows getInventorySummaries 2 calls a second (burst 2).',
+			'Returns a list of inventory summaries. The summaries returned depend on the presence or absence of the startDateTime, sellerSkus and sellerSku parameters: - All inventory summaries with available details are returned when the startDateTime, sellerSkus and sellerSku parameters are omitted. - When startDateTime is provided, the operation returns inventory summaries that have had changes after the date and time specified. The sellerSkus and sellerSku parameters are ignored. Important: To avoid errors, use both startDateTime and nextToken to get the next page of inventory summaries that have changed after the date and time specified. - When the sellerSkus parameter is provided, the operation returns inventory summaries for only the specified sellerSkus. The sellerSku parameter is ignored. - When the sellerSku parameter is provided, the operation returns inventory summaries for only the specified sellerSku. Note: The parameters associated with this operation may contain special characters that must be encoded to successfully call the API. Usage Plan: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation, when available. Query: details, granularityType (required), granularityId (required), startDateTime, sellerSkus, sellerSku, nextToken, marketplaceIds (required). Amazon allows getInventorySummaries 2 calls a second (burst 2).',
 	},
 	'feeds.cancelFeed': {
 		riskLevel: 'destructive',
@@ -2097,7 +2125,12 @@ export const amazonsellingpartnerEndpointMeta = {
 	'feeds.createFeedDocument': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a feed document for the feed type that you specify. This operation returns a presigned URL for uploading the feed document contents. It also returns a `feedDocumentId` value that you can pass in with a subsequent call to the `createFeed` operation. Body: contentType (required). The answer holds a presigned upload URL that writes the feed document for whoever has it; upload the feed there, then call feeds.createFeed. Amazon allows createFeedDocument 30 calls a minute (burst 15).',
+			'Creates a feed document for the feed type that you specify. This operation returns a presigned URL for uploading the feed document contents. It also returns a `feedDocumentId` value that you can pass in with a subsequent call to the `createFeed` operation. Body: contentType (required). Upload the feed with an HTTP PUT of its content to the returned url, with the same Content-Type as contentType, within 5 minutes; then call feeds.createFeed with the feedDocumentId. The answer holds a presigned upload URL that writes the feed document for whoever has it; upload the feed there, then call feeds.createFeed. Amazon allows createFeedDocument 30 calls a minute (burst 15).',
+	},
+	'feeds.downloadFeedDocument': {
+		riskLevel: 'read',
+		description:
+			"Reads a feed document, usually a feed's processing report (resultFeedDocumentId from feeds.getFeed), and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Documents over 25 MB are refused. Amazon allows downloadFeedDocument 1.3 calls a minute (burst 10).",
 	},
 	'feeds.getFeed': {
 		riskLevel: 'read',
@@ -2107,7 +2140,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'feeds.getFeedDocument': {
 		riskLevel: 'destructive',
 		description:
-			"Returns the information required for retrieving a feed document's contents. Query: enableContentEncodingUrlHeader. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getFeedDocument 1.3 calls a minute (burst 10).",
+			"Returns the information required for retrieving a feed document's contents. Query: enableContentEncodingUrlHeader. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. feeds.downloadFeedDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getFeedDocument 1.3 calls a minute (burst 10).",
 	},
 	'feeds.getFeeds': {
 		riskLevel: 'read',
@@ -2445,6 +2478,11 @@ export const amazonsellingpartnerEndpointMeta = {
 		description:
 			"Downloads the delivery image (the carrier's photo at drop-off) of one package of a Multi-Channel Fulfillment order and returns its bytes, base64-encoded, with its media type. Amazon has it only after delivery, for some carriers and marketplaces. Files over 5 MB are refused. Query: packageNumber (required). Amazon allows downloadDeliveryImage 2 calls a second (burst 30).",
 	},
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto': {
+		riskLevel: 'read',
+		description:
+			'Downloads the proof-of-delivery photo of one package of a Multi-Channel Fulfillment order (Fulfillment Outbound 2026-07-04) and returns its bytes, base64-encoded, with its media type. Amazon has one only after delivery, for some carriers. Files over 25 MB are refused. Query: packageId (required). Amazon allows downloadOrderDeliveryPhoto 2 calls a second (burst 30).',
+	},
 	'fulfillmentOutbound.getFeatureInventory': {
 		riskLevel: 'read',
 		description:
@@ -2614,7 +2652,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'merchantFulfillment.cancelShipment': {
 		riskLevel: 'destructive',
 		description:
-			"Cancel the shipment indicated by the specified shipment identifier. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Cancels the purchased label. Amazon allows cancelShipment 1 calls a second (burst 1).",
+			"Cancel the shipment indicated by the specified shipment identifier. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Cancels the purchased label. Amazon allows cancelShipment 1 call a second (burst 1).",
 	},
 	'merchantFulfillment.createShipment': {
 		riskLevel: 'destructive',
@@ -2624,7 +2662,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'merchantFulfillment.getAdditionalSellerInputs': {
 		riskLevel: 'read',
 		description:
-			'Gets a list of additional seller inputs required for a ship method. This is generally used for international shipping. Body: ShippingServiceId (required), ShipFromAddress (required), OrderId (required). Amazon allows getAdditionalSellerInputs 1 calls a second (burst 1).',
+			'Gets a list of additional seller inputs required for a ship method. This is generally used for international shipping. Body: ShippingServiceId (required), ShipFromAddress (required), OrderId (required). Amazon allows getAdditionalSellerInputs 1 call a second (burst 1).',
 	},
 	'merchantFulfillment.getEligibleShipmentServices': {
 		riskLevel: 'read',
@@ -2634,13 +2672,13 @@ export const amazonsellingpartnerEndpointMeta = {
 	'merchantFulfillment.getShipment': {
 		riskLevel: 'read',
 		description:
-			"Returns the shipment information for an existing shipment. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShipment 1 calls a second (burst 1).",
+			"Returns the shipment information for an existing shipment. Restricted data (merchantFulfillment API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShipment 1 call a second (burst 1).",
 	},
 	'messaging.confirmCustomizationDetails': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a message asking a buyer to provide or verify customization details such as name spelling, images, initials, etc. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows confirmCustomizationDetails 1 calls a second (burst 5).",
+			"Sends a message asking a buyer to provide or verify customization details such as name spelling, images, initials, etc. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows confirmCustomizationDetails 1 call a second (burst 5).",
 	},
 	'messaging.createAutomationConfiguration': {
 		riskLevel: 'destructive',
@@ -2651,48 +2689,48 @@ export const amazonsellingpartnerEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a message to a buyer to arrange a delivery or to confirm contact information for making a delivery. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmDeliveryDetails 1 calls a second (burst 5).",
+			"Sends a message to a buyer to arrange a delivery or to confirm contact information for making a delivery. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmDeliveryDetails 1 call a second (burst 5).",
 	},
 	'messaging.createConfirmOrderDetails': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a message to ask a buyer an order-related question prior to shipping their order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmOrderDetails 1 calls a second (burst 5).",
+			"Sends a message to ask a buyer an order-related question prior to shipping their order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmOrderDetails 1 call a second (burst 5).",
 	},
 	'messaging.createConfirmServiceDetails': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a message to contact a Home Service customer to arrange a service call or to gather information prior to a service call. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmServiceDetails 1 calls a second (burst 5).",
+			"Sends a message to contact a Home Service customer to arrange a service call or to gather information prior to a service call. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createConfirmServiceDetails 1 call a second (burst 5).",
 	},
 	'messaging.createDigitalAccessKey': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a buyer a message to share a digital access key that is required to utilize digital content in their order. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createDigitalAccessKey 1 calls a second (burst 5).",
+			"Sends a buyer a message to share a digital access key that is required to utilize digital content in their order. Query: marketplaceIds (required). Body: text, attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createDigitalAccessKey 1 call a second (burst 5).",
 	},
 	'messaging.createLegalDisclosure': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a critical message that contains documents that a seller is legally obligated to provide to the buyer. This message should only be used to deliver documents that are required by law. Query: marketplaceIds (required). Body: attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createLegalDisclosure 1 calls a second (burst 5).",
+			"Sends a critical message that contains documents that a seller is legally obligated to provide to the buyer. This message should only be used to deliver documents that are required by law. Query: marketplaceIds (required). Body: attachments. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createLegalDisclosure 1 call a second (burst 5).",
 	},
 	'messaging.createUnexpectedProblem': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a critical message to a buyer that an unexpected problem was encountered affecting the completion of the order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createUnexpectedProblem 1 calls a second (burst 5).",
+			"Sends a critical message to a buyer that an unexpected problem was encountered affecting the completion of the order. Query: marketplaceIds (required). Body: text. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createUnexpectedProblem 1 call a second (burst 5).",
 	},
 	'messaging.createWarranty': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a message to a buyer to provide details about warranty information on a purchase in their order. Query: marketplaceIds (required). Body: attachments, coverageStartDate, coverageEndDate. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createWarranty 1 calls a second (burst 5).",
+			"Sends a message to a buyer to provide details about warranty information on a purchase in their order. Query: marketplaceIds (required). Body: attachments, coverageStartDate, coverageEndDate. Sends a message to the buyer through Amazon's Buyer-Seller Messaging; it cannot be unsent. Amazon allows createWarranty 1 call a second (burst 5).",
 	},
 	'messaging.getAttributes': {
 		riskLevel: 'read',
 		description:
-			'Returns a response containing attributes related to an order. This includes buyer preferences. Query: marketplaceIds (required). Amazon allows getAttributes 1 calls a second (burst 5).',
+			'Returns a response containing attributes related to an order. This includes buyer preferences. Query: marketplaceIds (required). Amazon allows getAttributes 1 call a second (burst 5).',
 	},
 	'messaging.getAutomationConfiguration': {
 		riskLevel: 'read',
@@ -2702,7 +2740,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'messaging.getMessagingActionsForOrder': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of message types that are available for an order that you specify. A message type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a message. Query: marketplaceIds (required). Amazon allows getMessagingActionsForOrder 1 calls a second (burst 5).',
+			'Returns a list of message types that are available for an order that you specify. A message type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a message. Query: marketplaceIds (required). Amazon allows getMessagingActionsForOrder 1 call a second (burst 5).',
 	},
 	'messaging.listAutomationConfigurations': {
 		riskLevel: 'read',
@@ -2723,52 +2761,52 @@ export const amazonsellingpartnerEndpointMeta = {
 	'notifications.createDestination': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a destination resource to receive notifications. Body: resourceSpecification (required), name (required). Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: any seller's subscription can then send its events to this SQS queue or EventBridge bus. Amazon allows createDestination 1 calls a second (burst 5).",
+			"Creates a destination resource to receive notifications. Body: resourceSpecification (required), name (required). Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: any seller's subscription can then send its events to this SQS queue or EventBridge bus. Amazon allows createDestination 1 call a second (burst 5).",
 	},
 	'notifications.createSubscription': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a subscription for the specified notification type to be delivered to the specified destination. Before you can subscribe, you must first create the destination by calling the `createDestination` operation. If the notification type that you specify supports multiple payload versions, you can use this operation to subscribe to a different payload version if you already have an existing subscription for a different payload version. Body: payloadVersion (required), destinationId (required), processingDirective. Amazon sends the seller's events of that type (order, listing and report data) to the destination from then on. Amazon allows createSubscription 1 calls a second (burst 5).",
+			"Creates a subscription for the specified notification type to be delivered to the specified destination. Before you can subscribe, you must first create the destination by calling the `createDestination` operation. If the notification type that you specify supports multiple payload versions, you can use this operation to subscribe to a different payload version if you already have an existing subscription for a different payload version. Body: payloadVersion (required), destinationId (required), processingDirective. Amazon sends the seller's events of that type (order, listing and report data) to the destination from then on. Amazon allows createSubscription 1 call a second (burst 5).",
 	},
 	'notifications.deleteDestination': {
 		riskLevel: 'destructive',
 		description:
-			"Deletes the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: every seller's subscriptions to it stop delivering. Amazon allows deleteDestination 1 calls a second (burst 5).",
+			"Deletes the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: every seller's subscriptions to it stop delivering. Amazon allows deleteDestination 1 call a second (burst 5).",
 	},
 	'notifications.deleteSubscriptionById': {
 		riskLevel: 'destructive',
 		description:
-			"Deletes the subscription indicated by the subscription identifier and notification type that you specify. The subscription identifier can be for any subscription associated with your application. After you successfully call this operation, notifications will stop being sent for the associated subscription. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide token: any subscription of the app can be deleted with its id, and its events stop. Amazon allows deleteSubscriptionById 1 calls a second (burst 5).",
+			"Deletes the subscription indicated by the subscription identifier and notification type that you specify. The subscription identifier can be for any subscription associated with your application. After you successfully call this operation, notifications will stop being sent for the associated subscription. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide token: any subscription of the app can be deleted with its id, and its events stop. Amazon allows deleteSubscriptionById 1 call a second (burst 5).",
 	},
 	'notifications.getDestination': {
 		riskLevel: 'read',
 		description:
-			"Returns information about the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestination 1 calls a second (burst 5).",
+			"Returns information about the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestination 1 call a second (burst 5).",
 	},
 	'notifications.getDestinations': {
 		riskLevel: 'read',
 		description:
-			"Returns information about all destinations. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestinations 1 calls a second (burst 5).",
+			"Returns information about all destinations. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestinations 1 call a second (burst 5).",
 	},
 	'notifications.getSubscription': {
 		riskLevel: 'read',
 		description:
-			"Returns information about subscription of the specified notification type and payload version. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns the latest payload version subscription's information. You can use this API to get subscription information when you do not have a subscription identifier. Query: payloadVersion. Amazon allows getSubscription 1 calls a second (burst 5).",
+			"Returns information about subscription of the specified notification type and payload version. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns the latest payload version subscription's information. You can use this API to get subscription information when you do not have a subscription identifier. Query: payloadVersion. Amazon allows getSubscription 1 call a second (burst 5).",
 	},
 	'notifications.getSubscriptionById': {
 		riskLevel: 'read',
 		description:
-			"Returns information about a subscription for the specified notification type. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getSubscriptionById 1 calls a second (burst 5).",
+			"Returns information about a subscription for the specified notification type. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getSubscriptionById 1 call a second (burst 5).",
 	},
 	'notifications.getSubscriptions': {
 		riskLevel: 'read',
 		description:
-			"Returns information about subscriptions of the specified notification type. You can use this API to retrieve all subscriptions when multiple subscriptions exist for a notification type (for example, when using filter expressions). The operation returns all subscriptions for the caller's party. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns subscriptions across all payload versions. Query: notificationTypes (required), payloadVersion, pageSize, nextToken. Amazon allows getSubscriptions 1 calls a second (burst 5).",
+			"Returns information about subscriptions of the specified notification type. You can use this API to retrieve all subscriptions when multiple subscriptions exist for a notification type (for example, when using filter expressions). The operation returns all subscriptions for the caller's party. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns subscriptions across all payload versions. Query: notificationTypes (required), payloadVersion, pageSize, nextToken. Amazon allows getSubscriptions 1 call a second (burst 5).",
 	},
 	'notifications.sendTestNotification': {
 		riskLevel: 'write',
 		description:
-			"Sends a mock notification of the specified type to your SQS. Body: destinationId, testNotification. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows sendTestNotification 1 calls a second (burst 5).",
+			"Sends a mock notification of the specified type to your SQS. Body: destinationId, testNotification. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows sendTestNotification 1 call a second (burst 5).",
 	},
 	'orders.confirmShipment': {
 		riskLevel: 'destructive',
@@ -2804,12 +2842,12 @@ export const amazonsellingpartnerEndpointMeta = {
 	'productFees.getMyFeesEstimateForASIN': {
 		riskLevel: 'read',
 		description:
-			'Returns the estimated fees for the item indicated by the specified ASIN in the marketplace specified in the request body. You can call `getMyFeesEstimateForASIN` for an item on behalf of a selling partner before the selling partner sets the item\'s price. The selling partner can then take estimated fees into account. Each fees request must include an original identifier. This identifier is included in the fees estimate so you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When using the `getMyFeesEstimateForASIN` operation with an ASIN, the fee estimates might be different. This is because these estimates use the item\'s catalog size, which might not always match the actual size of the item sent to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForASIN 1 calls a second (burst 2).',
+			'Returns the estimated fees for the item indicated by the specified ASIN in the marketplace specified in the request body. You can call `getMyFeesEstimateForASIN` for an item on behalf of a selling partner before the selling partner sets the item\'s price. The selling partner can then take estimated fees into account. Each fees request must include an original identifier. This identifier is included in the fees estimate so you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When using the `getMyFeesEstimateForASIN` operation with an ASIN, the fee estimates might be different. This is because these estimates use the item\'s catalog size, which might not always match the actual size of the item sent to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForASIN 1 call a second (burst 2).',
 	},
 	'productFees.getMyFeesEstimateForSKU': {
 		riskLevel: 'read',
 		description:
-			'Returns the estimated fees for the item indicated by the specified seller SKU in the marketplace specified in the request body. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. You can call `getMyFeesEstimateForSKU` for an item on behalf of a selling partner before the selling partner sets the item\'s price. The selling partner can then take any estimated fees into account. Each fees estimate request must include an original identifier. This identifier is included in the fees estimate so that you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When sellers use the `getMyFeesEstimateForSKU` operation with their `SellerSKU`, they get accurate fees based on real item measurements, but only after they\'ve sent their items to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForSKU 1 calls a second (burst 2).',
+			'Returns the estimated fees for the item indicated by the specified seller SKU in the marketplace specified in the request body. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. You can call `getMyFeesEstimateForSKU` for an item on behalf of a selling partner before the selling partner sets the item\'s price. The selling partner can then take any estimated fees into account. Each fees estimate request must include an original identifier. This identifier is included in the fees estimate so that you can correlate a fees estimate with the original request. Note: This identifier value is used to identify an estimate. Actual costs may vary. Search "fees" in Seller Central and consult the store-specific fee schedule for the most up-to-date information. Note: When sellers use the `getMyFeesEstimateForSKU` operation with their `SellerSKU`, they get accurate fees based on real item measurements, but only after they\'ve sent their items to Amazon. Body: FeesEstimateRequest. Amazon allows getMyFeesEstimateForSKU 1 call a second (burst 2).',
 	},
 	'productFees.getMyFeesEstimates': {
 		riskLevel: 'read',
@@ -2844,7 +2882,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'productPricing.getListingOffers': {
 		riskLevel: 'read',
 		description:
-			'Returns the lowest priced offers for a single SKU listing. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. Query: MarketplaceId (required), ItemCondition (required), CustomerType. Amazon allows getListingOffers 1 calls a second (burst 2).',
+			'Returns the lowest priced offers for a single SKU listing. Note: The parameters associated with this operation may contain special characters that require URL encoding to call the API. Query: MarketplaceId (required), ItemCondition (required), CustomerType. Amazon allows getListingOffers 1 call a second (burst 2).',
 	},
 	'productPricing.getListingOffersBatch': {
 		riskLevel: 'read',
@@ -2859,12 +2897,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'productTypeDefinitions.getDefinitionsProductType': {
 		riskLevel: 'read',
 		description:
-			'Retrieve an Amazon product type definition. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Rate limits for some selling partners will vary from the default rate and burst shown in the table above. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. Amazon allows getDefinitionsProductType 5 calls a second (burst 10).',
+			"Retrieve an Amazon product type definition. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. The schema link's signing parameters are removed; productTypeDefinitions.getSchema returns the schema itself. Amazon allows getDefinitionsProductType 5 calls a second (burst 10).",
+	},
+	'productTypeDefinitions.getSchema': {
+		riskLevel: 'read',
+		description:
+			"Reads a product type definition and downloads its product type schema, the JSON Schema that listingsItems.putListingsItem, patchListingsItem and JSON listings feeds check `attributes` against, and returns it parsed. The definition's own link is valid for seven days and is never returned. Full schemas can pass 5 MB: pass parentageLevel (NONE for a standalone listing, CHILD or PARENT for a variation family) or requirements LISTING_OFFER_ONLY for a smaller one. Schemas over 25 MB are refused. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. Amazon allows getSchema 5 calls a second (burst 10).",
 	},
 	'productTypeDefinitions.searchDefinitionsProductTypes': {
 		riskLevel: 'read',
 		description:
-			'Search for and return a list of Amazon product types that have definitions available. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Rate limits for some selling partners will vary from the default rate and burst shown in the table above. Query: keywords, marketplaceIds (required), itemName, locale, searchLocale. Amazon allows searchDefinitionsProductTypes 5 calls a second (burst 10).',
+			'Search for and return a list of Amazon product types that have definitions available. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Query: keywords, marketplaceIds (required), itemName, locale, searchLocale. Amazon allows searchDefinitionsProductTypes 5 calls a second (burst 10).',
 	},
 	'promotions.getPromotion': {
 		riskLevel: 'read',
@@ -2884,17 +2927,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'replenishment.getSellingPartnerMetrics': {
 		riskLevel: 'read',
 		description:
-			'Returns aggregated replenishment program metrics for a selling partner. Body: aggregationFrequency, timeInterval (required), metrics, filters, timePeriodType (required), marketplaceId (required), programTypes (required). Amazon allows getSellingPartnerMetrics 1 calls a second (burst 1).',
+			'Returns aggregated replenishment program metrics for a selling partner. Body: aggregationFrequency, timeInterval (required), metrics, filters, timePeriodType (required), marketplaceId (required), programTypes (required). Amazon allows getSellingPartnerMetrics 1 call a second (burst 1).',
 	},
 	'replenishment.listOfferMetrics': {
 		riskLevel: 'read',
 		description:
-			"Returns aggregated replenishment program metrics for a selling partner's offers. Body: pagination (required), sort, filters (required). Amazon allows listOfferMetrics 1 calls a second (burst 1).",
+			"Returns aggregated replenishment program metrics for a selling partner's offers. Body: pagination (required), sort, filters (required). Amazon allows listOfferMetrics 1 call a second (burst 1).",
 	},
 	'replenishment.listOffers': {
 		riskLevel: 'read',
 		description:
-			"Returns the details of a selling partner's replenishment program offers. Body: pagination (required), filters (required), sort. Amazon allows listOffers 1 calls a second (burst 1).",
+			"Returns the details of a selling partner's replenishment program offers. Body: pagination (required), filters (required), sort. Amazon allows listOffers 1 call a second (burst 1).",
 	},
 	'reports.cancelReport': {
 		riskLevel: 'destructive',
@@ -2909,12 +2952,17 @@ export const amazonsellingpartnerEndpointMeta = {
 	'reports.createReport': {
 		riskLevel: 'write',
 		description:
-			'Requests a report of the given reportType for the marketplaces given (optionally for a date range and with reportOptions). Amazon builds it asynchronously: poll reports.getReport until processingStatus is DONE, then reports.getReportDocument. Body: reportOptions, reportType (required), dataStartTime, dataEndTime, marketplaceIds (required). Amazon allows createReport 1 calls a minute (burst 15).',
+			'Requests a report of the given reportType for the marketplaces given (optionally for a date range and with reportOptions). Amazon builds it asynchronously: poll reports.getReport until processingStatus is DONE, then reports.downloadReportDocument returns the document. Body: reportOptions, reportType (required), dataStartTime, dataEndTime, marketplaceIds (required). Amazon allows createReport 1 call a minute (burst 15).',
 	},
 	'reports.createReportSchedule': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced with this one. Body: reportType (required), marketplaceIds (required), reportOptions, period (required), nextReportCreationTime. Amazon allows createReportSchedule 1.3 calls a minute (burst 10).',
+			'Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced with this one. Body: reportType (required), marketplaceIds (required), reportOptions, period (required), nextReportCreationTime. A schedule for the same report type and marketplaces is cancelled and replaced by this one, as reports.cancelReportSchedule would cancel it. Amazon allows createReportSchedule 1.3 calls a minute (burst 10).',
+	},
+	'reports.downloadReportDocument': {
+		riskLevel: 'read',
+		description:
+			'Reads a report document and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Get the reportDocumentId from reports.getReport once its processingStatus is DONE. Documents over 25 MB are refused: request a shorter date range. Query: restricted. Amazon allows downloadReportDocument 1 call a minute (burst 15).',
 	},
 	'reports.getReport': {
 		riskLevel: 'read',
@@ -2924,7 +2972,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'reports.getReportDocument': {
 		riskLevel: 'destructive',
 		description:
-			"Returns the information required for retrieving a report document's contents. Query: enableContentEncodingUrlHeader. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getReportDocument 1 calls a minute (burst 15).",
+			"Returns the information required for retrieving a report document's contents. Query: enableContentEncodingUrlHeader, restricted. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. reports.downloadReportDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getReportDocument 1 call a minute (burst 15).",
 	},
 	'reports.getReportSchedule': {
 		riskLevel: 'read',
@@ -2964,7 +3012,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'services.assignAppointmentResources': {
 		riskLevel: 'write',
 		description:
-			'Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment. Body: resources (required). Amazon allows assignAppointmentResources 1 calls a second (burst 2).',
+			'Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment. Body: resources (required). Amazon allows assignAppointmentResources 1 call a second (burst 2).',
 	},
 	'services.cancelReservation': {
 		riskLevel: 'destructive',
@@ -3179,7 +3227,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'shippingV1.getTrackingInformation': {
 		riskLevel: 'read',
 		description:
-			'Return the tracking information of a shipment. Amazon allows getTrackingInformation 1 calls a second (burst 1).',
+			'Return the tracking information of a shipment. Amazon allows getTrackingInformation 1 call a second (burst 1).',
 	},
 	'shippingV1.purchaseLabels': {
 		riskLevel: 'destructive',
@@ -3200,18 +3248,18 @@ export const amazonsellingpartnerEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Sends a solicitation to a buyer asking for seller feedback and a product review for the specified order. Send only one productReviewAndSellerFeedback or free form proactive message per order. Query: marketplaceIds (required). Emails the buyer asking for a review; it cannot be unsent. Amazon allows createProductReviewAndSellerFeedbackSolicitation 1 calls a second (burst 5).',
+			'Sends a solicitation to a buyer asking for seller feedback and a product review for the specified order. Send only one productReviewAndSellerFeedback or free form proactive message per order. Query: marketplaceIds (required). Emails the buyer asking for a review; it cannot be unsent. Amazon allows createProductReviewAndSellerFeedbackSolicitation 1 call a second (burst 5).',
 	},
 	'solicitations.getSolicitationActionsForOrder': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of solicitation types that are available for an order that you specify. A solicitation type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a solicitation. Currently only the productReviewAndSellerFeedbackSolicitation solicitation type is available. Query: marketplaceIds (required). Amazon allows getSolicitationActionsForOrder 1 calls a second (burst 5).',
+			'Returns a list of solicitation types that are available for an order that you specify. A solicitation type is represented by an actions object, which contains a path and query parameter(s). You can use the path and parameter(s) to call an operation that sends a solicitation. Currently only the productReviewAndSellerFeedbackSolicitation solicitation type is available. Query: marketplaceIds (required). Amazon allows getSolicitationActionsForOrder 1 call a second (burst 5).',
 	},
 	'supplySources.archiveSupplySource': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Archive a supply source, making it inactive. Cannot be undone. The supply source stops fulfilling orders; archiving cannot be undone.',
+			'Archive a supply source, making it inactive. Cannot be undone. The supply source stops fulfilling orders.',
 	},
 	'supplySources.createSupplySource': {
 		riskLevel: 'write',
@@ -3228,13 +3276,14 @@ export const amazonsellingpartnerEndpointMeta = {
 			'The path to retrieve paginated supply sources. Query: nextPageToken, pageSize.',
 	},
 	'supplySources.updateSupplySource': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the configuration and capabilities of a supply source. Body: alias, configuration, capabilities.',
+			'Update the configuration and capabilities of a supply source. Body: alias, configuration, capabilities. Its capabilities switch outbound fulfillment and pickup on or off for the location, which changes where Amazon fulfills orders from.',
 	},
 	'supplySources.updateSupplySourceStatus': {
-		riskLevel: 'write',
-		description: 'Update the status of a supply source. Body: status.',
+		riskLevel: 'destructive',
+		description:
+			'Update the status of a supply source. Body: status. Inactive takes the location out of order fulfillment (as archiving does, but it can be switched back); Active puts it into fulfillment.',
 	},
 	'support.downloadAttachment': {
 		riskLevel: 'read',
@@ -3259,7 +3308,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'tracking.getShipmentTracking': {
 		riskLevel: 'read',
 		description:
-			'Returns tracking information for a shipment. Query: id, acsin, aftn, containerNumber, houseBillOfLadingNumber, proNumber, carrierTracking.trackingNumber, carrierTracking.carrierCode.',
+			"Returns tracking information for a shipment. Query: id, acsin, aftn, containerNumber, houseBillOfLadingNumber, proNumber, carrierTracking.trackingNumber, carrierTracking.carrierCode. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::shipments:track), not the seller's, so it needs the app's client secret on the integration.",
 	},
 	'transfers.getPaymentMethods': {
 		riskLevel: 'read',
@@ -3270,7 +3319,7 @@ export const amazonsellingpartnerEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Initiates an on-demand payout to the seller's default deposit method in Seller Central for the given `marketplaceId` and `accountType`, if eligible. You can only initiate one on-demand payout for each marketplace and account type within a 24-hour period. Body: marketplaceId (required), accountType (required). Sends the seller's available balance to their deposit account now; one payout per marketplace and account type a day. Amazon allows initiatePayout 1 calls a minute (burst 2).",
+			"Initiates an on-demand payout to the seller's default deposit method in Seller Central for the given `marketplaceId` and `accountType`, if eligible. You can only initiate one on-demand payout for each marketplace and account type within a 24-hour period. Body: marketplaceId (required), accountType (required). Sends the seller's available balance to their deposit account now; one payout per marketplace and account type a day. Amazon allows initiatePayout 1 call a minute (burst 2).",
 	},
 	'transfers.listExpectedPayouts': {
 		riskLevel: 'read',

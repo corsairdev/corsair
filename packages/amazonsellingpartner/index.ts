@@ -178,7 +178,12 @@ export function amazonsellingpartner<
 			const scope = ctx.meteredOperationId
 				? AMAZON_SP_GRANTLESS_SCOPES[ctx.meteredOperationId]
 				: undefined;
-			if (scope) return getAmazonGrantlessToken(ctx, scope);
+			if (scope) {
+				// Amazon refused the kept app token (a 403 Unauthorized): get a new one.
+				(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth = () =>
+					getAmazonGrantlessToken(ctx, scope, true);
+				return getAmazonGrantlessToken(ctx, scope);
+			}
 			// LWA access tokens last an hour; the refresh sends grant_type,
 			// refresh_token, client_id and client_secret in the form body.
 			return getOAuthAccessToken(ctx, {

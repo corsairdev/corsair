@@ -69,6 +69,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'customerFeedback.getItemReviewTrends',
 	'dataKiosk.cancelQuery',
 	'dataKiosk.createQuery',
+	'dataKiosk.downloadDocument',
 	'dataKiosk.getDocument',
 	'dataKiosk.getQueries',
 	'dataKiosk.getQuery',
@@ -103,6 +104,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'feeds.cancelFeed',
 	'feeds.createFeed',
 	'feeds.createFeedDocument',
+	'feeds.downloadFeedDocument',
 	'feeds.getFeed',
 	'feeds.getFeedDocument',
 	'feeds.getFeeds',
@@ -172,6 +174,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'fulfillmentOutbound.createOrder',
 	'fulfillmentOutbound.deliveryOffers',
 	'fulfillmentOutbound.downloadDeliveryImage',
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto',
 	'fulfillmentOutbound.getFeatureInventory',
 	'fulfillmentOutbound.getFeatureSKU',
 	'fulfillmentOutbound.getFeatures',
@@ -253,6 +256,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'productPricing.getListingOffersBatch',
 	'productPricing.getPricing',
 	'productTypeDefinitions.getDefinitionsProductType',
+	'productTypeDefinitions.getSchema',
 	'productTypeDefinitions.searchDefinitionsProductTypes',
 	'promotions.getPromotion',
 	'promotions.getSelection',
@@ -264,6 +268,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'reports.cancelReportSchedule',
 	'reports.createReport',
 	'reports.createReportSchedule',
+	'reports.downloadReportDocument',
 	'reports.getReport',
 	'reports.getReportDocument',
 	'reports.getReportSchedule',
@@ -3577,10 +3582,8 @@ export type AmazonSellingPartnerProductQuantityInput = {
 /** A list of replenishment program types. */
 export type AmazonSellingPartnerProgramTypesInput = Array<AmazonSellingPartnerReplenishment20221107ProgramTypeInput>;
 
-/** Proof of delivery information for a package. */
+/** Proof of delivery information for a package. The delivery photo link is left out, as the 2020-07-01 delivery image link is: fulfillmentOutbound.downloadOrderDeliveryPhoto returns the photo. */
 export type AmazonSellingPartnerProofOfDeliveryInput = {
-	/** URL of the delivery photo. */
-	deliveryPhotoUrl?: string;
 	/** The name of the person who received the package. */
 	receivedBy?: string;
 };
@@ -8809,6 +8812,20 @@ export type AmazonSellingPartnerDocumentType = string;
 export type AmazonSellingPartnerDocumentV2 = {
 	/** A presigned URL to fetch the ship label file using an HTTP GET request. To determine file type, use the `contentType` header of the file response. The file retrieved will be in one of the following supported formats: - ZPL: `x.application/zpl` - PDF: `application/pdf` - PNG: `image/png` - Plain… */
 	url?: string | null;
+};
+
+/** A document downloaded through its presigned link, which is not returned. */
+export type AmazonSellingPartnerDownloadedDocument = {
+	/** The document's media type, from the download's Content-Type. */
+	contentType?: string | null;
+	/** The document size in bytes, after decompression. */
+	size?: number | null;
+	/** True when Amazon stored the document GZIP-compressed (it is returned decompressed). */
+	compressed?: boolean | null;
+	/** The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. */
+	content?: string | null;
+	/** The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). */
+	contentBase64?: string | null;
 };
 
 /** A file downloaded through its presigned link, which is not returned. */
@@ -14956,10 +14973,8 @@ export type AmazonSellingPartnerOriginalLineItem = {
 /** The line items from the original shipment that corresponds to this shipment. */
 export type AmazonSellingPartnerOriginalLineItems = Array<AmazonSellingPartnerOriginalLineItem>;
 
-/** One-time password (OTP) details of the return item. */
+/** One-time password (OTP) details of the return item. The one-time password itself is left out: it confirms the return was delivered to the seller, so it is a credential and reads never return it. */
 export type AmazonSellingPartnerOtpDetails = {
-	/** One-time password to validate the return delivered to the seller. */
-	otp?: string | null;
 	/** The UNIX timestamp of when the verification code expires. */
 	validTill?: number | null;
 };
@@ -16240,6 +16255,16 @@ export type AmazonSellingPartnerProductTypeList = {
 	productTypeVersion?: string | null;
 };
 
+/** A product type schema downloaded through its presigned link, which is not returned. */
+export type AmazonSellingPartnerProductTypeSchemaDocument = {
+	/** Amazon's checksum of the schema document. */
+	checksum?: string | null;
+	/** The schema document size in bytes. */
+	size?: number | null;
+	/** The product type schema (JSON Schema, Amazon product type vocabulary). */
+	schema?: Record<string, AmazonSellingPartnerJsonValue> | null;
+};
+
 /** The version details for an Amazon product type. */
 export type AmazonSellingPartnerProductTypeVersion = {
 	/** Version identifier. */
@@ -16434,10 +16459,8 @@ export type AmazonSellingPartnerPromotions20251201QuantityThreshold = {
 	quantity?: number | null;
 };
 
-/** Proof of delivery information for a package. */
+/** Proof of delivery information for a package. The delivery photo link is left out, as the 2020-07-01 delivery image link is: fulfillmentOutbound.downloadOrderDeliveryPhoto returns the photo. */
 export type AmazonSellingPartnerProofOfDelivery = {
-	/** URL of the delivery photo. */
-	deliveryPhotoUrl?: string | null;
 	/** The name of the person who received the package. */
 	receivedBy?: string | null;
 };
@@ -21504,6 +21527,10 @@ export type AmazonSellingPartnerOperationInputs = {
 		/** A token to fetch a certain page of query results when there are multiple pages of query results available. The value of this token must be fetched from the `pagination.nextToken` field of the `Query` object, and the `query` field for this object must also be set to the `query` field of the same… */
 		paginationToken?: string;
 	};
+	'dataKiosk.downloadDocument': {
+		/** The identifier for the Data Kiosk document. */
+		documentId: string;
+	};
 	'dataKiosk.getDocument': {
 		/** The identifier for the Data Kiosk document. */
 		documentId: string;
@@ -21805,6 +21832,10 @@ export type AmazonSellingPartnerOperationInputs = {
 	'feeds.createFeedDocument': {
 		/** The content type of the feed. */
 		contentType: string;
+	};
+	'feeds.downloadFeedDocument': {
+		/** The identifier of the feed document. */
+		feedDocumentId: string;
 	};
 	'feeds.getFeed': {
 		/** The identifier for the feed. This identifier is unique only in combination with a seller ID. */
@@ -22415,6 +22446,14 @@ export type AmazonSellingPartnerOperationInputs = {
 		sellerFulfillmentOrderId: string;
 		/** The package's packageNumber, as fulfillmentOutbound.getFulfillmentOrder lists it. */
 		packageNumber: number;
+	};
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto': {
+		/** The identifier of the fulfillment service used for this operation. */
+		fulfillmentServiceId?: string;
+		/** The ID of the order you want to retrieve. */
+		orderId: string;
+		/** The package's packageId, as fulfillmentOutbound.getOrder lists it. */
+		packageId: string;
 	};
 	'fulfillmentOutbound.getFeatureInventory': {
 		/** The marketplace for which to return a list of the inventory that is eligible for the specified feature. */
@@ -23201,6 +23240,24 @@ export type AmazonSellingPartnerOperationInputs = {
 		/** The parentage level of the listing to retrieve a schema for. When provided, the schema is simplified by resolving all conditional logic related to the specified parentage level, resulting in a smaller schema with fewer conditions. */
 		parentageLevel?: "NONE" | "CHILD" | "PARENT";
 	};
+	'productTypeDefinitions.getSchema': {
+		/** The Amazon product type name. */
+		productType: string;
+		/** A selling partner identifier. When provided, seller-specific requirements and values are populated within the product type definition schema, such as brand names associated with the selling partner. */
+		sellerId?: string;
+		/** A comma-delimited list of Amazon marketplace identifiers for the request. Note: This parameter is limited to one marketplaceId at this time. */
+		marketplaceIds: Array<string>;
+		/** The version of the Amazon product type to retrieve. Defaults to "LATEST". Prerelease versions of product type definitions may be retrieved with "RELEASE_CANDIDATE". If no prerelease version is currently available, the "LATEST" live version will be provided. */
+		productTypeVersion?: string;
+		/** The name of the requirements set to retrieve requirements for. */
+		requirements?: "LISTING" | "LISTING_PRODUCT_ONLY" | "LISTING_OFFER_ONLY";
+		/** Identifies if the required attributes for a requirements set are enforced by the product type definition schema. Non-enforced requirements enable structural validation of individual attributes without all the required attributes being present (such as for partial updates). */
+		requirementsEnforced?: "ENFORCED" | "NOT_ENFORCED";
+		/** Locale for retrieving display labels and other presentation details. Defaults to the default language of the first marketplace in the request. */
+		locale?: "DEFAULT" | "ar" | "ar_AE" | "de" | "de_DE" | "en" | "en_AE" | "en_AU" | "en_CA" | "en_GB" | "en_IN" | "en_SG" | "en_US" | "es" | "es_ES" | "es_MX" | "es_US" | "fr" | "fr_CA" | "fr_FR" | "it" | "it_IT" | "ja" | "ja_JP" | "nl" | "nl_NL" | "pl" | "pl_PL" | "pt" | "pt_BR" | "pt_PT" | "sv" | "sv_SE" | "tr" | "tr_TR" | "zh" | "zh_CN" | "zh_TW";
+		/** The parentage level of the listing to retrieve a schema for. When provided, the schema is simplified by resolving all conditional logic related to the specified parentage level, resulting in a smaller schema with fewer conditions. */
+		parentageLevel?: "NONE" | "CHILD" | "PARENT";
+	};
 	'productTypeDefinitions.searchDefinitionsProductTypes': {
 		/** A comma-delimited list of keywords to search product types. Note: Cannot be used with `itemName`. */
 		keywords?: Array<string>;
@@ -23331,6 +23388,12 @@ export type AmazonSellingPartnerOperationInputs = {
 		/** The date and time when the schedule will create its next report, in ISO 8601 date time format. */
 		nextReportCreationTime?: string;
 	};
+	'reports.downloadReportDocument': {
+		/** The identifier for the report document. */
+		reportDocumentId: string;
+		/** Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. */
+		restricted?: boolean;
+	};
 	'reports.getReport': {
 		/** The identifier for the report. This identifier is unique only in combination with a seller ID. */
 		reportId: string;
@@ -23340,6 +23403,8 @@ export type AmazonSellingPartnerOperationInputs = {
 		reportDocumentId: string;
 		/** When `true`, the Content-Encoding header on the returned URL is set to `gzip` instead of the default `identity` when `compressionAlgorithm` is `GZIP`. This allows automatic decompression by HTTP clients. */
 		enableContentEncodingUrlHeader?: boolean;
+		/** Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. */
+		restricted?: boolean;
 	};
 	'reports.getReportSchedule': {
 		/** The identifier for the report schedule. This identifier is unique only in combination with a seller ID. */
@@ -24348,6 +24413,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 		success: true;
 	};
 	'dataKiosk.createQuery': AmazonSellingPartnerCreateQueryResponse;
+	'dataKiosk.downloadDocument': AmazonSellingPartnerDownloadedDocument;
 	'dataKiosk.getDocument': AmazonSellingPartnerGetDocumentResponse;
 	'dataKiosk.getQueries': AmazonSellingPartnerGetQueriesResponse;
 	'dataKiosk.getQuery': AmazonSellingPartnerQuery;
@@ -24400,6 +24466,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	};
 	'feeds.createFeed': AmazonSellingPartnerCreateFeedResponse;
 	'feeds.createFeedDocument': AmazonSellingPartnerCreateFeedDocumentResponse;
+	'feeds.downloadFeedDocument': AmazonSellingPartnerDownloadedDocument;
 	'feeds.getFeed': AmazonSellingPartnerFeed;
 	'feeds.getFeedDocument': AmazonSellingPartnerFeedDocument;
 	'feeds.getFeeds': AmazonSellingPartnerGetFeedsResponse;
@@ -24475,6 +24542,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	'fulfillmentOutbound.createOrder': (AmazonSellingPartnerCreateOrderResponse | AmazonSellingPartnerCreateOrderAcceptedResponse);
 	'fulfillmentOutbound.deliveryOffers': AmazonSellingPartnerGetDeliveryOffersResponse;
 	'fulfillmentOutbound.downloadDeliveryImage': AmazonSellingPartnerDownloadedFile;
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto': AmazonSellingPartnerDownloadedFile;
 	'fulfillmentOutbound.getFeatureInventory': AmazonSellingPartnerGetFeatureInventoryResponse;
 	'fulfillmentOutbound.getFeatureSKU': AmazonSellingPartnerGetFeatureSkuResponse;
 	'fulfillmentOutbound.getFeatures': AmazonSellingPartnerGetFeaturesResponse;
@@ -24574,6 +24642,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	'productPricing.getListingOffersBatch': AmazonSellingPartnerGetListingOffersBatchResponse;
 	'productPricing.getPricing': AmazonSellingPartnerGetPricingResponse;
 	'productTypeDefinitions.getDefinitionsProductType': AmazonSellingPartnerProductTypeDefinition;
+	'productTypeDefinitions.getSchema': AmazonSellingPartnerProductTypeSchemaDocument;
 	'productTypeDefinitions.searchDefinitionsProductTypes': AmazonSellingPartnerProductTypeList;
 	'promotions.getPromotion': AmazonSellingPartnerGetPromotionResponse;
 	'promotions.getSelection': AmazonSellingPartnerGetSelectionResponse;
@@ -24591,6 +24660,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	};
 	'reports.createReport': AmazonSellingPartnerCreateReportResponse;
 	'reports.createReportSchedule': AmazonSellingPartnerCreateReportScheduleResponse;
+	'reports.downloadReportDocument': AmazonSellingPartnerDownloadedDocument;
 	'reports.getReport': AmazonSellingPartnerReport;
 	'reports.getReportDocument': AmazonSellingPartnerReportDocument;
 	'reports.getReportSchedule': AmazonSellingPartnerReportSchedule;

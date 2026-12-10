@@ -4,10 +4,10 @@
 displayName: Amazon Selling Partner
 domain: sellercentral.amazon.com
 category: commerce
-description: "Run Amazon seller and vendor accounts through the Selling Partner API: orders, listings, inventory, FBA, reports, feeds, pricing, shipping, finances and messaging (353 operations)."
+description: "Run Amazon seller and vendor accounts through the Selling Partner API: orders, listings, inventory, FBA, reports, feeds, pricing, shipping, finances and messaging (358 operations)."
 recommendedAuth: oauth_2
 overviewNote: |
-  Amazon SP-API authenticates with **Login with Amazon (LWA)**. The integration holds your SP-API app's LWA client id and secret (Solution Provider Portal > Developer Central > your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services > Develop Apps > Authorize), or the one your own authorization flow got.
+  Amazon SP-API authenticates with **Login with Amazon (LWA)**. The integration holds your SP-API app's LWA client id and secret (Solution Provider Portal > Developer Central > your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services > Develop Apps > Authorize), or the one your own authorization flow got. Amazon expires an app's LWA client secret on a schedule and asks you to rotate it: update the integration's `client_secret` when you do (the plugin leaves out `rotateApplicationClientSecret`, see below). Amazon answers a revoked or invalid access token with 403 `Unauthorized`, not 401: the plugin then refreshes the token once and sends the call again.
 
   You need an SP-API developer profile with the roles your calls use (Product Listing, Pricing, Inventory and Order Tracking, Amazon Fulfillment, Finance and Accounting, Selling Partner Insights, Brand Analytics, Buyer Communication, Buyer Solicitation and the others on Amazon's roles page) and an app registered with those roles. Seller operations need a Seller Central account and the vendor groups (`vendor*`) a Vendor Central account.
 
@@ -15,17 +15,17 @@ overviewNote: |
 
   **Sandbox.** `environment: 'sandbox'` (or `environment` stored on the integration; the two must agree) sends every call to Amazon's static sandbox host for the region, which answers the documented example requests with canned data and changes nothing. The operations Amazon serves only in the sandbox (FBA inventory test items, Multi-Channel Fulfillment order status simulations, external fulfillment test locations and shipments, Vendor Direct Fulfillment test orders) are refused in production.
 
-  **Restricted operations.** The 14 operations Amazon lists as restricted (Merchant Fulfillment shipments, Easy Ship bulk scheduling, an order's regulated information, Brazil shipment invoicing details, Shipping v1 shipments, Vendor Direct Fulfillment orders, shipping labels, packing slips and customer invoices) answer buyer personal data, so each call first mints a Restricted Data Token for its own method and path and sends that instead; the token is never returned. The app needs the matching restricted role (such as Direct-to-Consumer Shipping or Tax Invoicing), which Amazon grants after a data protection review. Orders v2026-01-01 needs no token: the app's roles decide which `includedData` sets (`BUYER`, `RECIPIENT`) come back. Report documents of restricted report types take a token too and are not supported: `reports.getReportDocument` answers 403 for them.
+  **Restricted operations.** The 14 operations Amazon lists as restricted (Merchant Fulfillment shipments, Easy Ship bulk scheduling, an order's regulated information, Brazil shipment invoicing details, Shipping v1 shipments, Vendor Direct Fulfillment orders, shipping labels, packing slips and customer invoices) answer buyer personal data, so each call first mints a Restricted Data Token for its own method and path and sends that instead; the token is never returned. The app needs the matching restricted role (such as Direct-to-Consumer Shipping or Tax Invoicing), which Amazon grants after a data protection review. Orders v2026-01-01 needs no token: the app's roles decide which `includedData` sets (`BUYER`, `RECIPIENT`) come back. Report documents of restricted report types (order reports with buyer data, such as `GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING`) take a token too: pass `restricted: true` to `reports.getReportDocument` or `reports.downloadReportDocument` (without it Amazon answers 403 for them).
 
-  **Grantless operations.** Notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` act for the app, not one seller: they take an app token (LWA client credentials, scope `sellingpartnerapi::notifications`) made from the integration's client id and secret. A destination is shared by every seller that authorized the app.
+  **Grantless operations.** The operations on Amazon's grantless list act for the app, not one seller: notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` (scope `sellingpartnerapi::notifications`), and `tracking.getShipmentTracking` (scope `sellingpartnerapi::shipments:track`). They take an app token (LWA client credentials) made from the integration's client id and secret, kept per integration and scope until it expires. A destination is shared by every seller that authorized the app.
 
   **Notifications.** Amazon delivers SP-API notifications to an Amazon SQS queue or an EventBridge event bus in your AWS account, never to an HTTP URL, so this plugin has no webhooks: create the destination and subscriptions here, then read the queue or bus with AWS tools.
 
-  **Rate limits.** Every operation's description gives Amazon's default usage plan (calls a second and burst). A 429 is retried up to three times, waiting at least the route's documented interval; a route slower than one call a minute (`orders.searchOrders`, `feeds.createFeed`) or a `Retry-After` past a minute fails at once. Amazon's error code, message and details stay in the error message.
+  **Rate limits.** Every operation's description gives Amazon's default usage plan (calls a second and burst). A 429 is retried up to three times, waiting at least the route's documented interval, and the waits of one call never add up to more than 60 seconds: a route slower than one call a minute (`orders.searchOrders`, `feeds.createFeed`), a `Retry-After` past that, or a retry that would pass the 60 seconds fails at once with the 429 and how long to wait. Amazon's error code, message and details stay in the error message.
 
-  Purchases and payouts (shipping labels and shipments in Merchant Fulfillment, Shipping v1 and v2 and Easy Ship, `transfers.initiatePayout`), orders and fulfillment (Multi-Channel Fulfillment orders and returns, cancellations, shipment confirmations and status updates, inbound plan confirmations, AWD inbound and outbound orders, vendor acknowledgements, shipments and invoices, service jobs), listings and inventory (listings items, feeds, A+ content submissions, external fulfillment inventory, archiving a supply source), buyer messages and review requests, app-wide notification destinations and subscriptions, and every operation whose answer is a presigned document or upload link (report, feed and Data Kiosk documents, labels, invoices, upload destinations) need approval. Two links are left out of reads: a support case attachment's 15-minute download link (`support.listContacts`) and a Multi-Channel Fulfillment package's one-hour delivery image link (`fulfillmentOutbound.getFulfillmentOrder`); `support.downloadAttachment` and `fulfillmentOutbound.downloadDeliveryImage` fetch those files on the server and return their bytes (up to 5 MB). Every other link in an answer loses its signing parameters (`X-Amz-*`, `Signature`, keys and tokens); only the approval operations above return signed links.
+  Purchases and payouts (shipping labels and shipments in Merchant Fulfillment, Shipping v1 and v2 and Easy Ship, `transfers.initiatePayout`), orders and fulfillment (Multi-Channel Fulfillment orders and returns, cancellations, shipment confirmations and status updates, inbound plan confirmations, AWD inbound and outbound orders, vendor acknowledgements, shipments and invoices, service jobs), listings and inventory (listings items, feeds, A+ content submissions, external fulfillment inventory, archiving a supply source), buyer messages and review requests, app-wide notification destinations and subscriptions, and every operation whose answer is a presigned document or upload link (report, feed and Data Kiosk documents, labels, invoices, upload destinations) need approval. Three links are left out of answers: a support case attachment's 15-minute download link (`support.listContacts`), a Multi-Channel Fulfillment package's one-hour delivery image link (`fulfillmentOutbound.getFulfillmentOrder`) and the 2026-07-04 proof-of-delivery photo link (`fulfillmentOutbound.getOrder`, `listOrders`, `createOrder`); `support.downloadAttachment`, `fulfillmentOutbound.downloadDeliveryImage` and `fulfillmentOutbound.downloadOrderDeliveryPhoto` fetch those files on the server and return their bytes. A return's one-time password (`externalFulfillmentReturns.getReturn`, `listReturns`) is left out too. Every other link in an answer loses its signing parameters (`X-Amz-*`, `Signature`, keys and tokens); only the approval operations above return signed links. Server-side reads return documents without needing approval: `reports.downloadReportDocument`, `feeds.downloadFeedDocument` and `dataKiosk.downloadDocument` (decompressed, as text when it is text) and `productTypeDefinitions.getSchema` (the product type's JSON Schema, which the listings operations need for `attributes`). Each download fetches the presigned link without Amazon's token, at most 25 MB (core's download limit) within 60 seconds, and reports a refused, expired, missing, oversized or timed-out file as such. A feed upload is two calls and a PUT: `feeds.createFeedDocument`, an HTTP PUT of the feed to its url, then `feeds.createFeed`.
 
-  Left out (43 routes): Seller Wallet (12, partner-gated: every route needs the Account Information Service Provider role and transfers the Payment Initiation Service Provider role, roles for licensed payment providers), the Tokens API (1: the plugin mints Restricted Data Tokens itself and never returns one), Application Management (1: `rotateApplicationClientSecret` replaces the app's LWA secret that every account shares, unsafe from one tenant), Catalog Items v0 (1, removed by Amazon), Orders v0 (6) and Finances v0 (3), deprecated with Orders v2026-01-01 and Finances v2024-06-19 replacing them, a second route for `shipping.linkCarrierAccount`, and 18 routes of older API versions whose newer version is here (Catalog Items 2020-12-01, Listings Items 2020-09-01, Vendor Direct Fulfillment v1).
+  Left out (43 routes; the plugin has 351 of Amazon's routes plus 7 server-side downloads): Seller Wallet (12, partner-gated: every route needs the Account Information Service Provider role and transfers the Payment Initiation Service Provider role, roles for licensed payment providers), the Tokens API (1: the plugin mints Restricted Data Tokens itself and never returns one), Application Management (1: `rotateApplicationClientSecret` replaces the app's LWA secret that every account shares, unsafe from one tenant), Catalog Items v0 (1, removed by Amazon), Orders v0 (6) and Finances v0 (3), deprecated with Orders v2026-01-01 and Finances v2024-06-19 replacing them, a second route for `shipping.linkCarrierAccount`, and 18 routes of older API versions whose newer version is here (Catalog Items 2020-12-01, Listings Items 2020-09-01, Vendor Direct Fulfillment v1).
 examples:
   read:
     path: orders.searchOrders
@@ -51,7 +51,7 @@ apiExamples:
   aplusContent.createContentDocument:
     args: {"marketplaceId": "ATVPDKIKX0DER", "contentDocument": {"contentModuleList": [{"contentModuleType": "STANDARD_COMPANY_LOGO"}], "contentType": "EBC", "locale": "en-US", "name": "Northwind Outdoor"}}
   aplusContent.createMedia:
-    args: {"mediaType": "VIDEO", "uploadDestinationId": "aplus-media-library-service-media-upload/a1b2c3d4-e5f6-7890-abcd-ef1234567890.mp4", "mediaId": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "title": "Northwind 2-Person Tent", "descriptions": [{"locale": "en-US", "value": "2.5"}], "relatedMedia": [{"associationType": "VIDEO_PAIRING", "title": "Northwind 2-Person Tent", "media": {"mediaType": "VIDEO", "uploadDestinationId": "aplus-media-library-service-media-upload/7ae2d3b1-00d0-4626-a2b6-5de81e1af0d4.jpg", "mediaId": "c3d4e5f6-a7b8-9012-cdef-234567890123", "title": "Northwind 2-Person Tent"}}]}
+    args: {"mediaType": "VIDEO", "uploadDestinationId": "aplus-media-library-service-media-upload/a1b2c3d4-e5f6-7890-abcd-ef1234567890.mp4", "descriptions": [{"locale": "en-US", "value": "A green two-person tent is pitched beside a lake and its rain fly is clipped on."}], "relatedMedia": [{"associationType": "VIDEO_PAIRING", "media": {"mediaType": "IMAGE", "mediaId": "c3d4e5f6-a7b8-9012-cdef-234567890123"}, "title": "Northwind 2-Person Tent"}]}
   aplusContent.getContentDocument:
     args: {"contentReferenceKey": "nw-tent-aplus-2026", "marketplaceId": "ATVPDKIKX0DER", "includedDataSet": ["CONTENTS"]}
   aplusContent.getMedia:
@@ -144,6 +144,8 @@ apiExamples:
     args: {"queryId": "QueryId1"}
   dataKiosk.createQuery:
     args: {"query": "query {sampleQuery(startDate:\"2023-03-01\" endDate:\"2023-03-31\" marketplaceIds:[\"ATVPDKIKX0DER\"]){sales{date averageSellingPrice{amount currencyCode}}}}"}
+  dataKiosk.downloadDocument:
+    args: {"documentId": "DocumentId1"}
   dataKiosk.getDocument:
     args: {"documentId": "DocumentId1"}
   dataKiosk.getQueries:
@@ -212,6 +214,8 @@ apiExamples:
     args: {"feedType": "POST_PRODUCT_DATA", "marketplaceIds": ["ATVPDKIKX0DER", "A1F83G8C2ARO7P"], "inputFeedDocumentId": "3d4e42b5-1d6e-44e8-a89c-2abfca0625bb"}
   feeds.createFeedDocument:
     args: {"contentType": "text/tab-separated-values; charset=UTF-8"}
+  feeds.downloadFeedDocument:
+    args: {"feedDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
   feeds.getFeed:
     args: {"feedId": "feedId1"}
   feeds.getFeedDocument:
@@ -350,6 +354,8 @@ apiExamples:
     args: {"product": {"productIdentifier": {"merchantSku": "NW-TENT-2P-GRN"}}, "terms": {"origin": {"countryCode": "US"}, "destination": {"deliveryAddress": {"addressLine1": "2201 Westlake Ave", "city": "Seattle", "stateOrRegion": "WA", "postalCode": "98109", "countryCode": "US"}}}}
   fulfillmentOutbound.downloadDeliveryImage:
     args: {"sellerFulfillmentOrderId": "NW-MCF-20261205-0042", "packageNumber": 1}
+  fulfillmentOutbound.downloadOrderDeliveryPhoto:
+    args: {"orderId": "902-3159896-1390916", "packageId": "1"}
   fulfillmentOutbound.getFeatureInventory:
     args: {"marketplaceId": "ATVPDKIKX0DER", "featureName": "BLANK_BOX"}
   fulfillmentOutbound.getFeatureSKU:
@@ -453,7 +459,7 @@ apiExamples:
   messaging.listAutomationConfigurations:
     args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
   messaging.sendInvoice:
-    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"]}
+    args: {"amazonOrderId": "902-3159896-1390916", "marketplaceIds": ["ATVPDKIKX0DER"], "attachments": [{"uploadDestinationId": "5a1f7e5c-2b8d-4c3e-9f0a-6d7b8c9e0f12", "fileName": "invoice-902-3159896-1390916.pdf"}]}
   messaging.updateAutomationConfiguration:
     args: {"automationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "marketplaceIds": ["ATVPDKIKX0DER"], "automationDisplayName": "Updated Holiday Auto Response", "automationStatus": "ACTIVE", "marketplaceAutomations": [{"marketplaceId": "ATVPDKIKX0DER", "automationDetails": {"autoResponseText": "Thank you for your message. Our team is currently on holiday break and will respond by January 2nd."}, "triggerConditions": {"asinList": ["B07F6271HL", "B07X3XLYS3"], "buyerContactTopics": ["SHIPPING", "WHERES_MY_STUFF", "RETURN_POLICY"], "buyerContactType": "POST_ORDER"}}]}
   notifications.createDestination:
@@ -512,6 +518,8 @@ apiExamples:
     args: {"MarketplaceId": "ATVPDKIKX0DER", "ItemType": "Asin"}
   productTypeDefinitions.getDefinitionsProductType:
     args: {"productType": "TENT", "marketplaceIds": ["ATVPDKIKX0DER"]}
+  productTypeDefinitions.getSchema:
+    args: {"productType": "TENT", "marketplaceIds": ["ATVPDKIKX0DER"]}
   productTypeDefinitions.searchDefinitionsProductTypes:
     args: {"marketplaceIds": ["ATVPDKIKX0DER"]}
   promotions.getPromotion:
@@ -534,6 +542,8 @@ apiExamples:
     args: {"reportType": "GET_MERCHANT_LISTINGS_ALL_DATA", "dataStartTime": "2024-03-10T20:11:24.000Z", "marketplaceIds": ["A1PA6795UKMFR9", "ATVPDKIKX0DER"]}
   reports.createReportSchedule:
     args: {"reportType": "FEE_DISCOUNTS_REPORT", "period": "PT5M", "nextReportCreationTime": "2024-03-10T20:11:24.000Z", "marketplaceIds": ["A1PA6795UKMFR9", "ATVPDKIKX0DER"]}
+  reports.downloadReportDocument:
+    args: {"reportDocumentId": "0356cf79-b8b0-4226-b4b9-0ee058ea5760"}
   reports.getReport:
     args: {"reportId": "ID323"}
   reports.getReportDocument:

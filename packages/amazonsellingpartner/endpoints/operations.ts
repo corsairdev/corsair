@@ -195,6 +195,8 @@ export function createAmazonSellingPartnerOperation<
 			pathParameters,
 			query,
 			headers,
+			// A restricted report type's document takes a Restricted Data Token.
+			...(select.restricted === true ? { restricted: true } : {}),
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.

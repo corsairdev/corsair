@@ -1,7 +1,7 @@
 ---
 title: "Amazon Selling Partner API: Fulfillment Outbound"
 sidebarTitle: "Fulfillment Outbound"
-description: "Amazon Selling Partner API reference for Fulfillment Outbound: 24 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Fulfillment Outbound: 25 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -727,7 +727,6 @@ await corsair.amazonsellingpartner.api.fulfillmentOutbound.createOrder({
             attributes?: Record<string, any> | null
           } | null,
           proofOfDelivery?: {
-            deliveryPhotoUrl?: string | null,
             receivedBy?: string | null
           } | null
         } | null,
@@ -897,6 +896,41 @@ await corsair.amazonsellingpartner.api.fulfillmentOutbound.downloadDeliveryImage
 |------|------|----------|-------------|
 | `sellerFulfillmentOrderId` | `string` | Yes | The identifier assigned to the item by the seller when the fulfillment order was created. |
 | `packageNumber` | `number` | Yes | The package's packageNumber, as fulfillmentOutbound.getFulfillmentOrder lists it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileName` | `string \| null` | No | The file name Amazon gives the file, when it gives one. |
+| `contentType` | `string \| null` | No | The file's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The file size in bytes. |
+| `contentBase64` | `string \| null` | No | The file's bytes, base64-encoded. |
+
+
+
+---
+
+## downloadOrderDeliveryPhoto
+
+`fulfillmentOutbound.downloadOrderDeliveryPhoto`
+
+Downloads the proof-of-delivery photo of one package of a Multi-Channel Fulfillment order (Fulfillment Outbound 2026-07-04) and returns its bytes, base64-encoded, with its media type. Amazon has one only after delivery, for some carriers. Files over 25 MB are refused. Query: packageId (required). Amazon allows downloadOrderDeliveryPhoto 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentOutbound.downloadOrderDeliveryPhoto({ orderId: '902-3159896-1390916', packageId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentServiceId` | `string` | No | The identifier of the fulfillment service used for this operation. |
+| `orderId` | `string` | Yes | The ID of the order you want to retrieve. |
+| `packageId` | `string` | Yes | The package's packageId, as fulfillmentOutbound.getOrder lists it. |
 
 
 
@@ -1784,7 +1818,6 @@ await corsair.amazonsellingpartner.api.fulfillmentOutbound.getOrder({ orderId: '
           attributes?: Record<string, any> | null
         } | null,
         proofOfDelivery?: {
-          deliveryPhotoUrl?: string | null,
           receivedBy?: string | null
         } | null
       } | null,
@@ -2390,7 +2423,6 @@ await corsair.amazonsellingpartner.api.fulfillmentOutbound.listOrders({});
           attributes?: Record<string, any> | null
         } | null,
         proofOfDelivery?: {
-          deliveryPhotoUrl?: string | null,
           receivedBy?: string | null
         } | null
       } | null,
@@ -2770,7 +2802,6 @@ await corsair.amazonsellingpartner.api.fulfillmentOutbound.updatePackage({
     attributes?: Record<string, any>
   },
   proofOfDelivery?: {
-    deliveryPhotoUrl?: string,
     receivedBy?: string
   }
 }

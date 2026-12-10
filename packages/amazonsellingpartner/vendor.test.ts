@@ -3,10 +3,13 @@
 // with Amazon token rules (developer-docs.amazon.com/sp-api/docs/connecting-to-the-selling-partner-api),
 // the Tokens API guide and the grantless operations guide. Build-only: nothing here was checked
 // against a live account.
+
+import { gzipSync } from 'node:zlib';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import {
 	AMAZON_LWA_TOKEN_URL,
+	AMAZON_SP_DOWNLOAD_LIMIT_BYTES,
 	AMAZON_SP_SECONDS_PER_CALL,
 	amazonSellingPartnerRetryWaitMs,
 } from './client';
@@ -210,7 +213,33 @@ describe("Amazon's documented answers", () => {
 
 	it('carries no credential field in any answer, at any depth or union member (Y27)', () => {
 		const credential =
-			/secret|password|passwd|private.?key|api.?key|access.?token|refresh.?token|credential/i;
+			/secret|password|passwd|private.?key|api.?key|access.?token|refresh.?token|credential|otp|passcode|pin$|signature|key$|token$/i;
+		// Matched names that are not secrets, each checked against Amazon's
+		// description: page cursors, record keys and names, a getRates answer's
+		// id (purchaseShipment takes it), the delivery signature option, Subscribe
+		// & Save revenue from one-time purchases ("OTP"), and a return's
+		// otpDetails, whose password is left out (only validTill stays).
+		const notSecret = new Set([
+			'nextToken',
+			'NextToken',
+			'paginationToken',
+			'nextPageToken',
+			'pageToken',
+			'previousToken',
+			'previousPageToken',
+			'token',
+			'contentReferenceKey',
+			'key',
+			'specKey',
+			'descriptionLocalizationKey',
+			'requestToken',
+			'signatureConfirmation',
+			'otpDetails',
+			'nonSubscriberLifeTimeValueFromOTP',
+			'lostSubscriberLifeTimeValueFromOTP',
+			'growingSubscriberLifeTimeValueFromOTP',
+			'establishedSubscriberLifeTimeValueFromOTP',
+		]);
 		const found = new Set<string>();
 		const seen = new Set<string>();
 		// `unknown` because the walk covers raw JSON Schema documents.
@@ -223,7 +252,7 @@ describe("Amazon's documented answers", () => {
 					visit(amazonsellingpartnerDefinitions[inner]);
 				} else if (key === 'properties' && typeof inner === 'object' && inner) {
 					for (const [name, schema] of Object.entries(inner)) {
-						if (credential.test(name)) found.add(name);
+						if (credential.test(name) && !notSecret.has(name)) found.add(name);
 						visit(schema);
 					}
 				} else {
@@ -478,7 +507,7 @@ describe('Amazon SP-API calls', () => {
 		expect(JSON.stringify(result)).not.toContain('X-Amz');
 	});
 
-	it('names the next page when the attachment is not on this one, and refuses a file over 5 MB', async () => {
+	it('names the next page when the attachment is not on this one, and refuses a file over the 25 MB limit', async () => {
 		files(
 			{ contacts: [{ contactId: 'C-1', attachments: [] }], nextToken: 'p2' },
 			{},
@@ -496,14 +525,19 @@ describe('Amazon SP-API calls', () => {
 		sent = [];
 		files(
 			{ contacts: [{ attachments: [{ name: 'big.mov', downloadUrl: link }] }] },
-			{ [link]: ['video/quicktime', new Uint8Array(5 * 1024 * 1024 + 1)] },
+			{
+				[link]: [
+					'video/quicktime',
+					new Uint8Array(AMAZON_SP_DOWNLOAD_LIMIT_BYTES + 1),
+				],
+			},
 		);
 		const error = await call('support.downloadAttachment', {
 			caseId: '17594736221',
 			attachmentName: 'big.mov',
 		}).catch((caught: unknown) => caught);
 		expect(String(error)).toContain(
-			'the file is over 5 MB; open it in Seller Central',
+			"the file is over 25 MB, core's download limit; open it in Seller Central",
 		);
 		expect(String(error)).not.toContain('X-Amz');
 	});
@@ -636,6 +670,10 @@ describe('Amazon SP-API calls', () => {
 			'notifications.deleteDestination',
 			'messaging.confirmCustomizationDetails',
 			'solicitations.createProductReviewAndSellerFeedbackSolicitation',
+			'reports.createReportSchedule',
+			'supplySources.updateSupplySourceStatus',
+			'supplySources.updateSupplySource',
+			'easyShip.createScheduledPackageBulk',
 		]) {
 			expect([id, levelOf(id)]).toEqual([id, 'destructive']);
 		}
@@ -647,10 +685,371 @@ describe('Amazon SP-API calls', () => {
 			'support.listContacts',
 			'support.downloadAttachment',
 			'fulfillmentOutbound.downloadDeliveryImage',
+			'fulfillmentOutbound.downloadOrderDeliveryPhoto',
+			'productTypeDefinitions.getSchema',
+			'reports.downloadReportDocument',
+			'feeds.downloadFeedDocument',
+			'dataKiosk.downloadDocument',
+			'externalFulfillmentReturns.getReturn',
 			'notifications.getDestinations',
+			'tracking.getShipmentTracking',
 		]) {
 			expect([id, levelOf(id)]).toEqual([id, 'read']);
 		}
+	});
+});
+
+/** Amazon's answer to a revoked token, as probed (review 4): 403, not 401. */
+const TOKEN_REFUSED = {
+	errors: [
+		{
+			code: 'Unauthorized',
+			message: 'Access to requested resource is denied.',
+			details:
+				'The access token you provided is revoked, malformed or invalid.',
+		},
+	],
+};
+
+/** The source routes answer JSON; the RDT route mints RDT; each link answers its own reply. */
+function documents(
+	// `unknown` because the source answer is the route's own JSON.
+	answer: unknown,
+	links: Record<string, () => Response | Promise<Response>>,
+) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		sent.push({
+			url: String(input),
+			method: String(init?.method ?? 'GET'),
+			headers: new Headers(init?.headers),
+			body: init?.body,
+		});
+		const link = links[String(input)];
+		if (link) return link();
+		const body = String(input).endsWith(
+			'/tokens/2021-03-01/restrictedDataToken',
+		)
+			? { restrictedDataToken: RDT, expiresIn: 3600 }
+			: answer;
+		return new Response(JSON.stringify(body), {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+}
+
+describe('review 4', () => {
+	it('refreshes the token once when Amazon answers 403 Unauthorized for it (Y63)', async () => {
+		respond([403, TOKEN_REFUSED], [200, examples['orders.searchOrders']]);
+		const refresh = jest.fn(async () => 'Atza|IwEBIFresh');
+		await createAmazonSellingPartnerOperation('orders.searchOrders')(
+			{
+				...context(),
+				_refreshAuth: refresh,
+			} as unknown as AmazonSellingPartnerContext,
+			{ marketplaceIds: ['ATVPDKIKX0DER'] } as never,
+		);
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent.map((s) => s.headers.get('x-amz-access-token'))).toEqual([
+			KEY,
+			'Atza|IwEBIFresh',
+		]);
+	});
+
+	it('refreshes at most once, and never for a 403 that is about a missing role', async () => {
+		respond([403, TOKEN_REFUSED]);
+		const refresh = jest.fn(async () => 'Atza|IwEBIFresh');
+		const run = () =>
+			createAmazonSellingPartnerOperation('orders.searchOrders')(
+				{
+					...context(),
+					_refreshAuth: refresh,
+				} as unknown as AmazonSellingPartnerContext,
+				{ marketplaceIds: ['ATVPDKIKX0DER'] } as never,
+			);
+		await expect(run()).rejects.toThrow(
+			'Amazon SP-API 403: Access to requested resource is denied. (Unauthorized: The access token you provided is revoked, malformed or invalid.)',
+		);
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent).toHaveLength(2);
+
+		jest.restoreAllMocks();
+		sent = [];
+		refresh.mockClear();
+		respond([
+			403,
+			{
+				errors: [
+					{
+						code: 'Unauthorized',
+						message: 'Access to requested resource is denied.',
+						details: '',
+					},
+				],
+			},
+		]);
+		await expect(run()).rejects.toThrow('Amazon SP-API 403');
+		expect(refresh).not.toHaveBeenCalled();
+		expect(sent).toHaveLength(1);
+	});
+
+	it('keeps the waits of one call under a minute in all and says how long to wait (Y64)', async () => {
+		jest.useFakeTimers();
+		try {
+			// createReport allows 0.0167 calls a second: one 59.9 s wait fits, a second does not.
+			respond(
+				[429, QUOTA_EXCEEDED],
+				[429, QUOTA_EXCEEDED],
+				[202, { reportId: '1' }],
+			);
+			const pending = call('reports.createReport', {
+				reportType: 'GET_MERCHANT_LISTINGS_ALL_DATA',
+				marketplaceIds: ['ATVPDKIKX0DER'],
+			}).catch((caught: unknown) => caught);
+			await jest.runAllTimersAsync();
+			const error = await pending;
+			expect(error).toBeInstanceOf(ApiError);
+			expect((error as ApiError).status).toBe(429);
+			expect((error as ApiError).message).toBe(
+				'Amazon SP-API 429: You exceeded your quota for the requested resource. (QuotaExceeded); retry after 60 s',
+			);
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('keeps the signed Easy Ship label link: it is what the booking returns (Y32, Y62)', async () => {
+		const signed =
+			'https://easyship-labels.s3.amazonaws.com/labels.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=5f1c';
+		respond(
+			[200, { restrictedDataToken: RDT, expiresIn: 3600 }],
+			[
+				200,
+				{
+					...(examples['easyShip.createScheduledPackageBulk'] as object),
+					printableDocumentsUrl: signed,
+				},
+			],
+		);
+		const result = await call('easyShip.createScheduledPackageBulk', {
+			marketplaceId: 'ATVPDKIKX0DER',
+			orderScheduleDetailsList: [{ amazonOrderId: '902-3159896-1390916' }],
+			labelFormat: 'PDF',
+		});
+		expect(
+			(result as { printableDocumentsUrl: string }).printableDocumentsUrl,
+		).toBe(signed);
+	});
+
+	it("leaves a return's one-time password out of every read of the return (X68, Y44)", async () => {
+		respond([200, examples['externalFulfillmentReturns.getReturn']]);
+		const one = JSON.stringify(
+			await call('externalFulfillmentReturns.getReturn', {
+				returnId: 'ee39cdd9-9caa-47b6-a5b1-7b6a1c6d43d1',
+			}),
+		);
+		expect(one).toContain('"validTill":1612933142');
+		expect(one).not.toContain('703669');
+		jest.restoreAllMocks();
+		respond([200, examples['externalFulfillmentReturns.listReturns']]);
+		const list = JSON.stringify(
+			await call('externalFulfillmentReturns.listReturns', {}),
+		);
+		expect(list).toContain('"otpDetails":{"validTill"');
+		expect(list).not.toContain('703669');
+	});
+
+	it('strips the product type schema link in the read and returns the schema itself from getSchema (Y54, Y62)', async () => {
+		const signed =
+			'https://selling-partner-definitions-prod-iad.s3.amazonaws.com/schema/amzn1/LUGGAGE.json?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=8c2d';
+		const definition = {
+			...(examples[
+				'productTypeDefinitions.getDefinitionsProductType'
+			] as object),
+			schema: {
+				checksum: 'c7af9479ca7261645cea9db56c5f720d',
+				link: { resource: signed, verb: 'GET' },
+			},
+		};
+		respond([200, definition]);
+		const read = await call(
+			'productTypeDefinitions.getDefinitionsProductType',
+			{
+				productType: 'LUGGAGE',
+				marketplaceIds: ['ATVPDKIKX0DER'],
+			},
+		);
+		expect(JSON.stringify(read)).toContain(
+			'"resource":"https://selling-partner-definitions-prod-iad.s3.amazonaws.com/schema/amzn1/LUGGAGE.json"',
+		);
+
+		jest.restoreAllMocks();
+		sent = [];
+		const schema = {
+			$schema:
+				'https://schemas.amazon.com/selling-partners/definitions/product-types/meta-schema/v1',
+			properties: { item_name: { type: 'array', minItems: 1 } },
+		};
+		const bytes = new TextEncoder().encode(JSON.stringify(schema));
+		files(definition, { [signed]: ['application/json', bytes] });
+		const got = await call('productTypeDefinitions.getSchema', {
+			productType: 'LUGGAGE',
+			marketplaceIds: ['ATVPDKIKX0DER'],
+			parentageLevel: 'NONE',
+		});
+		expect(got).toEqual({
+			checksum: 'c7af9479ca7261645cea9db56c5f720d',
+			size: bytes.byteLength,
+			schema,
+		});
+		expect(sent[0]?.url).toContain('parentageLevel=NONE');
+		// The signed link itself is fetched, without Amazon's token.
+		expect(sent[1]?.url).toBe(signed);
+		expect(sent[1]?.headers.get('x-amz-access-token')).toBeNull();
+	});
+
+	it('downloads a restricted, GZIP report document with an RDT and returns its text (Y21, Y54)', async () => {
+		const signed =
+			'https://tortuga-prod-na.s3.amazonaws.com/Report_9.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=31ab';
+		const text = 'order-id\tpurchase-date\n902-3159896-1390916\t2026-12-08\n';
+		documents(
+			{
+				reportDocumentId: 'amzn1.spdoc.1.9',
+				url: signed,
+				compressionAlgorithm: 'GZIP',
+			},
+			{
+				[signed]: () =>
+					new Response(gzipSync(text), {
+						status: 200,
+						headers: { 'content-type': 'text/plain; charset=UTF-8' },
+					}),
+			},
+		);
+		const got = await call('reports.downloadReportDocument', {
+			reportDocumentId: 'amzn1.spdoc.1.9',
+			restricted: true,
+		});
+		expect(got).toEqual({
+			contentType: 'text/plain',
+			size: Buffer.byteLength(text),
+			compressed: true,
+			content: text,
+		});
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			restrictedResources: [
+				{
+					method: 'GET',
+					path: '/reports/2021-06-30/documents/amzn1.spdoc.1.9',
+				},
+			],
+		});
+		expect(sent[1]?.url).toBe(
+			`${NA}/reports/2021-06-30/documents/amzn1.spdoc.1.9`,
+		);
+		expect(sent[1]?.headers.get('x-amz-access-token')).toBe(RDT);
+		expect(sent[2]?.headers.get('x-amz-access-token')).toBeNull();
+		expect(JSON.stringify(got)).not.toContain('X-Amz');
+	});
+
+	it('keeps each download failure reason apart (Y55)', async () => {
+		const link =
+			'https://d34o8swod1owfl.cloudfront.net/QUERY_DATA_OUTPUT_DOC.txt?Signature=a1&Key-Pair-Id=K2';
+		const kiosk = { documentId: 'DocumentId1', documentUrl: link };
+		const failing = async (reply: () => Response | Promise<Response>) => {
+			jest.restoreAllMocks();
+			documents(kiosk, { [link]: reply });
+			const error = await call('dataKiosk.downloadDocument', {
+				documentId: 'DocumentId1',
+			}).catch((caught: unknown) => caught);
+			expect(String(error)).not.toContain('Signature');
+			return String(error);
+		};
+		expect(
+			await failing(
+				() => new Response('<Error>AccessDenied</Error>', { status: 403 }),
+			),
+		).toContain(
+			'the file link was refused (403): it expired or no longer holds; call the operation again for a new link',
+		);
+		expect(await failing(() => new Response('', { status: 404 }))).toContain(
+			'the file is no longer at its link (404)',
+		);
+		expect(
+			await failing(() => {
+				throw Object.assign(
+					new Error('The operation was aborted due to timeout'),
+					{
+						name: 'TimeoutError',
+					},
+				);
+			}),
+		).toContain('the file download timed out after 60 s');
+		expect(
+			await failing(() => {
+				throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
+			}),
+		).toContain("the file's host could not be found (DNS)");
+
+		jest.restoreAllMocks();
+		documents(
+			{
+				reportDocumentId: 'amzn1.spdoc.1.9',
+				url: link,
+				compressionAlgorithm: 'GZIP',
+			},
+			{ [link]: () => new Response('not gzip', { status: 200 }) },
+		);
+		await expect(
+			call('reports.downloadReportDocument', {
+				reportDocumentId: 'amzn1.spdoc.1.9',
+			}),
+		).rejects.toThrow('the file is not valid GZIP');
+	});
+
+	it('leaves the 2026-07-04 delivery photo link out and downloads the photo instead (Y44, Y54)', async () => {
+		const link =
+			'https://pod-photos.s3.amazonaws.com/PKG-abc123def456.jpg?X-Amz-Expires=3600&X-Amz-Signature=77ef';
+		const order = JSON.parse(
+			JSON.stringify(examples['fulfillmentOutbound.getOrder']),
+		) as {
+			order: {
+				orderId: string;
+				shipments: Array<{
+					packages: Array<{ tracking: Record<string, unknown> }>;
+				}>;
+			};
+		};
+		const tracking = order.order.shipments[0]?.packages[0]?.tracking;
+		if (!tracking) throw new Error('the documented order has no package');
+		tracking.proofOfDelivery = {
+			deliveryPhotoUrl: link,
+			receivedBy: 'Front desk',
+		};
+		respond([200, order]);
+		const read = JSON.stringify(
+			await call('fulfillmentOutbound.getOrder', {
+				orderId: order.order.orderId,
+			}),
+		);
+		expect(read).toContain('"receivedBy":"Front desk"');
+		expect(read).not.toContain('pod-photos');
+
+		jest.restoreAllMocks();
+		sent = [];
+		files(order, { [link]: ['image/jpeg', new Uint8Array([1, 2, 3])] });
+		const photo = await call('fulfillmentOutbound.downloadOrderDeliveryPhoto', {
+			orderId: order.order.orderId,
+			packageId: 'PKG-abc123def456',
+		});
+		expect(photo).toEqual({
+			contentType: 'image/jpeg',
+			size: 3,
+			contentBase64: 'AQID',
+		});
+		expect(sent[0]?.url).toContain('shipments=INCLUDE');
+		expect(sent[1]?.url).toBe(link);
 	});
 });
 
@@ -703,13 +1102,14 @@ describe('credentials', () => {
 			{ access_token: 'Atc|MQEBIApp', token_type: 'bearer', expires_in: 3600 },
 		]);
 		const sellerToken = jest.fn(async () => 'Atzr|IwEBIRefresh');
+		const app = { ...APP, client_secret: 'amzn1.oa2-cs.v1.notifications' };
 		await expect(
 			keyBuilder()(
 				{
 					authType: 'oauth_2',
 					meteredOperationId: 'notifications.getDestinations',
 					keys: {
-						get_integration_credentials: async () => APP,
+						get_integration_credentials: async () => app,
 						get_refresh_token: sellerToken,
 					},
 				},
@@ -721,10 +1121,76 @@ describe('credentials', () => {
 		expect(Object.fromEntries(form)).toEqual({
 			grant_type: 'client_credentials',
 			scope: 'sellingpartnerapi::notifications',
-			client_id: APP.client_id,
-			client_secret: APP.client_secret,
+			client_id: app.client_id,
+			client_secret: app.client_secret,
 		});
 		expect(sellerToken).not.toHaveBeenCalled();
+	});
+
+	it("asks LWA for a grantless app token for shipment tracking, with Amazon's tracking scope", async () => {
+		respond([
+			200,
+			{
+				access_token: 'Atc|MQEBITrack',
+				token_type: 'bearer',
+				expires_in: 3600,
+			},
+		]);
+		const sellerToken = jest.fn(async () => 'Atzr|IwEBIRefresh');
+		const app = { ...APP, client_secret: 'amzn1.oa2-cs.v1.tracking' };
+		await expect(
+			keyBuilder()(
+				{
+					authType: 'oauth_2',
+					meteredOperationId: 'tracking.getShipmentTracking',
+					keys: {
+						get_integration_credentials: async () => app,
+						get_refresh_token: sellerToken,
+						get_access_token: sellerToken,
+					},
+				},
+				'endpoint',
+			),
+		).resolves.toBe('Atc|MQEBITrack');
+		const form = new URLSearchParams(String(sent[0]?.body));
+		expect(Object.fromEntries(form)).toEqual({
+			grant_type: 'client_credentials',
+			scope: 'sellingpartnerapi::shipments:track',
+			client_id: app.client_id,
+			client_secret: app.client_secret,
+		});
+		expect(sellerToken).not.toHaveBeenCalled();
+	});
+
+	it('keeps a grantless app token per integration and scope until it expires, and gets a new one when Amazon refuses it', async () => {
+		respond(
+			[200, { access_token: 'Atc|MQEBIOne', expires_in: 3600 }],
+			[200, { access_token: 'Atc|MQEBITwo', expires_in: 3600 }],
+			[200, { access_token: 'Atc|MQEBIThree', expires_in: 3600 }],
+		);
+		const app = { ...APP, client_secret: 'amzn1.oa2-cs.v1.cache' };
+		const ctx = (credentials: typeof app): Record<string, unknown> => ({
+			authType: 'oauth_2',
+			meteredOperationId: 'notifications.getDestinations',
+			keys: { get_integration_credentials: async () => credentials },
+		});
+		const first = ctx(app);
+		await expect(keyBuilder()(first, 'endpoint')).resolves.toBe('Atc|MQEBIOne');
+		await expect(keyBuilder()(ctx(app), 'endpoint')).resolves.toBe(
+			'Atc|MQEBIOne',
+		);
+		expect(sent).toHaveLength(1);
+		// Another integration (another secret) never gets that token.
+		await expect(
+			keyBuilder()(
+				ctx({ ...app, client_secret: 'amzn1.oa2-cs.v1.other' }),
+				'endpoint',
+			),
+		).resolves.toBe('Atc|MQEBITwo');
+		// The refresh hook asks LWA again.
+		const refresh = first._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('Atc|MQEBIThree');
+		expect(sent).toHaveLength(3);
 	});
 
 	it("keeps LWA's reason when it refuses a grantless token", async () => {
@@ -740,7 +1206,12 @@ describe('credentials', () => {
 				{
 					authType: 'oauth_2',
 					meteredOperationId: 'notifications.createDestination',
-					keys: { get_integration_credentials: async () => APP },
+					keys: {
+						get_integration_credentials: async () => ({
+							...APP,
+							client_secret: 'amzn1.oa2-cs.v1.refused',
+						}),
+					},
 				},
 				'endpoint',
 			),

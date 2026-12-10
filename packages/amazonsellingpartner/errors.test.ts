@@ -214,9 +214,9 @@ describe("Amazon's documented errors", () => {
 			const error = await pending;
 			expect(error.status).toBe(429);
 			expect(error.message).toBe(
-				'Amazon SP-API 429: You have exceeded your rate limit for this operation. (QuotaExceeded: Retry after the number of seconds specified in the Retry-After header.)',
+				'Amazon SP-API 429: You have exceeded your rate limit for this operation. (QuotaExceeded: Retry after the number of seconds specified in the Retry-After header.); retry after 1 s',
 			);
-			// The first try and three retries.
+			// The first try and three retries (1 + 2 + 4 s, under the minute in all).
 			expect(calls).toHaveLength(4);
 		} finally {
 			jest.useRealTimers();

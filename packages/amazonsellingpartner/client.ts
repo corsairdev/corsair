@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -85,6 +87,7 @@ export const AMAZON_SP_RESTRICTED_ROUTES: ReadonlySet<string> = new Set([
 export const AMAZON_SP_SANDBOX_ROUTES: ReadonlySet<string> = new Set([
 	'DELETE /fba/inventory/v1/items/{sellerSku}',
 	'GET /vendor/directFulfillment/sandbox/2021-10-28/transactions/{transactionId}',
+	'PATCH /externalFulfillment/2024-09-11/shipments/{shipmentId}',
 	'POST /externalFulfillment/2024-09-11/shipments',
 	'POST /externalFulfillment/2026-07-30/location',
 	'POST /fba/inventory/v1/items',
@@ -107,6 +110,7 @@ export const AMAZON_SP_GRANTLESS_SCOPES: Readonly<Record<string, string>> = {
 	'notifications.getDestinations': 'sellingpartnerapi::notifications',
 	'notifications.getSubscriptionById': 'sellingpartnerapi::notifications',
 	'notifications.sendTestNotification': 'sellingpartnerapi::notifications',
+	'tracking.getShipmentTracking': 'sellingpartnerapi::shipments:track',
 };
 
 /**
@@ -118,8 +122,10 @@ export const AMAZON_SP_SECONDS_PER_CALL: Readonly<Record<string, number>> = {
 	'DELETE /reports/2021-06-30/reports/{reportId}': 45,
 	'DELETE /reports/2021-06-30/schedules/{reportScheduleId}': 45,
 	'GET /dataKiosk/2023-11-15/documents/{documentId}': 59.9,
+	'GET /dataKiosk/2023-11-15/documents/{documentId}#file': 59.9,
 	'GET /dataKiosk/2023-11-15/queries': 45,
 	'GET /feeds/2021-06-30/documents/{feedDocumentId}': 45,
+	'GET /feeds/2021-06-30/documents/{feedDocumentId}#file': 45,
 	'GET /feeds/2021-06-30/feeds': 45,
 	'GET /finances/2024-06-19/balances': 2,
 	'GET /finances/2024-06-19/summary': 2,
@@ -138,6 +144,7 @@ export const AMAZON_SP_SECONDS_PER_CALL: Readonly<Record<string, number>> = {
 	'GET /promotions/2025-12-01/promotions/{promotionId}': 10,
 	'GET /promotions/2025-12-01/promotions/{promotionId}/selections/{selectionId}': 10,
 	'GET /reports/2021-06-30/documents/{reportDocumentId}': 59.9,
+	'GET /reports/2021-06-30/documents/{reportDocumentId}#file': 59.9,
 	'GET /reports/2021-06-30/reports': 45,
 	'GET /reports/2021-06-30/schedules': 45,
 	'GET /reports/2021-06-30/schedules/{reportScheduleId}': 45,
@@ -206,6 +213,8 @@ export type AmazonSellingPartnerCallContext = {
 	tenantId?: string;
 	options: { environment?: string; region?: string };
 	keys?: AmazonSellingPartnerKeys;
+	/** Set by the keyBuilder: a new token (core's refresh, or a new grantless app token). */
+	_refreshAuth?: () => Promise<string>;
 };
 
 /** The integration's stored values, or none when it has no DEK yet. */
@@ -271,12 +280,22 @@ export async function regionOf(
 }
 
 /**
+ * Grantless app tokens by integration (its client id and a hash of its
+ * secret) and scope, with when to stop using them: two integrations never
+ * share one, and a rotated secret gets a new one.
+ */
+const grantlessTokens = new Map<string, { token: string; renewAt: number }>();
+
+/**
  * Asks Login with Amazon for an app token (client credentials) with the
  * grantless scope given, using the integration's LWA client id and secret.
+ * The token is kept until a minute before it expires; `fresh` asks for a new
+ * one (Amazon refused the kept one).
  */
 export async function getAmazonGrantlessToken(
 	ctx: { keys?: AmazonSellingPartnerKeys },
 	scope: string,
+	fresh = false,
 ): Promise<string> {
 	const credentials = await integrationValues(ctx.keys);
 	if (!credentials.client_id || !credentials.client_secret) {
@@ -284,6 +303,14 @@ export async function getAmazonGrantlessToken(
 			"Amazon SP-API grantless operations need the app's LWA client id and secret on the integration",
 		);
 	}
+	const cacheKey = [
+		credentials.client_id,
+		createHash('sha256').update(credentials.client_secret).digest('hex'),
+		scope,
+	].join('\n');
+	const kept = grantlessTokens.get(cacheKey);
+	if (kept && !fresh && kept.renewAt > Date.now()) return kept.token;
+	grantlessTokens.delete(cacheKey);
 	const response = await fetch(AMAZON_LWA_TOKEN_URL, {
 		method: 'POST',
 		redirect: 'error',
@@ -311,6 +338,15 @@ export async function getAmazonGrantlessToken(
 		typeof fields.access_token === 'string' &&
 		fields.access_token.length > 0
 	) {
+		const lifetime =
+			typeof fields.expires_in === 'number' && fields.expires_in > 0
+				? fields.expires_in
+				: 3600;
+		if (grantlessTokens.size >= 100) grantlessTokens.clear();
+		grantlessTokens.set(cacheKey, {
+			token: fields.access_token,
+			renewAt: Date.now() + Math.max(0, lifetime - 60) * 1000,
+		});
 		return fields.access_token;
 	}
 	const code =
@@ -360,6 +396,8 @@ export type AmazonSellingPartnerRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/** Send a Restricted Data Token (a restricted report type's document). */
+	restricted?: boolean;
 };
 
 /** The API base for a call: the account's region and the app's environment. */
@@ -406,9 +444,10 @@ function configFor(base: string, key: string) {
  * route (AMAZON_SP_SECONDS_PER_CALL) sets the least wait. Core sleeps any
  * `Retry-After` in full, however long, so it sends each request once (`maxRetries: 0`) and
  * `makeAmazonSellingPartnerRequest` retries a 429 itself: up to three times,
- * after `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when the wait
+ * after `Retry-After` (seconds) or 1, 2 and 4 seconds (at least the route's
+ * interval), and never when one wait, or all the waits of the call together,
  * would pass a minute. That 429 reaches the caller at once with its
- * `retryAfter`.
+ * `retryAfter` and how long to wait in the message.
  */
 export const AMAZONSELLINGPARTNER_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -425,6 +464,48 @@ export const AMAZONSELLINGPARTNER_MAX_RETRIES = 3;
 
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const AMAZONSELLINGPARTNER_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The most one call waits in all its retries (Y64): a retry that would pass
+ * it is not made, and the 429 says how long to wait.
+ */
+export const AMAZONSELLINGPARTNER_MAX_TOTAL_WAIT_MS = 60_000;
+
+/**
+ * Amazon's answer to a revoked, malformed or expired access token: 403 with
+ * code `Unauthorized` and details naming the access token. Core refreshes on
+ * 401 only (Y63). A 403 for a role the app lacks has no such details.
+ */
+export function isAmazonTokenRefused(error: ApiError): boolean {
+	if (error.status !== 403) return false;
+	// `unknown` because the error body is untrusted JSON or text, narrowed below.
+	let body: unknown = error.body;
+	if (typeof body === 'string') {
+		try {
+			body = JSON.parse(body);
+		} catch {
+			return false;
+		}
+	}
+	const errors =
+		typeof body === 'object' && body !== null
+			? // `unknown` because the body's fields are narrowed one by one.
+				(body as Record<string, unknown>).errors
+			: undefined;
+	return (
+		Array.isArray(errors) &&
+		errors.some((entry) => {
+			if (typeof entry !== 'object' || entry === null) return false;
+			// `unknown` because each entry's fields are narrowed one by one.
+			const { code, details } = entry as Record<string, unknown>;
+			return (
+				code === 'Unauthorized' &&
+				typeof details === 'string' &&
+				/access token/i.test(details)
+			);
+		})
+	);
+}
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
@@ -484,26 +565,45 @@ export async function makeAmazonSellingPartnerRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	// The LWA token, or the Restricted Data Token minted for this call.
-	let token = ctx.key;
+	// The LWA (or grantless app) token; a restricted call sends the Restricted
+	// Data Token minted for it instead.
+	let key = ctx.key;
+	let token: string | undefined;
+	let refreshed = false;
+	let waited = 0;
+	const restricted =
+		AMAZON_SP_RESTRICTED_ROUTES.has(route) || options.restricted === true;
 	for (let attempt = 1; ; attempt++) {
 		try {
-			if (AMAZON_SP_RESTRICTED_ROUTES.has(route) && token === ctx.key) {
-				token = await restrictedDataToken(
-					base,
-					ctx.key,
-					options.method,
-					concretePath(options.path, options.pathParameters),
-				);
+			if (token === undefined) {
+				token = restricted
+					? await restrictedDataToken(
+							base,
+							key,
+							options.method,
+							concretePath(options.path, options.pathParameters),
+						)
+					: key;
 			}
-			const answer = await request<unknown>(
-				configFor(base, token),
-				requestOptions,
-				{ rateLimitConfig: AMAZONSELLINGPARTNER_RATE_LIMIT_CONFIG },
-			);
 			// operations.ts cleans the decoded answer (withoutLinkSecrets).
-			return answer;
+			return await request<unknown>(configFor(base, token), requestOptions, {
+				rateLimitConfig: AMAZONSELLINGPARTNER_RATE_LIMIT_CONFIG,
+			});
 		} catch (error) {
+			// Amazon answers a revoked or invalid token with 403, not the 401 core
+			// refreshes on: refresh once and send the call again (a refused call
+			// changed nothing).
+			if (
+				error instanceof ApiError &&
+				!refreshed &&
+				ctx._refreshAuth &&
+				isAmazonTokenRefused(error)
+			) {
+				refreshed = true;
+				key = await ctx._refreshAuth();
+				token = undefined;
+				continue;
+			}
 			const wait =
 				error instanceof ApiError
 					? amazonSellingPartnerRetryWaitMs(
@@ -512,12 +612,31 @@ export async function makeAmazonSellingPartnerRequest(
 							AMAZON_SP_SECONDS_PER_CALL[route],
 						)
 					: undefined;
-			if (wait !== undefined) {
+			if (
+				wait !== undefined &&
+				waited + wait <= AMAZONSELLINGPARTNER_MAX_TOTAL_WAIT_MS
+			) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, token, base);
+				const after =
+					error.status === 429
+						? (error.retryAfter ??
+							Math.max(
+								1000,
+								Math.ceil((AMAZON_SP_SECONDS_PER_CALL[route] ?? 1) * 1000),
+							))
+						: undefined;
+				throw withoutRequestData(
+					error,
+					token ?? key,
+					base,
+					after === undefined
+						? undefined
+						: `retry after ${Math.ceil(after / 1000)} s`,
+				);
 			}
 			throw error;
 		}
@@ -525,14 +644,21 @@ export async function makeAmazonSellingPartnerRequest(
 }
 
 /**
- * Link fields left out of a read's answer (Y20): a support attachment's
- * `downloadUrl` works for anyone holding it for 15 minutes.
+ * Fields left out of an answer (Y20), by route: links a download operation
+ * fetches instead (a support attachment's 15-minute link, a delivery image's
+ * one-hour link, the 2026-07-04 delivery photo) and a return's one-time
+ * password.
  */
 const AMAZON_SP_DROPPED_FIELDS: Readonly<Record<string, readonly string[]>> = {
+	'GET /externalFulfillment/2024-09-11/returns': ['otp'],
+	'GET /externalFulfillment/2024-09-11/returns/{returnId}': ['otp'],
 	'GET /fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}': [
 		'url',
 	],
+	'GET /fulfillment/outbound/2026-07-04/orders': ['deliveryPhotoUrl'],
+	'GET /fulfillment/outbound/2026-07-04/orders/{orderId}': ['deliveryPhotoUrl'],
 	'GET /support/2025-02-01/cases/{caseId}/contacts': ['downloadUrl'],
+	'POST /fulfillment/outbound/2026-07-04/orders': ['deliveryPhotoUrl'],
 };
 
 /**
@@ -551,6 +677,7 @@ export const AMAZON_SP_LINK_ROUTES: ReadonlySet<string> = new Set([
 	'GET /tax/invoices/2024-06-19/documents/{invoicesDocumentId}',
 	'GET /tax/invoices/2024-06-19/governmentInvoiceRequests/{shipmentId}',
 	'POST /aplus/2020-11-01/media',
+	'POST /easyShip/2022-03-23/packages/bulk',
 	'POST /feeds/2021-06-30/documents',
 	'POST /fulfillment/outbound/2026-07-04/orders',
 	'POST /inbound/fba/2024-03-20/items/labels',
@@ -560,7 +687,6 @@ export const AMAZON_SP_LINK_ROUTES: ReadonlySet<string> = new Set([
 	'PUT /externalFulfillment/2024-09-11/shipments/{shipmentId}/shipLabels',
 	'PUT /fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/return',
 	'PUT /messaging/2026-04-20/automationConfigurations/{automationId}',
-	'PUT /shipping/v2/carrierAccounts/{carrierId}/unlink',
 ]);
 
 /**
@@ -627,32 +753,87 @@ function unsignedLink(text: string): string {
 	return url.toString();
 }
 
-/** The largest file a download operation returns (base64 adds a third). */
-export const AMAZON_SP_DOWNLOAD_LIMIT_BYTES = 5 * 1024 * 1024;
+/**
+ * The largest file a download operation reads, after decompression: 25 MiB,
+ * core's public download limit (`DOWNLOAD_MAX_BYTES` in corsair/http). Base64
+ * adds a third to a binary file.
+ */
+export const AMAZON_SP_DOWNLOAD_LIMIT_BYTES = 25 * 1024 * 1024;
+
+/** How long one file download may take. */
+export const AMAZON_SP_DOWNLOAD_TIMEOUT_MS = 60_000;
+
+/** A link a download operation found in its source answer. */
+type AmazonSellingPartnerFoundLink = {
+	url: string;
+	fileName?: string;
+	/** The file itself is GZIP-compressed (a document's `compressionAlgorithm`). */
+	gzip?: boolean;
+	/** Amazon's checksum of the file, when it gives one. */
+	checksum?: string;
+};
 
 type AmazonSellingPartnerDownload = {
+	/** What the operation returns: a file's bytes, a document's text, or a parsed JSON Schema. */
+	kind: 'file' | 'document' | 'schema';
 	/** Query values the source route always gets. */
-	query?: Record<string, number>;
+	query?: Record<string, string | number>;
 	/** The link (and file name) the selector names in the source answer. */
 	find: (
 		// `unknown` because the source answer is provider JSON walked as it is.
 		answer: unknown,
 		// `unknown` because each selector keeps its validated type.
 		select: Record<string, unknown>,
-	) => { url: string; fileName?: string } | undefined;
+	) => AmazonSellingPartnerFoundLink | undefined;
 	/** Why nothing matched. */
 	missing: string;
+	/** What to do instead when the file is over the limit. */
+	tooLarge: string;
 };
 
+/** A field of a JSON object, or undefined. */
+// `unknown` because the walk covers provider JSON of any shape.
+function fieldOf(value: unknown, name: string): unknown {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+		? (value as Record<string, unknown>)[name]
+		: undefined;
+}
+
+/** A report or feed document's link and compression. */
+// `unknown` because the source answer is provider JSON walked as it is.
+function documentLink(
+	answer: unknown,
+): AmazonSellingPartnerFoundLink | undefined {
+	const url = fieldOf(answer, 'url');
+	if (typeof url !== 'string') return undefined;
+	return { url, gzip: fieldOf(answer, 'compressionAlgorithm') === 'GZIP' };
+}
+
 /**
- * Server-side downloads for the links left out of reads (Y54): each reads its
- * source route with the link kept, fetches the file the selector names and
- * returns its bytes; the link itself is never returned.
+ * Server-side downloads for links that expire in minutes or are left out of
+ * reads (Y54): each reads its source route with the link kept, fetches the
+ * file and returns its content; the link itself is never returned.
  */
 export const AMAZON_SP_DOWNLOADS: Readonly<
 	Record<string, AmazonSellingPartnerDownload>
 > = {
+	'dataKiosk.downloadDocument': {
+		kind: 'document',
+		find: (answer) => {
+			const url = fieldOf(answer, 'documentUrl');
+			return typeof url === 'string' ? { url } : undefined;
+		},
+		missing: 'Amazon answered the document without its link',
+		tooLarge: 'narrow the query',
+	},
+	'feeds.downloadFeedDocument': {
+		kind: 'document',
+		find: documentLink,
+		missing: 'Amazon answered the feed document without its link',
+		tooLarge: 'read it in Seller Central',
+	},
 	'fulfillmentOutbound.downloadDeliveryImage': {
+		kind: 'file',
 		find: (answer, select) => {
 			for (const item of objectsIn(answer)) {
 				if (item.packageNumber !== select.packageNumber) continue;
@@ -669,8 +850,48 @@ export const AMAZON_SP_DOWNLOADS: Readonly<
 		},
 		missing:
 			'no delivery image for that package: Amazon has one only after delivery, and only for some carriers and marketplaces',
+		tooLarge: 'open it in Seller Central',
+	},
+	'fulfillmentOutbound.downloadOrderDeliveryPhoto': {
+		kind: 'file',
+		query: { shipments: 'INCLUDE' },
+		find: (answer, select) => {
+			for (const item of objectsIn(answer)) {
+				if (item.packageId !== select.packageId) continue;
+				for (const inner of objectsIn(item)) {
+					if (typeof inner.deliveryPhotoUrl === 'string') {
+						return { url: inner.deliveryPhotoUrl };
+					}
+				}
+			}
+			return undefined;
+		},
+		missing:
+			'no delivery photo for that package: Amazon has one only after delivery, and only for some carriers',
+		tooLarge: 'open it in Seller Central',
+	},
+	'productTypeDefinitions.getSchema': {
+		kind: 'schema',
+		find: (answer) => {
+			const schema = fieldOf(answer, 'schema');
+			const url = fieldOf(fieldOf(schema, 'link'), 'resource');
+			const checksum = fieldOf(schema, 'checksum');
+			if (typeof url !== 'string') return undefined;
+			return typeof checksum === 'string' ? { url, checksum } : { url };
+		},
+		missing:
+			'Amazon answered the product type definition without a schema link',
+		tooLarge:
+			'pass parentageLevel (NONE, CHILD or PARENT) or requirements LISTING_OFFER_ONLY for a smaller schema',
+	},
+	'reports.downloadReportDocument': {
+		kind: 'document',
+		find: documentLink,
+		missing: 'Amazon answered the report document without its link',
+		tooLarge: 'request the report for a shorter date range',
 	},
 	'support.downloadAttachment': {
+		kind: 'file',
 		query: { maxResults: 50 },
 		find: (answer, select) => {
 			for (const item of objectsIn(answer)) {
@@ -685,6 +906,7 @@ export const AMAZON_SP_DOWNLOADS: Readonly<
 		},
 		missing:
 			'no attachment with that name on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
+		tooLarge: 'open it in Seller Central',
 	},
 };
 
@@ -704,54 +926,49 @@ function* objectsIn(
 	for (const inner of Object.values(record)) yield* objectsIn(inner, depth + 1);
 }
 
-/**
- * Fetches the file a download operation found through its presigned link: no
- * Amazon token goes with it, one attempt, at most
- * AMAZON_SP_DOWNLOAD_LIMIT_BYTES, and the link is never part of the answer
- * or an error.
- */
-export async function amazonSellingPartnerDownload(
-	id: string,
-	// `unknown` because the source answer is provider JSON walked as it is.
-	answer: unknown,
-	// `unknown` because each selector keeps its validated type.
-	select: Record<string, unknown>,
-): Promise<{
-	fileName?: string;
-	contentType: string;
-	size: number;
-	contentBase64: string;
-}> {
-	const download = AMAZON_SP_DOWNLOADS[id];
-	if (!download) throw new Error(`Amazon SP-API ${id} is not a download`);
-	const found = download.find(answer, select);
-	if (!found) throw new Error(`Amazon SP-API ${id}: ${download.missing}`);
-	if (!/^https:\/\//i.test(found.url)) {
-		throw new Error(`Amazon SP-API ${id}: the file link is not https`);
+/** What a download operation returns. */
+export type AmazonSellingPartnerDownloaded =
+	| {
+			fileName?: string;
+			contentType: string;
+			size: number;
+			contentBase64: string;
+	  }
+	| {
+			contentType: string;
+			size: number;
+			compressed: boolean;
+			content?: string;
+			contentBase64?: string;
+	  }
+	| {
+			checksum?: string;
+			size: number;
+			// `unknown` because the schema is Amazon's JSON Schema document, any shape.
+			schema: Record<string, unknown>;
+	  };
+
+/** A download failure in words (Y55): a timeout, an unknown host or the network error's code. */
+// `unknown` because fetch rejects with any value.
+function downloadFailure(error: unknown): string {
+	const name = error instanceof Error ? error.name : '';
+	if (name === 'TimeoutError' || name === 'AbortError') {
+		return `the file download timed out after ${AMAZON_SP_DOWNLOAD_TIMEOUT_MS / 1000} s`;
 	}
-	const tooLarge = () =>
-		new Error(
-			`Amazon SP-API ${id}: the file is over ${AMAZON_SP_DOWNLOAD_LIMIT_BYTES / 1024 / 1024} MB; open it in Seller Central`,
-		);
-	let response: Response;
-	try {
-		response = await fetch(found.url, { signal: AbortSignal.timeout(60_000) });
-	} catch (error) {
-		throw new Error(
-			`Amazon SP-API ${id}: the file download failed (${error instanceof Error ? error.name : 'network error'})`,
-		);
+	const cause =
+		error instanceof Error ? fieldOf(error.cause, 'code') : undefined;
+	const code = typeof cause === 'string' ? cause : undefined;
+	if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+		return "the file's host could not be found (DNS)";
 	}
-	if (!response.ok) {
-		throw new Error(
-			`Amazon SP-API ${id}: the file download answered ${response.status}`,
-		);
-	}
-	if (
-		Number(response.headers.get('content-length') ?? 0) >
-		AMAZON_SP_DOWNLOAD_LIMIT_BYTES
-	) {
-		throw tooLarge();
-	}
+	return `the file download failed (${code ?? (name || 'network error')})`;
+}
+
+/** The body, failing once it passes the download limit. */
+async function readCapped(
+	response: Response,
+	tooLarge: () => Error,
+): Promise<Uint8Array> {
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	if (response.body) {
@@ -767,13 +984,142 @@ export async function amazonSellingPartnerDownload(
 			chunks.push(value);
 		}
 	}
+	return Buffer.concat(chunks);
+}
+
+/** The bytes as text in the charset the download names (UTF-8 by default), or undefined when they are not text. */
+function asText(bytes: Uint8Array, contentType: string): string | undefined {
+	const charset =
+		/charset="?([^";]+)"?/i.exec(contentType)?.[1]?.trim() || 'utf-8';
+	const decoder = (() => {
+		try {
+			return new TextDecoder(charset, { fatal: true });
+		} catch {
+			// A charset label the runtime doesn't know: read it as UTF-8.
+			return new TextDecoder('utf-8', { fatal: true });
+		}
+	})();
+	try {
+		const text = decoder.decode(bytes);
+		return text.includes('\u0000') ? undefined : text;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Fetches the file a download operation found through its presigned link: no
+ * Amazon token goes with it, one attempt, at most
+ * AMAZON_SP_DOWNLOAD_LIMIT_BYTES (after decompression) within
+ * AMAZON_SP_DOWNLOAD_TIMEOUT_MS, and the link is never part of the answer or
+ * an error. Each failure keeps its reason (Y55): an expired or refused link, a
+ * missing file, the size limit, a timeout, an unknown host, a bad GZIP file.
+ */
+export async function amazonSellingPartnerDownload(
+	id: string,
+	// `unknown` because the source answer is provider JSON walked as it is.
+	answer: unknown,
+	// `unknown` because each selector keeps its validated type.
+	select: Record<string, unknown>,
+): Promise<AmazonSellingPartnerDownloaded> {
+	const download = AMAZON_SP_DOWNLOADS[id];
+	if (!download) throw new Error(`Amazon SP-API ${id} is not a download`);
+	const found = download.find(answer, select);
+	if (!found) throw new Error(`Amazon SP-API ${id}: ${download.missing}`);
+	const fail = (reason: string) => new Error(`Amazon SP-API ${id}: ${reason}`);
+	if (!/^https:\/\//i.test(found.url)) {
+		throw fail('the file link is not https');
+	}
+	const tooLarge = () =>
+		fail(
+			`the file is over ${AMAZON_SP_DOWNLOAD_LIMIT_BYTES / 1024 / 1024} MB, core's download limit; ${download.tooLarge}`,
+		);
+	let response: Response;
+	let raw: Uint8Array;
+	try {
+		response = await fetch(found.url, {
+			signal: AbortSignal.timeout(AMAZON_SP_DOWNLOAD_TIMEOUT_MS),
+		});
+		if (!response.ok) {
+			await response.body?.cancel().catch(() => undefined);
+			throw fail(
+				response.status === 403
+					? 'the file link was refused (403): it expired or no longer holds; call the operation again for a new link'
+					: response.status === 404
+						? 'the file is no longer at its link (404)'
+						: `the file download answered ${response.status} ${statusDescription(response.status)}`,
+			);
+		}
+		if (
+			Number(response.headers.get('content-length') ?? 0) >
+			AMAZON_SP_DOWNLOAD_LIMIT_BYTES
+		) {
+			await response.body?.cancel().catch(() => undefined);
+			throw tooLarge();
+		}
+		raw = await readCapped(response, tooLarge);
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			error.message.startsWith(`Amazon SP-API ${id}:`)
+		) {
+			throw error;
+		}
+		throw fail(downloadFailure(error));
+	}
+	let bytes = raw;
+	if (found.gzip) {
+		try {
+			bytes = gunzipSync(raw, {
+				maxOutputLength: AMAZON_SP_DOWNLOAD_LIMIT_BYTES,
+			});
+		} catch (error) {
+			throw fieldOf(error, 'code') === 'ERR_BUFFER_TOO_LARGE'
+				? tooLarge()
+				: fail('the file is not valid GZIP');
+		}
+	}
+	const header = response.headers.get('content-type') ?? '';
+	const contentType =
+		header.split(';')[0]?.trim() || 'application/octet-stream';
+	if (download.kind === 'schema') {
+		const text = asText(bytes, header);
+		// `unknown` because the schema is parsed JSON, narrowed below.
+		let schema: unknown;
+		try {
+			schema = text === undefined ? undefined : JSON.parse(text);
+		} catch {
+			schema = undefined;
+		}
+		if (
+			typeof schema !== 'object' ||
+			schema === null ||
+			Array.isArray(schema)
+		) {
+			throw fail('the schema document is not a JSON object');
+		}
+		return {
+			...(found.checksum ? { checksum: found.checksum } : {}),
+			size: bytes.byteLength,
+			schema: schema as Record<string, unknown>,
+		};
+	}
+	if (download.kind === 'document') {
+		const text = asText(bytes, header);
+		return {
+			contentType,
+			size: bytes.byteLength,
+			compressed: found.gzip === true,
+			...(text === undefined
+				? { contentBase64: Buffer.from(bytes).toString('base64') }
+				: { content: text }),
+		};
+	}
 	return {
 		...(found.fileName ? { fileName: found.fileName } : {}),
-		contentType:
-			response.headers.get('content-type')?.split(';')[0]?.trim() ||
-			'application/octet-stream',
-		size,
-		contentBase64: Buffer.concat(chunks).toString('base64'),
+		contentType,
+		size: bytes.byteLength,
+		contentBase64: Buffer.from(bytes).toString('base64'),
 	};
 }
 
@@ -872,17 +1218,20 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = AMAZONSELLINGPARTNER_API_BASE,
+	/** Added to the message, e.g. how long to wait after a 429. */
+	note?: string,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = amazonsellingpartnerErrorMessage(
+	const reason = amazonsellingpartnerErrorMessage(
 		error.status,
 		statusDescription(error.status),
 		body,
 	);
+	const message = note ? `${reason}; ${note}` : reason;
 	return new ApiError(
 		{
 			...error.request,
