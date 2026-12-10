@@ -26,7 +26,7 @@ const SOLUTION_PILLARS = [
 ] as const;
 
 const CARD_CLASS =
-	'relative flex w-full flex-col border border-border bg-card p-4 sm:min-h-[420px] sm:p-5 md:min-h-[480px] md:p-6 lg:h-[550px] lg:min-h-0';
+	'relative flex w-full flex-col border border-border bg-card p-4 sm:min-h-[420px] sm:p-5 md:min-h-[480px] md:p-6 lg:min-h-[550px]';
 
 function SolutionCard({
 	pillar,

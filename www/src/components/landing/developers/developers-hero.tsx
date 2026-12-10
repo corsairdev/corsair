@@ -46,7 +46,7 @@ export function DevelopersHero({ starCount }: { starCount?: number | null }) {
 						href="https://github.com/corsairdev/corsair/"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="star-button-shine group inline-flex items-center justify-center rounded-lg border border-amber-200/60 bg-gradient-to-b from-amber-50/80 to-card/60 text-sm font-[family-name:var(--font-body)] font-medium text-foreground no-underline shadow-[0_2px_8px_rgba(251,191,36,0.12)] backdrop-blur-sm transition-all duration-300 ease-out hover:border-amber-300/80 hover:shadow-[0_4px_20px_rgba(251,191,36,0.22)] hover:-translate-y-0.5 active:translate-y-0"
+						className="star-button-shine group inline-flex items-center justify-center rounded-lg border border-amber-200/60 bg-gradient-to-b from-amber-50/80 to-card/60 dark:border-amber-300/25 dark:from-amber-300/10 dark:to-card/60 text-sm font-[family-name:var(--font-body)] font-medium text-foreground no-underline shadow-[0_2px_8px_rgba(251,191,36,0.12)] backdrop-blur-sm transition-all duration-300 ease-out hover:border-amber-300/80 hover:shadow-[0_4px_20px_rgba(251,191,36,0.22)] hover:-translate-y-0.5 active:translate-y-0"
 					>
 						<span className="inline-flex items-center gap-2 px-4 py-3">
 							<Star weight="fill" className="star-icon-glow size-4" />
@@ -55,10 +55,10 @@ export function DevelopersHero({ starCount }: { starCount?: number | null }) {
 						{starCount != null ? (
 							<>
 								<span
-									className="self-stretch w-px bg-amber-200/60"
+									className="self-stretch w-px bg-amber-200/60 dark:bg-amber-300/25"
 									aria-hidden
 								/>
-								<span className="px-3.5 py-3 font-[family-name:var(--font-code)] text-[13px] font-semibold text-amber-600 tabular-nums">
+								<span className="px-3.5 py-3 font-[family-name:var(--font-code)] text-[13px] font-semibold text-amber-600 tabular-nums dark:text-amber-400">
 									{formatStarCount(starCount)}
 								</span>
 							</>

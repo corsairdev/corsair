@@ -13,7 +13,7 @@ import { ViewSwitch } from './view-switch/view-switch';
 
 export const LANDING_BACKGROUND = {
 	backgroundImage:
-		'radial-gradient(circle at 2px 2px, rgba(74, 56, 245, 0.12) 1px, transparent 0)',
+		'radial-gradient(circle at 2px 2px, color-mix(in oklab, var(--foreground) 12%, transparent) 1px, transparent 0)',
 	backgroundSize: '12px 12px',
 };
 

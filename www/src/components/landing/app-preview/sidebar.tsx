@@ -4,7 +4,7 @@ import { CORSAIR_HOME_NAV, CORSAIR_INSTANCE_NAV } from '../data/companies-data';
 import { TABLE } from './table-theme';
 
 function NavIcon({ type }: { type: string }) {
-	const color = '#737373';
+	const color = 'var(--mock-text-2)';
 	const s = 14;
 	const icons: Record<string, React.ReactNode> = {
 		home: (

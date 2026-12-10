@@ -35,7 +35,7 @@ export const WINDOW_SLICE_FRAME: Record<
 };
 
 export const FEATURE_SCENE_CLASS =
-	'group/scene relative h-[320px] w-full shrink-0 overflow-hidden rounded-sm border border-border bg-[#111111]';
+	'group/scene relative h-[320px] w-full shrink-0 overflow-hidden rounded-sm border border-border bg-muted';
 
 export function FeatureScene({
 	children,
@@ -46,7 +46,7 @@ export function FeatureScene({
 }) {
 	return (
 		<div className={FEATURE_SCENE_CLASS} aria-hidden>
-			<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,#1a1a1a_0%,#111111_45%,#0a0a0a_100%)]" />
+			<div className="pointer-events-none absolute inset-0 bg-muted" />
 			<div
 				className="pointer-events-none absolute inset-0 opacity-[0.35]"
 				style={{

@@ -46,7 +46,7 @@ export function OpenSourceVisual() {
 							<button
 								type="button"
 								tabIndex={-1}
-								className="mb-2.5 flex w-full items-center justify-center gap-1 rounded-md border border-[#1f883d] bg-[#1f883d] px-2.5 py-1.5 text-[13px] font-medium text-primary-foreground"
+								className="mb-2.5 flex w-full items-center justify-center gap-1 rounded-md border border-[#1f883d] bg-[#1f883d] px-2.5 py-1.5 text-[13px] font-medium text-white"
 							>
 								Code
 								<CaretDown size={12} weight="bold" />
@@ -95,7 +95,7 @@ function GhButton({
 		<button
 			type="button"
 			tabIndex={-1}
-			className={`flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 text-[13px] font-medium text-[#1f2328] transition-all duration-200 hover:bg-[#eaeef2] ${
+			className={`flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 text-[13px] font-medium text-foreground transition-all duration-200 hover:bg-muted ${
 				focused
 					? 'relative z-10 group-hover/scene:border-primary/35 group-hover/scene:bg-card'
 					: ''
@@ -107,8 +107,8 @@ function GhButton({
 			) : skeleton ? (
 				<SkeletonLine className="h-2.5 w-9" />
 			) : null}
-			<span className="mx-0.5 h-3.5 w-px bg-[#d0d7de]" aria-hidden />
-			<CaretDown size={10} weight="bold" className="text-[#656d76]" />
+			<span className="mx-0.5 h-3.5 w-px bg-border" aria-hidden />
+			<CaretDown size={10} weight="bold" className="text-muted-foreground" />
 		</button>
 	);
 }

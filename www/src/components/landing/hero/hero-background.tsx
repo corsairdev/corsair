@@ -8,7 +8,7 @@ export function HeroBackground() {
 				className="absolute inset-[-40px] opacity-100 transition-opacity duration-[1000ms]"
 				style={{
 					background: `radial-gradient(ellipse 90% 70% at 50% -10%, rgba(74, 56, 245, 0.04) 0%, transparent 60%),
-					             radial-gradient(ellipse 70% 60% at 50% 50%, rgba(245, 243, 240, 0.6) 0%, transparent 80%)`,
+					             radial-gradient(ellipse 70% 60% at 50% 50%, color-mix(in oklab, var(--background) 60%, transparent) 0%, transparent 80%)`,
 				}}
 			/>
 

@@ -4,13 +4,14 @@ import type { ReactNode } from 'react';
 import { FeatureScene, PreviewPanel } from './feature-scene';
 import { MiniWindowChrome } from './mini-window-chrome';
 
+// Light Plus colors in light mode, Dark Plus in dark (--code-* in site.css).
 const TS = {
-	keyword: '#0000FF',
-	property: '#001080',
-	function: '#795E26',
-	identifier: '#001080',
-	boolean: '#0000FF',
-	punctuation: 'var(--foreground)',
+	keyword: 'var(--code-keyword)',
+	property: 'var(--code-property)',
+	function: 'var(--code-function)',
+	identifier: 'var(--code-property)',
+	boolean: 'var(--code-keyword)',
+	punctuation: 'var(--code-text)',
 } as const;
 
 export function SelfHostVisual() {

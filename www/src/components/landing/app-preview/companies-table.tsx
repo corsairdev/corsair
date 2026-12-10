@@ -119,9 +119,9 @@ function TableCell({
 				background: pulsing
 					? undefined
 					: header
-						? '#fafafa'
+						? 'var(--mock-surface-2)'
 						: selected
-							? '#f0f4ff'
+							? 'var(--mock-selected)'
 							: hovered
 								? TABLE.colors.bgSecondary
 								: TABLE.colors.bg,

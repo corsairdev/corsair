@@ -26,7 +26,7 @@ export function MiniWindowChrome({
 		<div
 			className={`flex h-full w-full flex-col overflow-hidden bg-card ${frameClass} ${className}`}
 		>
-			<div className="flex items-center gap-2 border-b border-[#f1f1f1] bg-muted/50 px-3 py-2">
+			<div className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-2">
 				{showTrafficLights ? <TrafficLights /> : null}
 				<span className="relative flex-1 truncate text-center text-[12px] font-medium tracking-[0.02em]">
 					<span
