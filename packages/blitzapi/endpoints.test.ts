@@ -11,6 +11,62 @@ const key = 'mock-blitz-api-key';
 const context = { key, options: {} } as BlitzApiContext;
 const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
 
+const ERROR_EXAMPLES = {
+	'402': {
+		success: false,
+		message:
+			'Fair Use limit reached. Upgrade your plan at app.blitz-api.ai/billing or contact support to increase your monthly capacity.',
+		fair_usage: {
+			records_used: 0,
+			records_remaining: 0,
+			next_reset_at: '2026-09-29T10:25:23.155Z',
+			rate_limit: {
+				requests_per_second: 10,
+				remaining_this_second: 9,
+			},
+			request_id: '019bae09-0055-7441-b2ea-16086e499219',
+		},
+	},
+	'422': {
+		success: false,
+		message:
+			'Invalid request body. company.industry.include[0]: Invalid value "Software". Did you mean "Computer Software", "Software Development" or "Embedded Software Products"?',
+		errors: [
+			{
+				field: 'company.industry.include[0]',
+				message:
+					'Invalid value "Software". Did you mean "Computer Software", "Software Development" or "Embedded Software Products"?',
+			},
+		],
+		fair_usage: {
+			records_used: 0,
+			request_id: '019bae09-0055-7441-b2ea-16086e499219',
+		},
+	},
+	'423': {
+		blocked: true,
+		message:
+			'Your account was locked, we detected unusual behavior. Please contact our support to unlock your account.',
+	},
+	'429': {
+		success: false,
+		message: 'Rate limit exceeded, please try again later',
+		fair_usage: {
+			records_used: 0,
+			request_id: '019bae09-0055-7441-b2ea-16086e499219',
+		},
+	},
+	'503': {
+		success: false,
+		found: false,
+		message: 'Service temporarily unavailable, please try again',
+		fair_usage: {
+			records_used: 0,
+			request_id: '019bae09-0055-7441-b2ea-16086e499219',
+		},
+	},
+} as const;
+
 function json(body: unknown, status = 200, headers?: Record<string, string>) {
 	return new Response(JSON.stringify(body), { status, headers });
 }
@@ -23,13 +79,63 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
+// Verify the documented wire paths independently from the manifest.
+const routes: Record<string, readonly [string, string]> = {
+	'account.getKeyInfo': ['GET', '/v2/account/key-info'],
+	'account.listChangelog': ['GET', '/changelog'],
+	'companies.enrich': ['POST', '/v2/enrichment/company'],
+	'companies.getCountryDistribution': [
+		'POST',
+		'/v2/enrichment/company-distribution-by-country',
+	],
+	'companies.getDepartmentDistribution': [
+		'POST',
+		'/v2/enrichment/company-distribution-by-department',
+	],
+	'companies.match': ['POST', '/v2/identity/company-match'],
+	'companies.resolveDomain': ['POST', '/v2/enrichment/domain-to-linkedin'],
+	'companies.resolveLinkedIn': ['POST', '/v2/enrichment/linkedin-to-domain'],
+	'companies.tamByJobs': ['POST', '/v2/company/tam-by-jobs'],
+	'companies.tamByPeople': ['POST', '/v2/company/tam-by-people'],
+	'feedback.send': ['POST', '/v2/feedback'],
+	'jobs.listCompanyJobs': ['POST', '/v2/jobs/company'],
+	'jobs.search': ['POST', '/v2/jobs/search'],
+	'people.enrich': ['POST', '/v2/enrichment/person'],
+	'people.findPhone': ['POST', '/v2/enrichment/phone'],
+	'people.findWorkEmail': ['POST', '/v2/enrichment/email'],
+	'people.match': ['POST', '/v2/identity/person-match'],
+	'people.resolveEmail': ['POST', '/v2/enrichment/email-to-person'],
+	'people.resolvePhone': ['POST', '/v2/enrichment/phone-to-person'],
+	'privacy.listOptOuts': ['GET', '/v2/privacy/opt-outs'],
+	'search.findCompanies': ['POST', '/v2/search/companies'],
+	'search.findEmployees': ['POST', '/v2/search/employee-finder'],
+	'search.findPeople': ['POST', '/v2/search/people'],
+	'search.waterfall': ['POST', '/v2/search/waterfall-icp-keyword'],
+	'utils.getCurrentDate': ['POST', '/v2/utils/current-date'],
+};
+
 it.each(Object.entries(API_FIXTURES))(
 	'parses the documented %s response',
 	async (id, body) => {
 		fetchMock.mockResolvedValueOnce(json(body));
 		const run = createBlitzApiOperation(id as keyof typeof API_FIXTURES);
-		expect(await run(context, docs.apiExamples[id]?.args ?? {})).toEqual(body);
+		const args = docs.apiExamples[id]?.args ?? {};
+		expect(await run(context, args)).toEqual(body);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+		const [url, request] = fetchMock.mock.calls[0] ?? [];
+		const [method, path] = routes[id] ?? [];
+		expect(String(url)).toBe(`https://api.blitz-api.ai${path}`);
+		expect(request?.method).toBe(method);
+		if (
+			[
+				'search.findPeople',
+				'companies.tamByJobs',
+				'companies.tamByPeople',
+				'jobs.search',
+				'search.waterfall',
+			].includes(id)
+		)
+			expect(JSON.parse(String(request?.body))).toEqual(args);
 	},
 );
 
@@ -81,21 +187,26 @@ it('keeps quota totals and redacts echoed request values without retrying a 402'
 
 it('retries an explicit 429 rejection', async () => {
 	fetchMock.mockResolvedValueOnce(
-		json({ message: 'Rate limited' }, 429, { 'Retry-After': '0' }),
+		json(ERROR_EXAMPLES[429], 429, { 'Retry-After': '1' }),
 	);
 	fetchMock.mockResolvedValueOnce(json(API_FIXTURES['account.getKeyInfo']));
 	await blitzapiEndpointsNested.account.getKeyInfo(context, {});
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
-it('does not repeat a metered POST after an ambiguous server failure', async () => {
-	fetchMock.mockResolvedValueOnce(json({ message: 'Server error' }, 503));
+it('retries the documented uncharged 503 on a metered POST read', async () => {
+	fetchMock
+		.mockResolvedValueOnce(
+			json(ERROR_EXAMPLES[503], 503, { 'Retry-After': '0' }),
+		)
+		.mockResolvedValueOnce(json(API_FIXTURES['search.findPeople']));
 	await expect(
-		blitzapiEndpointsNested.people.findWorkEmail(context, {
-			person_linkedin_url: 'https://www.linkedin.com/in/jane-doe',
-		}),
-	).rejects.toMatchObject({ status: 503 });
-	expect(fetchMock).toHaveBeenCalledTimes(1);
+		blitzapiEndpointsNested.search.findPeople(
+			context,
+			docs.apiExamples['search.findPeople']!.args,
+		),
+	).resolves.toHaveProperty('fair_usage');
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 it('never falls back to the default account key for another tenant', async () => {
@@ -150,3 +261,55 @@ it.each([
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it.each([402, 423] as const)(
+	'preserves the documented %i fields',
+	async (status) => {
+		fetchMock.mockResolvedValueOnce(json(ERROR_EXAMPLES[status], status));
+		await expect(
+			blitzapiEndpointsNested.search.findPeople(context, {}),
+		).rejects.toMatchObject({
+			status,
+			body:
+				status === 402
+					? { fair_usage: ERROR_EXAMPLES[402].fair_usage }
+					: { blocked: true, message: ERROR_EXAMPLES[423].message },
+		});
+	},
+);
+
+it('reaches provider normalization and preserves the 422 suggestion and request ID', async () => {
+	const args = {
+		company: { industry: { include: ['Software'] } },
+		max_results: 1,
+	};
+	fetchMock.mockResolvedValueOnce(json(ERROR_EXAMPLES[422], 422));
+	await expect(
+		blitzapiEndpointsNested.search.findPeople(context, args),
+	).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining('Did you mean "Computer Software"'),
+		body: {
+			fair_usage: ERROR_EXAMPLES[422].fair_usage,
+			errors: [
+				{
+					field: 'company.industry.include[0]',
+					message: expect.stringContaining('Did you mean "Computer Software"'),
+				},
+			],
+		},
+	});
+	expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(args);
+});
+
+it('describes local limits and the accepted keys without echoing unknown keys', async () => {
+	await expect(
+		blitzapiEndpointsNested.search.findPeople(context, { max_results: 101 }),
+	).rejects.toThrow('expected number to be <=100');
+	await expect(
+		blitzapiEndpointsNested.search.findPeople(context, {
+			wrongKey: true,
+		} as never),
+	).rejects.toThrow('this operation takes');
+	expect(fetchMock).not.toHaveBeenCalled();
+});

@@ -1,7 +1,10 @@
 import { blitzapiEndpointsNested } from './endpoints/catalog';
 import type { BlitzApiContext } from './index';
 
-const key = process.env.BLITZ_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.BLITZ_API_KEY
+		: undefined;
 const live = key ? it : it.skip;
 if (!key)
 	process.stderr.write('Skipping BlitzAPI live test: BLITZ_API_KEY is unset\n');

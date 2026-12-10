@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import { sendBlitzApi } from '../client';
 import type { BlitzApiContext } from '../index';
 import { blitzapiEndpointMeta } from './catalog';
+import { errorEchoInput } from './error-echo-input';
 import {
 	blitzapiInputFields,
 	blitzapiOperationFor,
@@ -16,6 +17,41 @@ import type {
 	BlitzApiOperationOutputs,
 } from './operation-types';
 
+type InputIssue = {
+	code: string;
+	path: readonly PropertyKey[];
+	message: string;
+	keys?: readonly string[];
+};
+
+function describeInputIssues(
+	id: string,
+	issues: readonly InputIssue[],
+): string {
+	return issues
+		.slice(0, 3)
+		.map((issue) => {
+			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+							issue.path.length === 0
+								? `; this operation takes ${
+										blitzapiInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message.length > 400
+						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+						: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
 export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -27,13 +63,8 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 		const operation = blitzapiOperationFor(id);
 		const parsed = getBlitzApiInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
-			const field = maskedIssuePath(
-				id,
-				parsed.error.issues[0]?.path ?? [],
-				'input',
-			);
 			throw new Error(
-				`Invalid BlitzApi input for ${id}${field ? ` at ${field}` : ''}`,
+				`Invalid BlitzApi input for ${id}: ${describeInputIssues(id, parsed.error.issues)}`,
 			);
 		}
 		const values = parsed.data;
@@ -54,7 +85,7 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 			operation.path,
 			query,
 			operation.request === 'json' ? body : undefined,
-			values,
+			errorEchoInput(values, operation.input),
 			blitzapiEndpointMeta[id].riskLevel === 'read',
 		);
 		if (id === 'feedback.send') {

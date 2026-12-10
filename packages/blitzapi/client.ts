@@ -74,11 +74,9 @@ export async function sendBlitzApi(
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
-		// A metered POST can consume records before a 5xx. Only retry it on rate rejection.
-		const retry =
-			response.status === 429 || (method === 'GET' && response.status >= 500);
+		const retry = [429, 500, 502, 503, 504].includes(response.status);
 		if (read && retry && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
-			await response.body?.cancel();
+			await response.body?.cancel().catch(() => undefined);
 			await delay(wait);
 			continue;
 		}
@@ -93,13 +91,51 @@ export async function sendBlitzApi(
 			typeof failure.message === 'string' ? redact(failure.message) : undefined;
 		const usage = asErrorRecord(failure.fair_usage);
 		const safeUsage = Object.fromEntries(
-			Object.entries(usage).filter(
-				([name, value]) =>
-					['records_remaining', 'records_consumed', 'records_used'].includes(
-						name,
-					) && typeof value === 'number',
-			),
+			Object.entries(usage).flatMap<[string, unknown]>(([name, value]) => {
+				if (name === 'records_used' && typeof value === 'number')
+					return [[name, value]];
+				if (
+					name === 'records_remaining' &&
+					(typeof value === 'number' || value === 'unlimited')
+				)
+					return [[name, value]];
+				if (
+					(name === 'next_reset_at' || name === 'request_id') &&
+					typeof value === 'string'
+				)
+					return [[name, redact(value)]];
+				if (name === 'rate_limit') {
+					const rate = asErrorRecord(value);
+					return [
+						[
+							name,
+							Object.fromEntries(
+								Object.entries(rate).filter(
+									([field, count]) =>
+										['requests_per_second', 'remaining_this_second'].includes(
+											field,
+										) && typeof count === 'number',
+								),
+							),
+						],
+					];
+				}
+				return [];
+			}),
 		);
+		const errors = Array.isArray(failure.errors)
+			? failure.errors.slice(0, 20).map((value: unknown) => {
+					const error = asErrorRecord(value);
+					return {
+						field: typeof error.field === 'string' ? error.field : undefined,
+						message:
+							typeof error.message === 'string'
+								? redact(error.message)
+								: undefined,
+					};
+				})
+			: undefined;
+
 		throw new ApiError(
 			{ method, url: route },
 			{
@@ -109,6 +145,10 @@ export async function sendBlitzApi(
 				statusText: '',
 				body: {
 					message,
+					...(errors ? { errors } : {}),
+					...(typeof failure.blocked === 'boolean'
+						? { blocked: failure.blocked }
+						: {}),
 					...(Object.keys(safeUsage).length ? { fair_usage: safeUsage } : {}),
 				},
 			},

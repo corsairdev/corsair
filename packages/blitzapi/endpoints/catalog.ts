@@ -88,27 +88,27 @@ export const blitzapiEndpointMeta = {
 	'account.getKeyInfo': {
 		riskLevel: 'read',
 		description:
-			'Check API key validity, remaining records, rate limit per endpoint, result limits of the search endpoints, allowed endpoints, and active subscription plans. The key itself is never returned.',
+			'Check API key validity, remaining records, rate limit per endpoint, result limits of the search endpoints, allowed endpoints, and active subscription plans. The key itself is never returned. Costs 0 records.',
 	},
 	'account.listChangelog': {
 		riskLevel: 'read',
 		description:
-			'Public endpoint: no API key required. Returns changelog entries newest-first: breaking changes, new features, improvements, fixes, deprecations, and announcements. Use `days` to limit to recent changes and `limit` to cap the number of entries (default 50).',
+			'Public endpoint: no API key required. Returns changelog entries newest-first: breaking changes, new features, improvements, fixes, deprecations, and announcements. Use `days` to limit to recent changes and `limit` to cap the number of entries (default 50). Costs 0 records.',
 	},
 	'companies.enrich': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a full company profile from a LinkedIn company URL. `company.mx` lists the MX records of the company domain, each with a `priority` and a `host`, lowest priority first, at most 10. It is `null` when the domain has no MX data yet and an empty list when the domain takes no mail.',
+			'Retrieve a full company profile from a LinkedIn company URL. `company.mx` lists the MX records of the company domain, each with a `priority` and a `host`, lowest priority first, at most 10. It is `null` when the domain has no MX data yet and an empty list when the domain takes no mail. Costs 1 record on success and 0 when found is false.',
 	},
 	'companies.getCountryDistribution': {
 		riskLevel: 'read',
 		description:
-			"Returns the distribution of a company's employees grouped by ISO 3166-1 alpha-2 country code. Counts people, not jobs: a person with several jobs at the company is counted once. When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records.",
+			"Returns the distribution of a company's employees grouped by ISO 3166-1 alpha-2 country code. Counts people, not jobs: a person with several jobs at the company is counted once. When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records. Costs 1 record on success and 0 when found is false.",
 	},
 	'companies.getDepartmentDistribution': {
 		riskLevel: 'read',
 		description:
-			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](https://docs.blitz-api.ai/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records.',
+			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](https://docs.blitz-api.ai/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records. Costs 1 record on success and 0 when found is false.',
 	},
 	'companies.match': {
 		riskLevel: 'read',
@@ -128,12 +128,12 @@ export const blitzapiEndpointMeta = {
 	'companies.tamByJobs': {
 		riskLevel: 'read',
 		description:
-			'Returns the distinct companies hiring for the matching jobs (deduplicated), each with its matched-jobs count. Optional job.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results) Corsair caps each call at 100 results.',
+			'Returns the distinct companies hiring for the matching jobs (deduplicated), each with its matched-jobs count. Optional job.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results). Corsair caps each call at 100 results.',
 	},
 	'companies.tamByPeople': {
 		riskLevel: 'read',
 		description:
-			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](https://docs.blitz-api.ai/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which return 422 here since only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results) Corsair caps each call at 100 results.',
+			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](https://docs.blitz-api.ai/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which return 422 here since only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results). Corsair caps each call at 100 results.',
 	},
 	'feedback.send': {
 		riskLevel: 'destructive',
@@ -143,27 +143,27 @@ export const blitzapiEndpointMeta = {
 	'jobs.listCompanyJobs': {
 		riskLevel: 'read',
 		description:
-			'List job postings at a single company from its LinkedIn company URL, with optional job-level filters. Corsair caps each call at 100 results.',
+			'List job postings at a single company from its LinkedIn company URL, with optional job-level filters. Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'jobs.search': {
 		riskLevel: 'read',
 		description:
-			'Search job postings across companies by job attributes, location, and company firmographics. Corsair caps each call at 100 results.',
+			'Search job postings across companies by job attributes, location, and company firmographics. Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'people.enrich': {
 		riskLevel: 'read',
 		description:
-			"Retrieve a professional's full profile and entire career history from their LinkedIn profile URL.",
+			"Retrieve a professional's full profile and entire career history from their LinkedIn profile URL. Costs 1 record on success and 0 when found is false.",
 	},
 	'people.findPhone': {
 		riskLevel: 'read',
 		description:
-			'Retrieve one phone number from a LinkedIn profile URL: the mobile number if there is one, taken from the first job in profile order that has either (current or past).',
+			'Retrieve one phone number from a LinkedIn profile URL: the mobile number if there is one, taken from the first job in profile order that has either (current or past). Costs 1 record on success and 0 when found is false. US only. Mobile and direct phone lookup requires a paid plan.',
 	},
 	'people.findWorkEmail': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a verified work email address from a LinkedIn profile URL.',
+			'Retrieve a verified work email address from a LinkedIn profile URL. Costs 1 record on success and 0 when found is false.',
 	},
 	'people.match': {
 		riskLevel: 'read',
@@ -173,12 +173,12 @@ export const blitzapiEndpointMeta = {
 	'people.resolveEmail': {
 		riskLevel: 'read',
 		description:
-			'Identify a professional and retrieve their full profile starting from a verified work email address.',
+			'Identify a professional and retrieve their full profile starting from a verified work email address. Costs 1 record on success and 0 when found is false.',
 	},
 	'people.resolvePhone': {
 		riskLevel: 'read',
 		description:
-			'Identify a professional and retrieve their full profile from a verified phone number.',
+			'Identify a professional and retrieve their full profile from a verified phone number. Costs 1 record on success and 0 when found is false. US numbers only. Phone numbers without a country code are interpreted as US numbers.',
 	},
 	'privacy.listOptOuts': {
 		riskLevel: 'read',
@@ -188,22 +188,22 @@ export const blitzapiEndpointMeta = {
 	'search.findCompanies': {
 		riskLevel: 'read',
 		description:
-			'Find companies matching ICP criteria (industry, size, location, keywords). Corsair caps each call at 100 results.',
+			'Find companies matching ICP criteria (industry, size, location, keywords). Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'search.findEmployees': {
 		riskLevel: 'read',
 		description:
-			'Search all employees at a single company by job title, job description, job level, department, and location. Corsair caps each call at 100 results.',
+			'Search all employees at a single company by job title, job description, job level, department, and location. Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'search.findPeople': {
 		riskLevel: 'read',
 		description:
-			'Search decision-makers across many companies in a single call. Each result is one person, and `experiences[]` holds only the position that matched your filters: a current or past job depending on `people.include_active_jobs` and `people.include_past_jobs`, as `job_is_current` says. The `headline` is built from that same position. For the full career, use `/v2/enrichment/person`. Corsair caps each call at 100 results.',
+			'Search decision-makers across many companies in a single call. Each result is one person, and `experiences[]` holds only the position that matched your filters: a current or past job depending on `people.include_active_jobs` and `people.include_past_jobs`, as `job_is_current` says. The `headline` is built from that same position. For the full career, use people.enrich. Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'search.waterfall': {
 		riskLevel: 'read',
 		description:
-			'Find the best decision-maker at a target company using a prioritized cascade hierarchy. Corsair caps each call at 100 results.',
+			'Find the best decision-maker at a target company using a prioritized cascade hierarchy. Corsair caps each call at 100 results. Costs 1 record per result, up to 100 records per call.',
 	},
 	'utils.getCurrentDate': {
 		riskLevel: 'read',
