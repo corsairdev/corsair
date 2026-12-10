@@ -194,3 +194,27 @@ it('gets a selected template and deletes it using the collection’s literal rou
 		['https://api.documint.me/1/templates/5f861bf738f0eb0017f70ba1', 'DELETE'],
 	]);
 });
+
+it('scrubs merge values under names that also appear in API schemas or queries', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'INVALID_DATA',
+					message: 'Rejected sample-customer, sample-sort and sample-select',
+				},
+				{ status: 400 },
+			),
+		);
+	await expect(
+		accountApi().documents.create({
+			id: templateId,
+			data: {
+				schema: { type: 'object', customer: 'sample-customer' },
+				sort: 'sample-sort',
+				select: 'sample-select',
+			},
+		}),
+	).rejects.toThrow('Rejected [REDACTED], [REDACTED] and [REDACTED]');
+});
