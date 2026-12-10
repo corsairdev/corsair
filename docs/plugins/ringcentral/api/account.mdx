@@ -1,0 +1,1195 @@
+---
+title: "RingCentral API: Account"
+sidebarTitle: "Account"
+description: "RingCentral API reference for Account: 13 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Get Account Info. Returns basic information about a particular RingCentral customer account. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.get({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of an account |
+| `uri` | `string \| null` | No | Canonical URI of an account |
+| `bsid` | `string \| null` | No | Internal identifier of an account in the billing system |
+| `mainNumber` | `string \| null` | No | Main phone number of the current account |
+| `operator` | `object \| null` | No | Operator extension information. This extension will receive all calls and messages addressed to an operator. |
+| `partnerId` | `string \| null` | No | Additional account identifier, created by partner application and applied on client side |
+| `serviceInfo` | `object \| null` | No | Account service information, including brand, sub-brand, service plan and billing plan |
+| `setupWizardState` | `string \| null` | No | Initial configuration wizard state |
+| `signupInfo` | `object \| null` | No | Account sign up data |
+| `status` | `string \| null` | No | Status of the current account |
+| `statusInfo` | `object \| null` | No | Optional information to be used when account is moved to "Disabled" status |
+| `regionalSettings` | `object \| null` | No | Account level region data (web service Auto-Receptionist settings) |
+| `federated` | `boolean \| null` | No | Specifies whether an account is included into any federation of accounts or not |
+| `outboundCallPrefix` | `number \| null` | No | If outbound call prefix is not specified, or set to null (0), then the parameter is not returned; the supported value range is 2-9 |
+| `cfid` | `string \| null` | No | Customer facing identifier. Returned for accounts with the turned off PBX features. Equals to main company number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) (without "+" sign)format |
+| `limits` | `object \| null` | No | Limits which are effective for the account |
+
+<AccordionGroup>
+<Accordion title="operator full type">
+
+```text
+{
+  uri?: string | null,
+  id?: number | null,
+  extensionNumber?: string | null,
+  partnerId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceInfo full type">
+
+```text
+{
+  uri?: string | null,
+  billingPlan?: {
+    id?: string | null,
+    name?: string | null,
+    durationUnit?: string | null,
+    duration?: number | null,
+    type?: string | null,
+    includedPhoneLines?: number | null
+  } | null,
+  brand?: {
+    id?: string | null,
+    name?: string | null,
+    homeCountry?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null
+    } | null
+  } | null,
+  servicePlan?: {
+    id?: string | null,
+    name?: string | null,
+    edition?: string | null,
+    freemiumProductType?: string | null
+  } | null,
+  targetServicePlan?: {
+    id?: string | null,
+    name?: string | null,
+    edition?: string | null,
+    freemiumProductType?: string | null
+  } | null,
+  contractedCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  uBrand?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signupInfo full type">
+
+```text
+{
+  tosAccepted?: boolean | null,
+  signupState?: string[] | null,
+  verificationReason?: string | null,
+  marketingAccepted?: boolean | null,
+  creationTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  reason?: string | null,
+  comment?: string | null,
+  till?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null,
+  currency?: {
+    id?: number | null,
+    code?: string | null,
+    name?: string | null,
+    symbol?: string | null,
+    minorSymbol?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  freeSoftPhoneLinesPerExtension?: number | null,
+  meetingSize?: number | null,
+  cloudRecordingStorage?: number | null,
+  maxMonitoredExtensionsPerUser?: number | null,
+  maxExtensionNumberLength?: number | null,
+  siteCodeLength?: number | null,
+  shortExtensionNumberLength?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusinessAddress
+
+`account.getBusinessAddress`
+
+Get Account Business Address. Returns business address of a company. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getBusinessAddress({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `businessAddress` | `object \| null` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `company` | `string \| null` | No | Company business name |
+| `email` | `string \| null` | No | Company business email address |
+| `mainSiteName` | `string \| null` | No | Custom site name |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  street?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusinessHours
+
+`account.getBusinessHours`
+
+Get Company Business Hours. Returns the company business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getBusinessHours({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a business-hours resource |
+| `schedule` | `object \| null` | No | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForwardAllCalls
+
+`account.getForwardAllCalls`
+
+Get Forward All Company Calls. Returns information about *Forward All Company Calls* feature setting. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getForwardAllCalls({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the *Forward All Company Calls* feature is enabled or disabled for an account |
+| `ranges` | `object[] \| null` | No | Specific data ranges. If specified, weeklyRanges cannot be specified |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object \| null` | No | — |
+| `reason` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranges full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneNumber
+
+`account.getPhoneNumber`
+
+Get Phone Number. Returns phone number(s) belonging to a certain account or extension by phoneNumberId(s). Batch request syntax is supported. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getPhoneNumber({ accountId: '~', phoneNumberId: 1162820004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `phoneNumberId` | `number` | Yes | Internal identifier of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a company phone number resource |
+| `id` | `number \| null` | No | Internal identifier of a phone number |
+| `country` | `object \| null` | No | — |
+| `extension` | `object \| null` | No | Information on the extension, to which the phone number is assigned. Returned only for the request of Account phone number list |
+| `label` | `string \| null` | No | Custom user-defined name of a phone number, if any |
+| `location` | `string \| null` | No | Location (City, State). Filled for local US numbers |
+| `paymentType` | `string \| null` | No | Payment type. 'External' is returned for forwarded numbers which are not terminated in the RingCentral phone system |
+| `phoneNumber` | `string \| null` | No | Phone number |
+| `status` | `string \| null` | No | Status of a phone number. If the value is 'Normal', the phone number is ready to be used. If the value is 'Pending' it is an external number not yet ported to RingCentral. |
+| `type` | `string \| null` | No | Phone number type |
+| `usageType` | `string \| null` | No | Usage type of phone number. Usage type of phone number. Numbers of 'NumberPool' type are not returned in phone number list requests |
+| `temporaryNumber` | `object \| null` | No | Temporary phone number, if any. Returned for phone numbers in `Pending` porting status only |
+| `contactCenterProvider` | `object \| null` | No | CCRN (Contact Center Routing Number) provider. If not specified then the default value 'InContact/North America' is used, its ID is '1' |
+| `vanityPattern` | `string \| null` | No | Vanity pattern for this number. Returned only when vanity search option is requested. Vanity pattern corresponds to request parameters `nxx` plus `line` or `numberPattern` |
+| `primary` | `boolean \| null` | No | Specifies if a phone number is primary, i.e. displayed as 'main number' and called by default |
+
+<AccordionGroup>
+<Accordion title="country full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null,
+  partnerId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="temporaryNumber full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactCenterProvider full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProvisioningInfo
+
+`account.getProvisioningInfo`
+
+Get Account Info. Returns basic information about particular RingCentral account. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getProvisioningInfo({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of RingCentral account |
+| `externalAccountId` | `string \| null` | No | External account ID. Used as a primary key to link accounts between RingCentral and partner systems. |
+| `mainNumber` | `string \| null` | No | Phone number in e.164 format (with '+' prefix) |
+| `status` | `string \| null` | No | Account status |
+| `statusInfo` | `object \| null` | No | Optional information to be used when account is moved to "Disabled" status |
+| `companyName` | `string \| null` | No | Company name |
+| `companyAddress` | `object \| null` | No | Postal address/location |
+| `serviceInfo` | `object \| null` | No | Service Plan information (billing package, brand, etc.) |
+| `contactInfo` | `object \| null` | No | Primary system user contact information |
+| `opportunityId` | `string \| null` | No | Opportunity identifier (typically created by SalesForce) |
+
+<AccordionGroup>
+<Accordion title="statusInfo full type">
+
+```text
+{
+  reason?: string | null,
+  comment?: string | null,
+  till?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="companyAddress full type">
+
+```text
+{
+  street?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceInfo full type">
+
+```text
+{
+  package?: {
+    id?: string | null,
+    version?: string | null
+  } | null,
+  brand?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  contractedCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  uBrand?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  servicePlan?: {
+    id?: string | null,
+    name?: string | null,
+    edition?: string | null,
+    freemiumProductType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactInfo full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  contactPhone?: string | null,
+  id?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceInfo
+
+`account.getServiceInfo`
+
+Get Account Service Info. Returns the information about service plan, available features and limitations for a particular RingCentral customer account. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.getServiceInfo({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of the account Service Info resource |
+| `servicePlanName` | `string \| null` | No | Account Service Plan name |
+| `brand` | `object \| null` | No | Information on account brand |
+| `contractedCountry` | `object \| null` | No | — |
+| `servicePlan` | `object \| null` | No | Information on account service plan |
+| `targetServicePlan` | `object \| null` | No | Information on account target service plan |
+| `billingPlan` | `object \| null` | No | Information on account billing plan |
+| `serviceFeatures` | `object[] \| null` | No | Service features information, see Service Feature List |
+| `limits` | `object \| null` | No | Limits which are effective for the account |
+| `package` | `object \| null` | No | — |
+| `uBrand` | `object \| null` | No | Account sub-brand information |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contractedCountry full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  isoCode?: string | null,
+  callingCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="servicePlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  edition?: string | null,
+  freemiumProductType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetServicePlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  edition?: string | null,
+  freemiumProductType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingPlan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  durationUnit?: string | null,
+  duration?: number | null,
+  type?: string | null,
+  includedPhoneLines?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceFeatures full type">
+
+```text
+{
+  featureName?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  freeSoftPhoneLinesPerExtension?: number | null,
+  meetingSize?: number | null,
+  cloudRecordingStorage?: number | null,
+  maxMonitoredExtensionsPerUser?: number | null,
+  maxExtensionNumberLength?: number | null,
+  siteCodeLength?: number | null,
+  shortExtensionNumberLength?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  version?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uBrand full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhoneNumbers
+
+`account.listPhoneNumbers`
+
+List Company Phone Numbers. Returns the list of phone numbers assigned to RingCentral customer account. Both company-level and extension-level numbers are returned. App permission: ReadAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.account.listPhoneNumbers({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are accepted |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+| `usageType` | `(MainCompanyNumber \| AdditionalCompanyNumber \| CompanyNumber \| DirectNumber \| CompanyFaxNumber \| ForwardedNumber \| ForwardedCompanyNumber \| ContactCenterNumber \| ConferencingNumber \| MeetingsNumber \| BusinessMobileNumber \| PartnerBusinessMobileNumber \| IntegrationNumber)[]` | No | Usage type of phone number |
+| `paymentType` | `External \| TollFree \| Local \| BusinessMobileNumberProvider \| ExternalNumberProvider \| ExternalNumberProviderTollFree` | No | Payment type. 'External' is returned for forwarded numbers which are not terminated in the RingCentral phone system |
+| `status` | `Normal \| Pending \| PortedIn \| Temporary` | No | Status of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of account phone numbers |
+| `records` | `object[] \| null` | No | List of account phone numbers |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: number | null,
+  country?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null,
+  extension?: {
+    id?: number | null,
+    uri?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null,
+    partnerId?: string | null
+  } | null,
+  label?: string | null,
+  location?: string | null,
+  paymentType?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  type?: string | null,
+  usageType?: string | null,
+  temporaryNumber?: {
+    id?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  contactCenterProvider?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  vanityPattern?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendActivationEmail
+
+`account.sendActivationEmail`
+
+Send/Resend Activation Email. Sends/resends activation email to the system user of unconfirmed account. RingCentral emails the account activation link. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.account.sendActivationEmail({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendWelcomeEmail
+
+`account.sendWelcomeEmail`
+
+Send/Resend Welcome Email. Sends/resends welcome email to the system user of confirmed account. RingCentral emails the welcome message to the address. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.account.sendWelcomeEmail({ accountId: '~', email: 'new.hire@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateBusinessAddress
+
+`account.updateBusinessAddress`
+
+Update Company Business Address. Updates the business address of a company that account is linked to. It changes the company address RingCentral shows on the account for every user from now on. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.account.updateBusinessAddress({
+	accountId: '~',
+	company: 'Acme Dental',
+	email: 'office@acme-dental.com',
+	businessAddress: {
+		street: '20 Davis Dr',
+		city: 'Belmont',
+		state: 'CA',
+		zip: '94002',
+		country: 'US',
+	},
+	mainSiteName: 'Belmont office',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `company` | `string` | No | Company business name |
+| `email` | `string` | No | Company business email address |
+| `businessAddress` | `object` | No | Company business address |
+| `mainSiteName` | `string` | No | Custom site name |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string,
+  state?: string,
+  city?: string,
+  street?: string,
+  zip?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `businessAddress` | `object \| null` | No | User's business address. The default is Company (Auto-Receptionist) settings |
+| `company` | `string \| null` | No | Company business name |
+| `email` | `string \| null` | No | Company business email address |
+| `mainSiteName` | `string \| null` | No | Custom site name |
+
+<AccordionGroup>
+<Accordion title="businessAddress full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  street?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBusinessHours
+
+`account.updateBusinessHours`
+
+Update Company Business Hours. Updates the company business hours schedule. It changes when the company's after-hours call rules apply. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.account.updateBusinessHours({
+	accountId: '~',
+	schedule: {
+		weeklyRanges: {
+			tuesday: [{ from: '09:00', to: '18:00' }],
+			friday: [{ from: '09:00', to: '18:00' }],
+			thursday: [{ from: '09:00', to: '18:00' }],
+			wednesday: [{ from: '09:00', to: '18:00' }],
+			monday: [{ from: '09:00', to: '18:00' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `schedule` | `object` | No | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a business-hours resource |
+| `schedule` | `object \| null` | No | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForwardAllCalls
+
+`account.updateForwardAllCalls`
+
+Update Forward All Company Calls. Updates *Forward All Company Calls* feature setting. It forwards every call to the company number to another destination. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.account.updateForwardAllCalls({ accountId: '~', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `enabled` | `boolean` | Yes | Indicates whether the *Forward All Company Calls* feature is enabled or disabled for an account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Indicates whether the *Forward All Company Calls* feature is enabled or disabled for an account |
+| `ranges` | `object[] \| null` | No | Specific data ranges. If specified, weeklyRanges cannot be specified |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object \| null` | No | — |
+| `reason` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranges full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

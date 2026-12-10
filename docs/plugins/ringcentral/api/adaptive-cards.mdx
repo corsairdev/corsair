@@ -1,0 +1,419 @@
+---
+title: "RingCentral API: Adaptive Cards"
+sidebarTitle: "Adaptive Cards"
+description: "RingCentral API reference for Adaptive Cards: 4 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`adaptiveCards.create`
+
+Create Adaptive Card. Creates a new adaptive card in the chat specified in path. The card is posted to the chat for every member. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.adaptiveCards.create({
+	chatId: '1474117638',
+	type: 'AdaptiveCard',
+	version: '1.3',
+	body: [{
+		type: 'Container',
+		items: [{ type: 'TextBlock', text: 'Deploy finished: all checks passed.' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `type` | `AdaptiveCard` | Yes | Type of attachment. This field is mandatory and filled on server side - will be ignored if set in request body |
+| `version` | `string` | Yes | Version. This field is mandatory and filled on server side - will be ignored if set in request body |
+| `body` | `object[]` | No | List of adaptive cards with the detailed information |
+| `actions` | `object[]` | No | — |
+| `selectAction` | `object` | No | An action that will be invoked when the card is tapped or selected. `Action.ShowCard` is not supported |
+| `fallbackText` | `string` | No | — |
+| `backgroundImage` | `string \| object` | No | Specifies the background image of a card |
+| `minHeight` | `string` | No | Specifies the minimum height of the card in pixels |
+| `speak` | `string` | No | Specifies what should be spoken for this entire card. This is simple text or SSML fragment |
+| `lang` | `en \| fr \| es` | No | The 2-letter ISO-639-1 language used in the card. Used to localize any date/time functions |
+| `verticalContentAlignment` | `top \| center \| bottom \| string` | No | Defines how the content should be aligned vertically within the container. Only relevant for fixed-height cards, or cards with a `minHeight` specified |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: Container,
+  items?: {
+    type?: TextBlock | ColumnSet | Column | FactSet,
+    text?: string,
+    weight?: string,
+    size?: string,
+    columns?: {
+      type?: string,
+      width?: string,
+      items?: {
+        type?: string,
+        url?: string,
+        size?: string,
+        style?: string,
+        wrap?: boolean,
+        spacing?: string,
+        text?: string,
+        isSubtle?: boolean
+      }[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type?: Action.ShowCard | Action.Submit | Action.OpenUrl | Action.ToggleVisibility,
+  title?: string,
+  card?: {
+    type?: AdaptiveCard,
+    body?: {
+      type?: Input.Text,
+      id?: string,
+      isMultiline?: boolean,
+      placeholder?: string
+    }[]
+  },
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="selectAction full type">
+
+```text
+{
+  type: Action.Submit | Action.OpenUrl | Action.ToggleVisibility
+}
+```
+</Accordion>
+
+<Accordion title="backgroundImage full type">
+
+```text
+string | {
+  type?: BackgroundImage,
+  url: string,
+  fillMode?: cover | repeatHorizontally | repeatVertically | repeat | string,
+  horizontalAlignment?: left | center | right | string,
+  verticalAlignment?: top | center | bottom | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an adaptive card |
+| `creationTime` | `string \| null` | No | Adaptive Card creation datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `lastModifiedTime` | `string \| null` | No | Post last modification datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `$schema` | `string \| null` | No | Schema of an adaptive card |
+| `type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Version of an adaptive card. Filled on server-side |
+| `creator` | `object \| null` | No | — |
+| `chatIds` | `string[] \| null` | No | Chat IDs where an adaptive card is posted or shared. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`adaptiveCards.delete`
+
+Delete Adaptive Card. Deletes an adaptive card by ID. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.adaptiveCards.delete({ cardId: '6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Adaptive Card ID to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`adaptiveCards.get`
+
+Get Adaptive Card. Returns adaptive card(s) with given id(s). App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.adaptiveCards.get({ cardId: '6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Internal identifier of an adaptive card. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  $schema?: string | null,
+  type?: string | null,
+  version?: string | null,
+  creator?: {
+    id?: string | null
+  } | null,
+  chatIds?: string[] | null,
+  body?: {
+    type?: string | null,
+    items?: {
+      type?: string | null,
+      text?: string | null,
+      weight?: string | null,
+      size?: string | null,
+      columns?: {
+        type?: string | null,
+        width?: string | null,
+        items?: {
+          type?: string | null,
+          url?: string | null,
+          size?: string | null,
+          style?: string | null,
+          wrap?: boolean | null,
+          spacing?: string | null,
+          text?: string | null,
+          isSubtle?: boolean | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  actions?: {
+    type?: string | null,
+    title?: string | null,
+    card?: {
+      type?: string | null,
+      body?: {
+        type?: string | null,
+        id?: string | null,
+        isMultiline?: boolean | null,
+        placeholder?: string | null
+      }[] | null
+    } | null,
+    url?: string | null
+  }[] | null,
+  selectAction?: {
+    type?: string | null
+  } | null,
+  fallbackText?: string | null,
+  backgroundImage?: {
+    type?: string | null,
+    url?: string | null,
+    fillMode?: string | string | null,
+    horizontalAlignment?: string | string | null,
+    verticalAlignment?: string | string | null
+  } | string | null,
+  minHeight?: string | null,
+  speak?: string | null,
+  lang?: string | null,
+  verticalContentAlignment?: string | string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`adaptiveCards.update`
+
+Update Adaptive Card. Updates an adaptive card. The edit is shown to every member of the chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.adaptiveCards.update({
+	cardId: '6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e',
+	type: 'AdaptiveCard',
+	version: '1.3',
+	body: [{
+		type: 'Container',
+		items: [{ type: 'TextBlock', text: 'Deploy rolled back.' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Internal identifier of an adaptive card |
+| `type` | `AdaptiveCard` | Yes | Type of attachment. This field is mandatory and filled on server side - will be ignored if set in request body |
+| `version` | `string` | Yes | Version. This field is mandatory and filled on server side - will be ignored if set in request body |
+| `body` | `object[]` | No | List of adaptive cards with the detailed information |
+| `actions` | `object[]` | No | — |
+| `selectAction` | `object` | No | An action that will be invoked when the card is tapped or selected. `Action.ShowCard` is not supported |
+| `fallbackText` | `string` | No | — |
+| `backgroundImage` | `string \| object` | No | Specifies the background image of a card |
+| `minHeight` | `string` | No | Specifies the minimum height of the card in pixels |
+| `speak` | `string` | No | Specifies what should be spoken for this entire card. This is simple text or SSML fragment |
+| `lang` | `en \| fr \| es` | No | The 2-letter ISO-639-1 language used in the card. Used to localize any date/time functions |
+| `verticalContentAlignment` | `top \| center \| bottom \| string` | No | Defines how the content should be aligned vertically within the container. Only relevant for fixed-height cards, or cards with a `minHeight` specified |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: Container,
+  items?: {
+    type?: TextBlock | ColumnSet | Column | FactSet,
+    text?: string,
+    weight?: string,
+    size?: string,
+    columns?: {
+      type?: string,
+      width?: string,
+      items?: {
+        type?: string,
+        url?: string,
+        size?: string,
+        style?: string,
+        wrap?: boolean,
+        spacing?: string,
+        text?: string,
+        isSubtle?: boolean
+      }[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type?: Action.ShowCard | Action.Submit | Action.OpenUrl | Action.ToggleVisibility,
+  title?: string,
+  card?: {
+    type?: AdaptiveCard,
+    body?: {
+      type?: Input.Text,
+      id?: string,
+      isMultiline?: boolean,
+      placeholder?: string
+    }[]
+  },
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="selectAction full type">
+
+```text
+{
+  type: Action.Submit | Action.OpenUrl | Action.ToggleVisibility
+}
+```
+</Accordion>
+
+<Accordion title="backgroundImage full type">
+
+```text
+string | {
+  type?: BackgroundImage,
+  url: string,
+  fillMode?: cover | repeatHorizontally | repeatVertically | repeat | string,
+  horizontalAlignment?: left | center | right | string,
+  verticalAlignment?: top | center | bottom | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an adaptive card |
+| `creationTime` | `string \| null` | No | Adaptive Card creation datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `lastModifiedTime` | `string \| null` | No | Post last modification datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `$schema` | `string \| null` | No | Schema of an adaptive card |
+| `type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Version of an adaptive card. Filled on server-side |
+| `creator` | `object \| null` | No | — |
+| `chatIds` | `string[] \| null` | No | Chat IDs where an adaptive card is posted or shared. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
