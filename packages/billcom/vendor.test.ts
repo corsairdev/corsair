@@ -456,6 +456,42 @@ describe('errors and limits (Errors, API rate limits)', () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as ApiError)).toBe(true);
 	});
 
+	it('masks bank numbers in an error body the call never sent (CodeRabbit client.ts:802)', async () => {
+		respond([
+			[
+				400,
+				[
+					{
+						timestamp: '2026-12-25T00:00:00.000+00:00',
+						code: 'BDC_1000',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message: 'Bank account is not valid.',
+						accountNumber: '111222333',
+						bankAccount: {
+							routingNumber: '021000021',
+							accountNumber: '333222111',
+						},
+					},
+				],
+			],
+		]);
+		const error = await createBillcomOperation('vendors.get')(
+			context(ACCESS_TOKEN),
+			{ vendorId: VENDOR_ID },
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		const body = JSON.stringify((error as ApiError).body);
+		expect(body).not.toContain('111222333');
+		expect(body).not.toContain('333222111');
+		expect(body).not.toContain('021000021');
+		expect(body).toContain('****2333');
+		expect(body).toContain('BDC_1000');
+		expect((error as ApiError).message).toBe(
+			'BILL 400: BDC_1000: Bank account is not valid.',
+		);
+	});
+
 	it('retries a fourth concurrent call (BDC_1322) after a second', async () => {
 		respond([
 			[

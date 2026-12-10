@@ -14,6 +14,7 @@ import {
 	billcomSessions,
 	forgetBillcomToken,
 } from './auth';
+import { maskBillcomBankDetails } from './mask';
 
 /**
  * BILL's v3 API gateway in production (https://developer.bill.com/). The
@@ -333,7 +334,10 @@ export function withoutRequestData(
 			})),
 		...sentStrings(error.request).filter((item) => !plainValues.has(item.text)),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = scrubSent(
+		withoutEchoedValues(maskBillcomBankDetails(error.body, true, 0, true)),
+		sent,
+	);
 	const message = billcomErrorMessage(
 		error.status,
 		statusDescription(error.status),

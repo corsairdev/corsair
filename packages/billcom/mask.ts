@@ -54,18 +54,21 @@ export function maskValue(value: string): string {
 /**
  * A copy of `value` with banking numbers masked. `bankAccount` says the value
  * itself is a bank account (a bank account route's answer, or an item in it).
+ * `everywhere` treats every nested object as one: BILL's error bodies document
+ * no account numbers, so one that shows up in an error is masked wherever it is.
  */
 // `unknown` because answers and events are untrusted JSON, masked before the schema parses them.
 export function maskBillcomBankDetails(
 	value: unknown,
 	bankAccount = false,
 	depth = 0,
+	everywhere = false,
 ): unknown {
 	if (value === null || typeof value !== 'object') return value;
 	if (depth > MAX_DEPTH) return BILLCOM_TOO_DEEP;
 	if (Array.isArray(value)) {
 		return value.map((item) =>
-			maskBillcomBankDetails(item, bankAccount, depth + 1),
+			maskBillcomBankDetails(item, bankAccount, depth + 1, everywhere),
 		);
 	}
 	// `unknown` because each field keeps its own type.
@@ -92,8 +95,15 @@ export function maskBillcomBankDetails(
 			continue;
 		}
 		const innerIsBank =
-			BANK_OBJECTS.test(key) || (bankAccount && key === 'results');
-		result[key] = maskBillcomBankDetails(inner, innerIsBank, depth + 1);
+			everywhere ||
+			BANK_OBJECTS.test(key) ||
+			(bankAccount && key === 'results');
+		result[key] = maskBillcomBankDetails(
+			inner,
+			innerIsBank,
+			depth + 1,
+			everywhere,
+		);
 	}
 	return result;
 }
