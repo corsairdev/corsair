@@ -1,0 +1,164 @@
+---
+title: "Fitbit plugin"
+sidebarTitle: "Overview"
+description: "Read and log Fitbit and Pixel Watch health and fitness data (steps, sleep, heart rate, weight, exercise, nutrition and 44 more data types) through the Google Health API, the successor of the Fitbit Web API (17 operations, webhooks)."
+---
+
+Use **Fitbit** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Google turned off the Fitbit Web API and Fitbit OAuth on November 2, 2026; Fitbit data now comes from the Google Health API (`https://health.googleapis.com/v4`), which Google calls "the next generation of the Fitbit Web API". This plugin is built on it. Create an OAuth client in a Google Cloud project with the Google Health API enabled, store its client id and secret on the integration, and each tenant signs in with their Google account (Fitbit and Pixel Watch users). The sign-in asks for offline access and, unless you pass `scopes`, every Google Health scope the operations use (20 read and write-only scopes). Most are restricted scopes: until Google verifies the app it works only for its test users and is capped at 100 users. Access tokens last an hour; core refreshes them.
+
+`user` is `me` for the signed-in user. Data comes by data type (`steps`, `heart-rate`, `sleep`, `body-fat`, ... 50 types): `dataPoints.list` reads raw points, `dataPoints.reconcile` one merged stream, `dataPoints.rollUp` and `dataPoints.dailyRollUp` totals per window; `filter` takes Google's filter syntax on the type's time field. Pages come back with `nextPageToken`, passed as `pageToken`. Google allows 300 requests a minute per user; a 429 is retried up to three times, except one that names a per-day quota.
+
+Approval: `dataPoints.deleteMany` and `dataPoints.update` (deleted or replaced health data can't be restored). Logging data points and changing the profile and settings are writes. `pairedDevices.list` leaves out each device's `macAddress`; `pairedDevices.get` returns it.
+
+Webhooks: Google posts data change notifications (which user, data type and time window changed) to a subscriber endpoint the app registers in its Google Cloud project (`projects.subscribers`, not part of this plugin: it takes the project's own credentials). Store the subscriber's `endpointAuthorization.secret` (the exact `Authorization` value, one per line for several subscribers) on the integration as `webhook_secret`, or pass `webhookSecret` for the default tenant. Each delivery is checked against that header and against Google's ECDSA signature of the body (`GOOGLE-HEALTH-API-SIGNATURE`, keys from Google's public keyset). The endpoint handshake is answered 200 with the secret and 401 without. A notification routes to the tenant whose account stored its `healthUserId` (read with `identity.get` at sign-in); a delivery that names several users goes to the tenant in the URL, or the default tenant. Webhooks work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
+
+**What you get:**
+
+- 17 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fitbit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fitbit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fitbit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fitbit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fitbit } from '@corsair-dev/fitbit';
+
+export const corsair = createCorsair({
+	plugins: [
+		fitbit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Fitbit OAuth app.
+
+```ts
+fitbit()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fitbit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List today's steps**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fitbit.api.dataPoints.list({
+	user: 'me',
+	dataType: 'steps',
+	filter: 'steps.interval.civil_start_time >= "2026-03-04T00:00:00"',
+	pageSize: 10,
+});
+```
+
+
+**Log a meal**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fitbit.api.dataPoints.create({
+	user: 'me',
+	dataType: 'nutrition-log',
+	nutritionLog: {
+		interval: {
+			startTime: '2026-06-16T12:00:00Z',
+			startUtcOffset: '3600s',
+			endTime: '2026-06-16T12:30:00Z',
+			endUtcOffset: '3600s',
+		},
+		foodDisplayName: 'Banana',
+		mealType: 'LUNCH',
+		energy: { kcal: 105 },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/fitbit/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/fitbit/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fitbit/api">
+    Every `fitbit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fitbit/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,148 @@
+// One entry per operation in fitbit-manifest.json (Fitbit's OpenAPI spec). Risk levels
+// follow .github/PLUGIN_PR_RULES.md (R8).
+import type {
+	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
+} from 'corsair/core';
+import { fitbitSchemaEntry } from './openapi-schema';
+import { createFitbitOperation as op } from './operations';
+
+export const fitbitEndpointsNested = {
+	dataPoints: {
+		create: op('dataPoints.create'),
+		dailyRollUp: op('dataPoints.dailyRollUp'),
+		deleteMany: op('dataPoints.deleteMany'),
+		exportTcx: op('dataPoints.exportTcx'),
+		get: op('dataPoints.get'),
+		list: op('dataPoints.list'),
+		reconcile: op('dataPoints.reconcile'),
+		rollUp: op('dataPoints.rollUp'),
+		update: op('dataPoints.update'),
+	},
+	identity: {
+		get: op('identity.get'),
+	},
+	irnProfile: {
+		get: op('irnProfile.get'),
+	},
+	pairedDevices: {
+		get: op('pairedDevices.get'),
+		list: op('pairedDevices.list'),
+	},
+	profile: {
+		get: op('profile.get'),
+		update: op('profile.update'),
+	},
+	settings: {
+		get: op('settings.get'),
+		update: op('settings.update'),
+	},
+} as const;
+
+export const fitbitEndpointSchemas = {
+	'dataPoints.create': fitbitSchemaEntry('dataPoints.create'),
+	'dataPoints.dailyRollUp': fitbitSchemaEntry('dataPoints.dailyRollUp'),
+	'dataPoints.deleteMany': fitbitSchemaEntry('dataPoints.deleteMany'),
+	'dataPoints.exportTcx': fitbitSchemaEntry('dataPoints.exportTcx'),
+	'dataPoints.get': fitbitSchemaEntry('dataPoints.get'),
+	'dataPoints.list': fitbitSchemaEntry('dataPoints.list'),
+	'dataPoints.reconcile': fitbitSchemaEntry('dataPoints.reconcile'),
+	'dataPoints.rollUp': fitbitSchemaEntry('dataPoints.rollUp'),
+	'dataPoints.update': fitbitSchemaEntry('dataPoints.update'),
+	'identity.get': fitbitSchemaEntry('identity.get'),
+	'irnProfile.get': fitbitSchemaEntry('irnProfile.get'),
+	'pairedDevices.get': fitbitSchemaEntry('pairedDevices.get'),
+	'pairedDevices.list': fitbitSchemaEntry('pairedDevices.list'),
+	'profile.get': fitbitSchemaEntry('profile.get'),
+	'profile.update': fitbitSchemaEntry('profile.update'),
+	'settings.get': fitbitSchemaEntry('settings.get'),
+	'settings.update': fitbitSchemaEntry('settings.update'),
+} satisfies RequiredPluginEndpointSchemas<typeof fitbitEndpointsNested>;
+
+export const fitbitEndpointMeta = {
+	'dataPoints.create': {
+		riskLevel: 'write',
+		description:
+			'Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds the field named after the data type (`bodyFat`, `nutritionLog`). Returns a long-running Operation.',
+	},
+	'dataPoints.dailyRollUp': {
+		riskLevel: 'read',
+		description:
+			"Totals or averages a data type per civil day (`windowSizeDays`) across a civil `range` in the user's time zone; only calculates.",
+	},
+	'dataPoints.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Deletes up to 10,000 identifiable data points by their full `names` (`users/me/dataTypes/body-fat/dataPoints/1234567890`). Deleted health data can't be restored.",
+	},
+	'dataPoints.exportTcx': {
+		riskLevel: 'read',
+		description:
+			'Exports one exercise (`dataType: exercise`) as a TCX document in `tcxData`, with its GPS track when the exercise recorded one (needs the location scope too). `partialData: true` keeps track points that have no GPS fix.',
+	},
+	'dataPoints.get': {
+		riskLevel: 'read',
+		description:
+			'Gets one data point of an identifiable data type (one with records, such as an exercise, a sleep or a weight entry).',
+	},
+	'dataPoints.list': {
+		riskLevel: 'read',
+		description:
+			'Lists the user\'s raw data points of one data type, newest first, a page at a time. `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). `dataSourceFamily` limits the sources (`users/me/dataSourceFamilies/google-wearables` for trackers only).',
+	},
+	'dataPoints.reconcile': {
+		riskLevel: 'read',
+		description:
+			'Lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), the view Google recommends after a webhook notification. `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters).',
+	},
+	'dataPoints.rollUp': {
+		riskLevel: 'read',
+		description:
+			'Totals or averages a data type over fixed physical-time windows (`windowSize`, for example `3600s`) across `range`; only calculates.',
+	},
+	'dataPoints.update': {
+		riskLevel: 'destructive',
+		description:
+			"Replaces one identifiable data point the app can write; the request fails when no data point has that id. The old values can't be restored, so the call needs approval.",
+	},
+	'identity.get': {
+		riskLevel: 'read',
+		description:
+			"Gets the user's identity: `healthUserId` (the Google Health user id that webhook notifications name, so the plugin stores it when the account signs in) and `legacyUserId` (the Fitbit user id of the retired Fitbit Web API), to map identifiers between the two systems.",
+	},
+	'irnProfile.get': {
+		riskLevel: 'read',
+		description:
+			"Returns the user's irregular rhythm notifications (IRN) profile: whether they have onboarded and are enrolled, and when analyzable data last synced.",
+	},
+	'pairedDevices.get': {
+		riskLevel: 'read',
+		description: 'Returns one paired device, including its `macAddress`.',
+	},
+	'pairedDevices.list': {
+		riskLevel: 'read',
+		description:
+			"Returns the user's paired Fitbit trackers, scales and Pixel Watches with battery, last sync and features. The list leaves out each device's `macAddress`; pairedDevices.get returns it.",
+	},
+	'profile.get': {
+		riskLevel: 'read',
+		description:
+			"Returns the user's profile: age, membership start date and walking and running stride lengths (configured and automatic).",
+	},
+	'profile.update': {
+		riskLevel: 'write',
+		description:
+			"Updates the user's configured walking or running stride length. Name the fields in `updateMask` (`userConfiguredWalkingStrideLengthMm`); `age` can't be updated.",
+	},
+	'settings.get': {
+		riskLevel: 'read',
+		description:
+			"Returns the user's account settings: time zone and UTC offset, locale and the units for distance, weight, height, water, swim, glucose and temperature.",
+	},
+	'settings.update': {
+		riskLevel: 'write',
+		description:
+			"Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT.",
+	},
+} as const satisfies RequiredPluginEndpointMeta<typeof fitbitEndpointsNested>;

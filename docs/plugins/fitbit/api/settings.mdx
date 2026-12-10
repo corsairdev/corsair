@@ -1,0 +1,113 @@
+---
+title: "Fitbit API: Settings"
+sidebarTitle: "Settings"
+description: "Fitbit API reference for Settings: 2 `fitbit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fitbit API reference](/plugins/fitbit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settings.get`
+
+Returns the user's account settings: time zone and UTC offset, locale and the units for distance, weight, height, water, swim, glucose and temperature.
+
+**Risk:** `read`
+
+```ts
+await corsair.fitbit.api.settings.get({ user: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeZone` | `string \| null` | No | Optional. The timezone defined in the user's account settings. This follows the IANA [Time Zone Database](https://www.iana.org/time-zones). Updates to this field are currently not supported. |
+| `swimUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `SWIM_UNIT_UNSPECIFIED`: Swim unit is not specified. Not supported when updating settings.; `SWIM_UNIT_METERS`: Swim unit is meters.; `SWIM_UNIT_YARDS`: Swim unit is yards.. |
+| `glucoseUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `GLUCOSE_UNIT_UNSPECIFIED`: Glucose unit is not specified. Not supported when updating settings.; `GLUCOSE_UNIT_MG_DL`: Glucose unit is mg/dL.; `GLUCOSE_UNIT_MMOL_L`: Glucose unit is mmol/l.. |
+| `strideLengthRunningType` | `string \| null` | No | Optional. The stride length type defined in the user's account settings for running. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `autoStrideEnabled` | `boolean \| null` | No | Optional. True if the user's stride length is determined automatically. Updates to this field are currently not supported. |
+| `strideLengthWalkingType` | `string \| null` | No | Optional. The stride length type defined in the user's account settings for walking. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `weightUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `WEIGHT_UNIT_UNSPECIFIED`: Weight unit is not specified. Not supported when updating settings.; `WEIGHT_UNIT_POUNDS`: Weight unit is pounds.; `WEIGHT_UNIT_STONE`: Weight unit is stones.; `WEIGHT_UNIT_KILOGRAMS`: Weight unit is kilograms.. |
+| `utcOffset` | `string \| null` | No | Optional. The user's timezone offset relative to UTC. Updates to this field are currently not supported. |
+| `heightUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `HEIGHT_UNIT_UNSPECIFIED`: Height unit is not specified. Not supported when updating settings.; `HEIGHT_UNIT_INCHES`: Height unit is inches.; `HEIGHT_UNIT_CENTIMETERS`: Height unit is cm.. |
+| `distanceUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `DISTANCE_UNIT_UNSPECIFIED`: Distance unit is not specified. Not supported when updating settings.; `DISTANCE_UNIT_MILES`: Distance unit is miles.; `DISTANCE_UNIT_KILOMETERS`: Distance unit is kilometers.. |
+| `name` | `string \| null` | No | Identifier. The resource name of this Settings resource. Format: `users/{user}/settings` Example: `users/1234567890/settings` or `users/me/settings` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `waterUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `WATER_UNIT_UNSPECIFIED`: Water unit is not specified. Not supported when updating settings.; `WATER_UNIT_ML`: Water unit is milliliters.; `WATER_UNIT_FL_OZ`: Water unit is fluid ounces.; `WATER_UNIT_CUP`: Water unit is cups.. |
+| `languageLocale` | `string \| null` | No | Optional. The locale defined in the user's account settings. Updates to this field are currently not supported. |
+| `temperatureUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `TEMPERATURE_UNIT_UNSPECIFIED`: Temperature unit is not specified. Not supported when updating settings.; `TEMPERATURE_UNIT_CELSIUS`: Temperature unit is Celsius.; `TEMPERATURE_UNIT_FAHRENHEIT`: Temperature unit is Fahrenheit.. |
+| `foodLanguageCode` | `string \| null` | No | Output only. The food language code derived from the user's food database. Possible values: `'en-US'`, `'en-GB'`, `'de-DE'`, `'es-ES'`, `'fr-FR'`, `'zh-CN'`, `'zh-TW'`, `'ja-JP'`, `'en-AU'`, `'en-CA'`, `'it-IT'`, `'ko-KR'`, `'es-MX'`, `'en-IN'`, `'en-SG'`, `'en-PH'`, `'en-IE'`, `'fr-CA'`. Updates to this field are currently not supported. |
+
+
+
+---
+
+## update
+
+`settings.update`
+
+Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT.
+
+**Risk:** `write`
+
+```ts
+await corsair.fitbit.api.settings.update({ user: 'me', updateMask: 'timeZone', timeZone: 'America/New_York' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+| `updateMask` | `string` | No | Optional. The list of fields to be updated. |
+| `timeZone` | `string` | No | Optional. The timezone defined in the user's account settings. This follows the IANA [Time Zone Database](https://www.iana.org/time-zones). Updates to this field are currently not supported. |
+| `swimUnit` | `SWIM_UNIT_UNSPECIFIED \| SWIM_UNIT_METERS \| SWIM_UNIT_YARDS` | No | Optional. The measurement unit defined in the user's account settings. Values: `SWIM_UNIT_UNSPECIFIED`: Swim unit is not specified. Not supported when updating settings.; `SWIM_UNIT_METERS`: Swim unit is meters.; `SWIM_UNIT_YARDS`: Swim unit is yards.. |
+| `glucoseUnit` | `GLUCOSE_UNIT_UNSPECIFIED \| GLUCOSE_UNIT_MG_DL \| GLUCOSE_UNIT_MMOL_L` | No | Optional. The measurement unit defined in the user's account settings. Values: `GLUCOSE_UNIT_UNSPECIFIED`: Glucose unit is not specified. Not supported when updating settings.; `GLUCOSE_UNIT_MG_DL`: Glucose unit is mg/dL.; `GLUCOSE_UNIT_MMOL_L`: Glucose unit is mmol/l.. |
+| `strideLengthRunningType` | `STRIDE_LENGTH_TYPE_UNSPECIFIED \| STRIDE_LENGTH_TYPE_DEFAULT \| STRIDE_LENGTH_TYPE_MANUAL \| STRIDE_LENGTH_TYPE_AUTO` | No | Optional. The stride length type defined in the user's account settings for running. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `autoStrideEnabled` | `boolean` | No | Optional. True if the user's stride length is determined automatically. Updates to this field are currently not supported. |
+| `strideLengthWalkingType` | `STRIDE_LENGTH_TYPE_UNSPECIFIED \| STRIDE_LENGTH_TYPE_DEFAULT \| STRIDE_LENGTH_TYPE_MANUAL \| STRIDE_LENGTH_TYPE_AUTO` | No | Optional. The stride length type defined in the user's account settings for walking. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `weightUnit` | `WEIGHT_UNIT_UNSPECIFIED \| WEIGHT_UNIT_POUNDS \| WEIGHT_UNIT_STONE \| WEIGHT_UNIT_KILOGRAMS` | No | Optional. The measurement unit defined in the user's account settings. Values: `WEIGHT_UNIT_UNSPECIFIED`: Weight unit is not specified. Not supported when updating settings.; `WEIGHT_UNIT_POUNDS`: Weight unit is pounds.; `WEIGHT_UNIT_STONE`: Weight unit is stones.; `WEIGHT_UNIT_KILOGRAMS`: Weight unit is kilograms.. |
+| `utcOffset` | `string` | No | Optional. The user's timezone offset relative to UTC. Updates to this field are currently not supported. |
+| `heightUnit` | `HEIGHT_UNIT_UNSPECIFIED \| HEIGHT_UNIT_INCHES \| HEIGHT_UNIT_CENTIMETERS` | No | Optional. The measurement unit defined in the user's account settings. Values: `HEIGHT_UNIT_UNSPECIFIED`: Height unit is not specified. Not supported when updating settings.; `HEIGHT_UNIT_INCHES`: Height unit is inches.; `HEIGHT_UNIT_CENTIMETERS`: Height unit is cm.. |
+| `distanceUnit` | `DISTANCE_UNIT_UNSPECIFIED \| DISTANCE_UNIT_MILES \| DISTANCE_UNIT_KILOMETERS` | No | Optional. The measurement unit defined in the user's account settings. Values: `DISTANCE_UNIT_UNSPECIFIED`: Distance unit is not specified. Not supported when updating settings.; `DISTANCE_UNIT_MILES`: Distance unit is miles.; `DISTANCE_UNIT_KILOMETERS`: Distance unit is kilometers.. |
+| `name` | `string` | No | Identifier. The resource name of this Settings resource. Format: `users/{user}/settings` Example: `users/1234567890/settings` or `users/me/settings` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `waterUnit` | `WATER_UNIT_UNSPECIFIED \| WATER_UNIT_ML \| WATER_UNIT_FL_OZ \| WATER_UNIT_CUP` | No | Optional. The measurement unit defined in the user's account settings. Values: `WATER_UNIT_UNSPECIFIED`: Water unit is not specified. Not supported when updating settings.; `WATER_UNIT_ML`: Water unit is milliliters.; `WATER_UNIT_FL_OZ`: Water unit is fluid ounces.; `WATER_UNIT_CUP`: Water unit is cups.. |
+| `languageLocale` | `string` | No | Optional. The locale defined in the user's account settings. Updates to this field are currently not supported. |
+| `temperatureUnit` | `TEMPERATURE_UNIT_UNSPECIFIED \| TEMPERATURE_UNIT_CELSIUS \| TEMPERATURE_UNIT_FAHRENHEIT` | No | Optional. The measurement unit defined in the user's account settings. Values: `TEMPERATURE_UNIT_UNSPECIFIED`: Temperature unit is not specified. Not supported when updating settings.; `TEMPERATURE_UNIT_CELSIUS`: Temperature unit is Celsius.; `TEMPERATURE_UNIT_FAHRENHEIT`: Temperature unit is Fahrenheit.. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeZone` | `string \| null` | No | Optional. The timezone defined in the user's account settings. This follows the IANA [Time Zone Database](https://www.iana.org/time-zones). Updates to this field are currently not supported. |
+| `swimUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `SWIM_UNIT_UNSPECIFIED`: Swim unit is not specified. Not supported when updating settings.; `SWIM_UNIT_METERS`: Swim unit is meters.; `SWIM_UNIT_YARDS`: Swim unit is yards.. |
+| `glucoseUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `GLUCOSE_UNIT_UNSPECIFIED`: Glucose unit is not specified. Not supported when updating settings.; `GLUCOSE_UNIT_MG_DL`: Glucose unit is mg/dL.; `GLUCOSE_UNIT_MMOL_L`: Glucose unit is mmol/l.. |
+| `strideLengthRunningType` | `string \| null` | No | Optional. The stride length type defined in the user's account settings for running. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `autoStrideEnabled` | `boolean \| null` | No | Optional. True if the user's stride length is determined automatically. Updates to this field are currently not supported. |
+| `strideLengthWalkingType` | `string \| null` | No | Optional. The stride length type defined in the user's account settings for walking. Updates to this field are currently not supported. Values: `STRIDE_LENGTH_TYPE_UNSPECIFIED`: Stride length type is not specified.; `STRIDE_LENGTH_TYPE_DEFAULT`: Stride length type is computed based on the user's gender and height.; `STRIDE_LENGTH_TYPE_MANUAL`: Stride length type is manually set by the user.; `STRIDE_LENGTH_TYPE_AUTO`: Stride length type is determined automatically.. |
+| `weightUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `WEIGHT_UNIT_UNSPECIFIED`: Weight unit is not specified. Not supported when updating settings.; `WEIGHT_UNIT_POUNDS`: Weight unit is pounds.; `WEIGHT_UNIT_STONE`: Weight unit is stones.; `WEIGHT_UNIT_KILOGRAMS`: Weight unit is kilograms.. |
+| `utcOffset` | `string \| null` | No | Optional. The user's timezone offset relative to UTC. Updates to this field are currently not supported. |
+| `heightUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `HEIGHT_UNIT_UNSPECIFIED`: Height unit is not specified. Not supported when updating settings.; `HEIGHT_UNIT_INCHES`: Height unit is inches.; `HEIGHT_UNIT_CENTIMETERS`: Height unit is cm.. |
+| `distanceUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `DISTANCE_UNIT_UNSPECIFIED`: Distance unit is not specified. Not supported when updating settings.; `DISTANCE_UNIT_MILES`: Distance unit is miles.; `DISTANCE_UNIT_KILOMETERS`: Distance unit is kilometers.. |
+| `name` | `string \| null` | No | Identifier. The resource name of this Settings resource. Format: `users/{user}/settings` Example: `users/1234567890/settings` or `users/me/settings` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `waterUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `WATER_UNIT_UNSPECIFIED`: Water unit is not specified. Not supported when updating settings.; `WATER_UNIT_ML`: Water unit is milliliters.; `WATER_UNIT_FL_OZ`: Water unit is fluid ounces.; `WATER_UNIT_CUP`: Water unit is cups.. |
+| `languageLocale` | `string \| null` | No | Optional. The locale defined in the user's account settings. Updates to this field are currently not supported. |
+| `temperatureUnit` | `string \| null` | No | Optional. The measurement unit defined in the user's account settings. Values: `TEMPERATURE_UNIT_UNSPECIFIED`: Temperature unit is not specified. Not supported when updating settings.; `TEMPERATURE_UNIT_CELSIUS`: Temperature unit is Celsius.; `TEMPERATURE_UNIT_FAHRENHEIT`: Temperature unit is Fahrenheit.. |
+| `foodLanguageCode` | `string \| null` | No | Output only. The food language code derived from the user's food database. Possible values: `'en-US'`, `'en-GB'`, `'de-DE'`, `'es-ES'`, `'fr-FR'`, `'zh-CN'`, `'zh-TW'`, `'ja-JP'`, `'en-AU'`, `'en-CA'`, `'it-IT'`, `'ko-KR'`, `'es-MX'`, `'en-IN'`, `'en-SG'`, `'en-PH'`, `'en-IE'`, `'fr-CA'`. Updates to this field are currently not supported. |
+
+
+
+---
+
