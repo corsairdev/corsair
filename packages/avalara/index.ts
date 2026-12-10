@@ -141,7 +141,18 @@ export function avalara<const T extends AvalaraPluginOptions>(
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source !== 'endpoint') return '';
-			if (local?.key) return local.key;
+			if (local?.key) {
+				// A call scoped to an account (withTenant('default', { accounts }))
+				// reads that account's stored key. One that differs from the options
+				// key is refused, never sent with the options' credentials.
+				const selected = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+				if (selected && selected !== local.key) {
+					throw new Error(
+						'Avalara: the plugin options hold one license key and the selected account another; remove the options key to use stored accounts',
+					);
+				}
+				return local.key;
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			// The key, its account ID and its environment are read together and bound

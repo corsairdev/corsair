@@ -213,6 +213,26 @@ describe('two tenants (Y23)', () => {
 		).rejects.toThrow(AuthMissingError);
 	});
 
+	it('refuses a selected account whose stored key differs from the options key', async () => {
+		const keyBuilder = avalara({ key: KEY, accountId: ACCOUNT_ID })
+			.keyBuilder as unknown as KeyBuilder;
+		await expect(
+			keyBuilder(
+				{ tenantId: 'default', keys: stored({ api_key: 'B7C9D1E3F5A70819' }) },
+				'endpoint',
+			),
+		).rejects.toThrow('the selected account another');
+		await expect(
+			keyBuilder(
+				{ tenantId: 'default', keys: stored({ api_key: KEY }) },
+				'endpoint',
+			),
+		).resolves.toBe(KEY);
+		await expect(
+			keyBuilder({ tenantId: 'default', keys: stored({}) }, 'endpoint'),
+		).resolves.toBe(KEY);
+	});
+
 	it("uses the default tenant's account ID option for a key stored without one", async () => {
 		const keyBuilder = avalara({ accountId: ACCOUNT_ID })
 			.keyBuilder as unknown as KeyBuilder;
