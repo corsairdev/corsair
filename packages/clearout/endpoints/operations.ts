@@ -162,13 +162,18 @@ export function createClearoutOperation<Id extends ClearoutOperationId>(
 					? ctx.options.baseUrl
 					: undefined),
 		);
+		const echoInput = errorEchoInput(values, operation.input);
+		if (id === 'names.validate' || id === 'emailFinder.find') {
+			echoInput.full_name = echoInput.name;
+			echoInput.name = undefined;
+		}
 		const output = await sendClearout(ctx.key, origin, {
 			method: operation.method,
 			path: operation.path,
 			query,
 			body,
 			input: values,
-			echoInput: errorEchoInput(values, operation.input),
+			echoInput,
 			download: operation.response === 'file',
 		});
 		const parsed = getClearoutOutputSchema(id).safeParse(output);

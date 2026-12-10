@@ -509,19 +509,17 @@ it('strips signed query parameters from URLs embedded in other results', async (
 });
 
 it('keeps CSV headers and vendor support in a bulk validation error', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					error: {
-						message:
-							'Name and Domain columns are required; contact support@clearout.io about Example Contact.',
-					},
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message:
+						'Name and Domain columns are required; contact support@clearout.io about Example Contact.',
 				},
-				{ status: 400 },
-			),
-		);
+			},
+			{ status: 400 },
+		),
+	);
 	await expect(
 		api.finderLists.start({ csv: 'Name,Domain\nExample Contact,example.com' }),
 	).rejects.toMatchObject({
@@ -531,18 +529,16 @@ it('keeps CSV headers and vendor support in a bulk validation error', async () =
 });
 
 it('keeps the declared threshold values in a vendor validation error', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					error: {
-						message: 'gibberish_threshold must be one of [off, medium, high]',
-					},
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message: 'gibberish_threshold must be one of [off, medium, high]',
 				},
-				{ status: 400 },
-			),
-		);
+			},
+			{ status: 400 },
+		),
+	);
 	await expect(
 		api.names.validate({
 			name: 'Example Contact',
@@ -567,4 +563,55 @@ it('preserves the storage failure without exposing the signed result URL', async
 	await expect(
 		api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
 	).rejects.toThrow(/^Download from downloads\.example\.com failed \(403\)$/);
+});
+
+it('preserves an invalid storage redirect reason without retaining its signed URL', async () => {
+	const url =
+		'https://downloads.example.com/export.csv?X-Amz-Signature=synthetic';
+	const invalid = Object.assign(new TypeError('Invalid URL'), {
+		code: 'ERR_INVALID_URL',
+		base: url,
+	});
+	jest.mocked(downloadPublicFile).mockRejectedValueOnce(invalid);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ status: 'success', data: { url } }));
+	const error = await api.verificationLists
+		.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		message: 'Clearout storage returned an invalid redirect URL.',
+	});
+	expect(error).not.toHaveProperty('base');
+	expect(error).not.toHaveProperty('cause');
+});
+
+it('redacts a short name from a person validation error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { message: 'Invalid name Li.' } },
+				{ status: 400 },
+			),
+		);
+	await expect(api.names.validate({ name: 'Li' })).rejects.toThrow(
+		'Invalid name [REDACTED].',
+	);
+});
+
+it('keeps CSV column names with a quoted header and a carriage-return record separator', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { message: 'Email column rejected for Example Contact.' } },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.finderLists.start({
+			csv: '"Name,Initial",Email\rExample Contact,example@example.com',
+		}),
+	).rejects.toThrow('Email column rejected for [REDACTED].');
 });
