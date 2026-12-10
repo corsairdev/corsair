@@ -1370,6 +1370,14 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/**
+ * A sent value shorter than this (`in`, `US`, a quantity of 2) is too common
+ * to scrub, unless it was sent in an identifier or secret field (Y49).
+ */
+const SHORT_BELOW = 3;
+/** Fields whose values are scrubbed at any length: ids, SKUs, codes and names. */
+const IDENTIFIER_KEY = /id$|ids$|sku$|skus$|asin$|asins$|code$|name$/i;
+
 type SentString = { text: string; wholeWord: boolean };
 
 let vocabularyCache: ReadonlySet<string> | undefined;
@@ -1409,9 +1417,9 @@ function vocabulary(): ReadonlySet<string> {
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Values under three characters count only from id, code, name and secret
+ * fields (Y49); short ones are matched as whole words, so they can't take out
+ * letters or digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -1425,7 +1433,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value) && !vocabulary().has(value)) {
+			if (
+				(value.length >= SHORT_BELOW || secret) &&
+				!found.has(value) &&
+				!vocabulary().has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -1434,7 +1446,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// (page sizes, limits) only five digits or more, or under a secret-looking key.
 		if (
 			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
+			(secret ||
+				(sentBody && String(value).length >= SHORT_BELOW) ||
+				Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
@@ -1446,7 +1460,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key) || IDENTIFIER_KEY.test(key),
+					sentBody,
+				);
 			}
 		}
 	};

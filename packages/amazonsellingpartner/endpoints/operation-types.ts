@@ -21781,7 +21781,7 @@ export type AmazonSellingPartnerOperationInputs = {
 	};
 	'fbaInventory.addInventory': {
 		/** A unique token/requestId provided with each call to ensure idempotency. */
-		idempotencyToken?: string;
+		idempotencyToken: string;
 		inventoryItems?: AmazonSellingPartnerInventoryItemsInput;
 	};
 	'fbaInventory.createInventoryItem': {

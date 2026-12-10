@@ -3010,9 +3010,9 @@ export const amazonsellingpartnerEndpointMeta = {
 			'Adds an appointment to the service job indicated by the service job identifier specified. Body: appointmentTime (required). Books an appointment with the customer. Amazon allows addAppointmentForServiceJobByServiceJobId 5 calls a second (burst 20).',
 	},
 	'services.assignAppointmentResources': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment. Body: resources (required). Amazon allows assignAppointmentResources 1 call a second (burst 2).',
+			'Assigns new resource(s) or overwrite/update the existing one(s) to a service job appointment. Body: resources (required). Overwrites the technicians already assigned to the appointment with `resources`. Amazon allows assignAppointmentResources 1 call a second (burst 2).',
 	},
 	'services.cancelReservation': {
 		riskLevel: 'destructive',

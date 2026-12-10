@@ -10,6 +10,9 @@ import { ApiError } from 'corsair/http';
 import {
 	AMAZON_LWA_TOKEN_URL,
 	AMAZON_SP_DOWNLOAD_LIMIT_BYTES,
+	AMAZON_SP_GRANTLESS_SCOPES,
+	AMAZON_SP_RESTRICTED_ROUTES,
+	AMAZON_SP_SANDBOX_ROUTES,
 	AMAZON_SP_SECONDS_PER_CALL,
 	amazonSellingPartnerRetryWaitMs,
 } from './client';
@@ -27,7 +30,7 @@ import type { AmazonSellingPartnerContext } from './index';
 import { amazonsellingpartner } from './index';
 
 // Each operation's documented 2xx example (the response `examples`, else its first static
-// sandbox answer), written by the generator from Amazon's models: 284 of 353 operations. Lists
+// sandbox answer), written by the generator from Amazon's models: 284 of the 351 routes. Lists
 // keep their first item, base64 label or document text its first 64 characters, and Amazon's
 // `<**-redacted-**>` markers are left out. Not here: the operations that answer with no body (the
 // client returns `{ success: true }`), those Amazon documents no example for, and
@@ -407,6 +410,47 @@ describe('Amazon SP-API calls', () => {
 		);
 	});
 
+	it('keeps short words the call sent outside id, SKU, code and name fields (Y49)', async () => {
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message:
+							'Quantity 2 is more than is available for SKU A7. Comment: ok',
+					},
+				],
+			},
+		]);
+		const error = await call('fulfillmentOutbound.createFulfillmentOrder', {
+			marketplaceId: 'ATVPDKIKX0DER',
+			sellerFulfillmentOrderId: 'NW-MCF-20261208-003',
+			displayableOrderId: 'NW-1044',
+			displayableOrderDate: '2026-12-08T15:04:05Z',
+			displayableOrderComment: 'ok',
+			shippingSpeedCategory: 'Standard',
+			destinationAddress: {
+				name: 'Dana Reyes',
+				addressLine1: '410 Terry Ave N',
+				postalCode: '98109',
+				countryCode: 'US',
+			},
+			items: [
+				{
+					sellerSku: 'A7',
+					sellerFulfillmentOrderItemId: 'NW-ITEM-1',
+					quantity: 2,
+				},
+			],
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		// The quantity (2) and the comment (ok) are too short to scrub; the SKU is an id.
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: Quantity 2 is more than is available for SKU [REDACTED]. Comment: ok (InvalidInput)',
+		);
+	});
+
 	it("mints a Restricted Data Token for the call's own path and keeps it through a 429 retry", async () => {
 		jest.useFakeTimers();
 		try {
@@ -651,6 +695,32 @@ describe('Amazon SP-API calls', () => {
 		expect(sent).toHaveLength(1);
 	});
 
+	it('waits the Retry-After seconds Amazon sends with a 429, next to its decimal x-amzn-RateLimit-Limit (Y72)', async () => {
+		jest.useFakeTimers();
+		try {
+			respond(
+				[
+					429,
+					QUOTA_EXCEEDED,
+					{
+						'retry-after': '2',
+						'x-amzn-RateLimit-Limit': '0.0167',
+						'x-amzn-RequestId': '7f3c2a1e-5b4d-4e6f-9a8b-0c1d2e3f4a5b',
+					},
+				],
+				[200, examples['sellers.getMarketplaceParticipations']],
+			);
+			const pending = call('sellers.getMarketplaceParticipations', {});
+			await jest.advanceTimersByTimeAsync(1999);
+			expect(sent).toHaveLength(1);
+			await jest.advanceTimersByTimeAsync(1);
+			await expect(pending).resolves.toBeDefined();
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
 	it('rates the ops that spend, ship, publish, delete or hand out a link destructive', () => {
 		const levelOf = (id: string) =>
 			amazonsellingpartnerEndpointMeta[
@@ -673,6 +743,7 @@ describe('Amazon SP-API calls', () => {
 			'reports.createReportSchedule',
 			'supplySources.updateSupplySourceStatus',
 			'supplySources.updateSupplySource',
+			'services.assignAppointmentResources',
 			'easyShip.createScheduledPackageBulk',
 		]) {
 			expect([id, levelOf(id)]).toEqual([id, 'destructive']);
@@ -1191,6 +1262,111 @@ describe('credentials', () => {
 		const refresh = first._refreshAuth as () => Promise<string>;
 		await expect(refresh()).resolves.toBe('Atc|MQEBIThree');
 		expect(sent).toHaveLength(3);
+	});
+
+	it("sends every operation with its own credential: Amazon's app token, an RDT or the seller's token (Y65)", async () => {
+		// Amazon's grantless list (developer-docs.amazon.com/sp-api/docs/grantless-operations,
+		// updated 2026-09-09) plus sendTestNotification, grantless by its own description.
+		// getAuthorizationCode and rotateApplicationClientSecret are left out of the plugin.
+		const grantless: Record<string, string> = {
+			'notifications.createDestination': 'sellingpartnerapi::notifications',
+			'notifications.deleteDestination': 'sellingpartnerapi::notifications',
+			'notifications.deleteSubscriptionById':
+				'sellingpartnerapi::notifications',
+			'notifications.getDestination': 'sellingpartnerapi::notifications',
+			'notifications.getDestinations': 'sellingpartnerapi::notifications',
+			'notifications.getSubscriptionById': 'sellingpartnerapi::notifications',
+			'notifications.sendTestNotification': 'sellingpartnerapi::notifications',
+			'tracking.getShipmentTracking': 'sellingpartnerapi::shipments:track',
+		};
+		expect(AMAZON_SP_GRANTLESS_SCOPES).toEqual(grantless);
+		const docs = require('./plugin-docs.yaml') as {
+			// `unknown` because example args are free-form YAML values.
+			apiExamples: Record<string, { args: Record<string, unknown> }>;
+		};
+		const seller = 'Atza|IwEBISeller';
+		const rdtUrl = '/tokens/2021-03-01/restrictedDataToken';
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			const url = String(input);
+			sent.push({
+				url,
+				method: String(init?.method ?? 'GET'),
+				headers: new Headers(init?.headers),
+				body: init?.body,
+			});
+			const json = (body: unknown) =>
+				new Response(JSON.stringify(body), {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				});
+			if (url === AMAZON_LWA_TOKEN_URL) {
+				const scope = new URLSearchParams(String(init?.body)).get('scope');
+				return json({ access_token: `Atc|${scope}`, expires_in: 3600 });
+			}
+			if (url.endsWith(rdtUrl)) {
+				return json({ restrictedDataToken: RDT, expiresIn: 3600 });
+			}
+			return json({});
+		});
+		// Every credential kind is stored: the app's client id and secret, the
+		// seller's unexpired access token and refresh token.
+		const app = { ...APP, client_secret: 'amzn1.oa2-cs.v1.per-operation' };
+		const keys = {
+			get_integration_credentials: async () => app,
+			get_access_token: async () => seller,
+			get_expires_at: async () => String(Math.floor(Date.now() / 1000) + 3600),
+			get_refresh_token: async () => 'Atzr|IwEBIRefresh',
+		};
+		const wrong: string[] = [];
+		for (const operation of amazonsellingpartnerOperations) {
+			sent = [];
+			const key = await keyBuilder()(
+				{ authType: 'oauth_2', meteredOperationId: operation.id, keys },
+				'endpoint',
+			);
+			const route = `${operation.method} ${operation.path.split('#')[0]}`;
+			const sandbox = AMAZON_SP_SANDBOX_ROUTES.has(route);
+			await createAmazonSellingPartnerOperation(
+				operation.id as Parameters<
+					typeof createAmazonSellingPartnerOperation
+				>[0],
+			)(
+				{
+					key,
+					options: {
+						region: 'na',
+						...(sandbox ? { environment: 'sandbox' } : {}),
+					},
+					keys: {},
+					db: {},
+					$getAccountId: async () => '',
+					// `unknown` because a test context fills only the fields the endpoints read.
+				} as unknown as AmazonSellingPartnerContext,
+				docs.apiExamples[operation.id]?.args as never,
+			).catch(() => undefined);
+			const toAmazon = sent.filter((item) => item.url !== AMAZON_LWA_TOKEN_URL);
+			const restricted = AMAZON_SP_RESTRICTED_ROUTES.has(route);
+			const expected = grantless[operation.id]
+				? `Atc|${grantless[operation.id]}`
+				: restricted
+					? RDT
+					: seller;
+			const first = toAmazon[0];
+			const call = toAmazon.find((item) => !item.url.endsWith(rdtUrl));
+			const tokens = sent.filter((item) => item.url === AMAZON_LWA_TOKEN_URL);
+			if (
+				call?.headers.get('x-amz-access-token') !== expected ||
+				// The RDT is minted with the seller's token, before the call.
+				(restricted &&
+					(!first?.url.endsWith(rdtUrl) ||
+						first.headers.get('x-amz-access-token') !== seller)) ||
+				// Only a grantless operation asks LWA for an app token.
+				tokens.length > (grantless[operation.id] ? 1 : 0)
+			) {
+				wrong.push(operation.id);
+			}
+		}
+		expect(wrong).toEqual([]);
 	});
 
 	it("keeps LWA's reason when it refuses a grantless token", async () => {
