@@ -29,30 +29,32 @@ function reply(
 	body: unknown,
 	contentType = 'application/json',
 ) {
-	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-		const headers: Record<string, string> = {};
-		new Headers(init?.headers).forEach((value, key) => {
-			headers[key] = value;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (input, init) => {
+			const headers: Record<string, string> = {};
+			new Headers(init?.headers).forEach((value, key) => {
+				headers[key] = value;
+			});
+			calls.push({
+				url: String(input),
+				method: init?.method ?? 'GET',
+				headers,
+				body: init?.body,
+			});
+			const payload =
+				body instanceof Uint8Array
+					? body
+					: body === undefined
+						? null
+						: typeof body === 'string' && contentType !== 'application/json'
+							? body
+							: JSON.stringify(body);
+			return new Response(payload, {
+				status,
+				headers: body === undefined ? {} : { 'content-type': contentType },
+			});
 		});
-		calls.push({
-			url: String(input),
-			method: init?.method ?? 'GET',
-			headers,
-			body: init?.body,
-		});
-		const payload =
-			body instanceof Uint8Array
-				? body
-				: body === undefined
-					? null
-					: typeof body === 'string' && contentType !== 'application/json'
-						? body
-						: JSON.stringify(body);
-		return new Response(payload, {
-			status,
-			headers: body === undefined ? {} : { 'content-type': contentType },
-		});
-	});
 }
 
 // jest-yaml-transform turns the yaml into a plain object.
