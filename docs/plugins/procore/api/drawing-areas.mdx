@@ -1,0 +1,198 @@
+---
+title: "Procore API: Drawing Areas"
+sidebarTitle: "Drawing Areas"
+description: "Procore API reference for Drawing Areas: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`drawingAreas.create`
+
+Create drawing area. Create a new Drawing Area in the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawingAreas.create({ project_id: 6778, name: 'My new drawing area' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `name` | `string` | Yes | Drawing Area name |
+| `description` | `string` | No | Drawing Area description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`drawingAreas.delete`
+
+Delete a drawing area. Delete an existing Drawing Area in the specified Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.drawingAreas.delete({ project_id: 6778, id: 273410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the drawing area. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`drawingAreas.list`
+
+List drawing areas. Returns a list of all Drawing Areas in the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawingAreas.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `compact \| extended \| only_ids \| mfe` | No | Specify response schema view |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  exclude_empty_connected?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  drawings_count?: number | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deletable?: boolean | null,
+  latest_revision_update?: string | null,
+  drawing_sets?: {
+    id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    date?: string | null,
+    position?: number | null,
+    drawing_revisions_count?: number | null,
+    published_drawing_revisions_count?: number | null
+  }[] | null,
+  drawing_disciplines?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`drawingAreas.update`
+
+Update a drawing area. Update an existing Drawing Area in the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawingAreas.update({ project_id: 6778, id: 273410, name: 'My new drawing area' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier for the drawing area. |
+| `name` | `string` | No | Drawing Area name |
+| `description` | `string` | No | Drawing Area description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+
+
+
+---
+

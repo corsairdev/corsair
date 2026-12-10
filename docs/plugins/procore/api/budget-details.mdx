@@ -1,0 +1,111 @@
+---
+title: "Procore API: Budget Details"
+sidebarTitle: "Budget Details"
+description: "Procore API reference for Budget Details: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`budgetDetails.search`
+
+List Budget Details. Return a list of all rows from the Budget Detail Report for a Project and Budget View. Note: In addition to all the fields outlined in the response example, there will be an additional key for each visible, non-formula, non-qualitative column (Ex: Original Budget Amount, Budget Modifications, Forecast to Complete, and Source Columns). The integer keys returned represent the IDs of the budget columns which are returned by the Budget Detail Columns API. As well, valid filter values can be found through the Budget Detail Filter Options API.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.budgetDetails.search({
+	budget_view_id: 750754,
+	project_id: 6778,
+	filters: {
+		biller: [{ type: 'SubJob' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `budget_view_id` | `number` | Yes | Budget View ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Optional filters restricting which budget detail rows are returned. Each key corresponds to a filterable column; valid values are obtained from the List Budget Detail Filter Options API. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  biller?: {
+    value?: number[],
+    type?: Project | SubJob,
+    name?: string
+  }[],
+  cost_code?: number[],
+  root_cost_code?: number[],
+  cost_type?: number[],
+  vendor?: number[],
+  detail_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  biller?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null,
+  contract?: {
+    id?: number | null | null,
+    name?: string | null | null
+  } | null,
+  cost_code?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null,
+  cost_type?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null,
+  description?: string | null | null,
+  detail_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  item?: string | null | null,
+  link?: string | null | null,
+  root_cost_code?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null,
+  vendor?: {
+    id?: number | null | null,
+    name?: string | null
+  } | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

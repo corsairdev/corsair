@@ -1,0 +1,538 @@
+---
+title: "Procore API: Capital Planning Projects"
+sidebarTitle: "Capital Planning Projects"
+description: "Procore API reference for Capital Planning Projects: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateForecastingFields
+
+`capitalPlanningProjects.bulkUpdateForecastingFields`
+
+Bulk update capital planning forecasting fields. Applies one set of forecasting fields (planned start date, planned end date, curve) to many projects at once. Targets either an explicit list of project ids or every project matching a filter query minus exclusions. Partial success: projects failing validation are skipped and reported in the response rather than failing the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningProjects.bulkUpdateForecastingFields({
+	company_id: '8',
+	selection: { all: false },
+	updates: { planned_start_date: '2027-03-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `selection` | `object` | Yes | — |
+| `updates` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  all?: boolean,
+  ids?: string[],
+  excluded_ids?: string[],
+  program_ids?: string[],
+  portfolio_program_uuid?: string,
+  search?: string,
+  filters?: {
+    stage?: string[],
+    priority?: string[],
+    region?: string[],
+    project_type?: string[],
+    flag?: string[],
+    city?: string[],
+    state_code?: string[],
+    country_code?: string[],
+    county?: string[],
+    time_zone?: string[],
+    office?: string[],
+    bid_type?: string[],
+    owner_type?: string[],
+    delivery_method?: string[],
+    created_by_name?: string[],
+    departments?: string[],
+    program?: string[],
+    portfolio_program?: string[],
+    portfolio_program_tree?: string[],
+    portfolio_program_tree_exclude?: string[],
+    portfolio_program_tree_direct?: string[],
+    portfolio_program_tree_direct_exclude?: string[],
+    portfolio_program_tree_all?: boolean,
+    in_plan?: string[],
+    forecasted_fy?: string[],
+    planned_amount?: {
+      min?: string,
+      max?: string
+    },
+    original_budget?: {
+      min?: string,
+      max?: string
+    },
+    revised_budget?: {
+      min?: string,
+      max?: string
+    },
+    job_to_date_costs?: {
+      min?: string,
+      max?: string
+    },
+    forecast_to_complete?: {
+      min?: string,
+      max?: string
+    },
+    planned_start_date?: {
+      min?: string,
+      max?: string
+    },
+    planned_end_date?: {
+      min?: string,
+      max?: string
+    },
+    roles?: {
+      role_id: string,
+      holder_keys: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="updates full type">
+
+```text
+{
+  planned_start_date?: string | null,
+  planned_end_date?: string | null,
+  curve_type?: front_loaded | back_loaded | bell | linear | manual,
+  budget_type?: lump_sum | multiple_line_items | synced_original_budget | synced_revised_budget,
+  line_item_names?: {
+    lump_sum: string,
+    synced_original_budget: string,
+    synced_revised_budget: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_count?: number | null,
+  failed_count?: number | null,
+  concept_project_count?: number | null,
+  failures?: {
+    procore_project_id?: string | null,
+    message?: string | null
+  }[] | null,
+  budget_type?: {
+    applied_count?: number | null,
+    skipped?: {
+      procore_project_id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`capitalPlanningProjects.list`
+
+List capital planning projects. Returns cursor-paginated project rows for a program group with pagination metadata in response headers.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningProjects.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `group_by` | `string[]` | No | Group projects by one or more fields (e.g. group_by[]=stage&group_by[]=region). Fields: stage, priority, region, project_type, flag, city, state_code, country_code, county, time_zone, office, bid_type, owner_type, delivery_method, created_by_name, program. When present, returns a grouped response with per-group pagination. |
+| `sort` | `string` | No | Sort field and direction (e.g. number:asc). Fields: name, number, stage, priority, region, project_type, planned_amount, original_budget, revised_budget, job_to_date_costs, forecast_to_complete, estimated_cost_at_completion, estimated_budget, departments, program, flag, city, state_code, country_code, county, time_zone, office, bid_type, owner_type, delivery_method, created_by_name, or role_&lt;procore_role_id&gt; to sort by a project role's holders (asc: each project's alphabetically first holder; desc: its last; projects with no holder last, ties by project name). A role_ field whose id is not digits is a 400. |
+| `snapshot_id` | `string` | No | When set, returns the stored data from the given completed snapshot instead of the live plan. The response shape is identical to the live plan. |
+| `cursor` | `string` | No | Pagination cursor from Link header |
+| `per_page` | `number` | No | Page size (default 50, max 100) |
+| `search` | `string` | No | Case-insensitive substring match on project name or number |
+| `portfolio_program_uuid` | `string \| none` | No | Hierarchy scope: the portfolio program node whose directly assigned projects to fetch (descendants excluded), or "none" for projects with no node (or a node not yet synced). With snapshot_id, scopes on the assignment frozen in the snapshot. Mutually exclusive with program_id and filters[portfolio_program]. |
+| `program_id` | `string \| none` | No | Legacy program scope: the procore program id to fetch projects for, or "none" for unassigned projects. Omit to list every project in the company (flat view). Mutually exclusive with portfolio_program_uuid. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  planned_end_date?: {
+    max?: string,
+    min?: string
+  },
+  planned_start_date?: {
+    max?: string,
+    min?: string
+  },
+  estimated_budget?: {
+    max?: string,
+    min?: string
+  },
+  forecast_to_complete?: {
+    max?: string,
+    min?: string
+  },
+  job_to_date_costs?: {
+    max?: string,
+    min?: string
+  },
+  revised_budget?: {
+    max?: string,
+    min?: string
+  },
+  original_budget?: {
+    max?: string,
+    min?: string
+  },
+  planned_amount?: {
+    max?: string,
+    min?: string
+  },
+  forecasted_fy?: string[],
+  in_plan?: (true | false)[],
+  portfolio_program_tree?: string[],
+  portfolio_program_tree_exclude?: string[],
+  portfolio_program_tree_direct?: string[],
+  portfolio_program_tree_direct_exclude?: string[],
+  portfolio_program_tree_all?: boolean,
+  portfolio_program?: string[],
+  program?: string[],
+  departments?: string[],
+  role_procore_role_id?: string[],
+  flag?: string[],
+  city?: string[],
+  state_code?: string[],
+  country_code?: string[],
+  county?: string[],
+  time_zone?: string[],
+  office?: string[],
+  bid_type?: string[],
+  owner_type?: string[],
+  delivery_method?: string[],
+  created_by_name?: string[],
+  project_type?: string[],
+  region?: string[],
+  priority?: string[],
+  stage?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    procore_project_id?: string | null,
+    procore_program_id?: string | null | null,
+    program_name?: string | null | null,
+    portfolio_program_uuid?: string | null | null,
+    name?: string | null,
+    number?: string | null | null,
+    stage?: string | null | null,
+    priority?: string | null | null,
+    region?: string | null | null,
+    project_type?: string | null | null,
+    flag?: string | null | null,
+    city?: string | null | null,
+    state_code?: string | null | null,
+    country_code?: string | null | null,
+    county?: string | null | null,
+    time_zone?: string | null | null,
+    office?: string | null | null,
+    bid_type?: string | null | null,
+    owner_type?: string | null | null,
+    delivery_method?: string | null | null,
+    created_by_name?: string | null | null,
+    departments?: string[] | null,
+    budget_type?: string | null,
+    planned_amount?: string | null | null,
+    budget_cleared?: boolean | null,
+    monthly_forecasts?: Record<string, string> | null,
+    original_budget?: string | null | null,
+    revised_budget?: string | null | null,
+    estimated_budget?: string | null | null,
+    job_to_date_costs?: string | null | null,
+    forecast_to_complete?: string | null | null,
+    estimated_cost_at_completion?: string | null | null,
+    remaining?: string | null | null,
+    has_budget?: boolean | null,
+    budget_url?: string | null | null,
+    currency_code?: string | null | null,
+    planned_start_date?: string | null | null,
+    planned_end_date?: string | null | null,
+    curve_type?: string | null | null,
+    in_plan?: boolean | null,
+    latest_note?: string | null | null,
+    role_holders?: Record<string, string[]> | null
+  }[] | null,
+  pagination?: {
+    next_cursor?: string | null | null,
+    has_more?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## savePastedForecastsAcross
+
+`capitalPlanningProjects.savePastedForecastsAcross`
+
+Save pasted forecasts across projects. Saves one grid paste across many projects in a single transaction. Each project carries the PATCH bodies typing would send, applied in order. All or nothing: if any project fails, no project changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningProjects.savePastedForecastsAcross({
+	company_id: '8',
+	projects: [{
+		procore_project_id: '12345',
+		edits: [{ planned_start_date: '2027-03-01' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  procore_project_id: string,
+  edits: {
+    planned_start_date?: string | null,
+    planned_end_date?: string | null,
+    curve_type?: front_loaded | back_loaded | bell | linear | manual,
+    monthly_forecasts?: Record<string, string | null>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  procore_project_id?: string | null,
+  procore_program_id?: string | null | null,
+  program_name?: string | null | null,
+  portfolio_program_uuid?: string | null | null,
+  name?: string | null,
+  number?: string | null | null,
+  stage?: string | null | null,
+  priority?: string | null | null,
+  region?: string | null | null,
+  project_type?: string | null | null,
+  flag?: string | null | null,
+  city?: string | null | null,
+  state_code?: string | null | null,
+  country_code?: string | null | null,
+  county?: string | null | null,
+  time_zone?: string | null | null,
+  office?: string | null | null,
+  bid_type?: string | null | null,
+  owner_type?: string | null | null,
+  delivery_method?: string | null | null,
+  created_by_name?: string | null | null,
+  departments?: string[] | null,
+  budget_type?: string | null,
+  planned_amount?: string | null | null,
+  budget_cleared?: boolean | null,
+  monthly_forecasts?: Record<string, string> | null,
+  original_budget?: string | null | null,
+  revised_budget?: string | null | null,
+  estimated_budget?: string | null | null,
+  job_to_date_costs?: string | null | null,
+  forecast_to_complete?: string | null | null,
+  estimated_cost_at_completion?: string | null | null,
+  remaining?: string | null | null,
+  has_budget?: boolean | null,
+  budget_url?: string | null | null,
+  currency_code?: string | null | null,
+  planned_start_date?: string | null | null,
+  planned_end_date?: string | null | null,
+  curve_type?: string | null | null,
+  in_plan?: boolean | null,
+  latest_note?: string | null | null,
+  role_holders?: Record<string, string[]> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`capitalPlanningProjects.update`
+
+Update a capital planning project. Upserts capital planning data for a project. Handles planned_amount auto-fill, monthly_forecast merge, and budget_type switching.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningProjects.update({ company_id: '8', procore_project_id: '353133', planned_amount: '500000.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `planned_amount` | `string \| null` | No | Set a Planned Amount. Use "0.00" to clear and freeze at zero. null means never set — the response follows the live budget (COALESCE(revised_budget, estimated_budget)). To store blank with no tracking, send planned_amount: null with budget_cleared: true. At most 13 digits before the decimal point. |
+| `budget_type` | `lump_sum \| multiple_line_items \| synced_original_budget \| synced_revised_budget` | No | — |
+| `budget_cleared` | `boolean` | No | When true with a null planned_amount, the cell stays blank and does not track the budget. An explicit budget_cleared in the same request wins even alongside a non-null planned_amount. |
+| `in_plan` | `boolean` | No | — |
+| `planned_start_date` | `string \| null` | No | — |
+| `planned_end_date` | `string \| null` | No | — |
+| `curve_type` | `front_loaded \| back_loaded \| bell \| linear \| manual` | No | — |
+| `monthly_forecasts` | `Record<string, string \| null>` | No | Manual forecast values keyed by month (`YYYY-MM`); a null clears that month. Each value has at most 13 digits before the decimal point. At most 240 months in one request. Keys that are exactly one fiscal year (12 consecutive FY-aligned months) or one fiscal quarter (3 consecutive FY-aligned months) record a single `FY{year}` / `FQ{n} {year}` change-history row, not one row per month — that is the current FE year/quarter cell payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  procore_project_id?: string | null,
+  procore_program_id?: string | null | null,
+  program_name?: string | null | null,
+  portfolio_program_uuid?: string | null | null,
+  name?: string | null,
+  number?: string | null | null,
+  stage?: string | null | null,
+  priority?: string | null | null,
+  region?: string | null | null,
+  project_type?: string | null | null,
+  flag?: string | null | null,
+  city?: string | null | null,
+  state_code?: string | null | null,
+  country_code?: string | null | null,
+  county?: string | null | null,
+  time_zone?: string | null | null,
+  office?: string | null | null,
+  bid_type?: string | null | null,
+  owner_type?: string | null | null,
+  delivery_method?: string | null | null,
+  created_by_name?: string | null | null,
+  departments?: string[] | null,
+  budget_type?: string | null,
+  planned_amount?: string | null | null,
+  budget_cleared?: boolean | null,
+  monthly_forecasts?: Record<string, string> | null,
+  original_budget?: string | null | null,
+  revised_budget?: string | null | null,
+  estimated_budget?: string | null | null,
+  job_to_date_costs?: string | null | null,
+  forecast_to_complete?: string | null | null,
+  estimated_cost_at_completion?: string | null | null,
+  remaining?: string | null | null,
+  has_budget?: boolean | null,
+  budget_url?: string | null | null,
+  currency_code?: string | null | null,
+  planned_start_date?: string | null | null,
+  planned_end_date?: string | null | null,
+  curve_type?: string | null | null,
+  in_plan?: boolean | null,
+  latest_note?: string | null | null,
+  role_holders?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  line_items_deleted?: boolean | null,
+  deleted_line_item_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

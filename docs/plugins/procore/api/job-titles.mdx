@@ -1,0 +1,315 @@
+---
+title: "Procore API: Job Titles"
+sidebarTitle: "Job Titles"
+description: "Procore API reference for Job Titles: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobTitles.create`
+
+Create a Job Title. Creates a new Job Title in the specified company.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.jobTitles.create({
+	company_id: 8,
+	name: 'Foreman',
+	group_ids: ['bc107873-b2fe-4f8f-9879-6d95b4a0684f', '2d2ad78e-c6de-467e-8413-c616b55294a5'],
+	globally_accessible: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `name` | `string` | Yes | The name of the Job Title. |
+| `group_ids` | `string[]` | Yes | Array of UUIDs for which Groups this Job Title should be available to. If `globally_accessible` is set to `true`, this value can be an empty array. |
+| `globally_accessible` | `boolean` | Yes | Controls whether the Job Title should be globally available to all current and future Groups. |
+| `color` | `string` | No | Hexadecimal color code for the Job Title. Helps with categorization and visual distinction. |
+| `type` | `salaried \| hourly` | No | Indicates whether the Job Title is salaried or hourly. |
+| `hourly_rate` | `number \| null` | No | The rate value that will be factored into cost calculations for any person who has this job title applied and doesn't already have a standalone hourly wage value. This is also handy for costing manpower requests when job titles are specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createMakeAvailableToGroup
+
+`jobTitles.createMakeAvailableToGroup`
+
+Make Job Title available to Group. Makes a Job Title available to a Group it was not previously available to.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.jobTitles.createMakeAvailableToGroup({ company_id: 8, job_title_id: '00000000-0000-0000-4000-000050844939', group_id: 'ea8fac53-e05f-49bc-a630-dd0c7739570b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `job_title_id` | `string` | Yes | Unique identifier for the Job Title. |
+| `group_id` | `string` | Yes | UUID of the Group the Job Title is being added to or removed from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`jobTitles.delete`
+
+Delete a Job Title. Deletes a Job Title given a company ID and job title ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.jobTitles.delete({ company_id: 8, job_title_id: '00000000-0000-0000-4000-000050844939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `job_title_id` | `string` | Yes | Unique identifier for the Job Title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`jobTitles.get`
+
+Get a Single Job Title. Returns details for a specific Job Title in a given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.jobTitles.get({ company_id: 8, job_title_id: '00000000-0000-0000-4000-000050844939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `job_title_id` | `string` | Yes | Unique identifier for the Job Title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `group_ids` | `string[] \| null` | No | — |
+| `globally_accessible` | `boolean \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `hourly_rate` | `number \| null` | No | — |
+
+
+
+---
+
+## listBelongingToGroup
+
+`jobTitles.listBelongingToGroup`
+
+Get all Job Titles belonging to a Group. Returns an array of Job Titles assigned to a specific Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.jobTitles.listBelongingToGroup({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  group_ids?: string[] | null,
+  globally_accessible?: boolean | null,
+  color?: string | null,
+  type?: string | null,
+  hourly_rate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInCompany
+
+`jobTitles.listInCompany`
+
+Get all Job Titles in the Company. Returns an array of all Job Titles within the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.jobTitles.listInCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  group_ids?: string[] | null,
+  globally_accessible?: boolean | null,
+  color?: string | null,
+  type?: string | null,
+  hourly_rate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromBeingAvailableToGroup
+
+`jobTitles.removeFromBeingAvailableToGroup`
+
+Remove Job Title from being available to Group. Removes a Job Title from a Group it was previously assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.jobTitles.removeFromBeingAvailableToGroup({ company_id: 8, job_title_id: '00000000-0000-0000-4000-000050844939', group_id: 'ea8fac53-e05f-49bc-a630-dd0c7739570b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `job_title_id` | `string` | Yes | Unique identifier for the Job Title. |
+| `group_id` | `string` | Yes | UUID of the Group the Job Title is being added to or removed from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`jobTitles.update`
+
+Update a Job Title. Updates a Job Title given a company ID and job title ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.jobTitles.update({
+	company_id: 8,
+	job_title_id: '00000000-0000-0000-4000-000050844939',
+	name: 'Foreman',
+	type: 'hourly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `job_title_id` | `string` | Yes | Unique identifier for the Job Title. |
+| `name` | `string` | Yes | Name of the Job Title. |
+| `globally_accessible` | `boolean` | No | Controls whether the Job Title is globally available to all current and future Groups. |
+| `color` | `string` | No | Hexadecimal color code for the Job Title. Helps with categorization and visual distinction. |
+| `type` | `hourly \| salaried` | Yes | Specifies the Job Title type. - `hourly` - Hourly wage-based job title. - `salaried` - Fixed salary job title. |
+| `hourly_rate` | `number` | No | Hourly wage rate for the Job Title. Required if type is `hourly`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `group_ids` | `string[] \| null` | No | — |
+| `globally_accessible` | `boolean \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `hourly_rate` | `number \| null` | No | — |
+
+
+
+---
+

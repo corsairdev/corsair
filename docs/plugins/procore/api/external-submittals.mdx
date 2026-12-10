@@ -1,0 +1,1056 @@
+---
+title: "Procore API: External Submittals"
+sidebarTitle: "External Submittals"
+description: "Procore API reference for External Submittals: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAdvancedExportFor
+
+`externalSubmittals.createAdvancedExportFor`
+
+Create an advanced export for an External Submittal. Kicks off an advanced export of the specified External Submittal with the selected format and attachments. ZIP exports and multi-file PDF exports are generated asynchronously and do not return a download URL. A PDF export containing only the cover sheet is generated synchronously and returns a download URL. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.externalSubmittals.createAdvancedExportFor({
+	company_id: '8',
+	project_id: '6778',
+	id: '327798',
+	format: 'pdf',
+	options: {
+		files: ['101', 'cover_sheet'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External Submittal ID |
+| `format` | `pdf \| zip` | Yes | Export file format. |
+| `options` | `object` | Yes | Advanced export options. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  files?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadList
+
+`externalSubmittals.downloadList`
+
+Download a list of External Submittals. Download a CSV or PDF of the External Submittals List. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalSubmittals.downloadList({ company_id: '8', project_id: '6778', export_format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `export_format` | `csv \| pdf` | Yes | Export File Format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`externalSubmittals.get`
+
+Return an External Submittal for the specified project. Takes `company_id`, `project_id`, `id`. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalSubmittals.get({ company_id: '8', project_id: '6778', id: '327798' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  status?: string | null,
+  translated_status?: string | null,
+  revision?: string | null | null,
+  current_revision?: boolean | null,
+  created_at?: string | null,
+  last_updated_at?: string | null,
+  deleted_at?: string | null | null,
+  for_record_only?: boolean | null,
+  private?: boolean | null,
+  buffer_time?: number | null | null,
+  lead_time?: number | null | null,
+  prepare_time?: number | null | null,
+  design_team_review_time?: number | null | null,
+  internal_review_time?: number | null | null,
+  revision_source_connected_submittal_id?: string | null | null,
+  connection_status?: string | null,
+  actual_delivery_date?: string | null | null,
+  confirmed_delivery_date?: string | null | null,
+  distributed_at?: string | null | null,
+  due_date?: string | null | null,
+  issue_date?: string | null | null,
+  received_date?: string | null | null,
+  required_on_site_date?: string | null | null,
+  submit_by?: string | null | null,
+  type?: {
+    id?: string | null,
+    name?: string | null,
+    translated_name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  created_by?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  received_from?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null | null,
+  submittal_manager?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  specification_section?: {
+    id?: string | null,
+    number?: string | null,
+    description?: string | null | null,
+    label?: string | null
+  } | null | null,
+  linked_local_submittals?: {
+    id?: string | null,
+    formatted_number?: string | null,
+    number?: string | null,
+    revision?: string | null | null,
+    title?: string | null | null,
+    status?: {
+      id?: string | null,
+      status?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null,
+  has_revisions?: boolean | null,
+  connected_distributed_submittals?: {
+    id?: string | null,
+    distributed_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    distributed_responses?: {
+      id?: string | null,
+      comment?: string | null,
+      distributed_attachments?: {
+        id?: string | null,
+        content_type?: string | null,
+        filename?: string | null,
+        source_prostore_file_id?: string | null,
+        url?: string | null,
+        viewable_document_id?: string | null
+      }[] | null,
+      submittal_response?: {
+        id?: string | null,
+        considered?: string | null,
+        name?: string | null
+      } | null,
+      translated_response?: string | null,
+      user?: {
+        id?: string | null,
+        login_information_id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    distributed_to?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    message?: string | null,
+    sent_at?: string | null,
+    submittal_description?: string | null,
+    submittal_distributed_attachments?: {
+      id?: string | null,
+      content_type?: string | null,
+      filename?: string | null,
+      source_prostore_file_id?: string | null,
+      url?: string | null,
+      viewable_document_id?: string | null
+    }[] | null
+  }[] | null,
+  connected_submittal_connection_detail?: {
+    id?: string | null,
+    status?: string | null,
+    upstream_company_name?: string | null
+  } | null | null,
+  linked_drawings?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  }[] | null,
+  cover_sheet?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  } | null | null,
+  project_connection?: {
+    upstream_project_name?: string | null,
+    upstream_company_name?: string | null,
+    upstream_project_id?: string | null,
+    upstream_company_id?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdvancedExportOptionsFor
+
+`externalSubmittals.getAdvancedExportOptionsFor`
+
+Show advanced export options for an External Submittal. Returns the available advanced export configuration options for the specified External Submittal, including cover sheet and file attachment selections. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalSubmittals.getAdvancedExportOptionsFor({ company_id: '8', project_id: '6778', id: '327798' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  type?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    content_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`externalSubmittals.list`
+
+Return a list of all External Submittals for the specified project. External Submittals are copies of submittals from connected upstream projects, accessible via Connections Manager. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalSubmittals.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  status?: string | null,
+  translated_status?: string | null,
+  revision?: string | null | null,
+  current_revision?: boolean | null,
+  created_at?: string | null,
+  last_updated_at?: string | null,
+  deleted_at?: string | null | null,
+  for_record_only?: boolean | null,
+  private?: boolean | null,
+  buffer_time?: number | null | null,
+  lead_time?: number | null | null,
+  prepare_time?: number | null | null,
+  design_team_review_time?: number | null | null,
+  internal_review_time?: number | null | null,
+  revision_source_connected_submittal_id?: string | null | null,
+  connection_status?: string | null,
+  actual_delivery_date?: string | null | null,
+  confirmed_delivery_date?: string | null | null,
+  distributed_at?: string | null | null,
+  due_date?: string | null | null,
+  issue_date?: string | null | null,
+  received_date?: string | null | null,
+  required_on_site_date?: string | null | null,
+  submit_by?: string | null | null,
+  type?: {
+    id?: string | null,
+    name?: string | null,
+    translated_name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  created_by?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  received_from?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null | null,
+  submittal_manager?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  specification_section?: {
+    id?: string | null,
+    number?: string | null,
+    description?: string | null | null,
+    label?: string | null
+  } | null | null,
+  linked_local_submittals?: {
+    id?: string | null,
+    formatted_number?: string | null,
+    number?: string | null,
+    revision?: string | null | null,
+    title?: string | null | null,
+    status?: {
+      id?: string | null,
+      status?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null,
+  has_revisions?: boolean | null,
+  connected_distributed_submittals?: {
+    id?: string | null,
+    distributed_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    distributed_responses?: {
+      id?: string | null,
+      comment?: string | null,
+      distributed_attachments?: {
+        id?: string | null,
+        content_type?: string | null,
+        filename?: string | null,
+        source_prostore_file_id?: string | null,
+        url?: string | null,
+        viewable_document_id?: string | null
+      }[] | null,
+      submittal_response?: {
+        id?: string | null,
+        considered?: string | null,
+        name?: string | null
+      } | null,
+      translated_response?: string | null,
+      user?: {
+        id?: string | null,
+        login_information_id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    distributed_to?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    message?: string | null,
+    sent_at?: string | null,
+    submittal_description?: string | null,
+    submittal_distributed_attachments?: {
+      id?: string | null,
+      content_type?: string | null,
+      filename?: string | null,
+      source_prostore_file_id?: string | null,
+      url?: string | null,
+      viewable_document_id?: string | null
+    }[] | null
+  }[] | null,
+  connected_submittal_connection_detail?: {
+    id?: string | null,
+    status?: string | null,
+    upstream_company_name?: string | null
+  } | null | null,
+  linked_drawings?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  }[] | null,
+  cover_sheet?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  } | null | null,
+  project_connection?: {
+    upstream_project_name?: string | null,
+    upstream_company_name?: string | null,
+    upstream_project_id?: string | null,
+    upstream_company_id?: string | null
+  } | null | null
+} | {
+  id?: string | null,
+  number?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  status?: string | null,
+  translated_status?: string | null,
+  revision?: string | null | null,
+  current_revision?: boolean | null,
+  created_at?: string | null,
+  last_updated_at?: string | null,
+  deleted_at?: string | null | null,
+  for_record_only?: boolean | null,
+  private?: boolean | null,
+  buffer_time?: number | null | null,
+  lead_time?: number | null | null,
+  prepare_time?: number | null | null,
+  design_team_review_time?: number | null | null,
+  internal_review_time?: number | null | null,
+  revision_source_connected_submittal_id?: string | null | null,
+  connection_status?: string | null,
+  actual_delivery_date?: string | null | null,
+  confirmed_delivery_date?: string | null | null,
+  distributed_at?: string | null | null,
+  due_date?: string | null | null,
+  issue_date?: string | null | null,
+  received_date?: string | null | null,
+  required_on_site_date?: string | null | null,
+  submit_by?: string | null | null,
+  type?: {
+    id?: string | null,
+    name?: string | null,
+    translated_name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  created_by?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  received_from?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null | null,
+  submittal_manager?: {
+    id?: string | null,
+    login_information_id?: string | null | null,
+    name?: string | null,
+    vendor_name?: string | null | null
+  } | null,
+  specification_section?: {
+    id?: string | null,
+    number?: string | null,
+    description?: string | null | null,
+    label?: string | null
+  } | null | null,
+  linked_local_submittals?: {
+    id?: string | null,
+    formatted_number?: string | null,
+    number?: string | null,
+    revision?: string | null | null,
+    title?: string | null | null,
+    status?: {
+      id?: string | null,
+      status?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null,
+  has_revisions?: boolean | null,
+  connected_distributed_submittals?: {
+    id?: string | null,
+    distributed_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    distributed_responses?: {
+      id?: string | null,
+      comment?: string | null,
+      distributed_attachments?: {
+        id?: string | null,
+        content_type?: string | null,
+        filename?: string | null,
+        source_prostore_file_id?: string | null,
+        url?: string | null,
+        viewable_document_id?: string | null
+      }[] | null,
+      submittal_response?: {
+        id?: string | null,
+        considered?: string | null,
+        name?: string | null
+      } | null,
+      translated_response?: string | null,
+      user?: {
+        id?: string | null,
+        login_information_id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    distributed_to?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    message?: string | null,
+    sent_at?: string | null,
+    submittal_description?: string | null,
+    submittal_distributed_attachments?: {
+      id?: string | null,
+      content_type?: string | null,
+      filename?: string | null,
+      source_prostore_file_id?: string | null,
+      url?: string | null,
+      viewable_document_id?: string | null
+    }[] | null
+  }[] | null,
+  connected_submittal_connection_detail?: {
+    id?: string | null,
+    status?: string | null,
+    upstream_company_name?: string | null
+  } | null | null,
+  linked_drawings?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  }[] | null,
+  cover_sheet?: {
+    id?: string | null,
+    attachment?: {
+    } | null
+  } | null | null,
+  project_connection?: {
+    upstream_project_name?: string | null,
+    upstream_company_name?: string | null,
+    upstream_project_id?: string | null,
+    upstream_company_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisionsFor
+
+`externalSubmittals.listRevisionsFor`
+
+List revisions for an External Submittal. Return all revisions for the specified External Submittal, ordered from the most recent revision to the oldest. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalSubmittals.listRevisionsFor({ company_id: '8', project_id: '6778', id: '327798' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External Submittal ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    number?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    status?: string | null,
+    translated_status?: string | null,
+    revision?: string | null | null,
+    current_revision?: boolean | null,
+    created_at?: string | null,
+    last_updated_at?: string | null,
+    deleted_at?: string | null | null,
+    for_record_only?: boolean | null,
+    private?: boolean | null,
+    buffer_time?: number | null | null,
+    lead_time?: number | null | null,
+    prepare_time?: number | null | null,
+    design_team_review_time?: number | null | null,
+    internal_review_time?: number | null | null,
+    revision_source_connected_submittal_id?: string | null | null,
+    connection_status?: string | null,
+    actual_delivery_date?: string | null | null,
+    confirmed_delivery_date?: string | null | null,
+    distributed_at?: string | null | null,
+    due_date?: string | null | null,
+    issue_date?: string | null | null,
+    received_date?: string | null | null,
+    required_on_site_date?: string | null | null,
+    submit_by?: string | null | null,
+    type?: {
+      id?: string | null,
+      name?: string | null,
+      translated_name?: string | null
+    } | null | null,
+    responsible_contractor?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    created_by?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null,
+    received_from?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null | null,
+    submittal_manager?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null,
+    specification_section?: {
+      id?: string | null,
+      number?: string | null,
+      description?: string | null | null,
+      label?: string | null
+    } | null | null,
+    linked_local_submittals?: {
+      id?: string | null,
+      formatted_number?: string | null,
+      number?: string | null,
+      revision?: string | null | null,
+      title?: string | null | null,
+      status?: {
+        id?: string | null,
+        status?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null,
+    has_revisions?: boolean | null,
+    connected_distributed_submittals?: {
+      id?: string | null,
+      distributed_by?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      distributed_responses?: {
+        id?: string | null,
+        comment?: string | null,
+        distributed_attachments?: {
+          id?: string | null,
+          content_type?: string | null,
+          filename?: string | null,
+          source_prostore_file_id?: string | null,
+          url?: string | null,
+          viewable_document_id?: string | null
+        }[] | null,
+        submittal_response?: {
+          id?: string | null,
+          considered?: string | null,
+          name?: string | null
+        } | null,
+        translated_response?: string | null,
+        user?: {
+          id?: string | null,
+          login_information_id?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      distributed_to?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      message?: string | null,
+      sent_at?: string | null,
+      submittal_description?: string | null,
+      submittal_distributed_attachments?: {
+        id?: string | null,
+        content_type?: string | null,
+        filename?: string | null,
+        source_prostore_file_id?: string | null,
+        url?: string | null,
+        viewable_document_id?: string | null
+      }[] | null
+    }[] | null,
+    connected_submittal_connection_detail?: {
+      id?: string | null,
+      status?: string | null,
+      upstream_company_name?: string | null
+    } | null | null,
+    linked_drawings?: {
+      id?: string | null,
+      attachment?: {
+      } | null
+    }[] | null,
+    cover_sheet?: {
+      id?: string | null,
+      attachment?: {
+      } | null
+    } | null | null,
+    project_connection?: {
+      upstream_project_name?: string | null,
+      upstream_company_name?: string | null,
+      upstream_project_id?: string | null,
+      upstream_company_id?: string | null
+    } | null | null
+  } | {
+    id?: string | null,
+    number?: string | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    status?: string | null,
+    translated_status?: string | null,
+    revision?: string | null | null,
+    current_revision?: boolean | null,
+    created_at?: string | null,
+    last_updated_at?: string | null,
+    deleted_at?: string | null | null,
+    for_record_only?: boolean | null,
+    private?: boolean | null,
+    buffer_time?: number | null | null,
+    lead_time?: number | null | null,
+    prepare_time?: number | null | null,
+    design_team_review_time?: number | null | null,
+    internal_review_time?: number | null | null,
+    revision_source_connected_submittal_id?: string | null | null,
+    connection_status?: string | null,
+    actual_delivery_date?: string | null | null,
+    confirmed_delivery_date?: string | null | null,
+    distributed_at?: string | null | null,
+    due_date?: string | null | null,
+    issue_date?: string | null | null,
+    received_date?: string | null | null,
+    required_on_site_date?: string | null | null,
+    submit_by?: string | null | null,
+    type?: {
+      id?: string | null,
+      name?: string | null,
+      translated_name?: string | null
+    } | null | null,
+    responsible_contractor?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    created_by?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null,
+    received_from?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null | null,
+    submittal_manager?: {
+      id?: string | null,
+      login_information_id?: string | null | null,
+      name?: string | null,
+      vendor_name?: string | null | null
+    } | null,
+    specification_section?: {
+      id?: string | null,
+      number?: string | null,
+      description?: string | null | null,
+      label?: string | null
+    } | null | null,
+    linked_local_submittals?: {
+      id?: string | null,
+      formatted_number?: string | null,
+      number?: string | null,
+      revision?: string | null | null,
+      title?: string | null | null,
+      status?: {
+        id?: string | null,
+        status?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null,
+    has_revisions?: boolean | null,
+    connected_distributed_submittals?: {
+      id?: string | null,
+      distributed_by?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      distributed_responses?: {
+        id?: string | null,
+        comment?: string | null,
+        distributed_attachments?: {
+          id?: string | null,
+          content_type?: string | null,
+          filename?: string | null,
+          source_prostore_file_id?: string | null,
+          url?: string | null,
+          viewable_document_id?: string | null
+        }[] | null,
+        submittal_response?: {
+          id?: string | null,
+          considered?: string | null,
+          name?: string | null
+        } | null,
+        translated_response?: string | null,
+        user?: {
+          id?: string | null,
+          login_information_id?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      distributed_to?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      message?: string | null,
+      sent_at?: string | null,
+      submittal_description?: string | null,
+      submittal_distributed_attachments?: {
+        id?: string | null,
+        content_type?: string | null,
+        filename?: string | null,
+        source_prostore_file_id?: string | null,
+        url?: string | null,
+        viewable_document_id?: string | null
+      }[] | null
+    }[] | null,
+    connected_submittal_connection_detail?: {
+      id?: string | null,
+      status?: string | null,
+      upstream_company_name?: string | null
+    } | null | null,
+    linked_drawings?: {
+      id?: string | null,
+      attachment?: {
+      } | null
+    }[] | null,
+    cover_sheet?: {
+      id?: string | null,
+      attachment?: {
+      } | null
+    } | null | null,
+    project_connection?: {
+      upstream_project_name?: string | null,
+      upstream_company_name?: string | null,
+      upstream_project_id?: string | null,
+      upstream_company_id?: string | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLinkedLocalFor
+
+`externalSubmittals.updateLinkedLocalFor`
+
+Update linked local submittals for an External Submittal. Adds or removes local submittals linked to an External Submittal. At least one of linked_local_submittals_added_ids or linked_local_submittals_removed_ids must be provided. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.externalSubmittals.updateLinkedLocalFor({
+	company_id: '8',
+	project_id: '6778',
+	id: '327798',
+	linked_local_submittals_added_ids: ['101', '102'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External Submittal ID |
+| `linked_local_submittals_added_ids` | `string[]` | No | IDs of local submittals to link to the External Submittal. |
+| `linked_local_submittals_removed_ids` | `string[]` | No | IDs of local submittals to unlink from the External Submittal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  formatted_number?: string | null,
+  number?: string | null,
+  revision?: string | null | null,
+  title?: string | null | null,
+  status?: {
+    id?: string | null,
+    status?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

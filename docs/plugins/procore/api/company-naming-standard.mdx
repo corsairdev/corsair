@@ -1,0 +1,567 @@
+---
+title: "Procore API: Company Naming Standard"
+sidebarTitle: "Company Naming Standard"
+description: "Procore API reference for Company Naming Standard: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRule
+
+`companyNamingStandard.createRule`
+
+Create company naming standard rule. Creates a NAMING rule for the company. Only one active naming rule per company is allowed. Send rule_type NAMING (the default) with trigger_field asset_code, and omit asset_type_id and fieldset_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyNamingStandard.createRule({
+	company_id: '8',
+	definition: {
+		expression_fields: [{ order: 1, type: 'LITERAL' }],
+	},
+	trigger_field: 'Company naming standard trigger field',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | No | Rule type. Send FIELD_DEFAULTS to create a field-defaults rule. When omitted the request is treated as NAMING (kept for backward compatibility), and definition must then be a naming definition. Accepted values are NAMING, FIELD_DEFAULTS, MANDATORY, WARNING, and FORMULA. |
+| `asset_type_id` | `string` | No | Asset type id (required for FIELD_DEFAULTS; null for NAMING). |
+| `fieldset_id` | `string` | No | Fieldset id (required for FIELD_DEFAULTS). '-1' for Procore default fields; external configurable fieldset id for custom fields. Null for NAMING. |
+| `trigger_field` | `string` | Yes | Trigger field. For NAMING: asset_code. For FIELD_DEFAULTS: the field this rule configures (e.g., custom_field_1234, trade_id). |
+| `rule_name` | `string` | No | Display name for the rule. Optional: when omitted or blank, the backend auto-generates a scope-indicative name of the form '&#123;rule_type&#125;::&#123;company_id&#125;::&#123;asset_type_id\|NA&#125;::&#123;fieldset_id\|NA&#125;::&#123;trigger_field&#125;'. |
+| `description` | `string` | No | Optional description |
+| `is_active` | `boolean` | No | Whether the rule is created active. Absent/null defaults to active. Set false to create an inactive rule directly (e.g. a draft); for MANDATORY/WARNING rules an inactive rule skips conflict validation because inactive rules never conflict. |
+| `rule_group_id` | `string` | No | Groups granular rules created from a single admin UI row (MANDATORY/WARNING). Normally set by the grouped create API; optional and null for standalone/legacy clients. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+| `definition` | `object` | Yes | Structured rule definition. Shape depends on rule_type: FieldRuleDefinitionDTO for NAMING, FieldDefaultsDefinitionDTO for FIELD_DEFAULTS, ConditionalValidationDefinitionDTO for MANDATORY/WARNING, FormulaDefinitionDTO for FORMULA. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  expression_fields: {
+    type: LITERAL | REF | DELIMITER | SEQ,
+    order: number,
+    value?: string,
+    field?: string,
+    fallback?: string,
+    skip_if_empty?: boolean,
+    dedupe_parent_segments?: boolean,
+    digits?: number,
+    start_value?: number,
+    char?: string
+  }[]
+} | {
+  actions: {
+    type: SET_DEFAULT | SET_READ_ONLY,
+    value?: {
+    },
+    data_type?: boolean | cost_code | datetime | datetime/time | datetime/mm_yyyy | datetime/yyyy | decimal | decimal/currency | location | login_information | login_information/project_directory | login_informations | lov_entries | lov_entry | lov_entry/radio_button | lov_entry/with_code | prequal_file_uploads | prostore_files | rich_text | rich_text/read_only | string | string/phone_number | vendor,
+    message?: string
+  }[]
+} | {
+  message?: string
+} | {
+  expression?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  project_id?: number | null,
+  asset_type_id?: string | null,
+  fieldset_id?: string | null,
+  rule_type?: string | null,
+  trigger_field?: string | null,
+  rule_name?: string | null,
+  description?: string | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | null,
+      value?: string | null,
+      field?: string | null,
+      fallback?: string | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | null,
+      start_value?: number | null,
+      char?: string | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | null
+    }[] | null
+  } | {
+    message?: string | null
+  } | {
+    schema_version?: number | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | null,
+    root?: {
+    } | null
+  } | null,
+  conditions?: {
+    schema_version?: number | null,
+    root?: {
+    } | null
+  } | null,
+  rule_group_id?: string | null,
+  expression?: string | null,
+  operand_fields?: string[] | null,
+  read_only?: boolean | null,
+  is_active?: boolean | null,
+  lov_fields?: Record<string, {
+    id?: string | null,
+    label?: string | null,
+    code?: string | null,
+    active?: boolean | null
+  }[]> | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | null,
+    cause?: string | null,
+    effect?: string | null,
+    remedy?: string | null
+  }[] | null,
+  overridden?: boolean | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRule
+
+`companyNamingStandard.deleteRule`
+
+Delete company naming standard rule. Permanently deletes the naming rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.procore.api.companyNamingStandard.deleteRule({ company_id: '8', rule_id: '559163' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_id` | `string` | Yes | Unique identifier for the naming rule. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listAssetFields
+
+`companyNamingStandard.listAssetFields`
+
+Get Asset Naming Fields. Returns all fields available for the naming standard expression builder, including procore default naming fields, parent_asset_id, and eligible custom fields from all fieldsets.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyNamingStandard.listAssetFields({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  data_type?: string | null,
+  variant?: string | null,
+  available_on_all_asset_types?: boolean | null,
+  list_of_values?: {
+    id?: string | null,
+    label?: string | null,
+    code?: string | null,
+    active?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`companyNamingStandard.listRules`
+
+Get company naming standard rules. Returns all field rules (naming standard) for the company, including inactive, ordered by modified date. Always includes the Procore Default naming rule in addition to company- or project-specific rules. lov_fields is omitted unless include_lov_codes is true and the rule is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyNamingStandard.listRules({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `include_lov_codes` | `boolean` | No | When true, active rules are enriched with LOV entries and their code mappings for LOV-type fields used in the expression. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  project_id?: number | null,
+  asset_type_id?: string | null,
+  fieldset_id?: string | null,
+  rule_type?: string | null,
+  trigger_field?: string | null,
+  rule_name?: string | null,
+  description?: string | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | null,
+      value?: string | null,
+      field?: string | null,
+      fallback?: string | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | null,
+      start_value?: number | null,
+      char?: string | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | null
+    }[] | null
+  } | {
+    message?: string | null
+  } | {
+    schema_version?: number | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | null,
+    root?: {
+    } | null
+  } | null,
+  conditions?: {
+    schema_version?: number | null,
+    root?: {
+    } | null
+  } | null,
+  rule_group_id?: string | null,
+  expression?: string | null,
+  operand_fields?: string[] | null,
+  read_only?: boolean | null,
+  is_active?: boolean | null,
+  lov_fields?: Record<string, {
+    id?: string | null,
+    label?: string | null,
+    code?: string | null,
+    active?: boolean | null
+  }[]> | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | null,
+    cause?: string | null,
+    effect?: string | null,
+    remedy?: string | null
+  }[] | null,
+  overridden?: boolean | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSequenceCollisionCounters
+
+`companyNamingStandard.resetSequenceCollisionCounters`
+
+Reset naming sequence and collision counters. Deletes all naming_sequence and naming_collision_counter rows for the company so the next Asset ID allocation reseeds from live occupancy. Existing asset IDs are unchanged. Returns 409 while an Excel or BIM import is scheduled or in progress.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyNamingStandard.resetSequenceCollisionCounters({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateRule
+
+`companyNamingStandard.updateRule`
+
+Update company naming standard rule. Updates an existing naming rule. Use is_active=false to deactivate without deleting. Setting is_active=true is rejected when another naming rule is already active.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyNamingStandard.updateRule({ company_id: '8', rule_id: '559163', rule_type: 'NAMING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_id` | `string` | Yes | Unique identifier for the naming rule. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | No | Optional metadata. NOT updatable: if provided, must match the existing rule's type; the server rejects mismatches. |
+| `fieldset_id` | `string` | No | New fieldset id. FIELD_DEFAULTS only; ignored / rejected for NAMING. Provided to recover a rule whose asset type's fieldset has been changed by an admin. Must match the asset type's current fieldset and must contain the rule's trigger_field. |
+| `rule_name` | `string` | No | Display name for the rule |
+| `description` | `string` | No | Optional description |
+| `definition` | `object` | No | Rule definition. Shape must match the rule's stored type — for NAMING, supply expression_fields; for FIELD_DEFAULTS, supply actions. Sent as a raw JSON object; the server converts it to the correct subtype and runs explicit validation. Omit entirely to update only metadata (e.g. is_active toggles). |
+| `is_active` | `boolean` | No | Whether the rule is active. Set to false to deactivate. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  project_id?: number | null,
+  asset_type_id?: string | null,
+  fieldset_id?: string | null,
+  rule_type?: string | null,
+  trigger_field?: string | null,
+  rule_name?: string | null,
+  description?: string | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | null,
+      value?: string | null,
+      field?: string | null,
+      fallback?: string | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | null,
+      start_value?: number | null,
+      char?: string | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | null
+    }[] | null
+  } | {
+    message?: string | null
+  } | {
+    schema_version?: number | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | null,
+    root?: {
+    } | null
+  } | null,
+  conditions?: {
+    schema_version?: number | null,
+    root?: {
+    } | null
+  } | null,
+  rule_group_id?: string | null,
+  expression?: string | null,
+  operand_fields?: string[] | null,
+  read_only?: boolean | null,
+  is_active?: boolean | null,
+  lov_fields?: Record<string, {
+    id?: string | null,
+    label?: string | null,
+    code?: string | null,
+    active?: boolean | null
+  }[]> | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | null,
+    cause?: string | null,
+    effect?: string | null,
+    remedy?: string | null
+  }[] | null,
+  overridden?: boolean | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

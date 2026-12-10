@@ -1,0 +1,218 @@
+---
+title: "Procore API: Capital Planning Project Notes"
+sidebarTitle: "Capital Planning Project Notes"
+description: "Procore API reference for Capital Planning Project Notes: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`capitalPlanningProjectNotes.add`
+
+Add a project note. Adds a rich-text note to a project, attributed to the calling user.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningProjectNotes.add({ company_id: '8', procore_project_id: '353133', content: '<p>Scope moved to <strong>Q3</strong>.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `content` | `string` | Yes | Note body as rich-text HTML. Sanitized before storing; its text without formatting must be 1 to 2000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  author?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_edited?: boolean | null,
+  can_edit?: boolean | null,
+  can_delete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`capitalPlanningProjectNotes.delete`
+
+Delete a project note. Soft-deletes a note. Only its author can delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.capitalPlanningProjectNotes.delete({ company_id: '8', procore_project_id: '353133', note_id: '832626' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`capitalPlanningProjectNotes.list`
+
+List project notes. Returns a cursor-paginated page of a project's notes, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningProjectNotes.list({ company_id: '8', procore_project_id: '353133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `snapshot_id` | `string` | No | When set, returns the notes stored with the given completed snapshot instead of the live notes. Snapshot notes are read-only. |
+| `cursor` | `string` | No | The previous page's pagination.next_cursor |
+| `per_page` | `number` | No | Page size (default 50, max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    content?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_edited?: boolean | null,
+    can_edit?: boolean | null,
+    can_delete?: boolean | null
+  }[] | null,
+  pagination?: {
+    next_cursor?: string | null | null,
+    has_more?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`capitalPlanningProjectNotes.update`
+
+Edit a project note. Replaces the body of a note. Only its author can edit it.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningProjectNotes.update({
+	company_id: '8',
+	procore_project_id: '353133',
+	note_id: '832626',
+	content: '<p>Scope moved to <strong>Q3</strong>.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_project_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+| `content` | `string` | Yes | Note body as rich-text HTML. Sanitized before storing; its text without formatting must be 1 to 2000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  author?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_edited?: boolean | null,
+  can_edit?: boolean | null,
+  can_delete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,898 @@
+---
+title: "Procore API: Checklist List Filter Options"
+sidebarTitle: "Checklist List Filter Options"
+description: "Procore API reference for Checklist List Filter Options: 16 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAsset
+
+`checklistListFilterOptions.listAsset`
+
+List Checklist List Asset Filter Options. Returns a page of assets linked to inspections for filtering, each with a key (asset id) and value ("Code - Name" label). Defaults to 100 options per page (maximum 100). Optional query searches linked assets by code or name. Pagination and search are applied by Assets lookup over the full set of linked ids. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listAsset({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Number of asset filter options to return per page. Defaults to 100. Maximum is 100. |
+| `query` | `string` | No | Search query to filter linked assets by code or name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssetId
+
+`checklistListFilterOptions.listAssetId`
+
+List Checklist List Asset Id Filter Options. Returns the ids of the assets linked to inspections for filtering. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listAssetId({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## listAssignedForCompany
+
+`checklistListFilterOptions.listAssignedForCompany`
+
+List Checklist List Assigned Company Filter Options. Returns companies assigned to inspections for filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listAssignedForCompany({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClosedByContact
+
+`checklistListFilterOptions.listClosedByContact`
+
+List Checklist List Closed By Contact Filter Options. Returns contacts that have closed inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listClosedByContact({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter closed by contacts by name or company |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    login?: string | null,
+    name?: string | null,
+    company_name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreatedByContact
+
+`checklistListFilterOptions.listCreatedByContact`
+
+List Checklist List Created By Contact Filter Options. Returns contacts that have created inspections in the project with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listCreatedByContact({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter created by contacts by name or company |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    login?: string | null,
+    name?: string | null,
+    company_name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEquipment
+
+`checklistListFilterOptions.listEquipment`
+
+List Checklist List Equipment Filter Options. Returns equipment associated to inspections. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listEquipment({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInspectionType
+
+`checklistListFilterOptions.listInspectionType`
+
+List Checklist List Inspection Type Filter Options. Returns inspection types associated to inspections.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listInspectionType({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInspector
+
+`checklistListFilterOptions.listInspector`
+
+List Checklist List Inspector Filter Options. Returns every distinct user currently assigned as an inspector on inspections in the project, with pagination and optional search. Assignees are resolved by id, so a user who is still assigned is returned even after their project contact is deactivated or they leave the project. The `2.0` version of this endpoint omits those users because its options come from the project directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listInspector({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter inspectors by name or company |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    login?: string | null,
+    name?: string | null,
+    company_name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocation
+
+`checklistListFilterOptions.listLocation`
+
+List Checklist List Location Filter Options. Returns locations associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listLocation({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter locations by full name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPointContact
+
+`checklistListFilterOptions.listPointContact`
+
+List Checklist List Point of Contact Filter Options. Returns points of contact associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listPointContact({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter points of contact by name or company |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    login?: string | null,
+    name?: string | null,
+    company_name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResponsibleContractor
+
+`checklistListFilterOptions.listResponsibleContractor`
+
+List Checklist List Responsible Contractor Filter Options. Returns responsible contractors associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listResponsibleContractor({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter responsible contractors by name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpecificationSection
+
+`checklistListFilterOptions.listSpecificationSection`
+
+List Checklist List Specification Section Filter Options. Returns specification sections associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listSpecificationSection({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter specification sections by number or description |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatus
+
+`checklistListFilterOptions.listStatus`
+
+List Checklist List Status Filter Options. Returns possible statuses of an inspection.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listStatus({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplate
+
+`checklistListFilterOptions.listTemplate`
+
+List Checklist List Template Filter Options. Returns list templates associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listTemplate({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter list templates by name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrade
+
+`checklistListFilterOptions.listTrade`
+
+List Checklist List Trade Filter Options. Returns trades associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listTrade({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter trades by name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listType
+
+`checklistListFilterOptions.listType`
+
+List Checklist List Type Filter Options. Returns inspection types associated to inspections with pagination and optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.checklistListFilterOptions.listType({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `query` | `string` | No | Search query to filter inspection types by name |
+| `view` | `recycle_bin` | No | Set to 'recycle_bin' to return filter options from deleted inspections |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  inspection_type_grouping?: quality | safety
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

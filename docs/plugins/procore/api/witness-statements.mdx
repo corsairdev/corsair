@@ -1,0 +1,974 @@
+---
+title: "Procore API: Witness Statements"
+sidebarTitle: "Witness Statements"
+description: "Procore API reference for Witness Statements: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`witnessStatements.create`
+
+Create Witness Statement. Creates a Witness Statement. Takes `project_id`, `witness_statement`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.witnessStatements.create({
+	project_id: 6778,
+	witness_statement: { incident_id: 204388, witness_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `witness_statement` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="witness_statement full type">
+
+```text
+{
+  incident_id: number,
+  statement?: string,
+  date_received?: string,
+  witness_id: number,
+  upload_uuids?: string[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  recording?: {
+    upload_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `statement` | `string \| null` | No | — |
+| `statement_plain_text` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `witness` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `recording` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="witness full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recording full type">
+
+```text
+{
+  id?: number | null,
+  witness_statement_id?: number | null,
+  attachment?: {
+    id?: number | null,
+    content_type?: string | null,
+    name?: string | null,
+    thumbnail_url?: string | null | null,
+    url?: string | null,
+    viewable_document_id?: number | null | null
+  } | null,
+  captured_by?: {
+    id?: number | null,
+    name?: string | null,
+    locale?: string | null | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`witnessStatements.delete`
+
+Destroy Witness Statement. Sends the specified Witness Statement to the Recycle Bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.witnessStatements.delete({ project_id: 6778, id: 798718 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Witness Statement ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`witnessStatements.get`
+
+Show Witness Statement. Returns the specified Witness Statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.witnessStatements.get({ project_id: 6778, id: 798718 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Witness Statement ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `statement` | `string \| null` | No | — |
+| `statement_plain_text` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `witness` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `recording` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="witness full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recording full type">
+
+```text
+{
+  id?: number | null,
+  witness_statement_id?: number | null,
+  attachment?: {
+    id?: number | null,
+    content_type?: string | null,
+    name?: string | null,
+    thumbnail_url?: string | null | null,
+    url?: string | null,
+    viewable_document_id?: number | null | null
+  } | null,
+  captured_by?: {
+    id?: number | null,
+    name?: string | null,
+    locale?: string | null | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`witnessStatements.getRecycled`
+
+Show Recycled Witness Statement. Returns a specific Recycled Witness Statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.witnessStatements.getRecycled({ project_id: 6778, id: 798718 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Witness Statement ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `statement` | `string \| null` | No | — |
+| `statement_plain_text` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `witness` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `recording` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="witness full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recording full type">
+
+```text
+{
+  id?: number | null,
+  witness_statement_id?: number | null,
+  attachment?: {
+    id?: number | null,
+    content_type?: string | null,
+    name?: string | null,
+    thumbnail_url?: string | null | null,
+    url?: string | null,
+    viewable_document_id?: number | null | null
+  } | null,
+  captured_by?: {
+    id?: number | null,
+    name?: string | null,
+    locale?: string | null | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`witnessStatements.list`
+
+List Witness Statements. Returns a list of Witness Statements for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.witnessStatements.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Witness Statements for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| date_received \| witness` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  date_received?: string,
+  witness_id?: number[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  incident_id?: number | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    thumbnail_url?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null,
+  statement?: string | null,
+  statement_plain_text?: string | null,
+  date_received?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  witness?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  recording?: {
+    id?: number | null,
+    witness_statement_id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      thumbnail_url?: string | null | null,
+      url?: string | null,
+      viewable_document_id?: number | null | null
+    } | null,
+    captured_by?: {
+      id?: number | null,
+      name?: string | null,
+      locale?: string | null | null,
+      login?: string | null
+    } | null,
+    created_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`witnessStatements.listRecycled`
+
+List Recycled Witness Statements. Returns a list of Recycled Witness Statements for a given project (or Incident, if incident_id is present).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.witnessStatements.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID. When provided, the list will be scoped to only the Recycled Witness Statements for a given Incident. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| date_received \| witness` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  date_received?: string,
+  witness_id?: number[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  incident_id?: number | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    thumbnail_url?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null,
+  statement?: string | null,
+  statement_plain_text?: string | null,
+  date_received?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  updated_at?: string | null,
+  witness?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  recording?: {
+    id?: number | null,
+    witness_statement_id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      thumbnail_url?: string | null | null,
+      url?: string | null,
+      viewable_document_id?: number | null | null
+    } | null,
+    captured_by?: {
+      id?: number | null,
+      name?: string | null,
+      locale?: string | null | null,
+      login?: string | null
+    } | null,
+    created_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`witnessStatements.restore`
+
+Retrieve Recycled Witness Statement. Retrieves a specific Recycled Witness Statement from the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.witnessStatements.restore({ project_id: 6778, id: 798718 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Witness Statement ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`witnessStatements.update`
+
+Update Witness Statement. Updates the specified Witness Statement.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.witnessStatements.update({
+	project_id: 6778,
+	id: 798718,
+	witness_statement: { statement: '<p>I witnessed what happened.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Witness Statement ID |
+| `witness_statement` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="witness_statement full type">
+
+```text
+{
+  statement?: string,
+  date_received?: string,
+  witness_id?: number,
+  upload_uuids?: string[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  recording?: {
+    upload_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `statement` | `string \| null` | No | — |
+| `statement_plain_text` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `witness` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `recording` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  viewable?: boolean | null,
+  can_be_viewed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="witness full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recording full type">
+
+```text
+{
+  id?: number | null,
+  witness_statement_id?: number | null,
+  attachment?: {
+    id?: number | null,
+    content_type?: string | null,
+    name?: string | null,
+    thumbnail_url?: string | null | null,
+    url?: string | null,
+    viewable_document_id?: number | null | null
+  } | null,
+  captured_by?: {
+    id?: number | null,
+    name?: string | null,
+    locale?: string | null | null,
+    login?: string | null
+  } | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

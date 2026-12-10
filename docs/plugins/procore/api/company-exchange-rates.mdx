@@ -1,0 +1,190 @@
+---
+title: "Procore API: Company Exchange Rates"
+sidebarTitle: "Company Exchange Rates"
+description: "Procore API reference for Company Exchange Rates: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyExchangeRates.create`
+
+Create Company Exchange Rates. Creates one or more exchange rates for the company. Every rate is created against the supplied `base_currency_iso_code`, which must match the company's existing base currency. Returns 400 if any (base, quote) pair already exists for this company.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyExchangeRates.create({
+	company_id: 8,
+	base_currency_iso_code: 'USD',
+	exchange_rates: [{ quote_currency_iso_code: 'CAD', exchange_rate: '1.0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies. |
+| `base_currency_iso_code` | `string` | Yes | ISO 4217 three-letter code of the company's base currency (e.g., 'USD'). Required. Every rate in the `exchange_rates` array will be created against this base. Must match the company's existing currency_iso_code. |
+| `exchange_rates` | `object[]` | Yes | Array of new exchange rates to create. Each item must specify a unique `quote_currency_iso_code` (the currency pair must not already exist for this company). |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  quote_currency_iso_code: string,
+  exchange_rate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  base_currency_iso_code?: string | null,
+  quote_currency_iso_code?: string | null,
+  exchange_rate?: string | null,
+  is_active?: boolean | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyExchangeRates.list`
+
+Get Company Exchange Rates. Returns active company-level exchange rates (units of `quote_currency_iso_code` per one unit of the company base currency, or an empty array if none exist), from which projects without a `company_currency_exchange_rate_override` derive their rates. Readable by any user with company access; changes require Admin on the Company Admin tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyExchangeRates.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  base_currency_iso_code?: string | null,
+  quote_currency_iso_code?: string | null,
+  exchange_rate?: string | null,
+  is_active?: boolean | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyExchangeRates.update`
+
+Update Company Exchange Rates. Updates existing company exchange rates in bulk. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyExchangeRates.update({
+	company_id: 8,
+	exchange_rates: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company whose exchange rates are being queried or modified. Obtainable from GET /rest/v1.0/companies. |
+| `exchange_rates` | `object[]` | Yes | Array of existing exchange rates to update. Each item must include the integer `id` of the rate being updated; other fields are optional and only updated if present. |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id: number,
+  quote_currency_iso_code?: string,
+  exchange_rate?: string,
+  is_active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchange_rates full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  base_currency_iso_code?: string | null,
+  quote_currency_iso_code?: string | null,
+  exchange_rate?: string | null,
+  is_active?: boolean | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

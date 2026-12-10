@@ -1,0 +1,1065 @@
+---
+title: "Procore API: Resource Planning Projects"
+sidebarTitle: "Resource Planning Projects"
+description: "Procore API reference for Resource Planning Projects: 20 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCategoryTo
+
+`resourcePlanningProjects.addCategoryTo`
+
+Add Category to Project. Add a new Category to a Project. Subcategories can also be provided. A successful response returns the new Category UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addCategoryTo({ company_id: 8, project_id: 6778, name: 'Phase 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `name` | `string` | Yes | The name of the Category. |
+| `subcategories` | `object[]` | No | List of Subcategories under this Category. If no Subcategories are needed, this can be an empty array. |
+
+<AccordionGroup>
+<Accordion title="subcategories full type">
+
+```text
+{
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## addRoleTo
+
+`resourcePlanningProjects.addRoleTo`
+
+Add Role to Project. Assign a Person to a Role in a Project. A successful response returns the new Role UUID. Needs approval: its action (role) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addRoleTo({ company_id: 8, project_id: 6778, person_id: 'bc107873-b2fe-4f8f-9879-6d95b4a0684f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `person_id` | `string` | Yes | UUID of the Person being assigned the Role. |
+| `job_title_id` | `string \| null` | No | UUID of the Job Title for the Role. If omitted, the Person's default Job Title is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## addSubcategoryToCategory
+
+`resourcePlanningProjects.addSubcategoryToCategory`
+
+Add Subcategory to Category. Add a Subcategory to a Category in a Project. A successful response returns the new Subcategory UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addSubcategoryToCategory({
+	company_id: 8,
+	project_id: 6778,
+	category_id: '00000000-0000-0000-4000-000157b03405',
+	name: 'Temp Workers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `category_id` | `string` | Yes | Unique identifier for the Category. |
+| `name` | `string` | Yes | Name of the Subcategory to be added. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## addTagInstanceTo
+
+`resourcePlanningProjects.addTagInstanceTo`
+
+Add Tag Instance to Project. To make a Tag available to a Project, send a `tag_id` in the POST body. A successful response will return the newly created Tag Instance UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addTagInstanceTo({ company_id: 8, project_id: 6778, tag_id: '94186279-fa66-42c6-a2ca-f44dde84f584' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `tag_id` | `string` | Yes | UUID reference of the Tag to be applied to the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## addToGroup
+
+`resourcePlanningProjects.addToGroup`
+
+Add Project to Group. Add a Project to a Group. A successful response returns the full list of Group IDs for the Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addToGroup({ company_id: 8, project_id: 6778, group_id: '3f447732-33ec-4b8e-a5d0-6462c12e18e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `group_id` | `string` | Yes | UUID of the Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## addWageOverride
+
+`resourcePlanningProjects.addWageOverride`
+
+Add Wage Override. Add a Wage Override for a specific Job Title in a Project. A successful response returns the new Wage Override UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.addWageOverride({
+	company_id: 8,
+	project_id: 6778,
+	job_title_id: '3f447732-33ec-4b8e-a5d0-6462c12e18e6',
+	rate: 35,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `job_title_id` | `string` | Yes | UUID of the Job Title for which the Wage Override applies. |
+| `rate` | `number` | Yes | Hourly wage rate override for the specified Job Title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`resourcePlanningProjects.create`
+
+Create a Project for a given company ID. When a Project is successfully created, you will be returned the new Project UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.create({
+	company_id: 8,
+	name: 'Airport Concourse',
+	status: 'active',
+	group_ids: ['9be574ab-fbe3-4839-a3b4-2e4bccb617ab', '2ec02e52-8a14-4689-adec-bbd6161e37a4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `name` | `string` | Yes | The name of the Project. |
+| `status` | `active \| pending \| inactive` | Yes | Controls Project visibility and filtering. `active` - Project is currently in progress. `pending` - Project is planned but not started. `inactive` - Project is no longer active. |
+| `group_ids` | `string[]` | Yes | UUID references to the Groups this Project should be available to. |
+| `start_date` | `string` | No | Project's start date. Required if `status` is `active`. |
+| `timezone` | `string` | No | The timezone to use for scheduling outbound messages for the Project. If not provided, the Group timezone will be used. |
+| `color` | `string` | No | Hexadecimal color code for the Project. Helps with categorization and visual distinction. |
+| `daily_start_time` | `string` | No | Default time the Project's workday begins. Must follow `HH:MM am/pm` format. Allowed increments: 15 minutes. |
+| `daily_end_time` | `string` | No | Default time the Project's workday ends. Must follow `HH:MM am/pm` format. Allowed increments: 15 minutes. |
+| `project_number` | `string` | No | A unique identifier for the Project. |
+| `est_end_date` | `string \| null` | No | Estimated end date for the Project. |
+| `closed_date` | `string \| null` | No | If loading already closed jobs for historical tracking, this field can be populated. |
+| `address_1` | `string` | No | First part of the Project's address. |
+| `address_2` | `string \| null` | No | Second part of the Project's address (e.g., Apartment, Suite, Unit). |
+| `city_town` | `string` | No | The City/Town for the Project. |
+| `state_province` | `string` | No | The State/Province for the Project. |
+| `zipcode` | `string` | No | The Zip/Postal Code for the Project. |
+| `country` | `string` | No | The Country for the Project. |
+| `bid_rate` | `number` | No | The bid rate for the Project. |
+| `percent_complete` | `number` | No | The percentage of the Project that is complete. |
+| `customer_name` | `string` | No | Name of the customer associated with the Project. |
+| `project_type` | `string` | No | Any categorical classifier you use internally to label your Projects. |
+| `tag_instances` | `object[]` | No | Tags can be used as categorical labels or to define requirements for people assigned to the Project. |
+| `categories` | `object[]` | No | Categories define buckets for resource assignments. Each Category can have nested Subcategories. |
+| `wage_overrides` | `object[]` | No | Sets an hourly wage rate for specific Job Titles on this Project. |
+| `roles` | `object[]` | No | Assigns specific People to Roles on the Project. Useful for defining responsibilities and for notifications. |
+
+<AccordionGroup>
+<Accordion title="tag_instances full type">
+
+```text
+{
+  tag_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  subcategories?: {
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="wage_overrides full type">
+
+```text
+{
+  job_title_id?: string,
+  rate?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  person_id?: string,
+  job_title_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`resourcePlanningProjects.delete`
+
+Delete a single project given a company ID and project ID. When a Project has been successfully deleted, you will receive the Project's ID back as confirmation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.delete({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteCategory
+
+`resourcePlanningProjects.deleteCategory`
+
+Delete Category. Delete a Category from a Project. Assignments will be moved to the default "None" category. A successful response returns the deleted Category ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.deleteCategory({ company_id: 8, project_id: 6778, category_id: '00000000-0000-0000-4000-000157b03405' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `category_id` | `string` | Yes | Unique identifier for the Category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteSubcategory
+
+`resourcePlanningProjects.deleteSubcategory`
+
+Delete Subcategory. Delete a Subcategory from a Project. Assignments will lose their subcategory. A successful response returns the deleted Subcategory UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.deleteSubcategory({
+	company_id: 8,
+	project_id: 6778,
+	category_id: '00000000-0000-0000-4000-000157b03405',
+	subcategory_id: '00000000-0000-0000-4000-00004b9d6bda',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `category_id` | `string` | Yes | Unique identifier for the Category. |
+| `subcategory_id` | `string` | Yes | Unique identifier for the Subcategory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteWageOverride
+
+`resourcePlanningProjects.deleteWageOverride`
+
+Delete Wage Override. Delete a Wage Override from a Project. A successful response returns the removed Wage Override UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.deleteWageOverride({ company_id: 8, project_id: 6778, wage_override_id: '00000000-0000-0000-4000-000184e1d9c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `wage_override_id` | `string` | Yes | Unique identifier for the Wage Override. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`resourcePlanningProjects.get`
+
+Get a single project given a company ID and project ID Takes `company_id`, `project_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.get({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `start_date` | `number \| null` | No | — |
+| `est_end_date` | `number \| null \| null` | No | — |
+| `closed_date` | `number \| null \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `daily_start_time` | `string \| null` | No | — |
+| `daily_end_time` | `string \| null` | No | — |
+| `bid_rate` | `number \| null` | No | — |
+| `percent_complete` | `number \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `project_type` | `string \| null` | No | — |
+| `address_1` | `string \| null` | No | — |
+| `address_2` | `string \| null \| null` | No | — |
+| `city_town` | `string \| null` | No | — |
+| `state_province` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stage_id` | `number \| null` | No | — |
+| `group_ids` | `string[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `tag_instances` | `object[] \| null` | No | — |
+| `wage_overrides` | `object[] \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  person_id?: string | null,
+  job_title_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string | null,
+  subcategories?: {
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tag_instances full type">
+
+```text
+{
+  tag_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="wage_overrides full type">
+
+```text
+{
+  job_title_id?: string | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCompany
+
+`resourcePlanningProjects.listForCompany`
+
+List Company Projects. Get a list of all projects for a given company ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.listForCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `name` | `string` | No | Filters items by their exact name. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?name=Bridge+Restoration` |
+| `project_number` | `string` | No | Filters items by their exact project number. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?project_number=BR-2024` |
+| `custom_fields_integration_name` | `string` | No | Filter results by a **Custom Field's** `integration_name`. This allows searching based on custom-defined attributes in the system. Example usage: `/v2/companies/{company_id}/...?my_custom_field=northwest` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_number?: string | null,
+  status?: string | null,
+  start_date?: number | null,
+  est_end_date?: number | null | null,
+  closed_date?: number | null | null,
+  timezone?: string | null,
+  color?: string | null,
+  daily_start_time?: string | null,
+  daily_end_time?: string | null,
+  bid_rate?: number | null,
+  percent_complete?: number | null,
+  customer_name?: string | null,
+  project_type?: string | null,
+  address_1?: string | null,
+  address_2?: string | null | null,
+  city_town?: string | null,
+  state_province?: string | null,
+  zipcode?: string | null,
+  country?: string | null,
+  stage?: string | null,
+  stage_id?: number | null,
+  group_ids?: string[] | null,
+  roles?: {
+    person_id?: string | null,
+    job_title_id?: string | null | null
+  }[] | null,
+  categories?: {
+    name?: string | null,
+    subcategories?: {
+      name?: string | null
+    }[] | null
+  }[] | null,
+  tag_instances?: {
+    tag_id?: string | null
+  }[] | null,
+  wage_overrides?: {
+    job_title_id?: string | null,
+    rate?: number | null
+  }[] | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`resourcePlanningProjects.listGroups`
+
+Get a Groups Projects. Get the projects for a given company ID and group ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.listGroups({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `name` | `string` | No | Filters items by their exact name. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?name=Bridge+Restoration` |
+| `project_number` | `string` | No | Filters items by their exact project number. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?project_number=BR-2024` |
+| `custom_fields_integration_name` | `string` | No | Filter results by a **Custom Field's** `integration_name`. This allows searching based on custom-defined attributes in the system. Example usage: `/v2/companies/{company_id}/...?my_custom_field=northwest` |
+| `created_at` | `string` | No | Filters items based on their creation timestamp. Accepts an ISO 8601 date string. |
+| `created_before` | `string` | No | Filters items created on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `created_after` | `string` | No | Filters items created on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_at` | `string` | No | Filters items based on their last updated timestamp. Accepts an ISO 8601 date string. |
+| `updated_before` | `string` | No | Filters items updated on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_after` | `string` | No | Filters items updated on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_number?: string | null,
+  status?: string | null,
+  start_date?: number | null,
+  est_end_date?: number | null | null,
+  closed_date?: number | null | null,
+  timezone?: string | null,
+  color?: string | null,
+  daily_start_time?: string | null,
+  daily_end_time?: string | null,
+  bid_rate?: number | null,
+  percent_complete?: number | null,
+  customer_name?: string | null,
+  project_type?: string | null,
+  address_1?: string | null,
+  address_2?: string | null | null,
+  city_town?: string | null,
+  state_province?: string | null,
+  zipcode?: string | null,
+  country?: string | null,
+  stage?: string | null,
+  stage_id?: number | null,
+  group_ids?: string[] | null,
+  roles?: {
+    person_id?: string | null,
+    job_title_id?: string | null | null
+  }[] | null,
+  categories?: {
+    name?: string | null,
+    subcategories?: {
+      name?: string | null
+    }[] | null
+  }[] | null,
+  tag_instances?: {
+    tag_id?: string | null
+  }[] | null,
+  wage_overrides?: {
+    job_title_id?: string | null,
+    rate?: number | null
+  }[] | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromGroup
+
+`resourcePlanningProjects.removeFromGroup`
+
+Remove Project from Group. Remove a Project from a Group. A successful response returns the updated list of Group IDs for the Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.removeFromGroup({ company_id: 8, project_id: 6778, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `string[] \| null` | No | — |
+
+
+
+---
+
+## removeRoleFrom
+
+`resourcePlanningProjects.removeRoleFrom`
+
+Remove Role from Project. Remove a Person from a Role in a Project. A successful response returns the removed Role UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.removeRoleFrom({ company_id: 8, project_id: 6778, role_id: '00000000-0000-0000-4000-0000ca9900d8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `role_id` | `string` | Yes | Unique identifier for the Role in the Project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## removeTagInstanceFrom
+
+`resourcePlanningProjects.removeTagInstanceFrom`
+
+Remove Tag Instance from Project. Remove a Tag from a Project by specifying its `tag_instance_id`. A successful response returns the removed Tag Instance UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.removeTagInstanceFrom({ company_id: 8, project_id: 6778, tag_instance_id: 756660 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `tag_instance_id` | `number` | Yes | Unique identifier for the tag instance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`resourcePlanningProjects.update`
+
+Update a Single Project. Updates a single project given a company ID and project ID and body params.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.update({
+	company_id: 8,
+	project_id: 6778,
+	name: 'Airport Concourse',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `name` | `string` | Yes | The name of the Project. |
+| `status` | `active \| pending \| inactive` | Yes | Controls Project visibility and filtering. `active` - Project is currently in progress. `pending` - Project is planned but not started. `inactive` - Project is no longer active. |
+| `start_date` | `string` | No | Project's start date. Required if `status` is `active`. |
+| `timezone` | `string` | No | The timezone to use for scheduling outbound messages for the Project. If not provided, the Group timezone will be used. |
+| `color` | `string` | No | Hexadecimal color code for the Project. Helps with categorization and visual distinction. |
+| `daily_start_time` | `string` | No | Default time the Project's workday begins. Must follow `HH:MM am/pm` format. Allowed increments: 15 minutes. |
+| `daily_end_time` | `string` | No | Default time the Project's workday ends. Must follow `HH:MM am/pm` format. Allowed increments: 15 minutes. |
+| `job_title_id` | `string \| null` | No | UUID of the Job Title for the Role. If omitted, the Person's default Job Title is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `start_date` | `number \| null` | No | — |
+| `est_end_date` | `number \| null \| null` | No | — |
+| `closed_date` | `number \| null \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `daily_start_time` | `string \| null` | No | — |
+| `daily_end_time` | `string \| null` | No | — |
+| `bid_rate` | `number \| null` | No | — |
+| `percent_complete` | `number \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `project_type` | `string \| null` | No | — |
+| `address_1` | `string \| null` | No | — |
+| `address_2` | `string \| null \| null` | No | — |
+| `city_town` | `string \| null` | No | — |
+| `state_province` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stage_id` | `number \| null` | No | — |
+| `group_ids` | `string[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `tag_instances` | `object[] \| null` | No | — |
+| `wage_overrides` | `object[] \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  person_id?: string | null,
+  job_title_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string | null,
+  subcategories?: {
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tag_instances full type">
+
+```text
+{
+  tag_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="wage_overrides full type">
+
+```text
+{
+  job_title_id?: string | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategoryName
+
+`resourcePlanningProjects.updateCategoryName`
+
+Update Category Name. Update a Category’s name within a Project. A successful response returns all Categories for the Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.updateCategoryName({
+	company_id: 8,
+	project_id: 6778,
+	category_id: '00000000-0000-0000-4000-000157b03405',
+	name: 'Phase 1a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `category_id` | `string` | Yes | Unique identifier for the Category. |
+| `name` | `string` | Yes | The updated name of the Category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subcategories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubcategoryName
+
+`resourcePlanningProjects.updateSubcategoryName`
+
+Update Subcategory Name. Update a Subcategory’s name within a Category. A successful response returns the updated Subcategory UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningProjects.updateSubcategoryName({
+	company_id: 8,
+	project_id: 6778,
+	category_id: '00000000-0000-0000-4000-000157b03405',
+	subcategory_id: '00000000-0000-0000-4000-00004b9d6bda',
+	name: 'Updated Subcategory Name',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `category_id` | `string` | Yes | Unique identifier for the Category. |
+| `subcategory_id` | `string` | Yes | Unique identifier for the Subcategory. |
+| `name` | `string` | Yes | The new name for the Subcategory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+

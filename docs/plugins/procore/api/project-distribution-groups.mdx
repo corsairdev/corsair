@@ -1,0 +1,322 @@
+---
+title: "Procore API: Project Distribution Groups"
+sidebarTitle: "Project Distribution Groups"
+description: "Procore API reference for Project Distribution Groups: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectDistributionGroups.create`
+
+Create Project Distribution Group. Create a new Distribution Group associated with the given Project. Needs approval: it changes who can see or do what (user_ids).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectDistributionGroups.create({
+	project_id: 6778,
+	distribution_group: { name: 'Internal Stakeholders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `distribution_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="distribution_group full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  user_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  company_name?: string | null | null,
+  login?: string | null,
+  imageUrl?: string | null | null,
+  initials?: string | null,
+  job_title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectDistributionGroups.delete`
+
+Delete Project Distribution Group. Delete a Distribution Group associated with the given Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectDistributionGroups.delete({ project_id: 6778, distribution_group_id: 107479 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `distribution_group_id` | `number` | Yes | Unique identifier for the distribution group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectDistributionGroups.get`
+
+Show Project Distribution Group. Show detail on a specified Project Distribution Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectDistributionGroups.get({ project_id: 6778, distribution_group_id: 107479 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `distribution_group_id` | `number` | Yes | Unique identifier for the distribution group. |
+| `view` | `extended` | No | Parameter affecting what level of detail will be returned from the endpoint. 'extended' will include the users in the distribution group. |
+| `include_ancestors` | `boolean` | No | Parameter affecting what groups can be returned from this endpoint. When 'true', this endpoint will only return distribution groups with users that match the provided (or default) `domain_id` and `min_ual` / `ual`. Company level distribution groups can be viewed as well if they have users matching the provided (or default) permissions. If `extended` view is requested, only the users with matching permissions will be returned in the response. When `include_ancestors` is false or absent, only Project level groups can be viewed. |
+| `domain_id` | `number` | No | Scopes the Distribution Groups to a tool, defaulting to the Submittals tool. Returns only Distribution Groups whose users have access to the tool identified by domain_id. Only applies when include_ancestors is 'true'. |
+| `min_ual` | `number` | No | Minimum user access level a group's users must hold, defaulting to 'read'. Returns only Distribution Groups whose users meet that level. Only applies when include_ancestors is 'true'. |
+| `ual` | `number` | No | Exact user access level a group's users must hold. Returns only Distribution Groups whose users hold exactly that level. Takes precedence over min_ual, and only applies when include_ancestors is 'true'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  description?: string | null,
+  name?: string | null
+} | {
+  id?: number | null,
+  description?: string | null,
+  name?: string | null,
+  users?: {
+    id?: number | null,
+    name?: string | null,
+    company_name?: string | null | null,
+    login?: string | null,
+    imageUrl?: string | null | null,
+    initials?: string | null,
+    job_title?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectDistributionGroups.list`
+
+List Project Distribution Groups. Return a list of all Distribution Groups associated with a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectDistributionGroups.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Return items with the specified sort. |
+| `view` | `extended` | No | Parameter affecting what level of detail will be returned from the endpoint. 'extended' will include the users included in each distribution group. |
+| `include_ancestors` | `boolean` | No | Parameter affecting what groups will be returned from this endpoint. When 'true', this endpoint will only return distribution groups with users that match the provided (or default) `domain_id` and `min_ual` / `ual`. Company level distribution groups will be returned as well if they have users matching the provided (or default) permissions. If `extended` view is requested, only the users with matching permissions will be returned in the response. When `include_ancestors` is false or absent, only Project level groups will be returned. |
+| `domain_id` | `number` | No | Scopes the Distribution Groups to a tool, defaulting to the Submittals tool. Returns only Distribution Groups whose users have access to the tool identified by domain_id. Only applies when include_ancestors is 'true'. |
+| `min_ual` | `number` | No | Minimum user access level a group's users must hold, defaulting to 'read'. Returns only Distribution Groups whose users meet that level. Only applies when include_ancestors is 'true'. |
+| `ual` | `number` | No | Exact user access level a group's users must hold. Returns only Distribution Groups whose users hold exactly that level. Takes precedence over min_ual, and only applies when include_ancestors is 'true'. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    description?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    description?: string | null,
+    name?: string | null,
+    users?: {
+      id?: number | null,
+      name?: string | null,
+      company_name?: string | null | null,
+      login?: string | null,
+      imageUrl?: string | null | null,
+      initials?: string | null,
+      job_title?: string | null | null
+    }[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectDistributionGroups.update`
+
+Update Project Distribution Group. Update a Distribution Group associated with the given Project. Needs approval: it changes who can see or do what (user_ids).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectDistributionGroups.update({
+	project_id: 6778,
+	distribution_group_id: 107479,
+	distribution_group: { name: 'Internal Stakeholders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `distribution_group_id` | `number` | Yes | Unique identifier for the distribution group. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `distribution_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="distribution_group full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  user_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  company_name?: string | null | null,
+  login?: string | null,
+  imageUrl?: string | null | null,
+  initials?: string | null,
+  job_title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

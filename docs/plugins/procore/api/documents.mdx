@@ -1,0 +1,1665 @@
+---
+title: "Procore API: Documents"
+sidebarTitle: "Documents"
+description: "Procore API reference for Documents: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompanyFolder
+
+`documents.getCompanyFolder`
+
+Show company Folder. Return immediate accessible children for a specific company folder as a single mixed collection of folders and files. Descendants beyond one level are not included, and any `filters[...]` parameters apply to those immediate children. With `include_descendants=true` and at least one `filters[...]` parameter, the endpoint searches this folder's entire subtree instead. It never widens beyond the addressed folder, so matches elsewhere in the company are not returned; use the company root-children endpoint for that. Recycle bin content is excluded unless `filters[is_in_recycle_bin]` is provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.getCompanyFolder({ company_id: '8', id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `view` | `normal \| web_normal \| web_extended \| sync_compact` | No | Response projection. Supports legacy `web_normal` requests for compatibility with v1 folder-show flows. `normal` and `web_normal` include `has_private_ancestor`; `sync_compact` omits it. `web_extended` returns everything `web_normal` returns plus `name_with_path` (ancestor folder names and this item's name, joined by `/`) and a `file` object on file rows with `file_type`, `current_version` (`id`, `number`, `size`, `created_at`, `notes`), `checked_out_by` and `checked_out_until`; folder rows return `file: null`. |
+| `show_latest_file_version_only` | `boolean` | No | Return only the latest file version per file. |
+| `exclude_folders` | `boolean` | No | Exclude child folders from the response. |
+| `exclude_files` | `boolean` | No | Exclude child files from the response. |
+| `include_descendants` | `boolean` | No | Search the addressed folder's entire subtree instead of only its immediate children. On a root-children endpoint the addressed folder is the root, so this spans the whole Documents tool; on a nested folder endpoint it spans only that folder's subtree. Only takes effect alongside at least one `filters[...]` parameter; supplied on its own, the response remains the immediate children. Filters supplied without this parameter continue to apply to the immediate children only, so the default behavior of the endpoint is unchanged. |
+| `sort` | `string` | No | Sort immediate folder children by one or more comma-separated terms in left-to-right priority order. Supported fields are `updated_at`, `name`, `document_type`, `created_at`, and `created_by`. Prefix a term with `-` for descending order; no prefix means ascending. For example, `document_type,-created_at,name`. Leading or interior blank terms and malformed direction prefixes return 400. Native parsing ignores trailing commas; for duplicate fields, the first occurrence keeps its priority and the last occurrence sets direction. When omitted or blank, folders are returned first in natural-name order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    name_with_path?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    has_private_ancestor?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyFolderBulkActionBlocking
+
+`documents.getCompanyFolderBulkActionBlocking`
+
+Show company Folder bulk-action blocking summary. Counts how many rows in this folder block a bulk action, over exactly the rows the company folder show endpoint returns across all of its pages for the same folder and filters. Intended for a "select all" in the UI, where the client has not loaded every row and cannot check them itself. Accepts the same `filters[...]` parameters as that endpoint, and takes no `include_descendants`, `sort`, `view`, `exclude_folders`, `exclude_files` or pagination. With no filters it counts the folder's direct children; with any filter it counts the folder's whole subtree, matching the rows the listing returns with `include_descendants=true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.getCompanyFolderBulkActionBlocking({ company_id: '8', id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `unselected_ids` | `number[]` | No | Ids to exclude from the counts, for a "select all" the user has since narrowed by deselecting individual rows. Deselecting a folder does not exclude its descendants. Non-integer values return 400. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+} | {
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectFolderBulkActionBlocking
+
+`documents.getProjectFolderBulkActionBlocking`
+
+Show project Folder bulk-action blocking summary. Counts how many rows in this folder block a bulk action, over exactly the rows the project folder show endpoint returns across all of its pages for the same folder and filters. Intended for a "select all" in the UI, where the client has not loaded every row and cannot check them itself. Accepts the same `filters[...]` parameters as that endpoint, and takes no `include_descendants`, `sort`, `view`, `exclude_folders`, `exclude_files` or pagination. With no filters it counts the folder's direct children; with any filter it counts the folder's whole subtree, matching the rows the listing returns with `include_descendants=true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.getProjectFolderBulkActionBlocking({ company_id: '8', project_id: '6778', id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `unselected_ids` | `number[]` | No | Ids to exclude from the counts, for a "select all" the user has since narrowed by deselecting individual rows. Deselecting a folder does not exclude its descendants. Non-integer values return 400. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  custom_fields?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+} | {
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectFolderCompanyScoped
+
+`documents.getProjectFolderCompanyScoped`
+
+Show project Folder (Company-scoped). Return immediate accessible children for a specific project folder as a single mixed collection of folders and files, scoped under a company. Descendants beyond one level are not included, and any `filters[...]` parameters apply to those immediate children. With `include_descendants=true` and at least one `filters[...]` parameter, the endpoint searches this folder's entire subtree instead. It never widens beyond the addressed folder, so matches elsewhere in the project are not returned; use the project root-children endpoint for that. Recycle bin content is excluded unless `filters[is_in_recycle_bin]` is provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.getProjectFolderCompanyScoped({ company_id: '8', project_id: '6778', id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `view` | `normal \| web_normal \| web_extended \| sync_compact` | No | Response projection. Supports legacy `web_normal` requests for compatibility with v1 folder-show flows. `normal` and `web_normal` include `has_private_ancestor`; `sync_compact` omits it. `web_extended` returns everything `web_normal` returns plus `name_with_path` (ancestor folder names and this item's name, joined by `/`) and a `file` object on file rows with `file_type`, `current_version` (`id`, `number`, `size`, `created_at`, `notes`), `checked_out_by` and `checked_out_until`; folder rows return `file: null`. |
+| `show_latest_file_version_only` | `boolean` | No | Return only the latest file version per file. |
+| `exclude_folders` | `boolean` | No | Exclude child folders from the response. |
+| `exclude_files` | `boolean` | No | Exclude child files from the response. |
+| `include_descendants` | `boolean` | No | Search the addressed folder's entire subtree instead of only its immediate children. On a root-children endpoint the addressed folder is the root, so this spans the whole Documents tool; on a nested folder endpoint it spans only that folder's subtree. Only takes effect alongside at least one `filters[...]` parameter; supplied on its own, the response remains the immediate children. Filters supplied without this parameter continue to apply to the immediate children only, so the default behavior of the endpoint is unchanged. |
+| `sort` | `string` | No | Sort immediate folder children by one or more comma-separated terms in left-to-right priority order. Supported fields are `updated_at`, `name`, `document_type`, `created_at`, and `created_by`. Prefix a term with `-` for descending order; no prefix means ascending. For example, `document_type,-created_at,name`. Leading or interior blank terms and malformed direction prefixes return 400. Native parsing ignores trailing commas; for duplicate fields, the first occurrence keeps its priority and the last occurrence sets direction. When omitted or blank, folders are returned first in natural-name order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  custom_fields?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    name_with_path?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    has_private_ancestor?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyFolderFileIndex
+
+`documents.listCompanyFolderFileIndex`
+
+Company Folder and File index. Return a list of all folders and files in the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listCompanyFolderFileIndex({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `view` | `normal \| extended` | No | Determines how much information to include in the response. `normal` is the default, `extended` provides additional data. The example below shows the `extended` response. |
+| `sort` | `updated_at \| name \| document_type \| document_type_then_name \| document_type_then_created_at \| document_type_then_updated_at` | No | Field to sort by. If the field is passed with a - (EX: -updated_at) it is sorted in reverse order |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyRootFolderChildren
+
+`documents.listCompanyRootFolderChildren`
+
+List company root folder children. Returns the immediate accessible children of the company root folder as a single mixed collection of folders and files (descendants beyond one level are not included). Any `filters[...]` parameters apply to those immediate children. With `include_descendants=true` and at least one `filters[...]` parameter, the endpoint instead searches the entire company Documents tool and returns every accessible folder and file matching all provided filters, regardless of depth in the folder tree. `sort`, `exclude_folders`, `exclude_files`, and pagination apply in both modes.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listCompanyRootFolderChildren({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `view` | `normal \| web_normal \| web_extended \| sync_compact` | No | Response projection. Supports legacy `web_normal` requests for compatibility with v1 folder-index flows. `normal` and `web_normal` include `has_private_ancestor`; `sync_compact` omits it. `web_extended` returns everything `web_normal` returns plus `name_with_path` (ancestor folder names and this item's name, joined by `/`) and a `file` object on file rows with `file_type`, `current_version` (`id`, `number`, `size`, `created_at`, `notes`), `checked_out_by` and `checked_out_until`; folder rows return `file: null`. |
+| `show_latest_file_version_only` | `boolean` | No | Return only the latest file version per file. |
+| `exclude_folders` | `boolean` | No | Exclude child folders from the response. |
+| `exclude_files` | `boolean` | No | Exclude child files from the response. |
+| `include_descendants` | `boolean` | No | Search the addressed folder's entire subtree instead of only its immediate children. On a root-children endpoint the addressed folder is the root, so this spans the whole Documents tool; on a nested folder endpoint it spans only that folder's subtree. Only takes effect alongside at least one `filters[...]` parameter; supplied on its own, the response remains the immediate children. Filters supplied without this parameter continue to apply to the immediate children only, so the default behavior of the endpoint is unchanged. |
+| `sort` | `string` | No | Sort immediate folder children by one or more comma-separated terms in left-to-right priority order. Supported fields are `updated_at`, `name`, `document_type`, `created_at`, and `created_by`. Prefix a term with `-` for descending order; no prefix means ascending. For example, `document_type,-created_at,name`. Leading or interior blank terms and malformed direction prefixes return 400. Native parsing ignores trailing commas; for duplicate fields, the first occurrence keeps its priority and the last occurrence sets direction. When omitted or blank, folders are returned first in natural-name order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    name_with_path?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    has_private_ancestor?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyRootFolderChildrenBulk
+
+`documents.listCompanyRootFolderChildrenBulk`
+
+List company root folder children bulk-action blocking summary. Counts how many rows block a bulk action, over exactly the rows the company root folder children endpoint returns across all of its pages for the same filters. Intended for a "select all" in the UI, where the client has not loaded every row and cannot check them itself. Accepts the same `filters[...]` parameters as that endpoint, and takes no `include_descendants`, `sort`, `view`, `exclude_folders`, `exclude_files` or pagination. With no filters it counts the root folder's direct children; with any filter it counts the whole company Documents tool, matching the rows the listing returns with `include_descendants=true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listCompanyRootFolderChildrenBulk({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `unselected_ids` | `number[]` | No | Ids to exclude from the counts, for a "select all" the user has since narrowed by deselecting individual rows. Deselecting a folder does not exclude its descendants. Non-integer values return 400. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+} | {
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectFolderFileIndex
+
+`documents.listProjectFolderFileIndex`
+
+Project Folder and File index. Return a list of all folders and files in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listProjectFolderFileIndex({ project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `view` | `normal \| extended` | No | Determines how much information to include in the response. `normal` is the default, `extended` provides additional data. The example below shows the `extended` response. |
+| `sort` | `updated_at \| name \| document_type \| document_type_then_name \| document_type_then_created_at \| document_type_then_updated_at` | No | Field to sort by. If the field is passed with a - (EX: -updated_at) it is sorted in reverse order |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  private?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectFolderFileIndexCompany
+
+`documents.listProjectFolderFileIndexCompany`
+
+Project Folder and File index (Company-scoped). Return a list of all folders and files in the project, scoped under a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listProjectFolderFileIndexCompany({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `view` | `normal \| extended` | No | Determines how much information to include in the response. `normal` is the default, `extended` provides additional data. The example below shows the `extended` response. |
+| `sort` | `updated_at \| name \| document_type \| document_type_then_name \| document_type_then_created_at \| document_type_then_updated_at` | No | Field to sort by. If the field is passed with a - (EX: -updated_at) it is sorted in reverse order |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  private?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectRootFolderChildrenBulk
+
+`documents.listProjectRootFolderChildrenBulk`
+
+List project root folder children bulk-action blocking summary. Counts how many rows block a bulk action, over exactly the rows the project root folder children endpoint returns across all of its pages for the same filters. Intended for a "select all" in the UI, where the client has not loaded every row and cannot check them itself. Accepts the same `filters[...]` parameters as that endpoint, and takes no `include_descendants`, `sort`, `view`, `exclude_folders`, `exclude_files` or pagination. With no filters it counts the root folder's direct children; with any filter it counts the whole project Documents tool, matching the rows the listing returns with `include_descendants=true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listProjectRootFolderChildrenBulk({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `unselected_ids` | `number[]` | No | Ids to exclude from the counts, for a "select all" the user has since narrowed by deselecting individual rows. Deselecting a folder does not exclude its descendants. Non-integer values return 400. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  custom_fields?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+} | {
+  blocking?: {
+    read_only?: number | null,
+    checked_out?: number | null,
+    in_recycle_bin?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectRootFolderChildrenCompany
+
+`documents.listProjectRootFolderChildrenCompany`
+
+List project root folder children (Company-scoped). Returns the immediate accessible children of the project root folder as a single mixed collection of folders and files, scoped under a company (descendants beyond one level are not included). Any `filters[...]` parameters apply to those immediate children. With `include_descendants=true` and at least one `filters[...]` parameter, the endpoint instead searches the entire project Documents tool and returns every accessible folder and file matching all provided filters, regardless of depth in the folder tree. `sort`, `exclude_folders`, `exclude_files`, and pagination apply in both modes.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listProjectRootFolderChildrenCompany({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `view` | `normal \| web_normal \| web_extended \| sync_compact` | No | Response projection. Supports legacy `web_normal` requests for compatibility with v1 folder-index flows. `normal` and `web_normal` include `has_private_ancestor`; `sync_compact` omits it. `web_extended` returns everything `web_normal` returns plus `name_with_path` (ancestor folder names and this item's name, joined by `/`) and a `file` object on file rows with `file_type`, `current_version` (`id`, `number`, `size`, `created_at`, `notes`), `checked_out_by` and `checked_out_until`; folder rows return `file: null`. |
+| `show_latest_file_version_only` | `boolean` | No | Return only the latest file version per file. |
+| `exclude_folders` | `boolean` | No | Exclude child folders from the response. |
+| `exclude_files` | `boolean` | No | Exclude child files from the response. |
+| `include_descendants` | `boolean` | No | Search the addressed folder's entire subtree instead of only its immediate children. On a root-children endpoint the addressed folder is the root, so this spans the whole Documents tool; on a nested folder endpoint it spans only that folder's subtree. Only takes effect alongside at least one `filters[...]` parameter; supplied on its own, the response remains the immediate children. Filters supplied without this parameter continue to apply to the immediate children only, so the default behavior of the endpoint is unchanged. |
+| `sort` | `string` | No | Sort immediate folder children by one or more comma-separated terms in left-to-right priority order. Supported fields are `updated_at`, `name`, `document_type`, `created_at`, and `created_by`. Prefix a term with `-` for descending order; no prefix means ascending. For example, `document_type,-created_at,name`. Leading or interior blank terms and malformed direction prefixes return 400. Native parsing ignores trailing commas; for duplicate fields, the first occurrence keeps its priority and the last occurrence sets direction. When omitted or blank, folders are returned first in natural-name order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: string[],
+  created_at?: string,
+  updated_at?: string,
+  document_type?: file | folder,
+  file_type?: string[],
+  is_in_recycle_bin?: boolean,
+  search?: string,
+  folder_id?: string,
+  custom_tag_ids?: number[],
+  custom_fields?: string,
+  private?: boolean,
+  with_recycled_items?: boolean,
+  is_tracked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    name_with_path?: string | null,
+    parent_id?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      login?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_at?: string | null,
+    read_only?: boolean | null,
+    is_deleted?: boolean | null,
+    is_recycle_bin?: boolean | null,
+    document_type?: string | null,
+    is_tracked?: boolean | null,
+    private?: boolean | null,
+    has_private_ancestor?: boolean | null,
+    private_parent?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tracked_folder?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    file?: {
+      checked_out_by?: {
+        id?: string | null,
+        login?: string | null,
+        name?: string | null,
+        locale?: string | null,
+        company_name?: string | null
+      } | null,
+      checked_out_until?: string | null,
+      current_version?: {
+        id?: string | null,
+        notes?: string | null,
+        url?: string | null,
+        size?: number | null,
+        created_at?: string | null,
+        number?: number | null,
+        has_public_markup?: boolean | null,
+        created_by?: {
+          id?: string | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        prostore_file?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          filename?: string | null
+        } | null,
+        file_id?: string | null
+      } | null,
+      description?: string | null,
+      file_type?: string | null
+    } | null,
+    children?: {
+      has_children?: boolean | null,
+      has_children_files?: boolean | null,
+      has_children_folders?: boolean | null
+    } | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisionsForCompany
+
+`documents.listRevisionsForCompany`
+
+List of Document Revisions (Company). Return a list of the 20 most recent file versions (revisions) for a specific document in a company, sorted by created_at in descending order. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listRevisionsForCompany({ company_id: '8', document_id: '42026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `document_id` | `string` | Yes | Unique identifier for the document (file). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  prostore_id?: string | null,
+  url?: string | null,
+  file_id?: string | null,
+  file_name?: string | null,
+  file_size?: number | null,
+  file_version?: number | null,
+  file_type?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisionsForProject
+
+`documents.listRevisionsForProject`
+
+List of Document Revisions (Project). Return a list of the 20 most recent file versions (revisions) for a specific document in a project, sorted by created_at in descending order. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documents.listRevisionsForProject({ company_id: '8', project_id: '6778', document_id: '42026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `document_id` | `string` | Yes | Unique identifier for the document (file). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  prostore_id?: string | null,
+  url?: string | null,
+  file_id?: string | null,
+  file_name?: string | null,
+  file_size?: number | null,
+  file_version?: number | null,
+  file_type?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

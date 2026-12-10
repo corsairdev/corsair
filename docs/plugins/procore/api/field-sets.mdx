@@ -1,0 +1,87 @@
+---
+title: "Procore API: Field Sets"
+sidebarTitle: "Field Sets"
+description: "Procore API reference for Field Sets: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConfigurableForCompany
+
+`fieldSets.getConfigurableForCompany`
+
+Get Configurable Field Sets (Company). Company-level: takes the company id. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fieldSets.getConfigurableForCompany({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. Default is 1. |
+| `per_page` | `number` | No | The number of items to retrieve per page. Default is 10, maximum is 100. |
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    cfsId?: number | null,
+    companyId?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    equipmentCategoryId?: string | null,
+    configurableFields?: Record<string, {
+      name?: string | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    }> | null,
+    customFields?: Record<string, {
+      name?: string | null,
+      visible?: boolean | null,
+      required?: boolean | null,
+      id?: number | null,
+      column?: number | null,
+      columnWidth?: number | null,
+      companyId?: string | null,
+      customFieldDefinitionId?: number | null,
+      customFieldsSectionId?: number | null,
+      dataType?: string | null,
+      defaultValue?: any | null,
+      description?: string | null,
+      hostType?: string | null,
+      label?: string | null,
+      position?: number | null,
+      row?: number | null,
+      variant?: string | null
+    }> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

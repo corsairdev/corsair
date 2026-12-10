@@ -1,0 +1,466 @@
+---
+title: "Procore API: Funding Sources"
+sidebarTitle: "Funding Sources"
+description: "Procore API reference for Funding Sources: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fundingSources.create`
+
+Create Funding Source. Creates a funding source for a company. Requires the `create_funding_sources` granular permission on the Funding Sources tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.fundingSources.create({ company_id: '8', name: 'State Infrastructure Bond 2025', balance: '10000.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `number` | `string` | No | Human-readable funding source number, unique within the company. Leading and trailing whitespace is stripped before storage and uniqueness checks; internal spaces are preserved. Auto-assigned on create when omitted. |
+| `name` | `string` | Yes | Display name of the funding source. |
+| `description` | `string \| null` | No | Free-text description of the funding source. |
+| `balance` | `string` | Yes | Opening total balance of the funding source. Non-negative, with up to 26 digits before the decimal point and 4 after. |
+| `attachment_ids` | `string[]` | No | Existing persisted attachment IDs to associate to the funding source. Use IDs from prior `attachments[].id` values. |
+| `upload_ids` | `string[]` | No | New upload IDs from this create flow. The server maps them to persisted attachment IDs before associating them to the funding source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  balance?: string | null,
+  status?: string | null,
+  version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null,
+  balances?: {
+    currency_iso_code?: string | null,
+    total_balance?: string | null,
+    allocated?: string | null,
+    appropriated?: string | null,
+    committed?: string | null,
+    uncommitted?: string | null,
+    uncommitted_appropriation?: string | null,
+    available_to_commit?: string | null,
+    spent?: string | null,
+    spent_via_commitment?: string | null,
+    spent_via_direct_cost?: string | null,
+    available_to_spend?: string | null,
+    unspent_commitment?: string | null,
+    drawn?: string | null,
+    available_to_draw?: string | null,
+    undrawn_appropriation?: string | null,
+    available_to_allocate?: string | null,
+    available_to_appropriate?: string | null,
+    as_of?: string | null | null
+  } | null | null,
+  attachments?: {
+    id?: string | null,
+    content_type?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    url?: string | null,
+    uuid?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fundingSources.get`
+
+Show Funding Source. Returns a funding source for a company. Requires the `view_funding_sources` granular permission on the Funding Sources tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fundingSources.get({ company_id: '8', id: '495832' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique string identifier of the funding source. Use in GET and PATCH `/rest/v2.0/companies/{company_id}/funding_sources/{id}`. |
+| `include` | `(balances \| attachments)[]` | No | Comma-separated list of related resources to embed. Use `balances` to include balance details or `attachments` to include funding source attachments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  balance?: string | null,
+  status?: string | null,
+  version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null,
+  balances?: {
+    currency_iso_code?: string | null,
+    total_balance?: string | null,
+    allocated?: string | null,
+    appropriated?: string | null,
+    committed?: string | null,
+    uncommitted?: string | null,
+    uncommitted_appropriation?: string | null,
+    available_to_commit?: string | null,
+    spent?: string | null,
+    spent_via_commitment?: string | null,
+    spent_via_direct_cost?: string | null,
+    available_to_spend?: string | null,
+    unspent_commitment?: string | null,
+    drawn?: string | null,
+    available_to_draw?: string | null,
+    undrawn_appropriation?: string | null,
+    available_to_allocate?: string | null,
+    available_to_appropriate?: string | null,
+    as_of?: string | null | null
+  } | null | null,
+  attachments?: {
+    id?: string | null,
+    content_type?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    url?: string | null,
+    uuid?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fundingSources.list`
+
+List Funding Sources. Returns funding sources for a company. Requires the `view_funding_sources` granular permission on the Funding Sources tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fundingSources.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `include` | `balances[]` | No | Comma-separated list of related resources to embed. Use `balances` to include balance details. |
+| `sort` | `number \| name \| description \| balance \| created_at \| updated_at \| -number \| -name \| -description \| -balance \| -created_at \| -updated_at` | No | Field to sort by. Prefix with '-' for descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: ((ACTIVE | INACTIVE)[] | ACTIVE | INACTIVE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    number?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    balance?: string | null,
+    status?: string | null,
+    version?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null | null
+    } | null,
+    balances?: {
+      currency_iso_code?: string | null,
+      total_balance?: string | null,
+      allocated?: string | null,
+      appropriated?: string | null,
+      committed?: string | null,
+      uncommitted?: string | null,
+      uncommitted_appropriation?: string | null,
+      available_to_commit?: string | null,
+      spent?: string | null,
+      spent_via_commitment?: string | null,
+      spent_via_direct_cost?: string | null,
+      available_to_spend?: string | null,
+      unspent_commitment?: string | null,
+      drawn?: string | null,
+      available_to_draw?: string | null,
+      undrawn_appropriation?: string | null,
+      available_to_allocate?: string | null,
+      available_to_appropriate?: string | null,
+      as_of?: string | null | null
+    } | null | null,
+    attachments?: {
+      id?: string | null,
+      content_type?: string | null,
+      created_at?: string | null,
+      name?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTotals
+
+`fundingSources.listTotals`
+
+Show Funding Sources Totals. Returns aggregated balance totals across the company's funding sources. Totals reflect every funding source matching the supplied status filter (not a paginated subset), so the result is suitable for summary tiles and reporting. Requires the `view_funding_sources` granular permission on the Funding Sources tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.fundingSources.listTotals({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: ((ACTIVE | INACTIVE)[] | ACTIVE | INACTIVE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  total_balance?: string | null,
+  allocated?: string | null,
+  available_to_allocate?: string | null,
+  appropriated?: string | null,
+  available_to_appropriate?: string | null,
+  committed?: string | null,
+  uncommitted?: string | null,
+  uncommitted_appropriation?: string | null,
+  available_to_commit?: string | null,
+  spent?: string | null,
+  spent_via_commitment?: string | null,
+  spent_via_direct_cost?: string | null,
+  available_to_spend?: string | null,
+  unspent_commitment?: string | null,
+  drawn?: string | null,
+  available_to_draw?: string | null,
+  undrawn_appropriation?: string | null,
+  as_of?: string | null | null
+} | {
+  currency_iso_code?: string | null,
+  total_balance?: string | null,
+  allocated?: string | null,
+  available_to_allocate?: string | null,
+  appropriated?: string | null,
+  available_to_appropriate?: string | null,
+  committed?: string | null,
+  uncommitted?: string | null,
+  uncommitted_appropriation?: string | null,
+  available_to_commit?: string | null,
+  spent?: string | null,
+  spent_via_commitment?: string | null,
+  spent_via_direct_cost?: string | null,
+  available_to_spend?: string | null,
+  unspent_commitment?: string | null,
+  drawn?: string | null,
+  available_to_draw?: string | null,
+  undrawn_appropriation?: string | null,
+  as_of?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fundingSources.update`
+
+Update Funding Source. Updates a funding source for a company. Requires the `update_funding_sources` granular permission on the Funding Sources tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.fundingSources.update({ company_id: '8', id: '495832', number: 'FS-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique string identifier of the funding source. Use in GET and PATCH `/rest/v2.0/companies/{company_id}/funding_sources/{id}`. |
+| `number` | `string` | No | Human-readable funding source number, unique within the company. Leading and trailing whitespace is stripped before storage and uniqueness checks; internal spaces are preserved. |
+| `name` | `string` | No | Display name of the funding source. |
+| `description` | `string \| null` | No | Free-text description of the funding source. |
+| `balance` | `string` | No | Updated total balance of the funding source. Non-negative, with up to 26 digits before the decimal point and 4 after. Creates an INCREASE or DECREASE ledger entry for the delta. |
+| `status` | `ACTIVE \| INACTIVE` | No | Lifecycle state of the funding source. When provided, it must be the only field in the request body. |
+| `attachment_ids` | `string[]` | No | Existing persisted attachment IDs to retain on the funding source. When attachment_ids or upload_ids are provided, omitted existing attachments are removed. |
+| `upload_ids` | `string[]` | No | New upload IDs from this update flow. The server maps them to persisted attachment IDs before replacing the funding source attachment set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  balance?: string | null,
+  status?: string | null,
+  version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null,
+  balances?: {
+    currency_iso_code?: string | null,
+    total_balance?: string | null,
+    allocated?: string | null,
+    appropriated?: string | null,
+    committed?: string | null,
+    uncommitted?: string | null,
+    uncommitted_appropriation?: string | null,
+    available_to_commit?: string | null,
+    spent?: string | null,
+    spent_via_commitment?: string | null,
+    spent_via_direct_cost?: string | null,
+    available_to_spend?: string | null,
+    unspent_commitment?: string | null,
+    drawn?: string | null,
+    available_to_draw?: string | null,
+    undrawn_appropriation?: string | null,
+    available_to_allocate?: string | null,
+    available_to_appropriate?: string | null,
+    as_of?: string | null | null
+  } | null | null,
+  attachments?: {
+    id?: string | null,
+    content_type?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    url?: string | null,
+    uuid?: string | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,178 @@
+---
+title: "Procore API: Project Action Plan Templates"
+sidebarTitle: "Project Action Plan Templates"
+description: "Procore API reference for Project Action Plan Templates: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectActionPlanTemplates.list`
+
+List of Project Action Plan Templates. List of all Project Action Plan Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectActionPlanTemplates.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| plan_type \| provider_type \| title \| updated_at` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  assets_enabled?: boolean,
+  created_at?: string,
+  id?: number[],
+  provider_type?: (company | project)[],
+  status?: ((draft | in_revision | published)[] | draft | in_revision | published)[],
+  type_id?: string[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  description?: string | null,
+  description_plain_text?: string | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    code?: string | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | null,
+      extracted_location_hierarchy_id?: number | null | null,
+      x?: number | null | null,
+      y?: number | null | null,
+      w?: number | null | null,
+      h?: number | null | null,
+      ml_generated_node_id?: number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | null,
+        y?: number | null
+      }[] | null,
+      zoom_x?: number | null | null,
+      zoom_y?: number | null | null,
+      dpi?: number | null | null,
+      drawing_png_file_id?: string | null | null,
+      drawing_png_url?: string | null | null
+    } | null | null
+  } | null | null,
+  manager?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null,
+    is_employee?: boolean | null,
+    employee_id?: string | null | null,
+    login?: string | null,
+    updated_at?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  status?: string | null,
+  private?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  title?: string | null,
+  plan_type?: {
+    id?: number | null,
+    active?: boolean | null,
+    created_at?: string | null,
+    name?: string | null,
+    updated_at?: string | null,
+    source_key?: string | null | null
+  } | null,
+  provider_type?: string | null,
+  updated_at?: string | null,
+  non_closed_plans_count?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

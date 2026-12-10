@@ -1,0 +1,96 @@
+---
+title: "Procore API: Submittal Approvers"
+sidebarTitle: "Submittal Approvers"
+description: "Procore API reference for Submittal Approvers: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`submittalApprovers.update`
+
+Update Submittal Approver for the specified Submittal Takes `id`, `project_id`, `submittal_id`; optional `send_emails`, `submittal_approver`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.submittalApprovers.update({
+	id: 136044,
+	project_id: 6778,
+	submittal_id: 824125,
+	submittal_approver: { submittal_response_id: 709061 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Submittal Approver ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `send_emails` | `boolean` | No | Designates whether or not emails will be sent (default false) |
+| `submittal_id` | `number` | Yes | Submittal ID |
+| `submittal_approver` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="submittal_approver full type">
+
+```text
+{
+  attachments_to_upload?: string[],
+  attachment_ids?: number[],
+  upload_ids?: string[],
+  comment?: string,
+  submittal_response_id: number,
+  sent_date?: string,
+  returned_date?: string,
+  forward_to?: {
+    user_id: number,
+    due_date?: string
+  },
+  associated_attachments?: {
+    attachment_id: number,
+    attachment_source_id: number,
+    attachment_source_type: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `returned_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `email_sent_at` | `string \| null \| null` | No | — |
+| `days_to_respond` | `number \| null` | No | — |
+| `submittal_response_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

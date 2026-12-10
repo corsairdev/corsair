@@ -1,0 +1,4365 @@
+---
+title: "Procore API: Submittals"
+sidebarTitle: "Submittals"
+description: "Procore API reference for Submittals: 49 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkIfNumberRevisionEnteredAvailable
+
+`submittals.checkIfNumberRevisionEnteredAvailable`
+
+Check if number and revision entered are available or duplicated. Returns if the number and revision entered are available or duplicated. When duplicated, it returns the next_number attribute with the next available number.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.checkIfNumberRevisionEnteredAvailable({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `number` | `string` | No | Submittal number to check. |
+| `revision` | `string` | No | Submittal revision to check, together with `number`. Omitting it only matches submittals with no revision. |
+| `spec_sec_id` | `number` | No | ID of the Specification Section. Only used when the project numbers submittals by Specification Section: the check then only matches submittals in this section, and `next_number` is the next number within it. When the project numbers by Specification Section and this is omitted, the check only matches submittals with no section. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_available` | `boolean \| null` | No | — |
+| `next_number` | `string \| null` | No | — |
+| `current_number` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`submittals.create`
+
+Create Submittal. Create a new Submittal associated with the specified Project. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.submittals.create({
+	project_id: 6778,
+	submittal: { number: 'Submittal number' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `send_emails` | `boolean` | No | Designates whether or not emails will be sent (default false) |
+| `submittal` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="submittal full type">
+
+```text
+{
+  actual_delivery_date?: string,
+  confirmed_delivery_date?: string,
+  cost_code_id?: number,
+  buffer_time?: number,
+  custom_textarea_1?: string,
+  custom_textfield_1?: string,
+  description?: string,
+  design_team_review_time?: number,
+  distribution_member_ids?: number[],
+  due_date?: string,
+  for_record_only?: boolean,
+  internal_review_time?: number,
+  issue_date?: string,
+  lead_time?: number,
+  location_id?: number,
+  number: string,
+  private?: boolean,
+  prostore_file_ids?: number[],
+  received_date?: string,
+  received_from_id?: number,
+  required_on_site_date?: string,
+  responsible_contractor_id?: number,
+  revision?: string,
+  scheduled_task_key?: string,
+  scheduled_task_id?: number,
+  source_submittal_log_id?: number,
+  source_submittal_revision_id?: number,
+  specification_section_id?: number,
+  status_id?: number,
+  sub_job_id?: number,
+  submit_by?: string,
+  submittal_manager_id?: number,
+  submittal_package_id?: number,
+  title?: string,
+  type?: string,
+  submittal_workflow_template_id?: number,
+  prepare_time?: number,
+  lead_time_format?: days | weeks,
+  formatted_lead_time?: string,
+  submit_by_date_overridden?: boolean,
+  is_rejected?: boolean,
+  rejected_submittal_log_approver_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual_delivery_date` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `confirmed_delivery_date` | `string \| null \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_textarea_1` | `string \| null \| null` | No | — |
+| `custom_textfield_1` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `design_team_review_time` | `number \| null \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `internal_review_time` | `number \| null \| null` | No | — |
+| `lead_time` | `number \| null \| null` | No | — |
+| `required_on_site_date` | `string \| null \| null` | No | — |
+| `scheduled_task` | `object \| null` | No | — |
+| `source_submittal_log_id` | `number \| null` | No | — |
+| `distributed_submittals` | `object[] \| null` | No | — |
+| `approvers` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `is_rejected` | `boolean \| null` | No | — |
+| `rejected_submittal_log_approver_id` | `number \| null \| null` | No | — |
+| `operation_item_errors` | `object[] \| null` | No | — |
+| `submittal_workflow_template` | `object \| null` | No | — |
+| `submittal_workflow_template_applied_at` | `string \| null \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `buffer_time` | `number \| null \| null` | No | — |
+| `prepare_time` | `number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `distributed_at` | `string \| null \| null` | No | — |
+| `closed_at` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `for_record_only` | `boolean \| null` | No | — |
+| `formatted_number` | `string \| null` | No | — |
+| `issue_date` | `string \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_date` | `string \| null \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `submit_by` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `submittal_manager` | `object \| null` | No | — |
+| `submittal_package` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `open_date` | `string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled_task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  key?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distributed_submittals full type">
+
+```text
+{
+  id?: number | null,
+  message?: string | null,
+  sent_at?: string | null,
+  distributed_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  distributed_to?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  final_attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  selected_approver_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  approver_type?: string | null,
+  comment?: string | null | null,
+  distributed?: boolean | null,
+  response?: {
+    name?: string | null,
+    considered?: string | null,
+    id?: number | null
+  } | null,
+  returned_date?: string | null | null,
+  sent_date?: string | null | null,
+  email_sent_at?: string | null | null,
+  due_date?: string | null | null,
+  response_required?: boolean | null,
+  days_to_respond?: number | null,
+  user?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_associated_attachment_ids?: number[] | null,
+  workflow_group_number?: number | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operation_item_errors full type">
+
+```text
+{
+  attribute?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittal_workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  description?: string | null,
+  label?: string | null,
+  current_revision_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_manager full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_package full type">
+
+```text
+{
+  attachments_count?: number | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_ids?: number[] | null,
+  id?: number | null,
+  number?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`submittals.delete`
+
+Delete Submittal. Delete the specified Submittal. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.submittals.delete({ project_id: 6778, id: 694492 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`submittals.get`
+
+Show Submittal. Return detailed information on the specified Submittal. See Downloading attachments with markup (https://developers.procore.com/reference/rest/document-markup#show-or-create-document-markup-downloadable-pdf) for information on downloading attachments with markup as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.get({ project_id: 6778, id: 694492 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual_delivery_date` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `confirmed_delivery_date` | `string \| null \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_textarea_1` | `string \| null \| null` | No | — |
+| `custom_textfield_1` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `design_team_review_time` | `number \| null \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `internal_review_time` | `number \| null \| null` | No | — |
+| `lead_time` | `number \| null \| null` | No | — |
+| `required_on_site_date` | `string \| null \| null` | No | — |
+| `scheduled_task` | `object \| null` | No | — |
+| `source_submittal_log_id` | `number \| null` | No | — |
+| `distributed_submittals` | `object[] \| null` | No | — |
+| `approvers` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `is_rejected` | `boolean \| null` | No | — |
+| `rejected_submittal_log_approver_id` | `number \| null \| null` | No | — |
+| `operation_item_errors` | `object[] \| null` | No | — |
+| `submittal_workflow_template` | `object \| null` | No | — |
+| `submittal_workflow_template_applied_at` | `string \| null \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `buffer_time` | `number \| null \| null` | No | — |
+| `prepare_time` | `number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `distributed_at` | `string \| null \| null` | No | — |
+| `closed_at` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `for_record_only` | `boolean \| null` | No | — |
+| `formatted_number` | `string \| null` | No | — |
+| `issue_date` | `string \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_date` | `string \| null \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `submit_by` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `submittal_manager` | `object \| null` | No | — |
+| `submittal_package` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `open_date` | `string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled_task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  key?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distributed_submittals full type">
+
+```text
+{
+  id?: number | null,
+  message?: string | null,
+  sent_at?: string | null,
+  distributed_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  distributed_to?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  final_attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  selected_approver_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  approver_type?: string | null,
+  comment?: string | null | null,
+  distributed?: boolean | null,
+  response?: {
+    name?: string | null,
+    considered?: string | null,
+    id?: number | null
+  } | null,
+  returned_date?: string | null | null,
+  sent_date?: string | null | null,
+  email_sent_at?: string | null | null,
+  due_date?: string | null | null,
+  response_required?: boolean | null,
+  days_to_respond?: number | null,
+  user?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_associated_attachment_ids?: number[] | null,
+  workflow_group_number?: number | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operation_item_errors full type">
+
+```text
+{
+  attribute?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittal_workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  description?: string | null,
+  label?: string | null,
+  current_revision_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_manager full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_package full type">
+
+```text
+{
+  attachments_count?: number | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_ids?: number[] | null,
+  id?: number | null,
+  number?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInPdfFormat
+
+`submittals.getInPdfFormat`
+
+Show Submittal in PDF format. Return detailed information on the specified Submittal in PDF format. Procore answers with a redirect to the file; the plugin follows it and returns the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.getInPdfFormat({ project_id: 6778, id: 694492 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getNextAvailableNumber
+
+`submittals.getNextAvailableNumber`
+
+Returns the next available number. See Get Next Available Number By Spec Section if number submittals by spec section is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.getNextAvailableNumber({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_number` | `string \| null` | No | — |
+
+
+
+---
+
+## getNextAvailableNumberBySpec
+
+`submittals.getNextAvailableNumberBySpec`
+
+Get Next Available Number By Spec Section. Returns the next available number and next spec section number in the project if numbers submittals by spec section is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.getNextAvailableNumberBySpec({ project_id: 6778, spec_section_id: 396305 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `spec_section_id` | `number` | Yes | Spec Section ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_number` | `string \| null` | No | — |
+
+
+
+---
+
+## getWorkflowData
+
+`submittals.getWorkflowData`
+
+Get Workflow Data. Returns attributes related to submittal workflow state.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.getWorkflowData({ project_id: 6778, id: 694492 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[] \| null` | No | — |
+| `approvers` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: number | null,
+  approver_ids?: number[] | null,
+  number?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  id?: number | null,
+  attachment_ids?: number[] | null,
+  company_name?: string | null,
+  name?: string | null,
+  days_to_respond?: number | null,
+  response_required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  approver_id?: number | null,
+  approver_marked_up_at?: string | null,
+  can_carry_forward?: boolean | null,
+  download_url?: string | null,
+  has_failed?: boolean | null,
+  is_originating_attachment?: boolean | null,
+  is_processing?: boolean | null,
+  last_marked_up_at?: string | null,
+  last_marked_up_by?: string | null,
+  name?: string | null,
+  viewer_type?: string | null,
+  viewer_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`submittals.list`
+
+Return a list of all Submittals. Project-level: takes the project id. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `specification_section \| number \| title \| type \| status \| responsible_contractor \| submit_by \| received_from \| received_date \| due_date \| due_date_days \| workflow_step_days_late \| distributed_at \| submittal_package \| anticipated_delivery_date \| attachments_count \| planned_internal_review_completed_date \| planned_return_date \| planned_submit_by_date \| sent_date \| submittal_manager` | No | Structure to sort submittal rows |
+| `show_attachments` | `boolean` | No | Determine the AttachmentVisible tag value(depend on configurable field set). |
+| `minimal_submittal_package` | `boolean` | No | When `true`, each submittal's `submittal_package` in the response includes only `id`, `number`, `title`, and `created_by` for smaller payloads and faster responses. Omit or set to `false` for the full package object. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Dynamic configured custom-field filters. Use a `custom_field_{definition_id}` key, for example `filters[custom_field_123]=true` or `filters[custom_field_456][]=789`. Values may be strings or arrays of strings. Use `NULL` to match submittals without a value where supported. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[],
+  anticipated_delivery_date?: string[],
+  ball_in_court_id?: string,
+  ball_in_court_company_id?: string,
+  closed_at?: string,
+  created_at?: string,
+  query?: string,
+  received_from_id?: string[],
+  responsible_contractor_id?: string,
+  specification_section_id?: string[],
+  approver_id?: string[],
+  current_revision?: boolean[],
+  division?: number[],
+  location_id?: string[],
+  submittal_manager_id?: string[],
+  submittal_package_id?: string[],
+  response_id?: string[],
+  sent_date?: string[],
+  workflow_step?: string[],
+  status_id?: string[],
+  type?: string[],
+  linked_to_procurement_items?: boolean[],
+  updated_at?: string,
+  unpackaged?: boolean[],
+  number?: string[],
+  has_operation_errors?: boolean[],
+  operation_errors_by_operation_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    actual_delivery_date?: string | null,
+    bic_due_date?: string | null,
+    confirmed_delivery_date?: string | null,
+    closed_at?: string | null | null,
+    cost_code_id?: string | null,
+    current_step_approvers?: {
+      id?: string | null,
+      response_required?: boolean | null,
+      user?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    current_step_returned_date?: string | null,
+    current_step_sent_date?: string | null,
+    custom_textarea_1?: string | null,
+    custom_textfield_1?: string | null,
+    description?: string | null,
+    design_team_review_time?: number | null,
+    distribution_member_ids?: number[] | null,
+    due_date?: string | null,
+    due_date_days?: number | null | null,
+    has_responded_approver?: boolean | null,
+    internal_review_time?: number | null,
+    issue_date?: string | null,
+    lead_time?: number | null,
+    location_id?: string | null,
+    number?: string | null,
+    private?: boolean | null,
+    procurement_log_linked?: boolean | null,
+    received_date?: string | null,
+    received_from_id?: string | null,
+    response_considered?: string | null | null,
+    required_on_site_date?: string | null,
+    responsible_contractor_id?: string | null,
+    revision?: string | null,
+    scheduled_task_key?: string | null,
+    scheduled_task_id?: string | null,
+    specification_section_id?: string | null,
+    status_id?: string | null,
+    sub_job_id?: string | null,
+    submit_by?: string | null,
+    submittal_manager_id?: string | null,
+    submittal_package_id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    workflow_approval_status_key?: string | null,
+    workflow_step?: {
+      current_step?: number | null,
+      total_steps?: number | null,
+      days_late?: number | null
+    } | null,
+    permissions?: {
+      can_edit?: boolean | null,
+      can_inline_update?: boolean | null,
+      can_update_status?: boolean | null,
+      can_update_submit_by?: boolean | null,
+      can_update_required_on_site_date?: boolean | null,
+      can_update_actual_delivery_date?: boolean | null,
+      can_update_confirmed_delivery_date?: boolean | null,
+      can_update_lead_time?: boolean | null,
+      can_update_workflow_dates?: boolean | null,
+      can_update_sent_date?: boolean | null,
+      can_view_buffer_time_and_variance?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_definition_id
+    }?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    actual_delivery_date?: string | null,
+    bic_due_date?: string | null,
+    confirmed_delivery_date?: string | null,
+    closed_at?: string | null | null,
+    cost_code_id?: string | null,
+    current_step_approvers?: {
+      id?: string | null,
+      response_required?: boolean | null,
+      user?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    current_step_returned_date?: string | null,
+    current_step_sent_date?: string | null,
+    custom_textarea_1?: string | null,
+    custom_textfield_1?: string | null,
+    description?: string | null,
+    design_team_review_time?: number | null,
+    distribution_member_ids?: number[] | null,
+    due_date?: string | null,
+    due_date_days?: number | null | null,
+    has_responded_approver?: boolean | null,
+    internal_review_time?: number | null,
+    issue_date?: string | null,
+    lead_time?: number | null,
+    location_id?: string | null,
+    number?: string | null,
+    private?: boolean | null,
+    procurement_log_linked?: boolean | null,
+    received_date?: string | null,
+    received_from_id?: string | null,
+    response_considered?: string | null | null,
+    required_on_site_date?: string | null,
+    responsible_contractor_id?: string | null,
+    revision?: string | null,
+    scheduled_task_key?: string | null,
+    scheduled_task_id?: string | null,
+    specification_section_id?: string | null,
+    status_id?: string | null,
+    sub_job_id?: string | null,
+    submit_by?: string | null,
+    submittal_manager_id?: string | null,
+    submittal_package_id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    workflow_approval_status_key?: string | null,
+    workflow_step?: {
+      current_step?: number | null,
+      total_steps?: number | null,
+      days_late?: number | null
+    } | null,
+    permissions?: {
+      can_edit?: boolean | null,
+      can_inline_update?: boolean | null,
+      can_update_status?: boolean | null,
+      can_update_submit_by?: boolean | null,
+      can_update_required_on_site_date?: boolean | null,
+      can_update_actual_delivery_date?: boolean | null,
+      can_update_confirmed_delivery_date?: boolean | null,
+      can_update_lead_time?: boolean | null,
+      can_update_workflow_dates?: boolean | null,
+      can_update_sent_date?: boolean | null,
+      can_view_buffer_time_and_variance?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_definition_id
+    }?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociatedAttachments
+
+`submittals.listAssociatedAttachments`
+
+List Submittal Associated Attachments for the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listAssociatedAttachments({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `ids_only` | No | view for which you are exporting |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content_type?: string | null | null,
+  filename?: string | null | null,
+  document_markup_layer_id?: number | null,
+  attachment_id?: number | null,
+  additional_page_count?: number | null,
+  attached_at?: string | null,
+  file_unavailable?: boolean | null,
+  state?: string | null,
+  updated_at?: string | null,
+  url?: string | null | null,
+  version_timestamp?: string | null,
+  viewer?: string | null,
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttachmentsWithDownloadUrls
+
+`submittals.listAttachmentsWithDownloadUrls`
+
+List all submittal attachments with download urls. Returns the latest version of every attachment. A polling url is provided for cases where the file can be downloaded with markup. If a polling url is provided, the file can be downloaded with the latest version of markup from this endpoint. https://developers.procore.com/reference/rest/document-markup#show-or-create-document-markup-downloadable-pdf.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listAttachmentsWithDownloadUrls({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  polling_url?: string | null | null,
+  original_url?: string | null,
+  submittal_id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableFilters
+
+`submittals.listAvailableFilters`
+
+List available Submittal filters. The Submittal Filter Options endpoint lists all endpoints for specific filter options.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listAvailableFilters({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  endpoint?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeleted
+
+`submittals.listDeleted`
+
+List of deleted Submittals. The Submittals endpoint returns all deleted Submittals in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listDeleted({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `specification_section \| number \| title \| type \| status \| responsible_contractor \| submit_by \| received_from \| received_date \| due_date \| distributed_at \| submittal_package \| anticipated_delivery_date \| actual_delivery_date \| ball_in_court \| buffer_time \| closed_at \| confirmed_delivery_date \| cost_code \| created_at \| created_by \| created_via \| current_revision \| design_team_review_time \| first_distributed_at \| for_record_only \| internal_review_time \| is_rejected \| issue_date \| lead_time \| location \| open_by \| prepare_time \| private \| required_on_site_date \| revision \| specification_area \| sub_job \| submittal_workflow_template \| updated_at \| workflow_progress` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  ball_in_court_id?: number,
+  created_at?: string,
+  query?: string,
+  received_from_id?: number,
+  responsible_contractor_id?: number[],
+  specification_section_id?: number[],
+  approver_id?: number[],
+  current_revision?: boolean,
+  division?: number[],
+  location_id?: number[],
+  submittal_manager_id?: number[],
+  submittal_package_id?: number[],
+  response_id?: number[],
+  status_id?: number[],
+  type?: string[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvers?: {
+    approver_type?: string | null,
+    comment?: string | null,
+    distributed?: boolean | null,
+    response?: {
+      name?: string | null,
+      considered?: string | null,
+      id?: number | null
+    } | null,
+    returned_date?: string | null,
+    sent_date?: string | null,
+    email_sent_at?: string | null | null,
+    due_date?: string | null,
+    response_required?: boolean | null,
+    days_to_respond?: number | null,
+    workflow_group_number?: number | null,
+    user?: {
+      login?: string | null,
+      id?: number | null,
+      name?: string | null
+    } | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    submittal_associated_attachment_ids?: number[] | null,
+    id?: number | null
+  }[] | null,
+  attachments_count?: number | null,
+  is_rejected?: boolean | null,
+  rejected_submittal_log_approver_id?: number | null | null,
+  required_on_site_date?: string | null | null,
+  submittal_workflow_template?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  submittal_workflow_template_applied_at?: string | null | null,
+  operation_item_errors?: {
+    attribute?: string | null,
+    message?: string | null
+  }[] | null,
+  ball_in_court?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  }[] | null,
+  buffer_time?: number | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  current_revision?: boolean | null,
+  distributed_at?: string | null | null,
+  closed_at?: string | null | null,
+  due_date?: string | null | null,
+  for_record_only?: boolean | null,
+  formatted_number?: string | null,
+  issue_date?: string | null | null,
+  private?: boolean | null,
+  received_date?: string | null | null,
+  received_from?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  specification_section?: {
+    id?: number | null,
+    number?: string | null,
+    description?: string | null,
+    label?: string | null,
+    current_revision_id?: number | null
+  } | null,
+  sub_job?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null
+  } | null | null,
+  submit_by?: string | null | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  type?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  submittal_manager?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null | null,
+  submittal_package?: {
+    attachments_count?: number | null,
+    created_by?: {
+      login?: string | null,
+      id?: number | null,
+      name?: string | null
+    } | null,
+    description?: string | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    submittal_ids?: number[] | null,
+    id?: number | null,
+    number?: string | null,
+    title?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  open_date?: string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  scheduled_task?: {
+    id?: number | null,
+    name?: string | null,
+    task_name?: string | null,
+    formatted_name?: string | null,
+    key?: string | null,
+    start_date?: string | null,
+    finish_date?: string | null
+  } | null | null,
+  id?: number | null,
+  number?: string | null,
+  revision?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForApprovers
+
+`submittals.listFilterOptionsForApprovers`
+
+List Filter Options for Approvers. Returns all Filter Options for Approvers defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForApprovers({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForAttachments
+
+`submittals.listFilterOptionsForAttachments`
+
+List Filter Options for Attachments. Returns all Filter Options for Attachments defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForAttachments({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForBallInBallInCourtCompanyId
+
+`submittals.listFilterOptionsForBallInBallInCourtCompanyId`
+
+List Filter Options for Ball in Court Company. Returns all Filter Options for Ball in Court Company defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForBallInBallInCourtCompanyId({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForBallInBallInCourtId
+
+`submittals.listFilterOptionsForBallInBallInCourtId`
+
+List Filter Options for Ball in Court. Returns all Filter Options for Ball in Court defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForBallInBallInCourtId({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForBufferTime
+
+`submittals.listFilterOptionsForBufferTime`
+
+List Filter Options for Buffer Time. Returns all Filter Options for Buffer Time defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForBufferTime({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForCostCode
+
+`submittals.listFilterOptionsForCostCode`
+
+List Filter Options for Cost Code. Returns all Filter Options for Cost Code defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForCostCode({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForCreatedBy
+
+`submittals.listFilterOptionsForCreatedBy`
+
+List Filter Options for Created By. Returns all Filter Options for Created By defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForCreatedBy({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFilterOptionsForCreatedVia
+
+`submittals.listFilterOptionsForCreatedVia`
+
+List Filter Options for Created Via. Returns all Filter Options for Created Via defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForCreatedVia({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForCurrentRevision
+
+`submittals.listFilterOptionsForCurrentRevision`
+
+List Filter Options for Current Revision. Returns all Filter Options for Current Revision defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForCurrentRevision({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForDesignTeam
+
+`submittals.listFilterOptionsForDesignTeam`
+
+List Filter Options for Design Team Review Time. Returns all Filter Options for Design Team Review Time defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForDesignTeam({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForForOnly
+
+`submittals.listFilterOptionsForForOnly`
+
+List Filter Options for For Record Only. Returns all Filter Options for For Record Only defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForForOnly({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForInternalReview
+
+`submittals.listFilterOptionsForInternalReview`
+
+List Filter Options for Internal Review Time. Returns all Filter Options for Internal Review Time defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForInternalReview({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForLeadTime
+
+`submittals.listFilterOptionsForLeadTime`
+
+List Filter Options for Lead Time. Returns all Filter Options for Lead Time defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForLeadTime({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForLocation
+
+`submittals.listFilterOptionsForLocation`
+
+List Filter Options for Location. Returns all Filter Options for Location defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForLocation({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFilterOptionsForManager
+
+`submittals.listFilterOptionsForManager`
+
+List Filter Options for Submittal Manager. Returns all Filter Options for Submittal Manager defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForManager({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForPackage
+
+`submittals.listFilterOptionsForPackage`
+
+List Filter Options for Submittal Package. Returns all Filter Options for Submittal Package defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForPackage({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFilterOptionsForPrepareTime
+
+`submittals.listFilterOptionsForPrepareTime`
+
+List Filter Options for Prepare Time. Returns all Filter Options for Prepare Time defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForPrepareTime({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForPrivate
+
+`submittals.listFilterOptionsForPrivate`
+
+List Filter Options for Private. Returns all Filter Options for Private defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForPrivate({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForReceivedFrom
+
+`submittals.listFilterOptionsForReceivedFrom`
+
+List Filter Options for Received From. Returns all Filter Options for Received From defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForReceivedFrom({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForRejected
+
+`submittals.listFilterOptionsForRejected`
+
+List Filter Options for Is Rejected. Returns all Filter Options for Is Rejected defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForRejected({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForResponse
+
+`submittals.listFilterOptionsForResponse`
+
+List Filter Options for Submittal Response. Returns all Filter Options for Submittal Response defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForResponse({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForResponsibleContractor
+
+`submittals.listFilterOptionsForResponsibleContractor`
+
+List Filter Options for Responsible Contractor. Returns all Filter Options for Responsible Contractor defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForResponsibleContractor({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForRevision
+
+`submittals.listFilterOptionsForRevision`
+
+List Filter Options for Submittal Revision. Returns all Filter Options for Submittal Revision defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForRevision({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForScheduledTask
+
+`submittals.listFilterOptionsForScheduledTask`
+
+List Filter Options for Submittal Scheduled Task. Returns all Filter Options for Submittal Scheduled Task defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForScheduledTask({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForSpecificationArea
+
+`submittals.listFilterOptionsForSpecificationArea`
+
+List Filter Options for Specification Area. Returns all Filter Options for Specification Area defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForSpecificationArea({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForSpecificationDivision
+
+`submittals.listFilterOptionsForSpecificationDivision`
+
+List Filter Options for Specification Division. Returns all Filter Options for Specification Division defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForSpecificationDivision({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForSpecificationSection
+
+`submittals.listFilterOptionsForSpecificationSection`
+
+List Filter Options for Specification Section. Returns all Filter Options for Specification Section defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForSpecificationSection({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForStatus
+
+`submittals.listFilterOptionsForStatus`
+
+List Filter Options for Submittal Status. Returns all Filter Options for Submittal Status defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForStatus({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForSubJob
+
+`submittals.listFilterOptionsForSubJob`
+
+List Filter Options for Submittal Sub Job. Returns all Filter Options for Submittal Sub Job defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForSubJob({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForType
+
+`submittals.listFilterOptionsForType`
+
+List Filter Options for Type. Returns all Filter Options for Type defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForType({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForUnpackaged
+
+`submittals.listFilterOptionsForUnpackaged`
+
+List Filter Options for Submittal Unpackaged. Returns all Filter Options for Submittal Unpackaged defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForUnpackaged({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: boolean | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptionsForWorkflowTemplate
+
+`submittals.listFilterOptionsForWorkflowTemplate`
+
+List Filter Options for Submittal Workflow Template. Returns all Filter Options for Submittal Workflow Template defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listFilterOptionsForWorkflowTemplate({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: number | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumberFilterOptions
+
+`submittals.listNumberFilterOptions`
+
+List of Number Filter Options. Returns all unique Submittals Number defined for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listNumberFilterOptions({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnProject
+
+`submittals.listOnProject`
+
+List Submittals on a project. Return a list of all Submittals from a specified Project. See Downloading attachments with markup (https://developers.procore.com/reference/rest/document-markup#show-or-create-document-markup-downloadable-pdf) for information on downloading attachments with markup as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listOnProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `specification_section \| number \| title \| type \| status \| responsible_contractor \| submit_by \| received_from \| received_date \| due_date \| distributed_at \| submittal_package \| anticipated_delivery_date \| actual_delivery_date \| ball_in_court \| buffer_time \| closed_at \| confirmed_delivery_date \| cost_code \| created_at \| created_by \| created_via \| current_revision \| design_team_review_time \| first_distributed_at \| for_record_only \| internal_review_time \| is_rejected \| issue_date \| lead_time \| location \| open_by \| prepare_time \| private \| required_on_site_date \| revision \| specification_area \| sub_job \| submittal_workflow_template \| updated_at \| workflow_progress` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  ball_in_court_id?: number,
+  created_at?: string,
+  query?: string,
+  received_from_id?: number,
+  responsible_contractor_id?: number[],
+  required_on_site_date?: string[],
+  specification_section_id?: number[],
+  approver_id?: number[],
+  current_revision?: boolean,
+  division?: number[],
+  location_id?: number[],
+  submittal_manager_id?: number[],
+  submittal_package_id?: number[],
+  response_id?: number[],
+  status_id?: number[],
+  type?: string[],
+  updated_at?: string,
+  unpackaged?: boolean,
+  number?: string[],
+  task_id?: number[],
+  anticipated_delivery_date?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  formatted_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  revision?: string | null,
+  current_revision?: boolean | null,
+  private?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null,
+  issue_date?: string | null,
+  received_date?: string | null,
+  submit_by?: string | null,
+  actual_delivery_date?: string | null | null,
+  required_on_site_date?: string | null,
+  distributed_at?: string | null,
+  closed_at?: string | null | null,
+  submittal_workflow_template_applied_at?: string | null | null,
+  lead_time?: number | null,
+  location_id?: number | null | null,
+  cost_code_id?: number | null | null,
+  sub_job_id?: number | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  submittal_manager?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  distribution_members?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  ball_in_court?: {
+    id?: number | null,
+    name?: string | null,
+    initials?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  }[] | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  type?: {
+    id?: number | null,
+    name?: string | null,
+    translated_name?: string | null
+  } | null | null,
+  specification_section?: {
+    id?: number | null,
+    number?: string | null,
+    description?: string | null,
+    label?: string | null,
+    current_revision_id?: number | null
+  } | null | null,
+  submittal_workflow_template?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  drawing_ids?: number[] | null,
+  linked_drawing_ids?: number[] | null,
+  associated_attachments?: {
+    id?: number | null,
+    file_unavailable?: boolean | null,
+    additional_page_count?: number | null,
+    attachment_id?: number | null,
+    attached_at?: string | null,
+    content_type?: string | null,
+    document_markup_layer_id?: number | null | null,
+    filename?: string | null,
+    markup_updated_at?: string | null | null,
+    state?: string | null,
+    updated_at?: string | null,
+    url?: string | null,
+    version_timestamp?: string | null
+  }[] | null,
+  approvers?: {
+    id?: number | null,
+    approver_type?: string | null,
+    associated_attachments?: {
+      id?: number | null,
+      file_unavailable?: boolean | null,
+      additional_page_count?: number | null,
+      attachment_id?: number | null,
+      attached_at?: string | null,
+      content_type?: string | null,
+      document_markup_layer_id?: number | null | null,
+      filename?: string | null,
+      markup_updated_at?: string | null | null,
+      state?: string | null,
+      updated_at?: string | null,
+      url?: string | null,
+      version_timestamp?: string | null
+    }[] | null,
+    comment?: string | null | null,
+    due_date?: string | null,
+    response_required?: boolean | null,
+    response?: {
+      id?: number | null,
+      name?: string | null,
+      considered?: string | null
+    } | null,
+    returned_date?: string | null | null,
+    sent_date?: string | null | null,
+    email_sent_at?: string | null | null,
+    days_to_respond?: number | null,
+    user?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    variance?: number | null | null,
+    workflow_group_number?: number | null
+  }[] | null,
+  last_distributed_submittal?: {
+    id?: number | null,
+    distributed_attachments?: {
+      id?: number | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    distributed_responses?: {
+      id?: number | null,
+      comment?: string | null,
+      distributed_attachments?: {
+        id?: number | null,
+        url?: string | null,
+        filename?: string | null
+      }[] | null,
+      submittal_response?: {
+        id?: number | null,
+        name?: string | null,
+        considered?: string | null
+      } | null,
+      submittal_response_id?: number | null,
+      submittal_approver_id?: number | null,
+      user_id?: number | null
+    }[] | null,
+    distributed_by?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    distributed_to?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    message?: string | null,
+    sent_at?: string | null
+  } | null | null,
+  submittal_package?: {
+    id?: number | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    created_by?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    description?: string | null,
+    number?: string | null,
+    specification_section_id?: number | null,
+    submittal_ids?: number[] | null,
+    title?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  scheduled_task?: {
+    id?: number | null,
+    name?: string | null,
+    task_name?: string | null,
+    formatted_name?: string | null,
+    key?: string | null,
+    start_date?: string | null,
+    finish_date?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`submittals.listRevisions`
+
+Get Revisions. Get the revision history of a submittal. Returns an array of submittals.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.submittals.listRevisions({ project_id: 6778, id: 694492 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvers?: {
+    approver_type?: string | null,
+    comment?: string | null,
+    distributed?: boolean | null,
+    response?: {
+      name?: string | null,
+      considered?: string | null,
+      id?: number | null
+    } | null,
+    returned_date?: string | null,
+    sent_date?: string | null,
+    email_sent_at?: string | null | null,
+    due_date?: string | null,
+    response_required?: boolean | null,
+    days_to_respond?: number | null,
+    workflow_group_number?: number | null,
+    user?: {
+      login?: string | null,
+      id?: number | null,
+      name?: string | null
+    } | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    submittal_associated_attachment_ids?: number[] | null,
+    id?: number | null
+  }[] | null,
+  attachments_count?: number | null,
+  is_rejected?: boolean | null,
+  rejected_submittal_log_approver_id?: number | null | null,
+  required_on_site_date?: string | null | null,
+  submittal_workflow_template?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  submittal_workflow_template_applied_at?: string | null | null,
+  operation_item_errors?: {
+    attribute?: string | null,
+    message?: string | null
+  }[] | null,
+  ball_in_court?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  }[] | null,
+  buffer_time?: number | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  current_revision?: boolean | null,
+  distributed_at?: string | null | null,
+  closed_at?: string | null | null,
+  due_date?: string | null | null,
+  for_record_only?: boolean | null,
+  formatted_number?: string | null,
+  issue_date?: string | null | null,
+  private?: boolean | null,
+  received_date?: string | null | null,
+  received_from?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  specification_section?: {
+    id?: number | null,
+    number?: string | null,
+    description?: string | null,
+    label?: string | null,
+    current_revision_id?: number | null
+  } | null,
+  sub_job?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null
+  } | null | null,
+  submit_by?: string | null | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null
+  } | null,
+  type?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  submittal_manager?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null | null,
+  submittal_package?: {
+    attachments_count?: number | null,
+    created_by?: {
+      login?: string | null,
+      id?: number | null,
+      name?: string | null
+    } | null,
+    description?: string | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null,
+      filename?: string | null
+    }[] | null,
+    submittal_ids?: number[] | null,
+    id?: number | null,
+    number?: string | null,
+    title?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  open_date?: string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  scheduled_task?: {
+    id?: number | null,
+    name?: string | null,
+    task_name?: string | null,
+    formatted_name?: string | null,
+    key?: string | null,
+    start_date?: string | null,
+    finish_date?: string | null
+  } | null | null,
+  id?: number | null,
+  number?: string | null,
+  revision?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`submittals.update`
+
+Update Submittal. Update the specified Submittal. Note: Updating the `workflow_data` field is only supported when using the `multipart/form-data` request format. If you attempt to update `workflow_data` using a `JSON` request format, the request will fail with a `400 Bad Request` response, along with the error message: "Error Updating Approvers.". Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.submittals.update({
+	project_id: 6778,
+	id: 694492,
+	submittal: { number: 'Submittal number' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+| `send_emails` | `boolean` | No | Designates whether or not emails will be sent (default false) |
+| `submittal` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="submittal full type">
+
+```text
+{
+  actual_delivery_date?: string,
+  confirmed_delivery_date?: string,
+  cost_code_id?: number,
+  buffer_time?: number,
+  custom_textarea_1?: string,
+  custom_textfield_1?: string,
+  description?: string,
+  design_team_review_time?: number,
+  distribution_member_ids?: number[],
+  due_date?: string,
+  for_record_only?: boolean,
+  internal_review_time?: number,
+  issue_date?: string,
+  lead_time?: number,
+  location_id?: number,
+  number: string,
+  private?: boolean,
+  prostore_file_ids?: number[],
+  received_date?: string,
+  received_from_id?: number,
+  required_on_site_date?: string,
+  responsible_contractor_id?: number,
+  revision?: string,
+  scheduled_task_key?: string,
+  scheduled_task_id?: number,
+  source_submittal_log_id?: number,
+  source_submittal_revision_id?: number,
+  specification_section_id?: number,
+  status_id?: number,
+  sub_job_id?: number,
+  submit_by?: string,
+  submittal_manager_id?: number,
+  submittal_package_id?: number,
+  title?: string,
+  type?: string,
+  submittal_workflow_template_id?: number,
+  prepare_time?: number,
+  lead_time_format?: days | weeks,
+  formatted_lead_time?: string,
+  submit_by_date_overridden?: boolean,
+  is_rejected?: boolean,
+  rejected_submittal_log_approver_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual_delivery_date` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `confirmed_delivery_date` | `string \| null \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_textarea_1` | `string \| null \| null` | No | — |
+| `custom_textfield_1` | `string \| null \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `design_team_review_time` | `number \| null \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `internal_review_time` | `number \| null \| null` | No | — |
+| `lead_time` | `number \| null \| null` | No | — |
+| `required_on_site_date` | `string \| null \| null` | No | — |
+| `scheduled_task` | `object \| null` | No | — |
+| `source_submittal_log_id` | `number \| null` | No | — |
+| `distributed_submittals` | `object[] \| null` | No | — |
+| `approvers` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `is_rejected` | `boolean \| null` | No | — |
+| `rejected_submittal_log_approver_id` | `number \| null \| null` | No | — |
+| `operation_item_errors` | `object[] \| null` | No | — |
+| `submittal_workflow_template` | `object \| null` | No | — |
+| `submittal_workflow_template_applied_at` | `string \| null \| null` | No | — |
+| `ball_in_court` | `object[] \| null` | No | — |
+| `buffer_time` | `number \| null \| null` | No | — |
+| `prepare_time` | `number \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `distributed_at` | `string \| null \| null` | No | — |
+| `closed_at` | `string \| null \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `for_record_only` | `boolean \| null` | No | — |
+| `formatted_number` | `string \| null` | No | — |
+| `issue_date` | `string \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_date` | `string \| null \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `submit_by` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `submittal_manager` | `object \| null` | No | — |
+| `submittal_package` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `open_date` | `string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled_task full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  key?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distributed_submittals full type">
+
+```text
+{
+  id?: number | null,
+  message?: string | null,
+  sent_at?: string | null,
+  distributed_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  distributed_to?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  final_attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  selected_approver_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  approver_type?: string | null,
+  comment?: string | null | null,
+  distributed?: boolean | null,
+  response?: {
+    name?: string | null,
+    considered?: string | null,
+    id?: number | null
+  } | null,
+  returned_date?: string | null | null,
+  sent_date?: string | null | null,
+  email_sent_at?: string | null | null,
+  due_date?: string | null | null,
+  response_required?: boolean | null,
+  days_to_respond?: number | null,
+  user?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_associated_attachment_ids?: number[] | null,
+  workflow_group_number?: number | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operation_item_errors full type">
+
+```text
+{
+  attribute?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittal_workflow_template full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  description?: string | null,
+  label?: string | null,
+  current_revision_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_manager full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittal_package full type">
+
+```text
+{
+  attachments_count?: number | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  submittal_ids?: number[] | null,
+  id?: number | null,
+  number?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

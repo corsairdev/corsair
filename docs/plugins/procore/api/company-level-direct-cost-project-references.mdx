@@ -1,0 +1,206 @@
+---
+title: "Procore API: Company Level Direct Cost Project References"
+sidebarTitle: "Company Level Direct Cost Project References"
+description: "Procore API reference for Company Level Direct Cost Project References: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyLevelDirectCostProjectReferences.create`
+
+Create Company Direct Cost Project Reference. Creates a Project Reference for the specified Direct Cost. Creating a Project Reference also creates one default Line Item for the same Direct Cost and Project, using default quantity, unit cost, unit of measure, and budget code values.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostProjectReferences.create({ company_id: '8', direct_cost_id: '377247', project_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `project_id` | `string` | Yes | Identifier of the project to associate with this Direct Cost, as a string. Required. Creating the reference also creates one default line item on the Direct Cost for this project. |
+| `billed_amount` | `string` | No | Allocation amount attributed to the project, as a decimal string. Optional. |
+| `currency_exchange_rate` | `string` | No | Exchange rate to apply for this project reference, as a decimal string. Optional; inherits the parent Direct Cost's exchange rate when omitted. Must be greater than 0. Only accepted when multi-currency is enabled for the company; otherwise the request is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  billed_amount?: string | null,
+  currency_configuration?: {
+    multicurrency_enabled?: boolean | null,
+    base_currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null,
+    currency_iso_code?: string | null | null,
+    project_to_company_exchange_rate?: string | null | null
+  } | null,
+  tax_enabled?: boolean | null,
+  funding_rules_visible?: boolean | null,
+  funding_rules_editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyLevelDirectCostProjectReferences.list`
+
+List Company Direct Cost Project References. Returns a paginated list of Project References for the specified Direct Cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostProjectReferences.list({ company_id: '8', direct_cost_id: '377247' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    billed_amount?: string | null,
+    currency_configuration?: {
+      multicurrency_enabled?: boolean | null,
+      base_currency_iso_code?: string | null | null,
+      currency_exchange_rate?: string | null,
+      currency_iso_code?: string | null | null,
+      project_to_company_exchange_rate?: string | null | null
+    } | null,
+    tax_enabled?: boolean | null,
+    funding_rules_visible?: boolean | null,
+    funding_rules_editable?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyLevelDirectCostProjectReferences.update`
+
+Update Company Direct Cost Project Reference. Updates a Project Reference for the specified Direct Cost. When project_id changes, the change cascades to all Line Items on the Direct Cost that were associated with the previous Project, and their budget codes are reset to the default budget code for the new Project. The project cannot be changed once the Direct Cost has payment records.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostProjectReferences.update({
+	company_id: '8',
+	direct_cost_id: '377247',
+	id: '887492',
+	project_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `id` | `string` | Yes | Project Reference Id |
+| `project_id` | `string` | No | Identifier of the project to associate with this Direct Cost, as a string. Changing it cascades to all line items on the Direct Cost tied to the previous project and resets their budget codes to the new project's default. |
+| `billed_amount` | `string` | No | Allocation amount attributed to the project, as a decimal string. Optional. Only applied when the Direct Cost has more than one Project Reference; otherwise it is ignored. |
+| `currency_exchange_rate` | `string` | No | Exchange rate to apply for this project reference, as a decimal string. Optional; inherits the parent Direct Cost's exchange rate when omitted. Must be greater than 0. Only accepted when multi-currency is enabled for the company; otherwise the request is rejected. The Direct Cost must have a currency, and the project's currency must be different from the Direct Cost's currency; otherwise the request is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  billed_amount?: string | null,
+  currency_configuration?: {
+    multicurrency_enabled?: boolean | null,
+    base_currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null,
+    currency_iso_code?: string | null | null,
+    project_to_company_exchange_rate?: string | null | null
+  } | null,
+  tax_enabled?: boolean | null,
+  funding_rules_visible?: boolean | null,
+  funding_rules_editable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

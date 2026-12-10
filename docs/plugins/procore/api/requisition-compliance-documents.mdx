@@ -1,0 +1,543 @@
+---
+title: "Procore API: Requisition Compliance Documents"
+sidebarTitle: "Requisition Compliance Documents"
+description: "Procore API reference for Requisition Compliance Documents: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requisitionComplianceDocuments.create`
+
+Create compliance document. Creates a compliance document Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.create({
+	company_id: '8',
+	project_id: '6778',
+	invoice_id: '534750',
+	name: 'Document One',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `name` | `string` | No | Display name of the compliance document. |
+| `document_type` | `bond \| project_insurance \| license \| master_agreement \| permit \| safety \| w9 \| other \| payroll \| stored_material \| closeout` | No | Category of compliance document. Valid values are constrained by the enum. |
+| `notes` | `string` | No | General notes for the compliance document. |
+| `reviewer_notes` | `string` | No | Notes recorded by the reviewer during review. When provided, the requesting user is recorded as the reviewer and the review timestamp is set. |
+| `prostore_file_ids` | `string[]` | No | IDs of Procore files to attach to the compliance document. |
+| `effective_at` | `string` | No | Date and time the document becomes effective, in ISO 8601 format. |
+| `expires_at` | `string` | No | Date and time the document expires, in ISO 8601 format. |
+| `allow_vendor_submission` | `boolean` | No | Whether vendors are allowed to submit files against this compliance document. |
+| `required_for_vendor_submission` | `boolean` | No | Whether the vendor must submit this compliance document before they can submit an invoice. Only applicable when the effective allow_vendor_submission is true - it is forced to false otherwise. Defaults to false. |
+| `status` | `not_submitted \| review_pending \| revise_and_resubmit \| approved \| not_compliant \| in_review \| revision_needed \| compliant` | No | Initial compliance status of the document. Valid values are constrained by the enum. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  document_type?: string | null,
+  notes?: string | null | null,
+  effective_at?: string | null | null,
+  expires_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  reviewed_at?: string | null | null,
+  created_by_id?: string | null,
+  created_by?: string | null,
+  updated_by_id?: string | null | null,
+  updated_by?: string | null | null,
+  reviewed_by_id?: string | null | null,
+  reviewed_by?: string | null | null,
+  reviewer_notes?: string | null | null,
+  compliance_document_requirement_id?: string | null | null,
+  allow_vendor_submission?: boolean | null,
+  required_for_vendor_submission?: boolean | null,
+  send_expiration_notification?: boolean | null,
+  compliance_documents_prostore_files?: {
+    id?: string | null,
+    compliance_document_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null | null,
+  submission_instructions?: string | null | null,
+  sample_files?: {
+    id?: string | null,
+    compliance_document_requirement_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requisitionComplianceDocuments.delete`
+
+Delete requisition compliance document. Deletes the requisition compliance document Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.delete({
+	company_id: '8',
+	project_id: '6778',
+	invoice_id: '534750',
+	document_id: '42026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `document_id` | `string` | Yes | ID of the compliance document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`requisitionComplianceDocuments.get`
+
+Get requisition compliance document. Gets the requisition compliance document Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.get({
+	company_id: '8',
+	project_id: '6778',
+	invoice_id: '534750',
+	document_id: '42026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `document_id` | `string` | Yes | ID of the compliance document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  document_type?: string | null,
+  notes?: string | null | null,
+  effective_at?: string | null | null,
+  expires_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  reviewed_at?: string | null | null,
+  created_by_id?: string | null,
+  created_by?: string | null,
+  updated_by_id?: string | null | null,
+  updated_by?: string | null | null,
+  reviewed_by_id?: string | null | null,
+  reviewed_by?: string | null | null,
+  reviewer_notes?: string | null | null,
+  compliance_document_requirement_id?: string | null | null,
+  allow_vendor_submission?: boolean | null,
+  required_for_vendor_submission?: boolean | null,
+  send_expiration_notification?: boolean | null,
+  compliance_documents_prostore_files?: {
+    id?: string | null,
+    compliance_document_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null | null,
+  submission_instructions?: string | null | null,
+  sample_files?: {
+    id?: string | null,
+    compliance_document_requirement_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requisitionComplianceDocuments.list`
+
+List requisition compliance documents. Lists the requisition compliance documents Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.list({ company_id: '8', project_id: '6778', invoice_id: '534750' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `status` | `(not_compliant \| in_review \| revision_needed \| compliant)[]` | No | Return only compliance documents in the given statuses. Repeat the parameter to filter on more than one status. Omit it to return documents in every status. Example usage: ?status[]=not_compliant&status[]=in_review&status[]=revision_needed Documents still stored under a legacy status are matched by the current equivalent — `not_compliant` also returns `not_submitted` documents, `in_review` also returns `review_pending`, `revision_needed` also returns `revise_and_resubmit`, and `compliant` also returns `approved`. The legacy values themselves are not accepted as filter values. A value outside the enum returns `400 Bad Request`. |
+| `allow_vendor_submission` | `boolean` | No | Return only compliance documents whose vendor submission setting matches the given value. Omit it to return documents regardless of the setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    document_type?: string | null,
+    notes?: string | null | null,
+    effective_at?: string | null | null,
+    expires_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null | null,
+    reviewed_at?: string | null | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    reviewed_by_id?: string | null | null,
+    reviewed_by?: string | null | null,
+    reviewer_notes?: string | null | null,
+    compliance_document_requirement_id?: string | null | null,
+    allow_vendor_submission?: boolean | null,
+    required_for_vendor_submission?: boolean | null,
+    send_expiration_notification?: boolean | null,
+    compliance_documents_prostore_files?: {
+      id?: string | null,
+      compliance_document_id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      created_by_id?: string | null,
+      created_by?: string | null,
+      updated_by_id?: string | null | null,
+      updated_by?: string | null | null,
+      prostore_file?: {
+        prostore_file_id?: string | null,
+        name?: string | null,
+        content_type?: string | null,
+        url?: string | null,
+        uuid?: string | null
+      } | null
+    }[] | null | null,
+    submission_instructions?: string | null | null,
+    sample_files?: {
+      id?: string | null,
+      compliance_document_requirement_id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      created_by_id?: string | null,
+      created_by?: string | null,
+      updated_by_id?: string | null | null,
+      updated_by?: string | null | null,
+      prostore_file?: {
+        prostore_file_id?: string | null,
+        name?: string | null,
+        content_type?: string | null,
+        url?: string | null,
+        uuid?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`requisitionComplianceDocuments.listAttachments`
+
+List requisition compliance attachments. Lists the requisition compliance attachments Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.listAttachments({ company_id: '8', project_id: '6778', invoice_id: '534750' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    data?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      content_type?: string | null,
+      url?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`requisitionComplianceDocuments.update`
+
+Update requisition compliance document. Updates the requisition compliance document Procore Pay must be enabled to use this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requisitionComplianceDocuments.update({
+	company_id: '8',
+	project_id: '6778',
+	invoice_id: '534750',
+	document_id: '42026',
+	name: 'Document One',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `invoice_id` | `string` | Yes | ID of the SC Invoice |
+| `document_id` | `string` | Yes | ID of the compliance document |
+| `name` | `string` | No | Display name of the compliance document. |
+| `document_type` | `bond \| project_insurance \| license \| master_agreement \| permit \| safety \| w9 \| other \| payroll \| stored_material \| closeout` | No | Category of compliance document. Valid values are constrained by the enum. |
+| `status` | `not_submitted \| review_pending \| revise_and_resubmit \| approved \| not_compliant \| in_review \| revision_needed \| compliant` | No | Compliance status to set on the document. Valid values are constrained by the enum. |
+| `reviewer_notes` | `string` | No | Notes recorded by the reviewer during review. |
+| `notes` | `string` | No | General notes for the compliance document. Only commitment admins can update this field. |
+| `prostore_file_ids` | `string[]` | No | IDs of Procore files to attach to the compliance document. |
+| `effective_at` | `string` | No | Date and time the document becomes effective, in ISO 8601 format. |
+| `expires_at` | `string` | No | Date and time the document expires, in ISO 8601 format. |
+| `allow_vendor_submission` | `boolean` | No | Whether vendors are allowed to submit files against this compliance document. |
+| `required_for_vendor_submission` | `boolean` | No | Whether the vendor must submit this compliance document before they can submit an invoice. Only applicable when the effective allow_vendor_submission is true - it is forced to false otherwise. Only commitment admins can change this value. Omit this field to leave the current value unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  document_type?: string | null,
+  notes?: string | null | null,
+  effective_at?: string | null | null,
+  expires_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  reviewed_at?: string | null | null,
+  created_by_id?: string | null,
+  created_by?: string | null,
+  updated_by_id?: string | null | null,
+  updated_by?: string | null | null,
+  reviewed_by_id?: string | null | null,
+  reviewed_by?: string | null | null,
+  reviewer_notes?: string | null | null,
+  compliance_document_requirement_id?: string | null | null,
+  allow_vendor_submission?: boolean | null,
+  required_for_vendor_submission?: boolean | null,
+  send_expiration_notification?: boolean | null,
+  compliance_documents_prostore_files?: {
+    id?: string | null,
+    compliance_document_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null | null,
+  submission_instructions?: string | null | null,
+  sample_files?: {
+    id?: string | null,
+    compliance_document_requirement_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_id?: string | null,
+    created_by?: string | null,
+    updated_by_id?: string | null | null,
+    updated_by?: string | null | null,
+    prostore_file?: {
+      prostore_file_id?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null,
+      uuid?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

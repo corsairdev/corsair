@@ -1,0 +1,3206 @@
+---
+title: "Procore API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Procore API reference for Timesheets: 25 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`timesheets.bulkCreate`
+
+Bulk Create. Create multiple timecard entries in a single transaction. Procore marks this endpoint beta. Needs approval: it can execute, approve, void or record payment on a financial record (approval_status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.bulkCreate({
+	project_id: 6778,
+	timecard_entries: [{ project_id: 54321 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `timecard_entries` | `object[]` | Yes | Array of timecard entries to be created in bulk (maximum 25 entries). |
+
+<AccordionGroup>
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  project_id: number,
+  date?: string,
+  hours?: string,
+  time_in?: string,
+  time_out?: string,
+  clock_in_time?: string,
+  clock_out_time?: string,
+  clock_in_id?: number,
+  clock_out_id?: number,
+  lunch_time?: string,
+  lunch_start_time?: string,
+  lunch_stop_time?: string,
+  lunch_clock_in_id?: number,
+  lunch_clock_out_id?: number,
+  description?: string,
+  billable?: boolean,
+  timecard_time_type_id?: number,
+  cost_code_id?: number,
+  wbs_code_id?: number,
+  line_item_type_id?: number,
+  work_classification_id?: number,
+  party_id?: number,
+  timesheet_group_id?: number,
+  timesheet_id?: number,
+  location_id?: number,
+  crew_id?: number,
+  approval_status?: pending | approved | reviewed | completed | rejected,
+  approval_date?: string,
+  approved_by_id?: number,
+  set_timecard_time_type_automatically?: boolean,
+  origin_id?: string,
+  origin_data?: string,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string,
+  sub_job_id?: number,
+  signed?: boolean,
+  in_progress?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  project_id?: number | null,
+  company_id?: number | null,
+  date?: string | null,
+  hours?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  clock_in_time?: string | null,
+  clock_out_time?: string | null,
+  clock_in_id?: number | null,
+  clock_out_id?: number | null,
+  lunch_time?: string | null,
+  lunch_start_time?: string | null,
+  lunch_stop_time?: string | null,
+  lunch_clock_in_id?: number | null,
+  lunch_clock_out_id?: number | null,
+  description?: string | null,
+  billable?: boolean | null,
+  timecard_time_type_id?: number | null,
+  cost_code_id?: number | null,
+  wbs_code_id?: number | null,
+  line_item_type_id?: number | null,
+  work_classification_id?: number | null,
+  party_id?: number | null,
+  timesheet_group_id?: number | null,
+  timesheet_id?: number | null,
+  location_id?: number | null,
+  crew_id?: number | null,
+  approval_status?: string | null,
+  approval_date?: string | null,
+  approved_by_id?: number | null,
+  set_timecard_time_type_automatically?: boolean | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | null,
+  sub_job_id?: number | null,
+  signed?: boolean | null,
+  in_progress?: boolean | null,
+  split_parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkCreateTimecardEntries
+
+`timesheets.bulkCreateTimecardEntries`
+
+Bulk Create Timecard Entries. Creates multiple timecard entries at the same time. Needs approval: it can execute, approve, void or record payment on a financial record (approval_status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.bulkCreateTimecardEntries({
+	company_id: 8,
+	timecard_entries: [{ approval_status: 'pending|reviewed|approved|completed|rejected' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `timecard_entries` | `object[]` | No | Array of Timecard Entries you want to create |
+
+<AccordionGroup>
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  approval_status?: string,
+  billable?: boolean,
+  cost_code_id?: number,
+  crew_id?: number,
+  date?: string,
+  description?: string,
+  hours?: number,
+  location_id?: number,
+  origin_id?: number,
+  origin_data?: string,
+  party_id?: number,
+  project_id?: number,
+  set_timecard_time_type_automatically?: boolean,
+  sub_job_id?: number,
+  time_in?: string,
+  time_out?: string,
+  timesheet_id?: number,
+  timecard_time_type_id?: number,
+  user_id?: number,
+  wbs_code_id?: number,
+  work_classification_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  billable?: boolean | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  timecard_type?: string | null,
+  cost_code?: string | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  timesheet_status?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    date?: string | null,
+    number?: number | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    status?: string | null,
+    timecard_entries?: {
+      id?: number | null,
+      created_at?: string | null,
+      date?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      hours?: string | null,
+      updated_at?: string | null,
+      time_in?: string | null,
+      time_out?: string | null,
+      injured?: boolean | null,
+      lunch_time?: number | null,
+      billable?: boolean | null,
+      origin_id?: number | null,
+      origin_data?: string | null,
+      crew?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      custom_fields?: {
+        custom_field_%{
+          custom_field_string_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: string | null
+        } | null,
+        custom_field_%{
+          custom_field_decimal_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: number | null
+        } | null,
+        custom_field_%{
+          custom_field_boolean_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: boolean | null
+        } | null,
+        custom_field_%{
+          custom_field_lov_entry_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: {
+            id?: number | null,
+            label?: string | null
+          } | null
+        } | null,
+        custom_field_%{
+          custom_field_lov_entries_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: {
+            id?: number | null,
+            label?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cost_code?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        id?: number | null,
+        login?: string | null,
+        name?: string | null
+      } | null,
+      login_information?: {
+        id?: number | null,
+        login?: string | null,
+        name?: string | null
+      } | null,
+      location?: {
+        id?: number | null,
+        name?: string | null,
+        node_name?: string | null,
+        parent_id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null,
+      timecard_time_type?: {
+        id?: number | null,
+        time_type?: string | null,
+        abbreviated_time_type?: string | null,
+        global?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  full_cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  party?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    abbreviated_time_type?: string | null,
+    company_id?: number | null,
+    global?: boolean | null,
+    time_type?: string | null
+  } | null,
+  line_item_type_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpdateTimecardEntries
+
+`timesheets.bulkUpdateTimecardEntries`
+
+Bulk Update Timecard Entries. Updates multiple timecard entries at the same time. Needs approval: it can execute, approve, void or record payment on a financial record (approval_status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.bulkUpdateTimecardEntries({
+	company_id: 8,
+	updates: [{ id: 1011121314 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `approval_status` | `string` | No | Approval status of a Timecard Entry |
+| `billable` | `boolean` | No | The Billable status of the Timecard Entry |
+| `cost_code_id` | `number` | No | The ID of the Cost Code of the Timecard Entry |
+| `crew_id` | `number` | No | The ID of the crew for the Timecard Entry |
+| `date` | `string` | No | The Date of the Timecard Entry |
+| `description` | `string` | No | The description of the Timecard Entry |
+| `hours` | `number` | No | Hours worked on a Timecard Entry |
+| `location_id` | `number` | No | The location ID for the Timecard Entry |
+| `notes` | `string` | No | Free-text note recorded on the status-history row for every entry in the batch. Only persisted when `approval_status` is also present; ignored otherwise. |
+| `origin_id` | `number` | No | ID of related external data |
+| `origin_data` | `string` | No | Value of related external data |
+| `party_id` | `number` | No | The ID of the party for the Timecard Entry |
+| `project_id` | `number` | No | The ID of the Project of the Timecard Entry |
+| `set_timecard_time_type_automatically` | `boolean` | No | Whether or not to allow the automatic overtime management system to apply the configured rules to set the timecard_time_type_id and/or split the timecard entry automatically |
+| `sub_job_id` | `number` | No | The ID of the Sub Job of the Timecard Entry |
+| `time_in` | `string` | No | Time in for the Timecard Entry |
+| `time_out` | `string` | No | Time out for the Timecard Entry |
+| `timesheet_id` | `number` | No | The ID of the Timesheet of the Timecard Entry |
+| `timecard_time_type_id` | `number` | No | The ID of the Timecard Time Type of the Timecard Entry |
+| `updates` | `object[]` | Yes | The IDs of the timecards you want to update |
+| `user_id` | `number` | No | The ID of the Login Information of the Timecard Entry |
+| `wbs_code_id` | `number` | No | The ID of the WBS Code of the Timecard Entry |
+| `work_classification_id` | `number` | No | The ID of the Work Classification of the Timecard Entry |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updated_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  billable?: boolean | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  timecard_type?: string | null,
+  cost_code?: string | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  timesheet_status?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    date?: string | null,
+    number?: number | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    status?: string | null,
+    timecard_entries?: {
+      id?: number | null,
+      created_at?: string | null,
+      date?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      hours?: string | null,
+      updated_at?: string | null,
+      time_in?: string | null,
+      time_out?: string | null,
+      injured?: boolean | null,
+      lunch_time?: number | null,
+      billable?: boolean | null,
+      origin_id?: number | null,
+      origin_data?: string | null,
+      crew?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      custom_fields?: {
+        custom_field_%{
+          custom_field_string_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: string | null
+        } | null,
+        custom_field_%{
+          custom_field_decimal_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: number | null
+        } | null,
+        custom_field_%{
+          custom_field_boolean_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: boolean | null
+        } | null,
+        custom_field_%{
+          custom_field_lov_entry_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: {
+            id?: number | null,
+            label?: string | null
+          } | null
+        } | null,
+        custom_field_%{
+          custom_field_lov_entries_definition_id
+        }?: {
+          data_type?: string | null,
+          value?: {
+            id?: number | null,
+            label?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cost_code?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        id?: number | null,
+        login?: string | null,
+        name?: string | null
+      } | null,
+      login_information?: {
+        id?: number | null,
+        login?: string | null,
+        name?: string | null
+      } | null,
+      location?: {
+        id?: number | null,
+        name?: string | null,
+        node_name?: string | null,
+        parent_id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null,
+      timecard_time_type?: {
+        id?: number | null,
+        time_type?: string | null,
+        abbreviated_time_type?: string | null,
+        global?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  full_cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  party?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    abbreviated_time_type?: string | null,
+    company_id?: number | null,
+    global?: boolean | null,
+    time_type?: string | null
+  } | null,
+  line_item_type_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`timesheets.create`
+
+Create Timesheet. Create new Timesheet associated with the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.create({
+	project_id: 6778,
+	timesheet: { date: '2017-04-19' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `timesheet` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="timesheet full type">
+
+```text
+{
+  date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSignatureFor
+
+`timesheets.createSignatureFor`
+
+Create Signature for Timesheet. Create new Signature associated with the specified Company. Needs approval: it signs or requests signatures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.createSignatureFor({
+	company_id: 8,
+	signature: { data: 'multipart/form-data', user_id: 641069 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `signature` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  data: string,
+  user_id: number,
+  signature_text?: string,
+  upload_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `signature_text` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `medium_thumbnail_url` | `string \| null` | No | — |
+| `large_thumbnail_url` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimecardEntry
+
+`timesheets.createTimecardEntry`
+
+Create Timecard Entry associated with the specific Project. Takes `project_id`; optional `hours`, `lunch_time`, `time_in`, `time_out`, `billable`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.createTimecardEntry({ project_id: 6778, hours: '8.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `hours` | `string` | No | Total number of hours worked (excluding breaks) for the timecard entry. This property is not required if the timesheet time entry is configured for start time and stop time. |
+| `lunch_time` | `string` | No | The duration of the lunch break, in minutes, for the Timecard Entry. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `time_in` | `string` | No | The start time of the Timecard Entry in ISO 8601 format. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `time_out` | `string` | No | The stop time of the Timecard Entry in ISO 8601 format. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `billable` | `boolean` | No | The billable status of the Timecard Entry. Must be either true or false. |
+| `date` | `string` | No | The date of the Timecard Entry in ISO 8601 format. |
+| `description` | `string` | No | The description of the Timecard Entry. |
+| `timecard_time_type_id` | `number` | No | The ID of the Timecard Time Type corresponding to the Timecard Entry property. |
+| `timesheet_id` | `number` | No | The ID of the Timesheet corresponding to the Timecard Entry property. |
+| `timesheet_group_id` | `number` | No | Optional ID of the cross-project TimesheetGroup this entry belongs to. The group must exist in the same company and must not be soft-deleted. On v1.1 create, a timesheet named by timesheet_id that has no group is assigned this group, and a timesheet that already belongs to a different group is rejected. v1.0 ignores this field. |
+| `cost_code_id` | `number` | No | The ID of the Cost Code corresponding to the Timecard Entry property. |
+| `sub_job_id` | `number` | No | The ID of the Subjob corresponding to the Timecard Entry property. |
+| `location_id` | `number` | No | The ID of the Location corresponding to the Timecard Entry property. |
+| `login_information_id` | `number` | No | The ID of the Login Information corresponding to the Timecard Entry property. |
+| `party_id` | `number` | No | The ID of the Party corresponding to the Timecard Entry property. |
+| `origin_id` | `number` | No | The ID of the related external data. |
+| `origin_data` | `string` | No | The value of the related external data. |
+| `line_item_type_id` | `number` | No | The ID of the line item type corresponding to the time card entry. |
+| `notes` | `string` | No | Free-text note recorded alongside the approval_status change on the resulting status-history row. Virtual attribute — not persisted on the Timecard Entry itself. |
+| `custom_field_%{custom_field_definition_id}` | `string \| number \| boolean \| number[]` | No | Value of the custom field. The data type of the value passed in corresponds with the data_type of the Custom Field Definition. For a lov_entry data_type the value passed in should be the ID of one of the Custom Field Definition's LOV Entries. For a lov_entries data_type the value passed in should be an array of IDs of the Custom Field Definition's LOV Entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `billable` | `boolean \| null` | No | — |
+| `hours` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `timecard_type` | `string \| null` | No | — |
+| `cost_code` | `string \| null` | No | — |
+| `origin_id` | `number \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `timesheet_status` | `string \| null` | No | — |
+| `full_cost_code` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `login_information` | `object \| null` | No | — |
+| `timecard_time_type` | `object \| null` | No | — |
+| `line_item_type_id` | `number \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `timesheet_group_id` | `number \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `automatically_split_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="full_cost_code full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_information full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_time_type full type">
+
+```text
+{
+  id?: number | null,
+  abbreviated_time_type?: string | null,
+  company_id?: number | null,
+  global?: boolean | null,
+  time_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="automatically_split_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  approval_status?: string | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  billable?: boolean | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  timecard_type?: string | null,
+  cost_code?: string | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  timesheet_status?: string | null,
+  full_cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    abbreviated_time_type?: string | null,
+    company_id?: number | null,
+    global?: boolean | null,
+    time_type?: string | null
+  } | null,
+  line_item_type_id?: number | null,
+  daily_log_segment_id?: number | null | null,
+  timesheet_group_id?: number | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timesheets.delete`
+
+Delete Timesheet associated with the specific Project. Takes `project_id`, `id`. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.delete({ project_id: 6778, id: 137690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSignatureForCompany
+
+`timesheets.deleteSignatureForCompany`
+
+Delete A Signature. Company-level: takes the company id. Takes `company_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.deleteSignatureForCompany({ company_id: 8, id: 137690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `signature_text` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `medium_thumbnail_url` | `string \| null` | No | — |
+| `large_thumbnail_url` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSignatureForProject
+
+`timesheets.deleteSignatureForProject`
+
+Delete Signature. Deletes the Signature for the corresponding ID passed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.deleteSignatureForProject({ project_id: 6778, id: 137690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Signature ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `signature_text` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `medium_thumbnail_url` | `string \| null` | No | — |
+| `large_thumbnail_url` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTimecardEntries
+
+`timesheets.deleteTimecardEntries`
+
+Delete Timecard Entries associated with the specific Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timesheets.deleteTimecardEntries({
+	project_id: 6778,
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `ids` | `number[]` | No | IDs of Timesheets to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timesheets.get`
+
+Show A Timesheet. Return Timesheet detailed information. Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.get({ project_id: 6778, id: 137690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSignature
+
+`timesheets.getSignature`
+
+Show A Signature. Return Signature detailed information. Takes `company_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.getSignature({ company_id: 8, id: 137690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `signature_text` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `medium_thumbnail_url` | `string \| null` | No | — |
+| `large_thumbnail_url` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timesheets.list`
+
+List all Timesheets. Return a list of all Timesheets for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string,
+  deleted_at?: string,
+  date?: string,
+  timesheet_group_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  date?: string | null,
+  number?: number | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  status?: string | null,
+  timecard_entries?: {
+    id?: number | null,
+    created_at?: string | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    hours?: string | null,
+    updated_at?: string | null,
+    time_in?: string | null,
+    time_out?: string | null,
+    injured?: boolean | null,
+    lunch_time?: number | null,
+    billable?: boolean | null,
+    origin_id?: number | null,
+    origin_data?: string | null,
+    crew?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    cost_code?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    login_information?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    location?: {
+      id?: number | null,
+      name?: string | null,
+      node_name?: string | null,
+      parent_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    timecard_time_type?: {
+      id?: number | null,
+      time_type?: string | null,
+      abbreviated_time_type?: string | null,
+      global?: boolean | null
+    } | null,
+    wbs_code_id?: number | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null,
+  equipment_timecard_entries?: {
+    id?: number | null,
+    company_id?: number | null,
+    client_local_id?: string | null | null,
+    crew_id?: number | null,
+    created_at?: string | null,
+    created_by_id?: number | null,
+    date?: string | null,
+    equipment_id?: string | null,
+    location_id?: number | null,
+    origin_id?: string | null,
+    origin_data?: string | null,
+    party_id?: number | null,
+    project_id?: number | null,
+    project_name?: string | null | null,
+    quantity?: string | null,
+    idle_quantity?: string | null,
+    timesheet_group_id?: number | null | null,
+    timesheet_id?: number | null,
+    unit_of_measure?: number | null,
+    updated_at?: string | null,
+    wbs_code_id?: number | null,
+    cost?: string | null | null,
+    currency_iso_code?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChangeHistory
+
+`timesheets.listChangeHistory`
+
+Change history for timecard entries Takes `project_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listChangeHistory({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  ref_id?: number | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  column?: string | null,
+  old_value?: string | null,
+  new_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCostCodesFor
+
+`timesheets.listCostCodesFor`
+
+List Cost Codes for Timesheets. Returns a list of Cost Codes for Timesheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listCostCodesFor({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sub_job_id` | `number` | No | Sub Job ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null | null,
+    biller?: string | null,
+    biller_id?: number | null | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null | null,
+    created_at?: string | null | null,
+    deleted_at?: string | null | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null | null,
+    origin_id?: string | null | null,
+    parent?: {
+      id?: number | null | null
+    } | null,
+    position?: number | null | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null | null,
+    updated_at?: string | null | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | {
+    id?: number | null | null,
+    name?: string | null,
+    full_code?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null | null,
+    standard_cost_code_id?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCostCodesIdsFor
+
+`timesheets.listCostCodesIdsFor`
+
+List Cost Codes Ids for Timesheets. Returns a list of Cost Codes Ids for Timesheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listCostCodesIdsFor({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sub_job_id` | `number` | No | Sub Job ID |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## listPossibleCreatorIds
+
+`timesheets.listPossibleCreatorIds`
+
+Get a list of possible Timesheet Creator Ids. Returns all potential Timesheet Creator Ids for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listPossibleCreatorIds({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## listPossibleCreators
+
+`timesheets.listPossibleCreators`
+
+Get a list of possible Timesheet Creators. Returns all potential Timesheet Creators for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listPossibleCreators({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSignatures
+
+`timesheets.listSignatures`
+
+List Signatures. Return all Signatures detailed information.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listSignatures({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimecardData
+
+`timesheets.listTimecardData`
+
+List Timecard Data. Returns timecard data for all employees on all projects in the current work week. Use the start_date and end_date query parameters to specify a date range other than the current work week. Note that if you use the updated_at or deleted_at filters, those dates must fall within the current work week, otherwise you must also specify a date range using start_date and end_date.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timesheets.listTimecardData({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `start_date` | `string` | No | Start date of specific timecards desired in YYYY-MM-DD format (use together with end_date) |
+| `end_date` | `string` | No | End date of specific timecards desired in YYYY-MM-DD format (use together with start_date) |
+| `skip_saving_sticky_filters` | `boolean` | No | When true, the filters supplied on this request are not saved as the user's sticky Timesheets filters. Use this for background reads that should not change which filters the user sees the next time they open the Timesheets list. Has no effect on the response body. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string,
+  deleted_at?: string,
+  custom_fields?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  party?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  other_hours?: {
+    hours?: number | null,
+    project?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  timecard_entries?: {
+    id?: number | null,
+    created_at?: string | null,
+    date?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    billable?: boolean | null,
+    hours?: string | null,
+    updated_at?: string | null,
+    timecard_type?: string | null,
+    cost_code?: string | null,
+    origin_id?: number | null,
+    origin_data?: string | null,
+    timesheet_status?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      date?: string | null,
+      number?: number | null,
+      created_by?: {
+        id?: number | null,
+        login?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      status?: string | null,
+      timecard_entries?: {
+        id?: number | null,
+        created_at?: string | null,
+        date?: string | null,
+        deleted_at?: string | null,
+        description?: string | null,
+        hours?: string | null,
+        updated_at?: string | null,
+        time_in?: string | null,
+        time_out?: string | null,
+        injured?: boolean | null,
+        lunch_time?: number | null,
+        billable?: boolean | null,
+        origin_id?: number | null,
+        origin_data?: string | null,
+        crew?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        custom_fields?: {
+          custom_field_%{
+            custom_field_string_definition_id
+          }?: {
+            data_type?: string | null,
+            value?: string | null
+          } | null,
+          custom_field_%{
+            custom_field_decimal_definition_id
+          }?: {
+            data_type?: string | null,
+            value?: number | null
+          } | null,
+          custom_field_%{
+            custom_field_boolean_definition_id
+          }?: {
+            data_type?: string | null,
+            value?: boolean | null
+          } | null,
+          custom_field_%{
+            custom_field_lov_entry_definition_id
+          }?: {
+            data_type?: string | null,
+            value?: {
+              id?: number | null,
+              label?: string | null
+            } | null
+          } | null,
+          custom_field_%{
+            custom_field_lov_entries_definition_id
+          }?: {
+            data_type?: string | null,
+            value?: {
+              id?: number | null,
+              label?: string | null
+            }[] | null
+          } | null
+        } | null,
+        cost_code?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        created_by?: {
+          id?: number | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        login_information?: {
+          id?: number | null,
+          login?: string | null,
+          name?: string | null
+        } | null,
+        location?: {
+          id?: number | null,
+          name?: string | null,
+          node_name?: string | null,
+          parent_id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        } | null,
+        timecard_time_type?: {
+          id?: number | null,
+          time_type?: string | null,
+          abbreviated_time_type?: string | null,
+          global?: boolean | null
+        } | null
+      }[] | null
+    } | null,
+    full_cost_code?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    login_information?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    party?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    timecard_time_type?: {
+      id?: number | null,
+      abbreviated_time_type?: string | null,
+      company_id?: number | null,
+      global?: boolean | null,
+      time_type?: string | null
+    } | null,
+    line_item_type_id?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchChangeHistoryFor
+
+`timesheets.searchChangeHistoryFor`
+
+List Change History for Timesheet. Returns Change History for specified Timesheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.searchChangeHistoryFor({
+	project_id: 6778,
+	ids: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `ids` | `number[]` | Yes | Array of Timecard Entry IDs you want to view the Change Histories for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  ref_id?: number | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  column?: string | null,
+  old_value?: string | null,
+  new_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timesheets.update`
+
+Update Timesheet associated with the specific Project. Takes `project_id`, `id`; optional `timesheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.update({
+	project_id: 6778,
+	id: 137690,
+	timesheet: { date: '2017-04-19' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Timesheet |
+| `timesheet` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timesheet full type">
+
+```text
+{
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`timesheets.updateStatus`
+
+Update Timesheet statuses as either pending/approved with the specific Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.updateStatus({
+	project_id: 6778,
+	timesheets: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `timesheets` | `object[]` | Yes | array of Timesheet objects |
+
+<AccordionGroup>
+<Accordion title="timesheets full type">
+
+```text
+{
+  id?: number,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTimecardEntries
+
+`timesheets.updateTimecardEntries`
+
+Update Timecard Entries. Update the date of Timecard Entries associated with the specific Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.updateTimecardEntries({
+	project_id: 6778,
+	timecard_entries: [{ date: '2017-04-19' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `timesheet_id` | `number` | No | ID of Timesheet |
+| `timecard_entries` | `object[]` | Yes | Timesheet object |
+
+<AccordionGroup>
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timecard_entries` | `object[] \| null` | No | — |
+| `equipment_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  time_in?: string | null,
+  time_out?: string | null,
+  injured?: boolean | null,
+  lunch_time?: number | null,
+  billable?: boolean | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  crew?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    time_type?: string | null,
+    abbreviated_time_type?: string | null,
+    global?: boolean | null
+  } | null,
+  wbs_code_id?: number | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTimecardEntry
+
+`timesheets.updateTimecardEntry`
+
+Edit a Timecard Entry. Update Timecard Entry associated with the specific Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timesheets.updateTimecardEntry({ project_id: 6778, id: 137690, hours: '8.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Timecard Entry |
+| `hours` | `string` | No | Total number of hours worked (excluding breaks) for the timecard entry. This property is not required if the timesheet time entry is configured for start time and stop time. |
+| `lunch_time` | `string` | No | The duration of the lunch break, in minutes, for the Timecard Entry. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `time_in` | `string` | No | The start time of the Timecard Entry in ISO 8601 format. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `time_out` | `string` | No | The stop time of the Timecard Entry in ISO 8601 format. This property is only required if the timesheet time entry is configured for start time and stop time. |
+| `billable` | `boolean` | No | The billable status of the Timecard Entry. Must be either true or false. |
+| `date` | `string` | No | The date of the Timecard Entry in ISO 8601 format. |
+| `description` | `string` | No | The description of the Timecard Entry. |
+| `timecard_time_type_id` | `number` | No | The ID of the Timecard Time Type corresponding to the Timecard Entry property. |
+| `timesheet_id` | `number` | No | The ID of the Timesheet corresponding to the Timecard Entry property. |
+| `timesheet_group_id` | `number` | No | Optional ID of the cross-project TimesheetGroup this entry belongs to. The group must exist in the same company and must not be soft-deleted. On v1.1 create, a timesheet named by timesheet_id that has no group is assigned this group, and a timesheet that already belongs to a different group is rejected. v1.0 ignores this field. |
+| `cost_code_id` | `number` | No | The ID of the Cost Code corresponding to the Timecard Entry property. |
+| `sub_job_id` | `number` | No | The ID of the Subjob corresponding to the Timecard Entry property. |
+| `location_id` | `number` | No | The ID of the Location corresponding to the Timecard Entry property. |
+| `login_information_id` | `number` | No | The ID of the Login Information corresponding to the Timecard Entry property. |
+| `party_id` | `number` | No | The ID of the Party corresponding to the Timecard Entry property. |
+| `origin_id` | `number` | No | The ID of the related external data. |
+| `origin_data` | `string` | No | The value of the related external data. |
+| `line_item_type_id` | `number` | No | The ID of the line item type corresponding to the time card entry. |
+| `notes` | `string` | No | Free-text note recorded alongside the approval_status change on the resulting status-history row. Virtual attribute — not persisted on the Timecard Entry itself. |
+| `custom_field_%{custom_field_definition_id}` | `string \| number \| boolean \| number[]` | No | Value of the custom field. The data type of the value passed in corresponds with the data_type of the Custom Field Definition. For a lov_entry data_type the value passed in should be the ID of one of the Custom Field Definition's LOV Entries. For a lov_entries data_type the value passed in should be an array of IDs of the Custom Field Definition's LOV Entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `billable` | `boolean \| null` | No | — |
+| `hours` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `timecard_type` | `string \| null` | No | — |
+| `cost_code` | `string \| null` | No | — |
+| `origin_id` | `number \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `timesheet_status` | `string \| null` | No | — |
+| `full_cost_code` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `login_information` | `object \| null` | No | — |
+| `timecard_time_type` | `object \| null` | No | — |
+| `line_item_type_id` | `number \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `timesheet_group_id` | `number \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `automatically_split_timecard_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="full_cost_code full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_information full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timecard_time_type full type">
+
+```text
+{
+  id?: number | null,
+  abbreviated_time_type?: string | null,
+  company_id?: number | null,
+  global?: boolean | null,
+  time_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="automatically_split_timecard_entries full type">
+
+```text
+{
+  id?: number | null,
+  approval_status?: string | null,
+  created_at?: string | null,
+  date?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  billable?: boolean | null,
+  hours?: string | null,
+  updated_at?: string | null,
+  timecard_type?: string | null,
+  cost_code?: string | null,
+  origin_id?: number | null,
+  origin_data?: string | null,
+  timesheet_status?: string | null,
+  full_cost_code?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  login_information?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  timecard_time_type?: {
+    id?: number | null,
+    abbreviated_time_type?: string | null,
+    company_id?: number | null,
+    global?: boolean | null,
+    time_type?: string | null
+  } | null,
+  line_item_type_id?: number | null,
+  daily_log_segment_id?: number | null | null,
+  timesheet_group_id?: number | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

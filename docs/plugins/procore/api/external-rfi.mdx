@@ -1,0 +1,512 @@
+---
+title: "Procore API: External Rfi"
+sidebarTitle: "External Rfi"
+description: "Procore API reference for External Rfi: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadPdfExport
+
+`externalRfi.downloadPdfExport`
+
+Download External RFI PDF Export. Returns a redirect to download the generated PDF export for a specified External RFI. Procore answers with a redirect to the file; the plugin follows it and returns the file. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.downloadPdfExport({
+	company_id: '8',
+	project_id: '6778',
+	external_rfi_id: '573431',
+	id: '865465',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `external_rfi_id` | `string` | Yes | External RFI ID |
+| `id` | `string` | Yes | PDF Export ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadResponsesAttachments
+
+`externalRfi.downloadResponsesAttachments`
+
+Download External RFI and Responses Attachments. Initiates a zip download of the External RFI and all response attachments. Returns a redirect to the streaming download URL. Procore answers with a redirect to the file; the plugin follows it and returns the file. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.downloadResponsesAttachments({ company_id: '8', project_id: '6778', id: '865465' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`externalRfi.get`
+
+Show External RFI. Returns the specified External RFI Takes `company_id`, `project_id`, `id`. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.get({ company_id: '8', project_id: '6778', id: '865465' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier of the External RFI |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  position?: string | null,
+  full_position?: string | null,
+  subject?: string | null,
+  revision?: string | null,
+  current_revision?: boolean | null,
+  has_revisions?: boolean | null,
+  private?: boolean | null,
+  responsible_contractor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  last_updated_at?: string | null,
+  updates_paused?: boolean | null,
+  sync_status?: string | null,
+  status?: string | null,
+  due_date?: string | null | null,
+  created_by?: {
+    id?: string | null,
+    login_information_id?: string | null,
+    name?: string | null
+  } | null,
+  rfi_manager?: {
+    id?: string | null,
+    login_information_id?: string | null,
+    name?: string | null
+  } | null,
+  received_from?: {
+    id?: string | null,
+    login_information_id?: string | null,
+    name?: string | null
+  } | null,
+  download_all_attachments_url?: string | null,
+  initiated_at?: string | null | null,
+  time_resolved?: string | null | null,
+  created_at?: string | null,
+  question?: string | null,
+  attachments?: {
+    id?: string | null,
+    url?: string | null,
+    viewable?: boolean | null,
+    can_be_viewed?: boolean | null
+  }[] | null,
+  cover_sheet?: {
+    id?: string | null,
+    attachment?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      viewable?: boolean | null,
+      can_be_viewed?: boolean | null
+    } | null
+  } | null | null,
+  responses?: {
+    id?: string | null,
+    body?: string | null,
+    created_by?: {
+      id?: string | null,
+      login_information_id?: string | null,
+      name?: string | null
+    } | null,
+    created_at?: string | null,
+    official?: boolean | null,
+    download_all_attachments_url?: string | null,
+    attachments?: {
+      id?: string | null,
+      url?: string | null,
+      viewable?: boolean | null,
+      can_be_viewed?: boolean | null
+    }[] | null
+  }[] | null,
+  project_connection?: {
+    upstream_project_name?: string | null,
+    upstream_company_name?: string | null,
+    upstream_project_id?: string | null,
+    upstream_company_id?: string | null,
+    sync_on_open_enabled?: boolean | null
+  } | null | null,
+  connection_status?: string | null,
+  download_external_rfi_and_responses_attachments_url?: string | null | null,
+  origin_rfi_id?: string | null | null,
+  origin_project_id?: string | null,
+  origin_company_id?: string | null | null,
+  linked_local_rfis?: {
+    id?: string | null,
+    status?: string | null,
+    formatted_name?: string | null
+  }[] | null,
+  cross_collab_originated?: boolean | null,
+  origin_rfi_url?: string | null | null,
+  linked_drawings?: {
+    id?: string | null,
+    attachment?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      viewable?: boolean | null,
+      can_be_viewed?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdvancedExportOptionsFor
+
+`externalRfi.getAdvancedExportOptionsFor`
+
+Show Advanced Export Options for External RFI. Returns the available advanced export configuration options for a specified External RFI, including cover sheet and file attachment selections. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.getAdvancedExportOptionsFor({ company_id: '8', project_id: '6778', external_rfi_id: '573431' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `external_rfi_id` | `string` | Yes | External RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  type?: string | null,
+  options?: {
+    id?: string | null,
+    name?: string | null,
+    content_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`externalRfi.list`
+
+List External RFIs. Returns all External RFIs in the specified Project. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `position \| subject \| updated_at \| created_at \| due_date \| initiated_at \| rfi_manager_id \| received_from_id \| responsible_contractor_id \| time_resolved \| private \| status` | No | Field to sort the External Rfi list by. If the field is passed with a prefixed '-' (Example: -position) it will be sorted in reverse order. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  sync_status?: in_sync | out_of_sync | deleted,
+  connection_status?: connected | disconnected,
+  rfi_manager_id?: string,
+  responsible_contractor_id?: string,
+  received_from_id?: string,
+  due_date?: string,
+  time_resolved?: string,
+  initiated_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    last_updated_at?: string | null,
+    subject?: string | null,
+    position?: string | null,
+    revision?: string | null,
+    current_revision?: boolean | null,
+    has_revisions?: boolean | null,
+    private?: boolean | null,
+    full_position?: string | null,
+    sync_status?: string | null,
+    origin_rfi_id?: string | null | null,
+    origin_project_id?: string | null,
+    origin_company_id?: string | null | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null,
+    responsible_contractor?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    status?: string | null,
+    due_date?: string | null | null,
+    rfi_manager?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null,
+    received_from?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    initiated_at?: string | null | null,
+    time_resolved?: string | null | null,
+    project_connection?: {
+      upstream_project_name?: string | null,
+      upstream_company_name?: string | null,
+      upstream_project_id?: string | null,
+      upstream_company_id?: string | null
+    } | null | null,
+    connection_status?: string | null,
+    download_external_rfi_and_responses_attachments_url?: string | null | null,
+    download_pdf_export_url?: string | null | null,
+    linked_local_rfis?: {
+      id?: string | null,
+      status?: string | null,
+      formatted_name?: string | null
+    }[] | null,
+    cross_collab_originated?: boolean | null,
+    origin_rfi_url?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`externalRfi.listRevisions`
+
+List External RFI Revisions. Return information about specified External RFI revisions. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.externalRfi.listRevisions({ company_id: '8', project_id: '6778', id: '865465' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External RFI ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    current_revision?: boolean | null,
+    status?: string | null,
+    revision?: string | null,
+    created_at?: string | null,
+    time_resolved?: string | null | null,
+    initiated_at?: string | null,
+    translated_status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLinkedLocalFor
+
+`externalRfi.updateLinkedLocalFor`
+
+Update Linked Local RFIs for an External RFI. Adds or removes linked local RFIs from the specified External RFI. At least one of the add/remove ID arrays must be present. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.externalRfi.updateLinkedLocalFor({
+	company_id: '8',
+	project_id: '6778',
+	id: '865465',
+	linked_local_rfis_added_ids: [87224],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | External RFI ID |
+| `linked_local_rfis_added_ids` | `number[]` | No | IDs of local RFIs to add to this external RFI's linked list. At least one of `linked_local_rfis_added_ids` or `linked_local_rfis_removed_ids` must be non-empty. |
+| `linked_local_rfis_removed_ids` | `number[]` | No | IDs of local RFIs to remove from this external RFI's linked list. At least one of `linked_local_rfis_added_ids` or `linked_local_rfis_removed_ids` must be non-empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  formatted_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

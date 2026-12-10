@@ -1,0 +1,93 @@
+---
+title: "Procore API: Project Assignments"
+sidebarTitle: "Project Assignments"
+description: "Procore API reference for Project Assignments: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForCompanyUser
+
+`projectAssignments.listForCompanyUser`
+
+List Project assignments for a Company User. Returns current and potential project assignments for the specified company user, including permission template and roles when assigned. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssignments.listForCompanyUser({ company_id: 8, user_id: 5447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `user_id` | `number` | Yes | User ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `active \| address \| name \| permission_template_name \| program \| project_number \| project_type \| region \| stage \| assignment_status \| project_role_name` | No | Field used to sort the project assignment results. |
+| `direction` | `asc \| desc` | No | Sort direction. Defaults to ascending with nulls first. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  name?: string[],
+  search?: string,
+  by_stage?: number | number[],
+  by_type?: number | number[],
+  by_program?: number | number[],
+  by_region?: number | number[],
+  by_status?: All | Active | Inactive,
+  project_roles?: number,
+  project_permission_templates?: number,
+  assignment_status?: all | assigned | unassigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project_id?: number | null,
+  name?: string | null,
+  project_number?: string | null | null,
+  address?: string | null | null,
+  stage?: string | null | null,
+  is_assigned?: boolean | null,
+  active?: boolean | null,
+  roles?: string[] | null | null,
+  permission_template_id?: number | null | null,
+  permission_template_name?: string | null | null,
+  region?: string | null | null,
+  program?: string | null | null,
+  project_type?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

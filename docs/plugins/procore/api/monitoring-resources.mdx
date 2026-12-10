@@ -1,0 +1,200 @@
+---
+title: "Procore API: Monitoring Resources"
+sidebarTitle: "Monitoring Resources"
+description: "Procore API reference for Monitoring Resources: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitoringResources.create`
+
+Create Monitoring Resource. Creates a Monitoring Resource on a given Project's Budget Line Item. This switches the row's forecast to monitored, so its forecast to complete comes from its monitoring resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.monitoringResources.create({
+	project_id: 6778,
+	monitoring_resource: {
+		description: 'Senior Project Manager',
+		start_date: '2017-02-15',
+		end_date: '2017-07-31',
+		unit_of_measure: 'months',
+		unit_cost: '2250.0',
+		budget_line_item_id: 42,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `monitoring_resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="monitoring_resource full type">
+
+```text
+{
+  description: string,
+  start_date: string,
+  end_date: string,
+  unit_of_measure: weeks | months,
+  unit_cost: string,
+  utilization?: string,
+  budget_line_item_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `unit_of_measure` | `string \| null` | No | — |
+| `unit_cost` | `number \| null` | No | — |
+| `units_remaining` | `number \| null` | No | — |
+| `forecast_to_complete` | `number \| null` | No | — |
+| `planned_total_cost` | `number \| null` | No | — |
+| `total_units` | `number \| null` | No | — |
+| `utilization` | `number \| null` | No | — |
+| `budget_line_item_id` | `number \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitoringResources.delete`
+
+Delete Monitoring Resource. Deletes a Monitoring Resource Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.monitoringResources.delete({ project_id: 6778, id: 57942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Monitoring Resource ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`monitoringResources.update`
+
+Update Monitoring Resource. Updates a Monitoring Resource's attributes. This also switches the row's forecast to monitored.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.monitoringResources.update({
+	project_id: 6778,
+	id: 57942,
+	monitoring_resource: { description: 'Senior Project Manager' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Monitoring Resource ID |
+| `monitoring_resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="monitoring_resource full type">
+
+```text
+{
+  description?: string,
+  start_date?: string,
+  end_date?: string,
+  unit_of_measure?: weeks | months,
+  unit_cost?: string,
+  utilization?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `unit_of_measure` | `string \| null` | No | — |
+| `unit_cost` | `number \| null` | No | — |
+| `units_remaining` | `number \| null` | No | — |
+| `forecast_to_complete` | `number \| null` | No | — |
+| `planned_total_cost` | `number \| null` | No | — |
+| `total_units` | `number \| null` | No | — |
+| `utilization` | `number \| null` | No | — |
+| `budget_line_item_id` | `number \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

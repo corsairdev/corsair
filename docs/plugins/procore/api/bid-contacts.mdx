@@ -1,0 +1,126 @@
+---
+title: "Procore API: Bid Contacts"
+sidebarTitle: "Bid Contacts"
+description: "Procore API reference for Bid Contacts: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`bidContacts.list`
+
+List Bid Contacts. Get a list of all the contacts of a company or contacts of a perticular vendor of the company (with vendor_id as a parameter).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidContacts.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| vendor_name \| permission_template \| full_name` | No | Return items with the specified sort. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  updated_at?: string,
+  vendor_id?: number[],
+  origin_id?: string,
+  trade_id?: number[],
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null | null,
+  avatar?: string | null | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  contact_id?: number | null,
+  country_code?: string | null | null,
+  created_at?: string | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  erp_integrated_accountant?: boolean | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  job_title?: string | null | null,
+  last_activated_at?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  origin_id?: string | null | null,
+  origin_data?: string | null | null,
+  state_code?: string | null | null,
+  updated_at?: string | null,
+  welcome_email_sent_at?: string | null | null,
+  zip?: string | null | null,
+  work_classification_id?: number | null | null,
+  party_id?: number | null | null,
+  permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  company_permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

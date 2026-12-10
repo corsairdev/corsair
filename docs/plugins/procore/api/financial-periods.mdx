@@ -1,0 +1,457 @@
+---
+title: "Procore API: Financial Periods"
+sidebarTitle: "Financial Periods"
+description: "Procore API reference for Financial Periods: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroup
+
+`financialPeriods.createGroup`
+
+Create a Financial Period group. Creates all periods for a new group atomically. Period names must be unique within the group, periods must be internally contiguous, and the group's date span must not overlap any existing group. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.financialPeriods.createGroup({
+	company_id: '8',
+	financial_period_group: {
+		group_name: 'FY 2026',
+		periods: [{ name: 'Q1 2026', start_date: '2026-01-01', end_date: '2026-03-31' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `financial_period_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="financial_period_group full type">
+
+```text
+{
+  group_name: string,
+  periods: {
+    name: string,
+    start_date: string,
+    end_date: string,
+    status?: open | closed
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_name?: string | null,
+  name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroup
+
+`financialPeriods.deleteGroup`
+
+Delete a Financial Period group. Hard-deletes all periods belonging to the group. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.financialPeriods.deleteGroup({ company_id: '8', group_name: 'FY%202026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `group_name` | `string` | Yes | URL-encoded name of the Financial Period group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listGroups
+
+`financialPeriods.listGroups`
+
+List Financial Period groups. Returns all Financial Period groups for the company, paginated by group. Groups are never split across pages and are ordered by their earliest period start date. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.financialPeriods.listGroups({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `sort` | `date \| -date` | No | Sort groups by start date. `date` orders by earliest period start ascending (the default); `-date` orders descending. |
+| `page` | `number` | No | Page number (default 1) |
+| `per_page` | `number` | No | Number of groups per page (default 10, max 100) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from_date?: string,
+  to_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: Record<string, {
+    id?: string | null,
+    group_name?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[]> | Record<string, {
+    id?: string | null,
+    group_name?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[]>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOpen
+
+`financialPeriods.listOpen`
+
+List open Financial Periods. Returns all open Financial Periods for the company grouped by group_name. Intended for project-level consumers that need to know which periods are currently open. Includes periods created without an explicit status that start on or before the current date in the company's time zone. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.financialPeriods.listOpen({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  group_name?: string | null,
+  name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]> | Record<string, {
+  id?: string | null,
+  group_name?: string | null,
+  name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithProjectStatusSnapshots
+
+`financialPeriods.listWithProjectStatusSnapshots`
+
+List Financial Periods with project status snapshots. Returns all Financial Periods for the company that have at least one project status snapshot attached, paginated by individual period and ordered by start date. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.financialPeriods.listWithProjectStatusSnapshots({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `sort` | `date \| -date` | No | Sort periods by start date. `date` orders ascending (the default); `-date` orders descending. |
+| `page` | `number` | No | Page number (default 1) |
+| `per_page` | `number` | No | Number of periods per page (default 10, max 100) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  budget_view_id?: string,
+  from_date?: string,
+  to_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    group_name?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroup
+
+`financialPeriods.updateGroup`
+
+Update a Financial Period group. Updates all periods of an existing group. Creates additional periods or deletes extras when the counts are different. Optionally renames the group by passing a new group_name in the request body. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.financialPeriods.updateGroup({
+	company_id: '8',
+	group_name: 'FY%202026',
+	financial_period_group: {
+		periods: [{ name: 'Q1 2026', start_date: '2026-01-01', end_date: '2026-03-31' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `group_name` | `string` | Yes | URL-encoded name of the Financial Period group |
+| `financial_period_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="financial_period_group full type">
+
+```text
+{
+  group_name?: string,
+  periods: {
+    name: string,
+    start_date: string,
+    end_date: string,
+    status?: open | closed
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_name?: string | null,
+  name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`financialPeriods.updateStatus`
+
+Update a Financial Period status. Updates the status of a single Financial Period, scoped to the company. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.financialPeriods.updateStatus({
+	company_id: '8',
+	id: '42',
+	financial_period: { status: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the Financial Period |
+| `financial_period` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="financial_period full type">
+
+```text
+{
+  status: open | closed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_name?: string | null,
+  name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

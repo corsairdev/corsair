@@ -1,0 +1,594 @@
+---
+title: "Procore API: Cost Items"
+sidebarTitle: "Cost Items"
+description: "Procore API reference for Cost Items: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costItems.create`
+
+Create Cost Item. Creates new Cost Item Takes `company_id`, `type`, `name`, `unit`, `catalog_id`; optional `description`, `unit_cost`, `unit_labor`, `unit_labor_cost`, `manufacturer`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costItems.create({
+	company_id: '8',
+	type: 'PART',
+	name: 'Cost item A',
+	unit: 'EA',
+	catalog_id: '-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `type` | `PART \| ASSEMBLY \| CUSTOM \| EQUIPMENT \| SUBCONTRACTOR \| TRAVEL \| LABOR` | Yes | The type of the cost item. |
+| `name` | `string` | Yes | The name of the cost item. |
+| `description` | `string \| null` | No | The description of the cost item. |
+| `unit_cost` | `number` | No | The unit cost of the cost item. |
+| `unit_labor` | `number` | No | The unit labor required for the cost item. |
+| `unit_labor_cost` | `number` | No | The cost of the unit labor. |
+| `manufacturer` | `string \| null` | No | The manufacturer of the cost item. |
+| `catalog_number` | `string \| null` | No | The catalog number of the cost item. |
+| `supplier` | `string \| null` | No | The supplier of the cost item. |
+| `cost_type_code` | `string \| null` | No | The cost type code associated with the cost item. Applicable only for items categorized under a Custom cost type. |
+| `cost_type_name` | `string \| null` | No | The name of the cost type associated with the cost item. Applicable only for items categorized under a Custom cost type. |
+| `waste` | `number \| null` | No | The waste percentage associated with the cost item. |
+| `material_waste` | `number \| null` | No | The waste percentage associated with the cost item. |
+| `item_margin` | `number \| null` | No | The margin applied to the cost item. |
+| `labor_margin` | `number \| null` | No | The margin applied to the labor for the cost item. |
+| `unit_labor_rate` | `number \| null` | No | The unit labor rate for the cost item. |
+| `is_untaxed` | `boolean` | No | Indicates whether the cost item is untaxed. |
+| `unit` | `EA \| FT \| SQ_FT \| CU_FT \| GAL \| LB \| YD \| SQ_YD \| CU_YD \| SQUARE \| NONE \| MINUTES \| HOURS \| DAYS \| TON \| WEEKS \| MONTHS \| LUMP_SUM` | Yes | The unit of measurement for the cost item. |
+| `notes` | `string \| null` | No | Any additional notes about the cost item. |
+| `color` | `string \| null` | No | The color associated with the cost item. |
+| `catalog_id` | `string` | Yes | The catalog ID associated with the cost item. |
+| `sub_items` | `object[] \| null` | No | Array of sub-items associated with the cost item. Ignore unless you are creating an Assembly. |
+
+<AccordionGroup>
+<Accordion title="sub_items full type">
+
+```text
+{
+  type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+  item_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  unit_cost?: number,
+  unit_labor?: number,
+  unit_labor_cost?: number,
+  manufacturer?: string | null,
+  catalog_number?: string | null,
+  supplier?: string | null,
+  cost_type_code?: string | null,
+  cost_type_name?: string | null,
+  waste?: number | null,
+  material_waste?: number | null,
+  item_margin?: number | null,
+  labor_margin?: number | null,
+  unit_labor_rate?: number | null,
+  is_untaxed?: boolean,
+  unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+  notes?: string | null,
+  multiplier: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  unit_cost?: number | null,
+  unit_labor?: number | null,
+  unit_labor_cost?: number | null,
+  manufacturer?: string | null | null,
+  catalog_number?: string | null | null,
+  supplier?: string | null | null,
+  sub_job_code?: string | null | null,
+  sub_job_name?: string | null | null,
+  cost_code?: string | null | null,
+  cost_name?: string | null | null,
+  cost_type_code?: string | null | null,
+  cost_type_name?: string | null | null,
+  waste?: number | null | null,
+  material_waste?: number | null | null,
+  item_margin?: number | null | null,
+  labor_margin?: number | null | null,
+  unit_labor_rate?: number | null | null,
+  is_untaxed?: boolean | null,
+  unit?: string | null,
+  notes?: string | null | null,
+  used_by_item_ids?: number[] | null | null,
+  color?: string | null | null,
+  delivery_unit?: number | null | null,
+  catalog_id?: string | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  sub_items?: {
+    type?: string | null,
+    item_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    unit_cost?: number | null,
+    unit_labor?: number | null,
+    unit_labor_cost?: number | null,
+    manufacturer?: string | null | null,
+    catalog_number?: string | null | null,
+    supplier?: string | null | null,
+    sub_job_code?: string | null | null,
+    sub_job_name?: string | null | null,
+    cost_code?: string | null | null,
+    cost_name?: string | null | null,
+    cost_type_code?: string | null | null,
+    cost_type_name?: string | null | null,
+    waste?: number | null | null,
+    material_waste?: number | null | null,
+    item_margin?: number | null | null,
+    labor_margin?: number | null | null,
+    unit_labor_rate?: number | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | null | null,
+    multiplier?: number | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCostItem
+
+`costItems.deleteCostItem`
+
+Delete Cost Item. Deletes Cost Item Takes `item_id`, `company_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.costItems.deleteCostItem({ item_id: '706429', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | Cost Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCostItems
+
+`costItems.deleteCostItems`
+
+Delete Cost Items. The request body should be an array of item IDs, representing the items to be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.costItems.deleteCostItems({
+	company_id: '8',
+	items: ['Cost item item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `items` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`costItems.get`
+
+Get Cost Item. Returns Cost Item Takes `item_id`, `company_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.costItems.get({ item_id: '706429', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | Cost Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  unit_cost?: number | null,
+  unit_labor?: number | null,
+  unit_labor_cost?: number | null,
+  manufacturer?: string | null | null,
+  catalog_number?: string | null | null,
+  supplier?: string | null | null,
+  sub_job_code?: string | null | null,
+  sub_job_name?: string | null | null,
+  cost_code?: string | null | null,
+  cost_name?: string | null | null,
+  cost_type_code?: string | null | null,
+  cost_type_name?: string | null | null,
+  waste?: number | null | null,
+  material_waste?: number | null | null,
+  item_margin?: number | null | null,
+  labor_margin?: number | null | null,
+  unit_labor_rate?: number | null | null,
+  is_untaxed?: boolean | null,
+  unit?: string | null,
+  notes?: string | null | null,
+  used_by_item_ids?: number[] | null | null,
+  color?: string | null | null,
+  delivery_unit?: number | null | null,
+  catalog_id?: string | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  sub_items?: {
+    type?: string | null,
+    item_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    unit_cost?: number | null,
+    unit_labor?: number | null,
+    unit_labor_cost?: number | null,
+    manufacturer?: string | null | null,
+    catalog_number?: string | null | null,
+    supplier?: string | null | null,
+    sub_job_code?: string | null | null,
+    sub_job_name?: string | null | null,
+    cost_code?: string | null | null,
+    cost_name?: string | null | null,
+    cost_type_code?: string | null | null,
+    cost_type_name?: string | null | null,
+    waste?: number | null | null,
+    material_waste?: number | null | null,
+    item_margin?: number | null | null,
+    labor_margin?: number | null | null,
+    unit_labor_rate?: number | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | null | null,
+    multiplier?: number | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`costItems.list`
+
+Get Cost Items. Returns Cost Items for a Catalog Takes `catalog_id`, `company_id`; optional `page`, `per_page`, `type`, `cost_item_unit`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.costItems.list({ catalog_id: '380769', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Catalog Id |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `type` | `(PART \| ASSEMBLY \| CUSTOM \| EQUIPMENT \| SUBCONTRACTOR \| TRAVEL \| LABOR)[] \| null` | No | Cost Item Type |
+| `cost_item_unit` | `(EA \| FT \| SQ_FT \| CU_FT \| GAL \| LB \| YD \| SQ_YD \| CU_YD \| SQUARE \| NONE \| MINUTES \| HOURS \| DAYS \| TON \| WEEKS \| MONTHS \| LUMP_SUM)[] \| null` | No | Cost Item Unit |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null | null,
+    type?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    unit_cost?: number | null,
+    unit_labor?: number | null,
+    unit_labor_cost?: number | null,
+    manufacturer?: string | null | null,
+    catalog_number?: string | null | null,
+    supplier?: string | null | null,
+    sub_job_code?: string | null | null,
+    sub_job_name?: string | null | null,
+    cost_code?: string | null | null,
+    cost_name?: string | null | null,
+    cost_type_code?: string | null | null,
+    cost_type_name?: string | null | null,
+    waste?: number | null | null,
+    material_waste?: number | null | null,
+    item_margin?: number | null | null,
+    labor_margin?: number | null | null,
+    unit_labor_rate?: number | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | null | null,
+    used_by_item_ids?: number[] | null | null,
+    color?: string | null | null,
+    delivery_unit?: number | null | null,
+    catalog_id?: string | null | null,
+    custom?: boolean | null,
+    sealed?: boolean | null,
+    sub_items?: {
+      type?: string | null,
+      item_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      unit_cost?: number | null,
+      unit_labor?: number | null,
+      unit_labor_cost?: number | null,
+      manufacturer?: string | null | null,
+      catalog_number?: string | null | null,
+      supplier?: string | null | null,
+      sub_job_code?: string | null | null,
+      sub_job_name?: string | null | null,
+      cost_code?: string | null | null,
+      cost_name?: string | null | null,
+      cost_type_code?: string | null | null,
+      cost_type_name?: string | null | null,
+      waste?: number | null | null,
+      material_waste?: number | null | null,
+      item_margin?: number | null | null,
+      labor_margin?: number | null | null,
+      unit_labor_rate?: number | null | null,
+      is_untaxed?: boolean | null,
+      unit?: string | null,
+      notes?: string | null | null,
+      multiplier?: number | null
+    }[] | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`costItems.update`
+
+Update Cost Item. Updates Cost Item Takes `item_id`, `company_id`, `type`, `name`, `unit`, `catalog_id`; optional `description`, `unit_cost`, `unit_labor`, `unit_labor_cost`, `manufacturer`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costItems.update({
+	item_id: '706429',
+	company_id: '8',
+	type: 'PART',
+	name: 'Cost item A',
+	unit: 'EA',
+	catalog_id: '-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | Cost Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `type` | `PART \| ASSEMBLY \| CUSTOM \| EQUIPMENT \| SUBCONTRACTOR \| TRAVEL \| LABOR` | Yes | The type of the cost item. |
+| `name` | `string` | Yes | The name of the cost item. |
+| `description` | `string \| null` | No | The description of the cost item. |
+| `unit_cost` | `number` | No | The unit cost of the cost item. |
+| `unit_labor` | `number` | No | The unit labor required for the cost item. |
+| `unit_labor_cost` | `number` | No | The cost of the unit labor. |
+| `manufacturer` | `string \| null` | No | The manufacturer of the cost item. |
+| `catalog_number` | `string \| null` | No | The catalog number of the cost item. |
+| `supplier` | `string \| null` | No | The supplier of the cost item. |
+| `cost_type_code` | `string \| null` | No | The cost type code associated with the cost item. Applicable only for items categorized under a Custom cost type. |
+| `cost_type_name` | `string \| null` | No | The name of the cost type associated with the cost item. Applicable only for items categorized under a Custom cost type. |
+| `waste` | `number \| null` | No | The waste percentage associated with the cost item. |
+| `material_waste` | `number \| null` | No | The waste percentage associated with the cost item. |
+| `item_margin` | `number \| null` | No | The margin applied to the cost item. |
+| `labor_margin` | `number \| null` | No | The margin applied to the labor for the cost item. |
+| `unit_labor_rate` | `number \| null` | No | The unit labor rate for the cost item. |
+| `is_untaxed` | `boolean` | No | Indicates whether the cost item is untaxed. |
+| `unit` | `EA \| FT \| SQ_FT \| CU_FT \| GAL \| LB \| YD \| SQ_YD \| CU_YD \| SQUARE \| NONE \| MINUTES \| HOURS \| DAYS \| TON \| WEEKS \| MONTHS \| LUMP_SUM` | Yes | The unit of measurement for the cost item. |
+| `notes` | `string \| null` | No | Any additional notes about the cost item. |
+| `color` | `string \| null` | No | The color associated with the cost item. |
+| `catalog_id` | `string` | Yes | The catalog ID associated with the cost item. |
+| `sub_items` | `object[] \| null` | No | Array of sub-items associated with the cost item. Ignore unless you are creating an Assembly. |
+
+<AccordionGroup>
+<Accordion title="sub_items full type">
+
+```text
+{
+  type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+  item_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  unit_cost?: number,
+  unit_labor?: number,
+  unit_labor_cost?: number,
+  manufacturer?: string | null,
+  catalog_number?: string | null,
+  supplier?: string | null,
+  cost_type_code?: string | null,
+  cost_type_name?: string | null,
+  waste?: number | null,
+  material_waste?: number | null,
+  item_margin?: number | null,
+  labor_margin?: number | null,
+  unit_labor_rate?: number | null,
+  is_untaxed?: boolean,
+  unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+  notes?: string | null,
+  multiplier: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  unit_cost?: number | null,
+  unit_labor?: number | null,
+  unit_labor_cost?: number | null,
+  manufacturer?: string | null | null,
+  catalog_number?: string | null | null,
+  supplier?: string | null | null,
+  sub_job_code?: string | null | null,
+  sub_job_name?: string | null | null,
+  cost_code?: string | null | null,
+  cost_name?: string | null | null,
+  cost_type_code?: string | null | null,
+  cost_type_name?: string | null | null,
+  waste?: number | null | null,
+  material_waste?: number | null | null,
+  item_margin?: number | null | null,
+  labor_margin?: number | null | null,
+  unit_labor_rate?: number | null | null,
+  is_untaxed?: boolean | null,
+  unit?: string | null,
+  notes?: string | null | null,
+  used_by_item_ids?: number[] | null | null,
+  color?: string | null | null,
+  delivery_unit?: number | null | null,
+  catalog_id?: string | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  sub_items?: {
+    type?: string | null,
+    item_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    unit_cost?: number | null,
+    unit_labor?: number | null,
+    unit_labor_cost?: number | null,
+    manufacturer?: string | null | null,
+    catalog_number?: string | null | null,
+    supplier?: string | null | null,
+    sub_job_code?: string | null | null,
+    sub_job_name?: string | null | null,
+    cost_code?: string | null | null,
+    cost_name?: string | null | null,
+    cost_type_code?: string | null | null,
+    cost_type_name?: string | null | null,
+    waste?: number | null | null,
+    material_waste?: number | null | null,
+    item_margin?: number | null | null,
+    labor_margin?: number | null | null,
+    unit_labor_rate?: number | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | null | null,
+    multiplier?: number | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

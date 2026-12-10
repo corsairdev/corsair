@@ -1,0 +1,1536 @@
+---
+title: "Procore API: Injuries"
+sidebarTitle: "Injuries"
+description: "Procore API reference for Injuries: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`injuries.create`
+
+Create Injury. Creates a new injury record associated with the specified incident. Requires incident_id. Optionally specify affliction details (affliction_type_id, body_part_ids), affected person information, medical treatment details, and work impact metrics. The affected_body_parts field is deprecated; use body_part_ids instead. Pass run_configurable_validations=true to enforce custom validation rules. The operation is idempotent. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.injuries.create({
+	project_id: 6778,
+	injury: { incident_id: 204388 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Injury Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/configurable-field-sets#list-project-configurable-field-sets) for a list of Configurable validations enabled on this project. |
+| `injury` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="injury full type">
+
+```text
+{
+  incident_id: number,
+  date_of_death?: string,
+  description?: string,
+  date_returned_to_work?: string,
+  filing_type?: fatality | first_aid | lost_time | medically_treated | refused_care | report_only | restricted_work,
+  hospitalized_overnight?: boolean,
+  recordable?: boolean,
+  treated_in_er?: boolean,
+  treatment_facility_address?: string,
+  treatment_facility?: string,
+  treatment_provider?: string,
+  work_days_absent?: number,
+  work_days_restricted?: number,
+  work_days_transferred?: number,
+  affliction_type_id?: number,
+  body_diagram_type?: feminine | masculine,
+  affected_body_parts?: (abdomen | ankle | ankle_left | ankle_right | arm | arm_left | arm_right | back | body_systems | breast | breast_left | breast_right | buttock | chest | circulatory_system | cranium | digestive_system | ear | ear_left | ear_right | elbow | elbow_left | elbow_right | entire_body_systemic | eye | eye_left | eye_right | face | finger | finger_index | finger_index_left | finger_index_right | finger_middle | finger_middle_left | finger_middle_right | finger_pinky | finger_pinky_left | finger_pinky_right | finger_ring | finger_ring_left | finger_ring_right | foot | foot_left | foot_right | foot_top_left | foot_top_right | forearm | forearm_left | forearm_right | groin | hand | hand_back_left | hand_back_right | hand_left | hand_right | head | head_back | heart | heel_left | heel_right | hip | hip_left | hip_right | internal_organs | knee | knee_left | knee_right | leg | leg_left | leg_right | lower_back | lower_back_left | lower_back_right | lower_leg | lower_leg_left | lower_leg_right | lungs | mouth | neck | neck_back | neck_left | neck_right | nervous_system | nose | palm_left | palm_right | pec | pec_left | pec_right | pelvis | pelvis_front | psychological | reproductive_system | respiratory_system | ribs | ribs_left | ribs_right | shoulder | shoulder_left | shoulder_right | skin | tailbone | teeth | throat | thumb | thumb_left | thumb_right | toe | toe_fifth | toe_fifth_left | toe_fifth_right | toe_first | toe_first_left | toe_first_right | toe_fourth | toe_fourth_left | toe_fourth_right | toe_second | toe_second_left | toe_second_right | toe_third | toe_third_left | toe_third_right | torso | upper_arm | upper_arm_left | upper_arm_right | upper_back | upper_back_left | upper_back_right | upper_leg | upper_leg_left | upper_leg_right | urinary_system | vertebrae | wrist | wrist_left | wrist_right)[],
+  affected_person_id?: number,
+  affected_party_id?: number,
+  body_part_ids?: number[],
+  harm_source_id?: number,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date_returned_to_work` | `string \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `date_of_death` | `string \| null` | No | — |
+| `filing_type` | `string \| null` | No | — |
+| `hospitalized_overnight` | `boolean \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `treated_in_er` | `boolean \| null` | No | — |
+| `treatment_facility_address` | `string \| null` | No | — |
+| `treatment_facility` | `string \| null` | No | — |
+| `treatment_provider` | `string \| null \| null` | No | — |
+| `work_days_absent` | `number \| null` | No | — |
+| `work_days_restricted` | `number \| null` | No | — |
+| `work_days_transferred` | `number \| null` | No | — |
+| `body_diagram_type` | `string \| null \| null` | No | — |
+| `affliction_type` | `object \| null` | No | — |
+| `affected_body_part` | `string \| null \| null` | No | — |
+| `affected_body_parts` | `string[] \| null` | No | — |
+| `afflictions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `body_parts` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affliction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="afflictions full type">
+
+```text
+{
+  id?: number | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body_parts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  selectable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`injuries.delete`
+
+Destroy Injury. Soft-deletes the specified injury record, moving it to the recycle bin where it remains recoverable. The injury can be restored via the recycle bin restore endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.injuries.delete({ project_id: 6778, id: 423447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Injury ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`injuries.get`
+
+Show Injury. Returns the specified injury record with full details including affliction type, affected body parts, harm source, medical treatment information, work days impacted, and custom fields. The affected_body_part and afflictions fields are deprecated; use affected_body_parts array and affliction_type instead. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.injuries.get({ project_id: 6778, id: 423447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Injury ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date_returned_to_work` | `string \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `date_of_death` | `string \| null` | No | — |
+| `filing_type` | `string \| null` | No | — |
+| `hospitalized_overnight` | `boolean \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `treated_in_er` | `boolean \| null` | No | — |
+| `treatment_facility_address` | `string \| null` | No | — |
+| `treatment_facility` | `string \| null` | No | — |
+| `treatment_provider` | `string \| null \| null` | No | — |
+| `work_days_absent` | `number \| null` | No | — |
+| `work_days_restricted` | `number \| null` | No | — |
+| `work_days_transferred` | `number \| null` | No | — |
+| `body_diagram_type` | `string \| null \| null` | No | — |
+| `affliction_type` | `object \| null` | No | — |
+| `affected_body_part` | `string \| null \| null` | No | — |
+| `affected_body_parts` | `string[] \| null` | No | — |
+| `afflictions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `body_parts` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affliction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="afflictions full type">
+
+```text
+{
+  id?: number | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body_parts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  selectable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`injuries.getRecycled`
+
+Show Recycled Injury. Returns the specified recycled injury record with full details. The response structure is identical to the Show Injury endpoint but represents a soft-deleted injury. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.injuries.getRecycled({ project_id: 6778, id: 423447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Injury ID |
+| `incident_id` | `number` | No | Incident ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date_returned_to_work` | `string \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `date_of_death` | `string \| null` | No | — |
+| `filing_type` | `string \| null` | No | — |
+| `hospitalized_overnight` | `boolean \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `treated_in_er` | `boolean \| null` | No | — |
+| `treatment_facility_address` | `string \| null` | No | — |
+| `treatment_facility` | `string \| null` | No | — |
+| `treatment_provider` | `string \| null \| null` | No | — |
+| `work_days_absent` | `number \| null` | No | — |
+| `work_days_restricted` | `number \| null` | No | — |
+| `work_days_transferred` | `number \| null` | No | — |
+| `body_diagram_type` | `string \| null \| null` | No | — |
+| `affliction_type` | `object \| null` | No | — |
+| `affected_body_part` | `string \| null \| null` | No | — |
+| `affected_body_parts` | `string[] \| null` | No | — |
+| `afflictions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `body_parts` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affliction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="afflictions full type">
+
+```text
+{
+  id?: number | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body_parts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  selectable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`injuries.list`
+
+List Injuries. Returns a paginated list of injury records for the specified project, optionally scoped to a single incident via incident_id. Each injury includes affliction details, affected person, body parts, medical treatment information, and work impact metrics. By default sorted by descending full_number (incident.number). Supports filtering by affected party, body part, affliction type, filing type, harm source, and full-text search. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.injuries.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Optional incident ID to scope results. When provided, returns only injury records belonging to the specified incident. Omit to retrieve injuries across all incidents in the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `affected_company \| affected_person \| created_at \| full_number \| harm_source \| managed_equipment \| number \| recordable \| work_activity` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  affected_company_id?: number[],
+  affected_party_id?: number[],
+  affected_person_id?: number[],
+  harm_source_id?: number[],
+  work_activity_id?: number[],
+  managed_equipment_id?: number,
+  recordable?: boolean,
+  affected_body_part?: (abdomen | ankle | ankle_left | ankle_right | arm | arm_left | arm_right | back | body_systems | breast | breast_left | breast_right | buttock | chest | circulatory_system | cranium | digestive_system | ear | ear_left | ear_right | elbow | elbow_left | elbow_right | entire_body_systemic | eye | eye_left | eye_right | face | finger | finger_index | finger_index_left | finger_index_right | finger_middle | finger_middle_left | finger_middle_right | finger_pinky | finger_pinky_left | finger_pinky_right | finger_ring | finger_ring_left | finger_ring_right | foot | foot_left | foot_right | foot_top_left | foot_top_right | forearm | forearm_left | forearm_right | groin | hand | hand_back_left | hand_back_right | hand_left | hand_right | head | head_back | heart | heel_left | heel_right | hip | hip_left | hip_right | internal_organs | knee | knee_left | knee_right | leg | leg_left | leg_right | lower_back | lower_back_left | lower_back_right | lower_leg | lower_leg_left | lower_leg_right | lungs | mouth | neck | neck_back | neck_left | neck_right | nervous_system | nose | palm_left | palm_right | pec | pec_left | pec_right | pelvis | pelvis_front | psychological | reproductive_system | respiratory_system | ribs | ribs_left | ribs_right | shoulder | shoulder_left | shoulder_right | skin | tailbone | teeth | throat | thumb | thumb_left | thumb_right | toe | toe_fifth | toe_fifth_left | toe_fifth_right | toe_first | toe_first_left | toe_first_right | toe_fourth | toe_fourth_left | toe_fourth_right | toe_second | toe_second_left | toe_second_right | toe_third | toe_third_left | toe_third_right | torso | upper_arm | upper_arm_left | upper_arm_right | upper_back | upper_back_left | upper_back_right | upper_leg | upper_leg_left | upper_leg_right | urinary_system | vertebrae | wrist | wrist_left | wrist_right)[],
+  affliction_type_id?: number,
+  body_part_id?: number[],
+  filing_type?: (fatality | first_aid | lost_time | medically_treated | refused_care | report_only | restricted_work)[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  date_returned_to_work?: string | null,
+  affected_party?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  affected_person?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null | null,
+  harm_source?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  date_of_death?: string | null,
+  filing_type?: string | null,
+  hospitalized_overnight?: boolean | null,
+  recordable?: boolean | null,
+  treated_in_er?: boolean | null,
+  treatment_facility_address?: string | null,
+  treatment_facility?: string | null,
+  treatment_provider?: string | null | null,
+  work_days_absent?: number | null,
+  work_days_restricted?: number | null,
+  work_days_transferred?: number | null,
+  body_diagram_type?: string | null | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null | null,
+  affected_body_parts?: string[] | null,
+  afflictions?: {
+    id?: number | null,
+    affliction_type?: {
+      id?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      global?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null | null,
+    affected_body_part?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  body_parts?: {
+    id?: number | null,
+    name?: string | null,
+    selectable?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    parent_id?: number | null | null
+  }[] | null,
+  id?: number | null,
+  number?: number | null,
+  full_number?: string | null,
+  incident_id?: number | null,
+  incident_title?: string | null,
+  incident_private?: boolean | null,
+  summary?: string | null,
+  description_plain_text?: string | null,
+  description?: string | null,
+  affected_company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  managed_equipment?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  incident_created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null,
+  work_activity?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`injuries.listRecycled`
+
+List Recycled Injuries. Returns a paginated list of soft-deleted injury records in the project's recycle bin, optionally scoped to a single incident via incident_id. Supports the same filtering and sorting options as the main injuries list. Recycled injuries can be restored via the restore endpoint. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.injuries.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `incident_id` | `number` | No | Optional incident ID to scope results. When provided, returns only injury records belonging to the specified incident. Omit to retrieve injuries across all incidents in the project. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sort` | `affected_company \| affected_person \| created_at \| full_number \| harm_source \| managed_equipment \| number \| recordable \| work_activity` | No | — |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  affected_company_id?: number[],
+  affected_party_id?: number[],
+  affected_person_id?: number[],
+  harm_source_id?: number[],
+  work_activity_id?: number[],
+  managed_equipment_id?: number,
+  recordable?: boolean,
+  affected_body_part?: (abdomen | ankle | ankle_left | ankle_right | arm | arm_left | arm_right | back | body_systems | breast | breast_left | breast_right | buttock | chest | circulatory_system | cranium | digestive_system | ear | ear_left | ear_right | elbow | elbow_left | elbow_right | entire_body_systemic | eye | eye_left | eye_right | face | finger | finger_index | finger_index_left | finger_index_right | finger_middle | finger_middle_left | finger_middle_right | finger_pinky | finger_pinky_left | finger_pinky_right | finger_ring | finger_ring_left | finger_ring_right | foot | foot_left | foot_right | foot_top_left | foot_top_right | forearm | forearm_left | forearm_right | groin | hand | hand_back_left | hand_back_right | hand_left | hand_right | head | head_back | heart | heel_left | heel_right | hip | hip_left | hip_right | internal_organs | knee | knee_left | knee_right | leg | leg_left | leg_right | lower_back | lower_back_left | lower_back_right | lower_leg | lower_leg_left | lower_leg_right | lungs | mouth | neck | neck_back | neck_left | neck_right | nervous_system | nose | palm_left | palm_right | pec | pec_left | pec_right | pelvis | pelvis_front | psychological | reproductive_system | respiratory_system | ribs | ribs_left | ribs_right | shoulder | shoulder_left | shoulder_right | skin | tailbone | teeth | throat | thumb | thumb_left | thumb_right | toe | toe_fifth | toe_fifth_left | toe_fifth_right | toe_first | toe_first_left | toe_first_right | toe_fourth | toe_fourth_left | toe_fourth_right | toe_second | toe_second_left | toe_second_right | toe_third | toe_third_left | toe_third_right | torso | upper_arm | upper_arm_left | upper_arm_right | upper_back | upper_back_left | upper_back_right | upper_leg | upper_leg_left | upper_leg_right | urinary_system | vertebrae | wrist | wrist_left | wrist_right)[],
+  affliction_type_id?: number[],
+  filing_type?: (fatality | first_aid | lost_time | medically_treated | refused_care | report_only | restricted_work)[],
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  date_returned_to_work?: string | null,
+  affected_party?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  affected_person?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null | null,
+  harm_source?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  date_of_death?: string | null,
+  filing_type?: string | null,
+  hospitalized_overnight?: boolean | null,
+  recordable?: boolean | null,
+  treated_in_er?: boolean | null,
+  treatment_facility_address?: string | null,
+  treatment_facility?: string | null,
+  treatment_provider?: string | null | null,
+  work_days_absent?: number | null,
+  work_days_restricted?: number | null,
+  work_days_transferred?: number | null,
+  body_diagram_type?: string | null | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null | null,
+  affected_body_parts?: string[] | null,
+  afflictions?: {
+    id?: number | null,
+    affliction_type?: {
+      id?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      global?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null | null,
+    affected_body_part?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  body_parts?: {
+    id?: number | null,
+    name?: string | null,
+    selectable?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    parent_id?: number | null | null
+  }[] | null,
+  id?: number | null,
+  number?: number | null,
+  full_number?: string | null,
+  incident_id?: number | null,
+  incident_title?: string | null,
+  incident_private?: boolean | null,
+  summary?: string | null,
+  description_plain_text?: string | null,
+  description?: string | null,
+  affected_company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  managed_equipment?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  incident_created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null,
+  work_activity?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`injuries.restore`
+
+Retrieve Recycled Injury. Restores the specified injury record from the recycle bin, making it active again. Returns 200 OK on success.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.injuries.restore({ project_id: 6778, id: 423447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Injury ID |
+| `incident_id` | `number` | No | Incident ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`injuries.update`
+
+Update Injury. Updates the specified injury record's attributes. All fields are optional. To clear a nullable field, explicitly pass null. The affected_body_parts field is deprecated; use body_part_ids instead. Pass run_configurable_validations=true to enforce custom validation rules. NOTE: The afflictions and affected_body_part keys are deprecated. Please disregard and use the affected_body_parts and affliction_type keys as documented below.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.injuries.update({
+	project_id: 6778,
+	id: 423447,
+	injury: { date_of_death: '2016-10-25T17:53:35Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Injury ID |
+| `run_configurable_validations` | `boolean` | No | Whether or not Configurable validations from the Injury Configurable Field Set should be run (default: false). See (https://developers.procore.com/reference/configurable-field-sets#list-project-configurable-field-sets) for a list of Configurable validations enabled on this project. |
+| `injury` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="injury full type">
+
+```text
+{
+  date_of_death?: string,
+  description?: string,
+  filing_type?: fatality | first_aid | lost_time | medically_treated | refused_care | report_only | restricted_work,
+  hospitalized_overnight?: boolean,
+  recordable?: boolean,
+  treated_in_er?: boolean,
+  treatment_facility_address?: string,
+  treatment_facility?: string,
+  treatment_provider?: string,
+  work_days_absent?: number,
+  work_days_restricted?: number,
+  work_days_transferred?: number,
+  affliction_type_id?: number,
+  body_diagram_type?: feminine | masculine,
+  affected_body_parts?: (abdomen | ankle | ankle_left | ankle_right | arm | arm_left | arm_right | back | body_systems | breast | breast_left | breast_right | buttock | chest | circulatory_system | cranium | digestive_system | ear | ear_left | ear_right | elbow | elbow_left | elbow_right | entire_body_systemic | eye | eye_left | eye_right | face | finger | finger_index | finger_index_left | finger_index_right | finger_middle | finger_middle_left | finger_middle_right | finger_pinky | finger_pinky_left | finger_pinky_right | finger_ring | finger_ring_left | finger_ring_right | foot | foot_left | foot_right | foot_top_left | foot_top_right | forearm | forearm_left | forearm_right | groin | hand | hand_back_left | hand_back_right | hand_left | hand_right | head | head_back | heart | heel_left | heel_right | hip | hip_left | hip_right | internal_organs | knee | knee_left | knee_right | leg | leg_left | leg_right | lower_back | lower_back_left | lower_back_right | lower_leg | lower_leg_left | lower_leg_right | lungs | mouth | neck | neck_back | neck_left | neck_right | nervous_system | nose | palm_left | palm_right | pec | pec_left | pec_right | pelvis | pelvis_front | psychological | reproductive_system | respiratory_system | ribs | ribs_left | ribs_right | shoulder | shoulder_left | shoulder_right | skin | tailbone | teeth | throat | thumb | thumb_left | thumb_right | toe | toe_fifth | toe_fifth_left | toe_fifth_right | toe_first | toe_first_left | toe_first_right | toe_fourth | toe_fourth_left | toe_fourth_right | toe_second | toe_second_left | toe_second_right | toe_third | toe_third_left | toe_third_right | torso | upper_arm | upper_arm_left | upper_arm_right | upper_back | upper_back_left | upper_back_right | upper_leg | upper_leg_left | upper_leg_right | urinary_system | vertebrae | wrist | wrist_left | wrist_right)[],
+  affected_person_id?: number,
+  affected_party_id?: number,
+  body_part_ids?: number[],
+  harm_source_id?: number,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date_returned_to_work` | `string \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `date_of_death` | `string \| null` | No | — |
+| `filing_type` | `string \| null` | No | — |
+| `hospitalized_overnight` | `boolean \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `treated_in_er` | `boolean \| null` | No | — |
+| `treatment_facility_address` | `string \| null` | No | — |
+| `treatment_facility` | `string \| null` | No | — |
+| `treatment_provider` | `string \| null \| null` | No | — |
+| `work_days_absent` | `number \| null` | No | — |
+| `work_days_restricted` | `number \| null` | No | — |
+| `work_days_transferred` | `number \| null` | No | — |
+| `body_diagram_type` | `string \| null \| null` | No | — |
+| `affliction_type` | `object \| null` | No | — |
+| `affected_body_part` | `string \| null \| null` | No | — |
+| `affected_body_parts` | `string[] \| null` | No | — |
+| `afflictions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `body_parts` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affliction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="afflictions full type">
+
+```text
+{
+  id?: number | null,
+  affliction_type?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_body_part?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body_parts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  selectable?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

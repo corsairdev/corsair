@@ -1,0 +1,318 @@
+---
+title: "Procore API: Specification Section Divisions"
+sidebarTitle: "Specification Section Divisions"
+description: "Procore API reference for Specification Section Divisions: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`specificationSectionDivisions.create`
+
+Create a Specification Section Division. This endpoint creates a specification section division.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationSectionDivisions.create({
+	company_id: '8',
+	project_id: '6778',
+	specification_section_division: { number: 'Specification section division number', description: 'Specification section division: checked on site 2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `specification_section_division` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="specification_section_division full type">
+
+```text
+{
+  number: string,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForProject
+
+`specificationSectionDivisions.createForProject`
+
+Create Specification Section Division for a Project. Takes `specification_section_division`; optional `project_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationSectionDivisions.createForProject({
+	specification_section_division: { number: '15', description: 'Mechanical' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | No | Unique identifier for the project. |
+| `specification_section_division` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="specification_section_division full type">
+
+```text
+{
+  number: string,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`specificationSectionDivisions.list`
+
+List Specification Section Divisions. Returns a paginated list of Specification Section Divisions for a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationSectionDivisions.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `specification_area_id` | `string` | No | Unique identifier for the specification area. |
+| `id` | `string` | No | Filter by specification section division ID. |
+| `search_string` | `string` | No | Search string to filter divisions by number or description (case-insensitive). |
+| `specification_set_ids` | `string[]` | No | Array of specification set IDs to filter divisions by. Use 'none' in the array to include divisions with sections that have no specification set. |
+| `with_sections` | `true \| false` | No | When set to 'true', returns only divisions that contain at least one non-obsolete specification section. |
+| `view` | `default \| api_v21 \| with_sections` | No | Blueprint view to render when `no_filter` is provided. |
+| `no_filter` | `boolean` | No | When present, returns all divisions without section-based filtering. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    number?: string | null,
+    description?: string | null,
+    deletable?: boolean | null,
+    sections_ids?: number[] | null,
+    specification_section_revision_ids?: number[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`specificationSectionDivisions.listForProject`
+
+List Specification Section Divisions for a Project. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationSectionDivisions.listForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  description?: string | null,
+  url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`specificationSectionDivisions.update`
+
+Update Specification Section Divisions. Bulk creates, updates, and deletes Specification Section Divisions for a Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationSectionDivisions.update({
+	company_id: '8',
+	project_id: '6778',
+	creation_params: [{ id: '495335' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `creation_params` | `object[]` | No | — |
+| `updation_params` | `object[]` | No | — |
+| `deletion_params` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="creation_params full type">
+
+```text
+{
+  id?: string,
+  number?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="updation_params full type">
+
+```text
+{
+  id: string,
+  number?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deletion_params full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  description?: string | null,
+  deletable?: boolean | null,
+  sections_ids?: number[] | null,
+  specification_section_revision_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

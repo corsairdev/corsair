@@ -1,0 +1,316 @@
+---
+title: "Procore API: Contributing Conditions"
+sidebarTitle: "Contributing Conditions"
+description: "Procore API reference for Contributing Conditions: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`contributingConditions.bulkUpdate`
+
+Bulk Update Contributing Conditions. Updates the active status of multiple contributing conditions in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingConditions.bulkUpdate({
+	company_id: 8,
+	contributing_condition: {
+		ids: [65],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `contributing_condition` | `object` | Yes | Contributing condition bulk update attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  ids?: number[],
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    name_key?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`contributingConditions.create`
+
+Create Contributing Condition. Creates a new contributing condition for the specified company. The request is idempotent; repeated calls with the same name return the existing record.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingConditions.create({
+	company_id: 8,
+	contributing_condition: { name: 'Contributing condition A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `contributing_condition` | `object` | Yes | Contributing condition attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  name: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contributingConditions.delete`
+
+Delete Contributing Condition. Deletes a Contributing Condition. Note that Procore provided Contributing Conditions cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.contributingConditions.delete({ company_id: 8, id: 29792 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing condition. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contributingConditions.get`
+
+Show Contributing Condition. Returns the details for a single contributing condition identified by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contributingConditions.get({ company_id: 8, id: 29792 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing condition. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contributingConditions.list`
+
+List Contributing Conditions. Returns a paginated list of contributing conditions for the specified company. By default only active contributing conditions are returned; pass all=true to include inactive ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contributingConditions.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -name) to sort descending. |
+| `all` | `boolean` | No | Both active and inactive Contributing Conditions |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    name_key?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contributingConditions.update`
+
+Update Contributing Condition. Updates a Contributing Condition. Note that Procore provided Contributing Conditions' names cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingConditions.update({
+	company_id: 8,
+	id: 29792,
+	contributing_condition: { name: 'Contributing condition A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing condition. Returned as id in List and Show responses. |
+| `contributing_condition` | `object` | Yes | Contributing condition attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_condition full type">
+
+```text
+{
+  name?: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

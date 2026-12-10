@@ -1,0 +1,171 @@
+---
+title: "Procore API: Project Dates"
+sidebarTitle: "Project Dates"
+description: "Procore API reference for Project Dates: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createUpdates
+
+`projectDates.createUpdates`
+
+Creates or updates project date memberships for the specified project. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectDates.createUpdates({
+	project_id: 6778,
+	project_dates: [{ id: 1234 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `project_dates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="project_dates full type">
+
+```text
+{
+  id?: number,
+  date?: string,
+  actual_date?: string | null,
+  display_on_timeline?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectDates.get`
+
+Show Project Date. Returns the project date membership for the specified company project date on this project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectDates.get({ id: 164412, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the company project date. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `project_membership_id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `actual_date` | `string \| null \| null` | No | — |
+| `display_on_timeline` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectDates.list`
+
+List project dates. Returns project dates and schedule dates for the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectDates.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `per_page` | `number` | No | Elements per page |
+| `display_on_project_only` | `boolean` | No | When present, return only project dates configured to display on the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    project_dates?: {
+      id?: string | null,
+      project_membership_id?: string | null | null,
+      name?: string | null,
+      date?: string | null,
+      actual_date?: string | null | null,
+      display_on_timeline?: boolean | null
+    }[] | null,
+    schedule_dates?: {
+      substantial_completion_date?: string | null | null,
+      finish_variance?: string | null | null,
+      percentage_complete?: number | null | null
+    } | null
+  } | {
+    project_dates?: {
+      id?: string | null,
+      project_membership_id?: string | null | null,
+      name?: string | null,
+      date?: string | null,
+      actual_date?: string | null | null,
+      display_on_timeline?: boolean | null
+    }[] | null,
+    schedule_dates?: {
+      substantial_completion_date?: string | null | null,
+      finish_variance?: string | null | null,
+      percentage_complete?: number | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

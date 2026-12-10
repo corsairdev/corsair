@@ -1,0 +1,249 @@
+---
+title: "Procore API: Closeout Requirements"
+sidebarTitle: "Closeout Requirements"
+description: "Procore API reference for Closeout Requirements: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`closeoutRequirements.bulkCreate`
+
+Bulk Create Closeout Requirements. Creates up to 100 closeout requirements on the project. If any requirement is invalid, none are created and every invalid field is listed by index. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.closeoutRequirements.bulkCreate({
+	company_id: 8,
+	project_id: 6778,
+	requirements: [{ title: 'Medical gas equipment 2-year warranty', type: 'DOCUMENT' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `requirements` | `object[]` | Yes | Requirements to create, up to 100. If any is invalid, none are created. |
+
+<AccordionGroup>
+<Accordion title="requirements full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  type: DOCUMENT | RECORD | ACTIVITY | INSPECTION | TEST | APPROVAL | ASSET_DATA_HANDOVER | FINANCIAL_CONDITION | CONTRACTUAL_CONDITION | OWNER_ACCEPTANCE | WARRANTY | TRAINING | MATERIALS_TURNOVER,
+  kind?: DOCUMENT | ACTIVITY | INSPECTION_TEST | APPROVAL | DATA_ASSET,
+  necessity?: REQUIRED | CONDITIONAL | OPTIONAL,
+  conditions?: string,
+  scope?: string,
+  status?: DRAFT | PENDING | SUBMITTED | INCOMPLETE | OVERDUE | COMPLETED,
+  priority?: LOW | NORMAL | HIGH,
+  is_blocking?: boolean,
+  notes?: string,
+  responsible_role?: GENERAL_CONTRACTOR | SUBCONTRACTOR | SUPPLIER_MANUFACTURER | ARCHITECT_ENGINEER | COMMISSIONING_AGENT | OWNER | AUTHORITY_HAVING_JURISDICTION | OTHER | UNKNOWN,
+  responsible_company_id?: number,
+  responsible_party?: string,
+  assignee?: string,
+  due_trigger?: SUBSTANTIAL_COMPLETION | FINAL_COMPLETION | FINAL_PAYMENT | OCCUPANCY | OWNER_ACCEPTANCE | EQUIPMENT_STARTUP | FIXED_DATE | OTHER,
+  due_offset_days?: number,
+  due_date?: string,
+  due_timing?: string,
+  acceptance_criteria?: string,
+  completeness_criteria?: string,
+  verification?: string,
+  expected_evidence?: string,
+  spec_section_id?: number,
+  spec_section_number?: string,
+  spec_section_title?: string,
+  location_id?: number,
+  system?: string,
+  source_type?: SPEC_SECTION_REVISION | DOCUMENT_FILE_VERSION | PRIME_CONTRACT | COMMITMENT | DRAWING_REVISION | UPLOAD | USER_PROMPT,
+  source_id?: string,
+  source_document?: string,
+  source_page?: number,
+  source_location_label?: string,
+  source_quote?: string,
+  confidence?: HIGH | MEDIUM | LOW,
+  confidence_reason?: string,
+  origin?: USER | AGENT | IMPORT
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  project_id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  type?: string | null,
+  kind?: string | null,
+  necessity?: string | null,
+  conditions?: string | null,
+  scope?: string | null,
+  status?: string | null,
+  priority?: string | null,
+  is_blocking?: boolean | null,
+  notes?: string | null,
+  responsible_role?: string | null,
+  responsible_company_id?: number | null,
+  responsible_party?: string | null,
+  assignee?: string | null,
+  due_trigger?: string | null,
+  due_offset_days?: number | null,
+  due_date?: string | null,
+  due_timing?: string | null,
+  acceptance_criteria?: string | null,
+  completeness_criteria?: string | null,
+  verification?: string | null,
+  expected_evidence?: string | null,
+  spec_section_id?: number | null,
+  spec_section_number?: string | null,
+  spec_section_title?: string | null,
+  location_id?: number | null,
+  system?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  source_document?: string | null,
+  source_page?: number | null,
+  source_location_label?: string | null,
+  source_quote?: string | null,
+  confidence?: string | null,
+  confidence_reason?: string | null,
+  origin?: string | null,
+  review_state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_user_id?: number | null,
+  updated_by_user_id?: number | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`closeoutRequirements.list`
+
+List Closeout Requirements. Returns the project's closeout requirements, newest first unless sort is given. Requirements created in the same request keep the order they were sent in. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.closeoutRequirements.list({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Requirements per page, up to 1000. |
+| `status` | `DRAFT \| PENDING \| SUBMITTED \| INCOMPLETE \| OVERDUE \| COMPLETED` | No | Only requirements with this status. |
+| `type` | `DOCUMENT \| RECORD \| ACTIVITY \| INSPECTION \| TEST \| APPROVAL \| ASSET_DATA_HANDOVER \| FINANCIAL_CONDITION \| CONTRACTUAL_CONDITION \| OWNER_ACCEPTANCE \| WARRANTY \| TRAINING \| MATERIALS_TURNOVER` | No | Only requirements of this type. |
+| `kind` | `DOCUMENT \| ACTIVITY \| INSPECTION_TEST \| APPROVAL \| DATA_ASSET` | No | Only requirements of this kind. |
+| `confidence` | `HIGH \| MEDIUM \| LOW` | No | Only requirements with this confidence. |
+| `search` | `string` | No | Only requirements whose title, description, spec section number, notes or source quote contain this text, ignoring case. Up to 200 characters. |
+| `sort` | `created_at \| -created_at \| updated_at \| -updated_at \| title \| -title \| due_date \| -due_date \| spec_section_number \| -spec_section_number \| status \| -status \| priority \| -priority` | No | Order of the results. Prefix the field with - for descending. Status sorts in workflow order and priority from LOW to HIGH; requirements without a due date or spec section number come last. Defaults to -created_at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: number | null,
+    project_id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    type?: string | null,
+    kind?: string | null,
+    necessity?: string | null,
+    conditions?: string | null,
+    scope?: string | null,
+    status?: string | null,
+    priority?: string | null,
+    is_blocking?: boolean | null,
+    notes?: string | null,
+    responsible_role?: string | null,
+    responsible_company_id?: number | null,
+    responsible_party?: string | null,
+    assignee?: string | null,
+    due_trigger?: string | null,
+    due_offset_days?: number | null,
+    due_date?: string | null,
+    due_timing?: string | null,
+    acceptance_criteria?: string | null,
+    completeness_criteria?: string | null,
+    verification?: string | null,
+    expected_evidence?: string | null,
+    spec_section_id?: number | null,
+    spec_section_number?: string | null,
+    spec_section_title?: string | null,
+    location_id?: number | null,
+    system?: string | null,
+    source_type?: string | null,
+    source_id?: string | null,
+    source_document?: string | null,
+    source_page?: number | null,
+    source_location_label?: string | null,
+    source_quote?: string | null,
+    confidence?: string | null,
+    confidence_reason?: string | null,
+    origin?: string | null,
+    review_state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_by_user_id?: number | null,
+    updated_by_user_id?: number | null,
+    version?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

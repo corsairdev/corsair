@@ -1,0 +1,751 @@
+---
+title: "Procore API: Prime Contract Line Items"
+sidebarTitle: "Prime Contract Line Items"
+description: "Procore API reference for Prime Contract Line Items: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`primeContractLineItems.create`
+
+Create Prime Contract Line Item. Creates a line item for a given prime contract.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.primeContractLineItems.create({
+	company_id: '8',
+	project_id: '6778',
+	prime_contract_id: '391515',
+	wbs_code_id: '34567',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `line_item_group_id` | `string` | No | ID of the line item group to associate with this line item |
+| `rate_value_id` | `string \| null` | No | ID of the project rate value selected for this line item. Accepted only for unit-quantity schedule of values. Pass null when updating to clear the selected rate. |
+| `resource_id` | `string \| null` | No | ID of the resource assigned to this line item. When provided with a rate value, the resource must match the resource associated with that rate. Accepted only for unit-quantity schedule of values. Pass null when updating to clear the assigned resource. |
+| `amount` | `string` | No | Amount - this field is nullable on unit quantity SOVs but NOT amount-based SOVs. For line item creates, if this field is omitted on unit quantity SOVs, the amount will be calculated as quantity * unit_cost. For line item updates, if a null amount is passed in on unit quantity SOVs, it will set the line item extended type to "calculated". |
+| `description` | `string` | No | Description |
+| `quantity` | `string` | No | Quantity - only accepted on unit quantity SOVs |
+| `unit_cost` | `string` | No | Unit cost - only accepted on unit quantity SOVs |
+| `uom` | `Any value present in the Company list of Units of Measure` | No | Unit of measure - only accepted on unit quantity SOVs. For line item updates, pass null or an empty string to clear the unit of measure. |
+| `wbs_code_id` | `string` | Yes | WBS code ID |
+| `tax_code_id` | `string` | No | Tax code ID |
+| `funding_rule_id` | `string \| null` | No | ID of the funding rule associated with this line item. Funding Sources must be enabled at the project level. The rule must be ACTIVE and its currency must match the contract currency. Pass null to disassociate an existing funding rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  line_item_group_id?: string | null,
+  funding_rule_id?: string | null,
+  resource?: {
+    rate_value_id?: string | null | null,
+    currency_iso_code?: string | null,
+    resource_category?: string | null | null,
+    resource_id?: string | null | null,
+    resource_name?: string | null | null
+  } | null | null,
+  id?: string | null,
+  description?: string | null,
+  uom?: string | null,
+  quantity?: number | null,
+  unit_cost?: string | null,
+  amount?: string | null | null,
+  extended_type?: string | null,
+  wbs_code_id?: string | null,
+  tax_code_id?: string | null,
+  position?: number | null,
+  wbs_code?: {
+    id?: string | null,
+    flat_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`primeContractLineItems.delete`
+
+Delete Prime Contract Line Item. Deletes a specified prime contract line item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.primeContractLineItems.delete({
+	company_id: '8',
+	project_id: '6778',
+	prime_contract_id: '391515',
+	id: '207016',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `id` | `string` | Yes | ID of the line item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`primeContractLineItems.get`
+
+Show Prime Contract Line Item. Get a specified line item for a given prime contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.primeContractLineItems.get({
+	company_id: '8',
+	project_id: '6778',
+	prime_contract_id: '391515',
+	id: '207016',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `id` | `string` | Yes | ID of the line item |
+| `view` | `default \| extended` | No | The view to use for the response. Use `extended` to include `external_data` (ERP origin fields) and `custom_fields`. An invalid value returns a 400 error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  line_item_group_id?: string | null,
+  funding_rule_id?: string | null,
+  resource?: {
+    rate_value_id?: string | null | null,
+    currency_iso_code?: string | null,
+    resource_category?: string | null | null,
+    resource_id?: string | null | null,
+    resource_name?: string | null | null
+  } | null | null,
+  id?: string | null,
+  description?: string | null,
+  uom?: string | null,
+  quantity?: number | null,
+  unit_cost?: string | null,
+  amount?: string | null | null,
+  extended_type?: string | null,
+  wbs_code_id?: string | null,
+  tax_code_id?: string | null,
+  position?: number | null,
+  wbs_code?: {
+    id?: string | null,
+    flat_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | {
+  line_item_group_id?: string | null,
+  funding_rule_id?: string | null,
+  resource?: {
+    rate_value_id?: string | null | null,
+    currency_iso_code?: string | null,
+    resource_category?: string | null | null,
+    resource_id?: string | null | null,
+    resource_name?: string | null | null
+  } | null | null,
+  id?: string | null,
+  description?: string | null,
+  uom?: string | null,
+  quantity?: number | null,
+  unit_cost?: string | null,
+  amount?: string | null | null,
+  extended_type?: string | null,
+  wbs_code_id?: string | null,
+  tax_code_id?: string | null,
+  position?: number | null,
+  wbs_code?: {
+    id?: string | null,
+    flat_code?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  custom_fields?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`primeContractLineItems.list`
+
+List Prime Contract Line Items. List all line items for a given prime contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.primeContractLineItems.list({ company_id: '8', project_id: '6778', prime_contract_id: '391515' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `default \| extended` | No | The view to use for the response. Use `extended` to include `external_data` (ERP origin fields) and `custom_fields`. An invalid value returns a 400 error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: (
+    {
+      line_item_group_id?: string | null,
+      funding_rule_id?: string | null,
+      resource?: {
+        rate_value_id?: string | null | null,
+        currency_iso_code?: string | null,
+        resource_category?: string | null | null,
+        resource_id?: string | null | null,
+        resource_name?: string | null | null
+      } | null | null,
+      id?: string | null,
+      description?: string | null,
+      uom?: string | null,
+      quantity?: number | null,
+      unit_cost?: string | null,
+      amount?: string | null | null,
+      extended_type?: string | null,
+      wbs_code_id?: string | null,
+      tax_code_id?: string | null,
+      position?: number | null,
+      wbs_code?: {
+        id?: string | null,
+        flat_code?: string | null | null,
+        description?: string | null | null
+      } | null | null
+    } | {
+      line_item_group_id?: string | null,
+      funding_rule_id?: string | null,
+      resource?: {
+        rate_value_id?: string | null | null,
+        currency_iso_code?: string | null,
+        resource_category?: string | null | null,
+        resource_id?: string | null | null,
+        resource_name?: string | null | null
+      } | null | null,
+      id?: string | null,
+      description?: string | null,
+      uom?: string | null,
+      quantity?: number | null,
+      unit_cost?: string | null,
+      amount?: string | null | null,
+      extended_type?: string | null,
+      wbs_code_id?: string | null,
+      tax_code_id?: string | null,
+      position?: number | null,
+      wbs_code?: {
+        id?: string | null,
+        flat_code?: string | null | null,
+        description?: string | null | null
+      } | null | null,
+      external_data?: {
+        origin_id?: string | null | null,
+        origin_code?: string | null | null,
+        origin_data?: string | null | null
+      } | null,
+      custom_fields?: {
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`primeContractLineItems.sync`
+
+Sync Prime Contract Line Items. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.primeContractLineItems.sync({
+	prime_contract_id: 391515,
+	project_id: 6778,
+	updates: [{ id: 123 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `prime_contract_id` | `number` | Yes | Prime Contract ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string,
+  cost_code_id?: number,
+  description?: string,
+  extended_type?: manual | calculated,
+  quantity?: string,
+  line_item_type_id?: number,
+  origin_data?: string,
+  origin_id?: string,
+  tax_code_id?: number,
+  unit_cost?: string,
+  uom?: Any value present in the Company list of Units of Measure,
+  wbs_code_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  description?: string | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | null,
+    holder_type?: string | null
+  } | null,
+  line_item_type?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    base_type?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null | null
+  } | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  position?: number | null,
+  project?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  quantity?: string | null,
+  tax_code_id?: number | null,
+  total_amount?: string | null,
+  extended_amount?: string | null,
+  unit_cost?: string | null,
+  uom?: string | null,
+  updated_at?: string | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null,
+  change_event_line_item?: {
+    id?: number | null,
+    cost_rom?: string | null,
+    revenue_rom?: string | null,
+    event_id?: number | null,
+    cost_code?: {
+      id?: number | null | null,
+      full_code?: string | null,
+      name?: string | null
+    } | {
+      id?: number | null,
+      biller?: string | null,
+      biller_id?: number | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | null | null,
+      budgeted?: boolean | null,
+      code?: string | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      full_code?: string | null,
+      name?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null,
+      parent?: {
+        id?: number | null
+      } | null,
+      position?: number | null,
+      sortable_code?: string | null,
+      standard_cost_code_id?: number | null,
+      standard_cost_code_list_id?: number | null | null,
+      updated_at?: string | null,
+      line_item_types?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        base_type?: string | null,
+        origin_id?: string | null | null
+      }[] | null
+    } | null,
+    line_item_type?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  description?: string | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | null,
+    holder_type?: string | null
+  } | null,
+  line_item_type?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    base_type?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null | null
+  } | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  position?: number | null,
+  project?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  quantity?: string | null,
+  tax_code_id?: number | null,
+  total_amount?: string | null,
+  extended_amount?: string | null,
+  unit_cost?: string | null,
+  uom?: string | null,
+  updated_at?: string | null,
+  change_event_line_item?: {
+    id?: number | null,
+    cost_rom?: string | null,
+    revenue_rom?: string | null,
+    event_id?: number | null,
+    cost_code?: {
+      id?: number | null | null,
+      full_code?: string | null,
+      name?: string | null
+    } | {
+      id?: number | null,
+      biller?: string | null,
+      biller_id?: number | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | null | null,
+      budgeted?: boolean | null,
+      code?: string | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      full_code?: string | null,
+      name?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null,
+      parent?: {
+        id?: number | null
+      } | null,
+      position?: number | null,
+      sortable_code?: string | null,
+      standard_cost_code_id?: number | null,
+      standard_cost_code_list_id?: number | null | null,
+      updated_at?: string | null,
+      line_item_types?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        base_type?: string | null,
+        origin_id?: string | null | null
+      }[] | null
+    } | null,
+    line_item_type?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null | null
+    } | null
+  } | null,
+  errors?: {
+    field_name?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`primeContractLineItems.update`
+
+Update Prime Contract Line Item. Updates a line item for a given prime contract.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.primeContractLineItems.update({
+	company_id: '8',
+	project_id: '6778',
+	prime_contract_id: '391515',
+	id: '207016',
+	line_item_group_id: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `id` | `string` | Yes | ID of the line item |
+| `line_item_group_id` | `string` | No | ID of the line item group to associate with this line item |
+| `rate_value_id` | `string \| null` | No | ID of the project rate value selected for this line item. Accepted only for unit-quantity schedule of values. Pass null when updating to clear the selected rate. |
+| `resource_id` | `string \| null` | No | ID of the resource assigned to this line item. When provided with a rate value, the resource must match the resource associated with that rate. Accepted only for unit-quantity schedule of values. Pass null when updating to clear the assigned resource. |
+| `amount` | `string` | No | Amount - this field is nullable on unit quantity SOVs but NOT amount-based SOVs. For line item creates, if this field is omitted on unit quantity SOVs, the amount will be calculated as quantity * unit_cost. For line item updates, if a null amount is passed in on unit quantity SOVs, it will set the line item extended type to "calculated". |
+| `description` | `string` | No | Description |
+| `quantity` | `string` | No | Quantity - only accepted on unit quantity SOVs |
+| `unit_cost` | `string` | No | Unit cost - only accepted on unit quantity SOVs |
+| `uom` | `Any value present in the Company list of Units of Measure` | No | Unit of measure - only accepted on unit quantity SOVs. For line item updates, pass null or an empty string to clear the unit of measure. |
+| `wbs_code_id` | `string` | No | WBS code ID |
+| `tax_code_id` | `string` | No | Tax code ID |
+| `funding_rule_id` | `string \| null` | No | ID of the funding rule associated with this line item. Funding Sources must be enabled at the project level. The rule must be ACTIVE and its currency must match the contract currency. Pass null to disassociate an existing funding rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  line_item_group_id?: string | null,
+  funding_rule_id?: string | null,
+  resource?: {
+    rate_value_id?: string | null | null,
+    currency_iso_code?: string | null,
+    resource_category?: string | null | null,
+    resource_id?: string | null | null,
+    resource_name?: string | null | null
+  } | null | null,
+  id?: string | null,
+  description?: string | null,
+  uom?: string | null,
+  quantity?: number | null,
+  unit_cost?: string | null,
+  amount?: string | null | null,
+  extended_type?: string | null,
+  wbs_code_id?: string | null,
+  tax_code_id?: string | null,
+  position?: number | null,
+  wbs_code?: {
+    id?: string | null,
+    flat_code?: string | null | null,
+    description?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

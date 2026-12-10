@@ -1,0 +1,197 @@
+---
+title: "Procore API: Meeting Categories"
+sidebarTitle: "Meeting Categories"
+description: "Procore API reference for Meeting Categories: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingCategories.create`
+
+Create meeting category. Create a new Meeting Category. Takes `project_id`, `meeting_id`, `meeting_category`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingCategories.create({
+	project_id: 192424,
+	meeting_id: 213513,
+	meeting_category: { position: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Identifier of the Project the Meeting belongs to. Must reference an existing Project the caller can access. |
+| `meeting_id` | `number` | Yes | Identifier of the Meeting the new category will be added to. |
+| `meeting_category` | `object` | Yes | Attributes for the meeting category to create or update. |
+
+<AccordionGroup>
+<Accordion title="meeting_category full type">
+
+```text
+{
+  position?: number,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetingCategories.list`
+
+List meeting categories. Returns all Meeting Categories for a given Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.meetingCategories.list({ project_id: 6778, meeting_id: 678822 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `meeting_id` | `number` | Yes | ID of the meeting |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  position?: number | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetingCategories.update`
+
+Update meeting category. Update a Meeting Category. Takes `id`, `project_id`, `meeting_id`, `meeting_category`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingCategories.update({
+	id: 512597,
+	project_id: 192424,
+	meeting_id: 213513,
+	meeting_category: { position: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the meeting category |
+| `project_id` | `number` | Yes | Identifier of the Project the Meeting belongs to. Must reference an existing Project the caller can access. |
+| `meeting_id` | `number` | Yes | Identifier of the Meeting the new category will be added to. |
+| `meeting_category` | `object` | Yes | Attributes for the meeting category to create or update. |
+
+<AccordionGroup>
+<Accordion title="meeting_category full type">
+
+```text
+{
+  position?: number,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

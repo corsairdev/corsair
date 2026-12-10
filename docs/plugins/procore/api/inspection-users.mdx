@@ -1,0 +1,96 @@
+---
+title: "Procore API: Inspection Users"
+sidebarTitle: "Inspection Users"
+description: "Procore API reference for Inspection Users: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`inspectionUsers.list`
+
+List Inspection Users. Returns a list of Inspection Users for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.inspectionUsers.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Sort the collection by full name. Ascending by default; prefix the value with a hyphen (`-name`) to sort descending. |
+| `view` | `compact \| normal` | No | Specifies which view of the resource to return (which attributes should be present in the response). The default view is normal. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  vendor_id?: number,
+  potential_assignee?: boolean,
+  potential_distribution_member?: boolean,
+  potential_point_of_contact?: boolean,
+  potential_signatory?: boolean,
+  inspection_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  potential_assignee?: boolean | null,
+  potential_point_of_contact?: boolean | null,
+  potential_distribution_member?: boolean | null,
+  potential_signatory?: boolean | null,
+  potential_signatory_as_creator?: boolean | null,
+  potential_signatory_as_assignee?: boolean | null,
+  default_distribution_member?: boolean | null,
+  quality_default_distribution_member?: boolean | null,
+  safety_default_distribution_member?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

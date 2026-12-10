@@ -1,0 +1,273 @@
+---
+title: "Procore API: Meeting Topics"
+sidebarTitle: "Meeting Topics"
+description: "Procore API reference for Meeting Topics: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingTopics.create`
+
+Create meeting topic. Creates Meeting Topic. Uploading attachments To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingTopics.create({
+	project_id: 6778,
+	meeting_id: 678822,
+	meeting_topic: { description: 'Need pricing from vendor for 34\' level' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `meeting_id` | `number` | Yes | Identifier of the Meeting this topic will be created under or updated within. |
+| `meeting_topic` | `object` | Yes | Attributes for the meeting topic to create or update. |
+| `attachments` | `string[]` | No | Files to attach to the topic. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+
+<AccordionGroup>
+<Accordion title="meeting_topic full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  due_date?: string,
+  status?: Open | On Hold | Closed,
+  minutes?: string,
+  is_private?: boolean,
+  closed_at?: string,
+  priority?: "" | High | Medium | Low,
+  added_under_agenda?: boolean,
+  meeting_wide_number?: number,
+  meeting_category_id?: number,
+  assignment_ids?: (number | string)[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `priority` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `minutes` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `meeting_category` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meeting_category full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  filename?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMinutesDateCreatedForParent
+
+`meetingTopics.listMinutesDateCreatedForParent`
+
+Get the minutes and date created for all parent topics. Returns an array of objects of minutes and created_on values for all parent meeting topics.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.meetingTopics.listMinutesDateCreatedForParent({ project_id: 6778, meeting_id: 678822, meeting_topic_id: 212186 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `meeting_id` | `number` | Yes | ID of the meeting |
+| `meeting_topic_id` | `number` | Yes | ID of the meeting topic |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  meeting_id?: number | null,
+  created_on?: string | null,
+  minutes?: string | null,
+  no_minutes?: boolean | null,
+  marked?: boolean | null,
+  meeting_position?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`meetingTopics.update`
+
+Update meeting topic. Update an existing Meeting Topic. Uploading attachments To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingTopics.update({
+	project_id: 6778,
+	id: 114088,
+	meeting_id: 678822,
+	meeting_topic: { description: 'Need pricing from vendor for 34\' level' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Meeting Topic |
+| `meeting_id` | `number` | Yes | Identifier of the Meeting this topic will be created under or updated within. |
+| `meeting_topic` | `object` | Yes | Attributes for the meeting topic to create or update. |
+| `attachments` | `string[]` | No | Files to attach to the topic. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+
+<AccordionGroup>
+<Accordion title="meeting_topic full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  due_date?: string,
+  status?: Open | On Hold | Closed,
+  minutes?: string,
+  is_private?: boolean,
+  closed_at?: string,
+  priority?: "" | High | Medium | Low,
+  added_under_agenda?: boolean,
+  meeting_wide_number?: number,
+  meeting_category_id?: number,
+  assignment_ids?: (number | string)[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `priority` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `minutes` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `meeting_category` | `object \| null` | No | — |
+| `assignments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meeting_category full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  filename?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

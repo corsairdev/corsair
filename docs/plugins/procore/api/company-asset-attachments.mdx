@@ -1,0 +1,490 @@
+---
+title: "Procore API: Company Asset Attachments"
+sidebarTitle: "Company Asset Attachments"
+description: "Procore API reference for Company Asset Attachments: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`companyAssetAttachments.bulkDelete`
+
+Bulk Delete Attachments. Deletes multiple attachments in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.bulkDelete({
+	company_id: '8',
+	asset_id: '85328',
+	attachment_ids: ['ATT_001', 'ATT_002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `attachment_ids` | `string[]` | No | List of attachment IDs to delete. Required when select_all is false. |
+| `select_all` | `boolean` | No | When true, deletes all attachments for the asset. Use excluded_attachment_ids to specify exceptions. When false (default), attachment_ids must be provided. |
+| `excluded_attachment_ids` | `string[]` | No | List of attachment IDs to exclude from deletion. Only applicable when select_all is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`companyAssetAttachments.create`
+
+Create Attachments. Creates attachments for a given asset. Takes `company_id`, `asset_id`, `items`; optional `accept_language`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.create({
+	company_id: '8',
+	asset_id: '85328',
+	items: [{
+		attachment_file_id: '407592',
+		attachment_source: 'LOCAL_FILE_UPLOAD',
+		attachment_type_id: '122912',
+		file_name: 'Company asset attachment file name',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attachment_type_id: string,
+  file_name: string,
+  attachment_file_id: string,
+  description?: string,
+  attachment_source: LOCAL_FILE_UPLOAD | DRAWINGS | DOCUMENTS | PHOTOS | PDM
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companyAssetAttachments.delete`
+
+Delete Attachment. Deletes a specific attachment. Takes `company_id`, `asset_id`, `attachment_id`; optional `accept_language`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.delete({ company_id: '8', asset_id: '85328', attachment_id: '719417' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companyAssetAttachments.get`
+
+Show Attachment. Returns a specific attachment by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.get({ company_id: '8', asset_id: '85328', attachment_id: '719417' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`companyAssetAttachments.listAll`
+
+List All Attachments. Returns a paginated list of all asset-level attachments plus asset-type-level attachments for the company with download URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.listAll({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `sort` | `file_name \| modified_at \| -file_name \| -modified_at` | No | Sorting criteria. Prefix a field with - for descending order; without the prefix the order is ascending. Pass one field, or several separated by commas, in priority order. file_name, then -modified_at, sorts by file_name ascending and modified_at descending. Defaults to -modified_at when omitted. |
+| `page` | `number` | No | One-based page index (1..N) |
+| `per_page` | `number` | No | The size of the page to be returned. Maximum page size is 50. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  asset_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    file_name?: string | null,
+    attachment_type_id?: string | null,
+    attachment_type_name?: string | null,
+    description?: string | null,
+    modified_at?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    attachment_source?: string | null,
+    file_download_url?: string | null,
+    is_company_attachment?: boolean | null,
+    project_id?: string | null,
+    attachment_file_id?: string | null,
+    asset_id?: string | null,
+    asset_code?: string | null,
+    asset_type_id?: string | null,
+    attachment_level?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForAsset
+
+`companyAssetAttachments.listForAsset`
+
+List Attachments. Returns a list of attachments for a given asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.listForAsset({ company_id: '8', asset_id: '85328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `sort` | `file_name \| modified_at \| -file_name \| -modified_at` | No | Sorting criteria. Prefix a field with - for descending order; without the prefix the order is ascending. Pass one field, or several separated by commas, in priority order. file_name, then -modified_at, sorts by file_name ascending and modified_at descending. Defaults to -modified_at when omitted. |
+| `page` | `number` | No | One-based page index (1..N) |
+| `per_page` | `number` | No | The size of the page to be returned |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    file_name?: string | null,
+    attachment_type_id?: string | null,
+    attachment_type_name?: string | null,
+    description?: string | null,
+    modified_at?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    attachment_source?: string | null,
+    file_download_url?: string | null,
+    is_company_attachment?: boolean | null,
+    project_id?: string | null,
+    attachment_file_id?: string | null,
+    asset_id?: string | null,
+    asset_code?: string | null,
+    asset_type_id?: string | null,
+    attachment_level?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyAssetAttachments.update`
+
+Update Attachment. Updates a specific attachment. The only updatable field is attachment_type_id. Send a JSON Patch array, for example [&#123;"op": "replace", "path": "/attachment_type_id", "value": "ATTACHMENT_TYPE_ID"&#125;]. Changing any other field is rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyAssetAttachments.update({
+	company_id: '8',
+	asset_id: '85328',
+	attachment_id: '719417',
+	items: [{ op: 'replace', path: '/description' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `asset_id` | `string` | Yes | Unique identifier for the Asset |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | A JSON Patch document- an array of patch operations |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  op: replace,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

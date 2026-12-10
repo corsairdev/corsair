@@ -1,0 +1,307 @@
+---
+title: "Procore API: Lookaheads"
+sidebarTitle: "Lookaheads"
+description: "Procore API reference for Lookaheads: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lookaheads.create`
+
+Create Lookahead. Create a new Lookahead for the project Takes `project_id`, `lookahead`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.lookaheads.create({
+	project_id: 6778,
+	lookahead: { start_date: '2019-09-20', end_date: '2019-09-30' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `lookahead` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lookahead full type">
+
+```text
+{
+  start_date: string,
+  end_date: string,
+  copied_from_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `weeks` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lookaheads.delete`
+
+Delete Lookahead. Deletes a single Lookahead. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.lookaheads.delete({ project_id: 6778, id: 127965 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Lookahead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`lookaheads.get`
+
+Show Lookahead. Returns single Lookahead. Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.lookaheads.get({ project_id: 6778, id: 127965 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Lookahead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `data_date` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `lookahead_tasks` | `object[] \| null` | No | — |
+| `generation_errors` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `weeks` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lookahead_tasks full type">
+
+```text
+{
+  id?: number | null,
+  parent_id?: number | null | null,
+  name?: string | null,
+  row_number?: number | null,
+  critical_path?: boolean | null,
+  comment?: string | null,
+  activity_id?: string | null,
+  wbs?: string | null,
+  segments?: {
+    date?: string | null,
+    status?: string | null
+  }[] | null,
+  resources?: {
+    id?: number | null,
+    company_id?: number | null,
+    deleted_at?: string | null,
+    project_id?: number | null,
+    source_uid?: string | null
+  }[] | null,
+  assignees?: {
+    id?: number | null,
+    email?: string | null,
+    login_information_id?: number | null,
+    name?: string | null
+  }[] | null,
+  vendors?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  task?: {
+    id?: number | null,
+    finish?: string | null,
+    start?: string | null
+  } | null,
+  subtasks?: {
+    id?: number | null,
+    parent_id?: number | null,
+    name?: string | null,
+    row_number?: number | null,
+    critical_path?: boolean | null,
+    comment?: string | null,
+    activity_id?: string | null,
+    wbs?: string | null,
+    segments?: {
+      date?: string | null,
+      status?: string | null
+    }[] | null,
+    resources?: {
+      id?: number | null,
+      company_id?: number | null,
+      deleted_at?: string | null,
+      project_id?: number | null,
+      source_uid?: string | null
+    }[] | null,
+    assignees?: {
+      id?: number | null,
+      email?: string | null,
+      login_information_id?: number | null,
+      name?: string | null
+    }[] | null,
+    vendors?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    task?: {
+      id?: number | null,
+      finish?: string | null,
+      start?: string | null
+    } | null,
+    subtasks?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="generation_errors full type">
+
+```text
+{
+  task?: {
+    id?: number | null,
+    row_number?: number | null,
+    name?: string | null
+  } | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lookaheads.list`
+
+List Lookaheads. Returns all Lookaheads for the project. Takes `project_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.lookaheads.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  created_at?: string | null,
+  label?: string | null,
+  weeks?: number | null,
+  status?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

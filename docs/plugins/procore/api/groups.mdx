@@ -1,0 +1,234 @@
+---
+title: "Procore API: Groups"
+sidebarTitle: "Groups"
+description: "Procore API reference for Groups: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a Single Group. Creates a single Group Takes `company_id`, `name`, `timezone`; optional `color`, `address_1`, `address_2`, `city_town`, `state_province`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.groups.create({ company_id: 8, name: 'Engineering Team', timezone: 'America/Chicago' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `name` | `string` | Yes | Group Name. |
+| `timezone` | `string` | Yes | The default Timezone for scheduling outbound messages from projects in this group that don't specify their own Timezone. Example format: America/Chicago. |
+| `color` | `string` | No | Hexadecimal color code for the Group. Can be helpful for categorization. Example: #53A9FF. |
+| `address_1` | `string` | No | The first part of the Group's address. |
+| `address_2` | `string` | No | The second part of the Group's address (e.g., Apartment, Suite, Unit). |
+| `city_town` | `string` | No | The City or Town for the Group. |
+| `state_province` | `string` | No | The State or Province for the Group. |
+| `zipcode` | `string` | No | Zip or Postal Code for the Group. |
+| `country` | `string` | No | The Country for the Group. |
+| `contact_name` | `string` | No | The Point of Contact (P.O.C.) name for the Group. |
+| `contact_phone` | `string` | No | Phone number for the Group's Point of Contact. Must include country and area code. |
+| `contact_email` | `string` | No | Email address for the Group's Point of Contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a single Group in a given ID. It should be noted that you can not delete a Group that has active Projects or People belonging to it. This is to prevent those entities from being "stranded" in the system if the group you are trying to delete is the single group they belong to. When you try to delete a Group that can not be deleted for this reason, you will be provided with a list of Project and People IDs that belong to this group so you can remove this group ID from those entities if you choose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.groups.delete({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a Single Group. Get the single Group in a given ID Takes `company_id`, `group_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.groups.get({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `address_1` | `string \| null` | No | — |
+| `address_2` | `string \| null \| null` | No | — |
+| `city_town` | `string \| null` | No | — |
+| `state_province` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `contact_name` | `string \| null` | No | — |
+| `contact_number` | `string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+
+
+
+---
+
+## listForCompany
+
+`groups.listForCompany`
+
+Get All Company Groups. Gets all Groups in a given Company Takes `company_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.groups.listForCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  color?: string | null,
+  address_1?: string | null,
+  address_2?: string | null | null,
+  city_town?: string | null,
+  state_province?: string | null,
+  zipcode?: string | null,
+  country?: string | null,
+  contact_name?: string | null,
+  contact_number?: string | null,
+  contact_email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a Single Group. Update the single Group in a given ID and body.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.groups.update({
+	company_id: 8,
+	group_id: 50779,
+	name: 'Engineering Team',
+	timezone: 'America/Chicago',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `name` | `string` | Yes | Group Name. |
+| `timezone` | `string` | Yes | The default Timezone for scheduling outbound messages from projects in this group that don't specify their own Timezone. Example format: America/Chicago. |
+| `color` | `string` | No | Hexadecimal color code for the Group. Can be helpful for categorization. Example: #53A9FF. |
+| `address_1` | `string` | No | The first part of the Group's address. |
+| `address_2` | `string` | No | The second part of the Group's address (e.g., Apartment, Suite, Unit). |
+| `city_town` | `string` | No | The City or Town for the Group. |
+| `state_province` | `string` | No | The State or Province for the Group. |
+| `zipcode` | `string` | No | Zip or Postal Code for the Group. |
+| `country` | `string` | No | The Country for the Group. |
+| `contact_name` | `string` | No | The Point of Contact (P.O.C.) name for the Group. |
+| `contact_phone` | `string` | No | Phone number for the Group's Point of Contact. Must include country and area code. |
+| `contact_email` | `string` | No | Email address for the Group's Point of Contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `address_1` | `string \| null` | No | — |
+| `address_2` | `string \| null \| null` | No | — |
+| `city_town` | `string \| null` | No | — |
+| `state_province` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `contact_name` | `string \| null` | No | — |
+| `contact_number` | `string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+
+
+
+---
+

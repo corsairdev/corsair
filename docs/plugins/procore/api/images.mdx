@@ -1,0 +1,664 @@
+---
+title: "Procore API: Images"
+sidebarTitle: "Images"
+description: "Procore API reference for Images: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`images.create`
+
+Create image. Upload and add a new Image to a Project's Photo Album (Image Category). Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.images.create({
+	project_id: 6778,
+	image: { private: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `upload_uuid` | `string` | No | UUID referencing a previously completed Upload. This is the recommended approach for image uploads. See Company Uploads or Project Uploads for instructions on how use uploads. You should not use both data and uuid fields in the same request. Mutually exclusive with source_image_id. |
+| `source_image_id` | `number` | No | ID of an existing Image in the same project to copy. Creates a new independent Image with its own file storage. Mutually exclusive with upload_uuid and data. When provided, image_name is not required. Takes precedence over upload_uuid and data if multiple are supplied. |
+| `image_name` | `string` | No | The name of the image file to be uploaded. Required when using an upload_uuid to upload the image. Not required when using source_image_id. |
+| `image` | `object` | Yes | At least one attribute is required even when an 'upload_uuid' or 'source_image_id' key is provided. If neither is provided, then the 'data' key must be provided |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  private?: boolean,
+  provider_type?: string,
+  provider_id?: number,
+  starred?: boolean,
+  source?: string,
+  description?: string,
+  image_category_id?: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  mt_location?: string[],
+  trade_ids?: number[],
+  log_date?: string,
+  heading_degrees?: number | null,
+  heading_accuracy_degrees?: number | null,
+  altitude_meters?: number | null,
+  pitch_degrees?: number | null,
+  roll_degrees?: number | null,
+  altitude_reference?: msl | agl | floor_relative | ellipsoid | unknown,
+  orientation_source?: rotation_vector | game_rotation_vector | core_location | insta360_imu | gps_course | drone_imu | manual | exif | unknown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `filename` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `thumbnail_url` | `string \| null \| null` | No | — |
+| `taken_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `image_category_name` | `string \| null` | No | — |
+| `image_category_id` | `number \| null` | No | — |
+| `permanently_deleted` | `boolean \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `projection` | `string \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `width` | `number \| null \| null` | No | — |
+| `height` | `number \| null \| null` | No | — |
+| `image_category_private` | `boolean \| null` | No | — |
+| `origin_id` | `number \| null \| null` | No | — |
+| `daily_log_header_id` | `number \| null \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `gps_lat` | `string \| null \| null` | No | — |
+| `gps_long` | `string \| null \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `heading_degrees` | `number \| null \| null` | No | — |
+| `heading_accuracy_degrees` | `number \| null \| null` | No | — |
+| `altitude_meters` | `number \| null \| null` | No | — |
+| `pitch_degrees` | `number \| null \| null` | No | — |
+| `roll_degrees` | `number \| null \| null` | No | — |
+| `altitude_reference` | `string \| null` | No | — |
+| `orientation_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  update?: string | null,
+  delete?: string | null,
+  permanentlyDelete?: string | null,
+  retrieve?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`images.delete`
+
+Delete image. Remove an Image from a Project. Takes `id`, `project_id`; optional `permanent`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.images.delete({ id: 234673, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `permanent` | `boolean` | No | If true, permanently deletes the image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Show image. Show detailed information for a specified Image in a Project's Photo Album (Image Category).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.images.get({ id: 234673, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `filename` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `thumbnail_url` | `string \| null \| null` | No | — |
+| `taken_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `image_category_name` | `string \| null` | No | — |
+| `image_category_id` | `number \| null` | No | — |
+| `permanently_deleted` | `boolean \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `projection` | `string \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `width` | `number \| null \| null` | No | — |
+| `height` | `number \| null \| null` | No | — |
+| `image_category_private` | `boolean \| null` | No | — |
+| `origin_id` | `number \| null \| null` | No | — |
+| `daily_log_header_id` | `number \| null \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `gps_lat` | `string \| null \| null` | No | — |
+| `gps_long` | `string \| null \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `heading_degrees` | `number \| null \| null` | No | — |
+| `heading_accuracy_degrees` | `number \| null \| null` | No | — |
+| `altitude_meters` | `number \| null \| null` | No | — |
+| `pitch_degrees` | `number \| null \| null` | No | — |
+| `roll_degrees` | `number \| null \| null` | No | — |
+| `altitude_reference` | `string \| null` | No | — |
+| `orientation_source` | `string \| null` | No | — |
+| `tiling_status` | `string \| null` | No | — |
+| `tiles_config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  update?: string | null,
+  delete?: string | null,
+  permanentlyDelete?: string | null,
+  retrieve?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tiles_config full type">
+
+```text
+{
+  id?: number | null,
+  tile_resolution?: number | null,
+  cube_resolution?: number | null,
+  max_zoom_level?: number | null,
+  extension?: string | null,
+  path_pattern?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`images.list`
+
+List images. Return a list of all Images from a Project's Photo Album (Image Category).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.images.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `image_category_id` | `number` | No | Optional. ID of the image category to filter the images by. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `deleted_at \| created_at \| exposure_date \| taken_at \| most_recent` | No | Field to sort by. If the field is passed with a - (EX: -created_at) it is sorted in reverse order |
+| `serializer_view` | `normal \| android \| mobile \| mobile_feed \| prostore_file \| ids_only` | No | The data set that should be returned from the serializer. The normal view includes default fields, plus links, comments_count, trades. The android view includes default fields, plus trades, comments. The mobile view include default fields, plus log_date, trades, comments. The mobile_feed view includes default fields, plus comments. The prostore_file view includes default fields, plus images. The ids_only view does not include default fields, response returns strictly an array of image ids. Default view is normal. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  daily_log_segment_id?: number[],
+  log_date?: string,
+  private?: boolean,
+  starred?: boolean,
+  location_id?: number[],
+  include_sublocations?: boolean,
+  trade_ids?: number[],
+  projection?: 360 | regular,
+  query?: string,
+  created_at?: string,
+  updated_at?: string,
+  uploader_id?: number[],
+  id?: number[],
+  heading_degrees?: string,
+  altitude_meters?: string,
+  pitch_degrees?: string,
+  roll_degrees?: string,
+  orientation_source?: (rotation_vector | game_rotation_vector | core_location | insta360_imu | gps_course | drone_imu | manual | exif | unknown)[],
+  altitude_reference?: (msl | agl | floor_relative | ellipsoid | unknown)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null | null,
+  size?: number | null | null,
+  filename?: string | null | null,
+  description?: string | null,
+  thumbnail_url?: string | null | null,
+  taken_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  image_category_name?: string | null,
+  image_category_id?: number | null,
+  permanently_deleted?: boolean | null,
+  private?: boolean | null,
+  projection?: string | null,
+  starred?: boolean | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  image_category_private?: boolean | null,
+  origin_id?: number | null | null,
+  daily_log_header_id?: number | null | null,
+  daily_log_segment_id?: number | null | null,
+  daily_log_segment?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    deleted_at?: string | null | null,
+    deleted?: boolean | null
+  } | null | null,
+  gps_lat?: string | null | null,
+  gps_long?: string | null | null,
+  uploader?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null | null,
+  links?: {
+    self?: string | null,
+    update?: string | null,
+    delete?: string | null,
+    permanentlyDelete?: string | null,
+    retrieve?: string | null
+  } | null,
+  trades?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    updated_at?: string | null
+  }[] | null,
+  comments_count?: number | null,
+  heading_degrees?: number | null | null,
+  heading_accuracy_degrees?: number | null | null,
+  altitude_meters?: number | null | null,
+  pitch_degrees?: number | null | null,
+  roll_degrees?: number | null | null,
+  altitude_reference?: string | null,
+  orientation_source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`images.update`
+
+Update image. Update an existing Image in a Project. Takes `id`, `project_id`, `image`. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.images.update({
+	id: 234673,
+	project_id: 6778,
+	image: { private: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  private?: boolean,
+  starred?: boolean,
+  description?: string,
+  image_category_id?: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  mt_location?: string[],
+  trade_ids?: number[],
+  log_date?: string,
+  heading_degrees?: number | null,
+  heading_accuracy_degrees?: number | null,
+  altitude_meters?: number | null,
+  pitch_degrees?: number | null,
+  roll_degrees?: number | null,
+  altitude_reference?: msl | agl | floor_relative | ellipsoid | unknown,
+  orientation_source?: rotation_vector | game_rotation_vector | core_location | insta360_imu | gps_course | drone_imu | manual | exif | unknown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `filename` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `thumbnail_url` | `string \| null \| null` | No | — |
+| `taken_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `image_category_name` | `string \| null` | No | — |
+| `image_category_id` | `number \| null` | No | — |
+| `permanently_deleted` | `boolean \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `projection` | `string \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `width` | `number \| null \| null` | No | — |
+| `height` | `number \| null \| null` | No | — |
+| `image_category_private` | `boolean \| null` | No | — |
+| `origin_id` | `number \| null \| null` | No | — |
+| `daily_log_header_id` | `number \| null \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `gps_lat` | `string \| null \| null` | No | — |
+| `gps_long` | `string \| null \| null` | No | — |
+| `uploader` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `heading_degrees` | `number \| null \| null` | No | — |
+| `heading_accuracy_degrees` | `number \| null \| null` | No | — |
+| `altitude_meters` | `number \| null \| null` | No | — |
+| `pitch_degrees` | `number \| null \| null` | No | — |
+| `roll_degrees` | `number \| null \| null` | No | — |
+| `altitude_reference` | `string \| null` | No | — |
+| `orientation_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  update?: string | null,
+  delete?: string | null,
+  permanentlyDelete?: string | null,
+  retrieve?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

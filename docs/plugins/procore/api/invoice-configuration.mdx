@@ -1,0 +1,154 @@
+---
+title: "Procore API: Invoice Configuration"
+sidebarTitle: "Invoice Configuration"
+description: "Procore API reference for Invoice Configuration: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listContractS
+
+`invoiceConfiguration.listContractS`
+
+Get Contract's Invoice Configuration. Get the details of a specific Contract's Invoice Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.invoiceConfiguration.listContractS({ project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the Contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `separate_billing_for_stored_materials` | `boolean \| null` | No | — |
+| `stored_materials_billing_method` | `string \| null` | No | — |
+| `contract_invoicing_method` | `string \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `ssr_enabled` | `boolean \| null` | No | — |
+| `move_materials_to_previous_work_completed` | `boolean \| null` | No | — |
+| `commitment_has_invoices` | `boolean \| null` | No | — |
+| `retainage_rule_set` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainage_rule_set full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  name?: string | null,
+  retainage_rules?: {
+    id?: number | null,
+    max_retainage?: string | null,
+    position?: number | null,
+    retainage_percentage?: string | null,
+    rule_type?: string | null,
+    rule_type_upper_limit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContractS
+
+`invoiceConfiguration.updateContractS`
+
+Update Contract's Invoice Configuration. Update a specific Contract's Invoice Configuration Simplified Invoicing: A commitment is invoiced with one of two methods, set by `contract_invoicing_method`: `progressive` (Construction Progress Invoicing) or `simplified` (Simplified Invoicing). On a `simplified` commitment every invoice stands on its own: any invoice can be edited, new schedule of values lines and approved change orders are available on every invoice, and billing for stored materials separately is not available. When the commitment has no saved configuration, the method comes from the project's default for its contract type.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.invoiceConfiguration.updateContractS({
+	project_id: 6778,
+	contract_id: 205942,
+	invoice_configuration: { separate_billing_for_stored_materials: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the Contract |
+| `invoice_configuration` | `object` | Yes | Invoice Configuration for the Contract |
+
+<AccordionGroup>
+<Accordion title="invoice_configuration full type">
+
+```text
+{
+  separate_billing_for_stored_materials?: boolean,
+  stored_materials_billing_method?: move_new_materials,
+  contract_invoicing_method?: progressive | simplified
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `separate_billing_for_stored_materials` | `boolean \| null` | No | — |
+| `stored_materials_billing_method` | `string \| null` | No | — |
+| `contract_invoicing_method` | `string \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `ssr_enabled` | `boolean \| null` | No | — |
+| `move_materials_to_previous_work_completed` | `boolean \| null` | No | — |
+| `commitment_has_invoices` | `boolean \| null` | No | — |
+| `retainage_rule_set` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainage_rule_set full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  name?: string | null,
+  retainage_rules?: {
+    id?: number | null,
+    max_retainage?: string | null,
+    position?: number | null,
+    retainage_percentage?: string | null,
+    rule_type?: string | null,
+    rule_type_upper_limit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

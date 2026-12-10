@@ -1,0 +1,980 @@
+---
+title: "Procore API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Procore API reference for Custom Fields: 15 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDefinitions
+
+`customFields.createDefinitions`
+
+Create Custom Field Definitions. Creates a Custom Field Definition. The ID returned is then used as a path parameter (custom_field_definition_id) on the Create Custom LOV Entries endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.customFields.createDefinitions({
+	company_id: '8',
+	custom_field_definition: { label: 'Impact', data_type: 'decimal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `view` | `default \| with_configurable_field_sets` | No | Controls which fields are returned for each Custom Field Definition. 'with_configurable_field_sets' additionally includes the configurable_field_sets array listing the field sets that use the definition. |
+| `custom_field_definition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_definition full type">
+
+```text
+{
+  label: string,
+  data_type: string | decimal | boolean | lov_entry | lov_entries | datetime | rich_text | login_information | login_informations | vendor | location | prostore_files | cost_code,
+  variant?: currency | project_directory | radio_button | read_only | with_code | time | capped_lov_entry | capped_lov_entries,
+  active?: boolean,
+  description?: string,
+  default_value?: string,
+  custom_field_lov_entries?: {
+    id?: string,
+    label?: string,
+    position?: number,
+    active?: boolean,
+    code?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  active?: boolean | null,
+  company_id?: string | null,
+  data_type?: string | null,
+  variant?: string | null | null,
+  description?: string | null | null,
+  default_value?: string | null | null,
+  configurable_field_sets_count?: number | null | null,
+  configurable_field_sets?: {
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetadata
+
+`customFields.createMetadata`
+
+Create Custom Field Metadata. Creates a Custom Field Metadatum. Needs approval: it can change who can see the record (visible).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.customFields.createMetadata({
+	company_id: '8',
+	custom_field_metadatum: {
+		custom_field_definition_id: '999',
+		host_type: 'ProcoreEntityName',
+		source_type: 'ConfigurableFieldSet::Base',
+		source_id: '999',
+		position: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `view` | `default \| extended \| with_field_set_name` | No | The extended view provides what is shown below. The default view returns the same as the extended view but excludes the attributes company_id, host_type, source_type, source_id, label, data_type, variant, and default_value. The with_field_set_name view returns the same as default, including the configurable field set name. |
+| `custom_field_metadatum` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_metadatum full type">
+
+```text
+{
+  custom_field_definition_id: string,
+  custom_fields_section_id?: string,
+  host_type: string,
+  source_type: string,
+  source_id: string,
+  position: number,
+  required?: boolean,
+  visible?: boolean,
+  row?: number,
+  column?: number,
+  column_width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  custom_field_definition_id?: string | null,
+  position?: number | null,
+  required?: boolean | null,
+  visible?: boolean | null,
+  company_id?: string | null,
+  host_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  label?: string | null,
+  data_type?: string | null,
+  variant?: string | null,
+  default_value?: string | null,
+  row?: number | null,
+  column?: number | null,
+  column_width?: number | null,
+  custom_fields_section_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDefinition
+
+`customFields.deleteDefinition`
+
+Delete Custom Field Definition. Deletes a Custom Field Definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.customFields.deleteDefinition({ company_id: '8', id: '891501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Custom Field Definition ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDefinition
+
+`customFields.getDefinition`
+
+Show Custom Field Definition. Returns the details for a specified Custom Field Definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.getDefinition({ company_id: '8', id: '891501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Custom Field Definition ID |
+| `view` | `default \| with_configurable_field_sets` | No | Controls which fields are returned for each Custom Field Definition. 'with_configurable_field_sets' additionally includes the configurable_field_sets array listing the field sets that use the definition. |
+| `includes_configurable_field_sets_count` | `boolean` | No | If true, response will include the number of field sets using item (custom field). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  active?: boolean | null,
+  company_id?: string | null,
+  data_type?: string | null,
+  variant?: string | null | null,
+  description?: string | null | null,
+  default_value?: string | null | null,
+  configurable_field_sets_count?: number | null | null,
+  configurable_field_sets?: {
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLovEntry
+
+`customFields.getLovEntry`
+
+Show Custom Field Lov Entry. Returns the details for a specified Custom Field Lov Entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.getLovEntry({ custom_field_definition_id: 675953, id: 891501, company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_definition_id` | `number` | Yes | Unique identifier for the Custom Field Definition. |
+| `id` | `number` | Yes | Unique identifier for the Custom Field List of Values (LOV) Entry. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getMetadatum
+
+`customFields.getMetadatum`
+
+Show Custom Field Metadatum. Returns the details for a specified Custom Field Metadatum.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.getMetadatum({ company_id: '8', id: '891501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Custom Field Metadatum ID |
+| `view` | `default \| extended \| with_field_set_name` | No | The extended view provides what is shown below. The default view returns the same as the extended view but excludes the attributes company_id, host_type, source_type, source_id, label, data_type, variant, and default_value. The with_field_set_name view returns the same as default, including the configurable field set name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  custom_field_definition_id?: string | null,
+  position?: number | null,
+  required?: boolean | null,
+  visible?: boolean | null,
+  company_id?: string | null,
+  host_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  label?: string | null,
+  data_type?: string | null,
+  variant?: string | null,
+  default_value?: string | null,
+  row?: number | null,
+  column?: number | null,
+  column_width?: number | null,
+  custom_fields_section_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSection
+
+`customFields.getSection`
+
+Show Custom Fields Section. Returns the details for a specified Custom Field Section.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.getSection({ company_id: 8, id: 891501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Custom Fields Section ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `from_v1_custom_fields` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listDataTypes
+
+`customFields.listDataTypes`
+
+Get Custom Field Data Types. Returns all available custom field data types for a company, including their variants. This endpoint provides information about which data types are enabled for the company based on feature flags, the list of values (LOV) data types, the available variants for each data type, and the maximum number of active options for each returned variant that caps them. When `field_set_id` or `type` parameters are provided, the variants will be filtered to only include those supported by the specified field set.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listDataTypes({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `type` | `string` | No | Configurable field set type to filter data type variants. If provided, only variants supported by this field set type will be returned. For GenericToolItem, append the generic_tool_id (e.g., 'ConfigurableFieldSet::GenericToolItem::123'). Supported types: 'ConfigurableFieldSet::Observations::Item', 'ConfigurableFieldSet::GenericToolItem'. |
+| `field_set_id` | `string` | No | ID of an existing configurable field set. If provided, only variants supported by this specific field set will be returned. Takes priority over the 'type' parameter if both are provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  all?: string[] | null,
+  lov?: string[] | null,
+  variants?: Record<string, string[]> | null,
+  variant_option_limits?: Record<string, number> | null,
+  required_variants?: Record<string, string[]> | null
+} | {
+  all?: string[] | null,
+  lov?: string[] | null,
+  variants?: Record<string, string[]> | null,
+  variant_option_limits?: Record<string, number> | null,
+  required_variants?: Record<string, string[]> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefinitions
+
+`customFields.listDefinitions`
+
+List Custom Field Definitions. Return a list of Custom Field Definitions for a given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listDefinitions({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `default \| with_configurable_field_sets` | No | Controls which fields are returned for each Custom Field Definition. 'with_configurable_field_sets' additionally includes the configurable_field_sets array listing the field sets that use the definition. |
+| `tool_name` | `admin \| home \| timesheets` | No | The name of the company level tool whose read permissions are used to authorize the request. |
+| `includes_configurable_field_sets_count` | `boolean` | No | If true, response will include the number of field sets using item (custom field). |
+| `sort` | `created_at \| label` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[],
+  with_label?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    company_id?: string | null,
+    data_type?: string | null,
+    variant?: string | null | null,
+    description?: string | null | null,
+    default_value?: string | null | null,
+    configurable_field_sets_count?: number | null | null,
+    configurable_field_sets?: {
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefinitionSConfigurableSets
+
+`customFields.listDefinitionSConfigurableSets`
+
+List Custom Field Definition's Configurable Field Sets. Return a list of all Configurable Field Sets for a given Custom Field Definition associated with the Current Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listDefinitionSConfigurableSets({ company_id: 8, custom_field_definition_id: 675953 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `custom_field_definition_id` | `number` | Yes | Custom Field Definition ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  type?: string | null,
+  category?: string | null,
+  class_name?: string | null,
+  fields?: {
+    field_1?: {
+      name?: string | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: number | null,
+      name?: string | null,
+      company_id?: number | null,
+      label?: string | null,
+      description?: string | null,
+      custom_field_definition_id?: number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: number | null | null,
+      default_value?: string | null | null,
+      host_type?: string | null | null,
+      position?: number | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | null,
+      column?: number | null,
+      column_width?: number | null
+    } | null
+  } | null,
+  sections?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    position?: number | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | null,
+  updated_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    locale?: string | null | null
+  } | null,
+  inspection_type_id?: number | null | null,
+  incident_type_id?: number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: number | null | null,
+  action_plan_type_id?: number | null | null,
+  observations_category_id?: number | null | null,
+  projects?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLovEntries
+
+`customFields.listLovEntries`
+
+List Custom Field Lov Entries. Return a list of all Custom Field Lov Entries associated with the Current Company and the Custom Field Definition passed by path param. The filter `filters[active]` is ignored when `filters[id]` is present.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listLovEntries({ company_id: 8, custom_field_definition_id: 675953 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `custom_field_definition_id` | `number` | Yes | Unique identifier for the Custom Field Definition. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  start_with?: string,
+  active?: boolean,
+  label_with?: string,
+  query?: string,
+  id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  position?: number | null,
+  active?: boolean | null
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetadata
+
+`customFields.listMetadata`
+
+List Custom Field Metadata. Return a list of all Custom Field Metadata associated with the Current Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listMetadata({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `default \| extended \| with_field_set_name` | No | The extended view provides what is shown below. The default view returns the same as the extended view but excludes the attributes company_id, host_type, source_type, source_id, label, data_type, variant, and default_value. The with_field_set_name view returns the same as default, including the configurable field set name. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field_set_type?: string[],
+  field_set_id?: string[],
+  custom_field_definition_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    custom_field_definition_id?: string | null,
+    position?: number | null,
+    required?: boolean | null,
+    visible?: boolean | null,
+    company_id?: string | null,
+    host_type?: string | null,
+    source_type?: string | null,
+    source_id?: string | null,
+    label?: string | null,
+    data_type?: string | null,
+    variant?: string | null,
+    default_value?: string | null,
+    row?: number | null,
+    column?: number | null,
+    column_width?: number | null,
+    custom_fields_section_id?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSections
+
+`customFields.listSections`
+
+List Custom Field Sections. Return a list of all Custom Field Sections associated with the Current Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFields.listSections({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  position?: number | null,
+  from_v1_custom_fields?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`customFields.updateDefinition`
+
+Update Custom Field Definition. Updates a Custom Field Definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.customFields.updateDefinition({
+	company_id: '8',
+	id: '891501',
+	custom_field_definition: { label: 'Impact' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Custom Field Definition ID |
+| `view` | `default \| with_configurable_field_sets` | No | Controls which fields are returned for each Custom Field Definition. 'with_configurable_field_sets' additionally includes the configurable_field_sets array listing the field sets that use the definition. |
+| `custom_field_definition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_definition full type">
+
+```text
+{
+  label: string,
+  data_type?: string | decimal | boolean | lov_entry | lov_entries | datetime | rich_text | login_information | login_informations | vendor | location | prostore_files | cost_code,
+  variant?: currency | project_directory | radio_button | read_only | with_code | time | capped_lov_entry | capped_lov_entries,
+  active?: boolean,
+  description?: string,
+  default_value?: string,
+  custom_field_lov_entries?: {
+    id?: string,
+    label?: string,
+    position?: number,
+    active?: boolean,
+    code?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  active?: boolean | null,
+  company_id?: string | null,
+  data_type?: string | null,
+  variant?: string | null | null,
+  description?: string | null | null,
+  default_value?: string | null | null,
+  configurable_field_sets_count?: number | null | null,
+  configurable_field_sets?: {
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadatum
+
+`customFields.updateMetadatum`
+
+Update Custom Field Metadatum. Updates a Custom Field Metadatum. Needs approval: it can change who can see the record (visible).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.customFields.updateMetadatum({
+	company_id: '8',
+	id: '891501',
+	custom_field_metadatum: {
+		custom_field_definition_id: '999',
+		host_type: 'ProcoreEntityName',
+		source_type: 'ConfigurableFieldSet::Base',
+		source_id: '999',
+		position: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Custom Field Metadatum ID |
+| `view` | `default \| extended \| with_field_set_name` | No | The extended view provides what is shown below. The default view returns the same as the extended view but excludes the attributes company_id, host_type, source_type, source_id, label, data_type, variant, and default_value. The with_field_set_name view returns the same as default, including the configurable field set name. |
+| `custom_field_metadatum` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_metadatum full type">
+
+```text
+{
+  custom_field_definition_id: string,
+  custom_fields_section_id?: string,
+  host_type: string,
+  source_type: string,
+  source_id: string,
+  position: number,
+  required?: boolean,
+  visible?: boolean,
+  row?: number,
+  column?: number,
+  column_width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  custom_field_definition_id?: string | null,
+  position?: number | null,
+  required?: boolean | null,
+  visible?: boolean | null,
+  company_id?: string | null,
+  host_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  label?: string | null,
+  data_type?: string | null,
+  variant?: string | null,
+  default_value?: string | null,
+  row?: number | null,
+  column?: number | null,
+  column_width?: number | null,
+  custom_fields_section_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

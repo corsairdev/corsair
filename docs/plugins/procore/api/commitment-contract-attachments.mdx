@@ -1,0 +1,78 @@
+---
+title: "Procore API: Commitment Contract Attachments"
+sidebarTitle: "Commitment Contract Attachments"
+description: "Procore API reference for Commitment Contract Attachments: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`commitmentContractAttachments.list`
+
+List Commitment Contract Attachments. Returns a list of attachments for a given commitment contract. Procore marks this endpoint beta. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentContractAttachments.list({ company_id: '8', project_id: '6778', commitment_contract_id: '704666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `commitment_contract_id` | `string` | Yes | Unique identifier for the Commitment Contract. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  contract?: {
+    include_deleted?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null | null,
+    url?: string | null,
+    content_type?: string | null | null,
+    uuid?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

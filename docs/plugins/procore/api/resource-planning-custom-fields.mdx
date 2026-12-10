@@ -1,0 +1,276 @@
+---
+title: "Procore API: Resource Planning Custom Fields"
+sidebarTitle: "Resource Planning Custom Fields"
+description: "Procore API reference for Resource Planning Custom Fields: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addValuesTo
+
+`resourcePlanningCustomFields.addValuesTo`
+
+Add Values to Custom Field. Appends new values to a Custom Field with type `select` or `multi-select`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.addValuesTo({
+	company_id: 8,
+	field_id: '00000000-0000-0000-4000-00016c7ab6f5',
+	values: ['Option 3', 'Option 4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `field_id` | `string` | Yes | UUID of the Custom Field. |
+| `values` | `string[]` | Yes | List of values to append to the field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`resourcePlanningCustomFields.create`
+
+Create Custom Field. Creates a new Custom Field for a given company ID. Custom Fields are used to store additional information about Projects or People.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.create({ company_id: 8, name: 'Location', type: 'select' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `name` | `string` | Yes | The name of the Custom Field that appears in the UI. |
+| `type` | `text \| number \| currency \| hex-color \| bool \| select \| multi-select \| date \| paragraph` | Yes | The type of Custom Field. Determines the kind of data it will store. The type cannot be changed once created. |
+| `can_filter` | `boolean` | No | If true, allows this field to be used as a filter. |
+| `integration_only` | `boolean` | No | If true, only integrations can update this field. |
+| `on_projects` | `boolean` | No | If true, the field is available on Projects. |
+| `on_people` | `boolean` | No | If true, the field is available on People. |
+| `description` | `string` | No | A description to help Admin users understand the field’s purpose. |
+| `values` | `string[]` | No | Only applicable for `select` or `multi-select` fields. List of values that will be options in the field's dropdown. |
+| `sort_by` | `alpha \| listed` | No | Only applicable for `select` or `multi-select` fields. Controls sorting of dropdown values. `alpha` sorts alphabetically, while `listed` maintains the provided order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`resourcePlanningCustomFields.delete`
+
+Delete Custom Field. Deletes a Custom Field from a company. Takes `company_id`, `field_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.delete({ company_id: 8, field_id: '00000000-0000-0000-4000-00016c7ab6f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `field_id` | `string` | Yes | UUID of the Custom Field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`resourcePlanningCustomFields.get`
+
+Get Single Custom Field. Retrieves a single Custom Field by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.get({ company_id: 8, field_id: '00000000-0000-0000-4000-00016c7ab6f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `field_id` | `string` | Yes | UUID of the Custom Field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `can_filter` | `boolean \| null` | No | — |
+| `integration_only` | `boolean \| null` | No | — |
+| `on_projects` | `boolean \| null` | No | — |
+| `on_people` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `values` | `string[] \| null` | No | — |
+| `sort_by` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`resourcePlanningCustomFields.list`
+
+Get All Custom Fields. Retrieves all Custom Fields within the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  can_filter?: boolean | null,
+  integration_only?: boolean | null,
+  on_projects?: boolean | null,
+  on_people?: boolean | null,
+  description?: string | null,
+  values?: string[] | null,
+  sort_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeValuesFrom
+
+`resourcePlanningCustomFields.removeValuesFrom`
+
+Remove Values from Custom Field. Removes specified values from a Custom Field with type `select` or `multi-select`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.removeValuesFrom({
+	company_id: 8,
+	field_id: '00000000-0000-0000-4000-00016c7ab6f5',
+	values: ['Option 3', 'Option 4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `field_id` | `string` | Yes | UUID of the Custom Field. |
+| `values` | `string[]` | Yes | List of values to remove from the field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`resourcePlanningCustomFields.update`
+
+Update Custom Field. Updates an existing Custom Field for a given company ID. The `type` property cannot be modified after creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourcePlanningCustomFields.update({ company_id: 8, field_id: '00000000-0000-0000-4000-00016c7ab6f5', name: 'New Location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `field_id` | `string` | Yes | UUID of the Custom Field. |
+| `name` | `string` | No | The updated name of the Custom Field. |
+| `can_filter` | `boolean` | No | If true, allows this field to be used as a filter. |
+| `integration_only` | `boolean` | No | If true, only integrations can update this field. |
+| `on_projects` | `boolean` | No | If true, the field is available on Projects. |
+| `on_people` | `boolean` | No | If true, the field is available on People. |
+| `description` | `string` | No | A description to help Admin users understand the field’s purpose. |
+| `values` | `string[]` | No | Only applicable for `select` or `multi-select` fields. Replaces the entire list of values. |
+| `sort_by` | `alpha \| listed` | No | Controls sorting of dropdown values. `alpha` sorts alphabetically, while `listed` maintains the provided order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,151 @@
+---
+title: "Procore API: Schedules"
+sidebarTitle: "Schedules"
+description: "Procore API reference for Schedules: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getById
+
+`schedules.getById`
+
+Get Schedule by ID. Get a single schedule by id. Use the Show Project API when you need the project time zone to interpret UTC timestamps or values expressed in project time.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.schedules.getById({ company_id: '8', project_id: '6778', schedule_id: '206718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_id?: string | null,
+  project_id?: string | null,
+  company_id?: string | null,
+  schedule_name?: string | null,
+  schedule_type?: string | null,
+  is_active?: boolean | null,
+  data_date?: string | null,
+  start_date?: string | null,
+  calendar_id?: string | null,
+  parent_schedule_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  deleted_at?: string | null,
+  deleted_by?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List Schedules. List all schedules in a project. Use the Show Project API when you need the project time zone to interpret UTC timestamps or values expressed in project time.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.schedules.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `sort` | `schedule_id \| schedule_name \| schedule_type \| is_active \| updated_at` | No | Sort by supported fields. Accepts comma separated values to sort by multiple fields. Order is ascending by default, prefix field with '-' for descending |
+| `page` | `number` | No | The page number to retrieve |
+| `per_page` | `number` | No | Number of records per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  schedule_id?: string,
+  schedule_name?: string,
+  schedule_type?: ONBOARDING | READONLY_PROJECT_SCHEDULE | LOOKAHEAD | READONLY_ONBOARDING | IMPORTED_READ_WRITE_ONBOARDING | IMPORTED_READ_WRITE_PROJECT_SCHEDULE | LOOKAHEAD_ONBOARDING,
+  is_active?: boolean,
+  updated_at?: {
+    gt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    schedule_id?: string | null,
+    project_id?: string | null,
+    company_id?: string | null,
+    schedule_name?: string | null,
+    schedule_type?: string | null,
+    is_active?: boolean | null,
+    data_date?: string | null,
+    start_date?: string | null,
+    calendar_id?: string | null,
+    parent_schedule_id?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    deleted_at?: string | null,
+    deleted_by?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

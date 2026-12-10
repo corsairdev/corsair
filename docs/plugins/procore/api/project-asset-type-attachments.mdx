@@ -1,0 +1,423 @@
+---
+title: "Procore API: Project Asset Type Attachments"
+sidebarTitle: "Project Asset Type Attachments"
+description: "Procore API reference for Project Asset Type Attachments: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTo
+
+`projectAssetTypeAttachments.addTo`
+
+Add attachment to project asset type. Adds an attachment to an asset type scoped to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.addTo({
+	company_id: '8',
+	project_id: '6778',
+	asset_type_id: '789886',
+	items: [{
+		attachment_file_id: '407592',
+		attachment_source: 'LOCAL_FILE_UPLOAD',
+		attachment_type_id: '122912',
+		file_name: 'Project asset type attachment file name',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attachment_type_id: string,
+  file_name: string,
+  attachment_file_id: string,
+  description?: string,
+  attachment_source: LOCAL_FILE_UPLOAD | DRAWINGS | DOCUMENTS | PHOTOS | PDM
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`projectAssetTypeAttachments.bulkDelete`
+
+Bulk Delete Attachments. Deletes multiple attachments for a project-scoped asset type in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.bulkDelete({
+	company_id: '8',
+	project_id: '6778',
+	asset_type_id: '789886',
+	attachment_ids: ['ATT_001', 'ATT_002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `attachment_ids` | `string[]` | No | List of attachment IDs to delete. Required when select_all is false. |
+| `select_all` | `boolean` | No | When true, deletes all attachments for the asset. Use excluded_attachment_ids to specify exceptions. When false (default), attachment_ids must be provided. |
+| `excluded_attachment_ids` | `string[]` | No | List of attachment IDs to exclude from deletion. Only applicable when select_all is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFor
+
+`projectAssetTypeAttachments.deleteFor`
+
+Delete an attachment for a project asset type. Deletes a project-scoped attachment for an asset type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.deleteFor({
+	company_id: '8',
+	project_id: '6778',
+	asset_type_id: '789886',
+	attachment_id: '719417',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getFor
+
+`projectAssetTypeAttachments.getFor`
+
+Get attachment for project asset type. Gets a specific project-scoped asset type attachment by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.getFor({
+	company_id: '8',
+	project_id: '6778',
+	asset_type_id: '789886',
+	attachment_id: '719417',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFor
+
+`projectAssetTypeAttachments.listFor`
+
+List attachments for project asset type. Returns attachments linked to an asset type for a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.listFor({ company_id: '8', project_id: '6778', asset_type_id: '789886' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `sort` | `string` | No | Sorting criteria in minus-based order format. Sortable fields are file_name and modified_at; prefix a field with - for descending order. Pass one field, or several separated by commas, in priority order. Defaults to -modified_at when omitted. |
+| `page` | `number` | No | One-based page index (1..N) |
+| `per_page` | `number` | No | The size of the page to be returned |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    file_name?: string | null,
+    attachment_type_id?: string | null,
+    attachment_type_name?: string | null,
+    description?: string | null,
+    modified_at?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    attachment_source?: string | null,
+    file_download_url?: string | null,
+    is_company_attachment?: boolean | null,
+    project_id?: string | null,
+    attachment_file_id?: string | null,
+    asset_id?: string | null,
+    asset_code?: string | null,
+    asset_type_id?: string | null,
+    attachment_level?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectAssetTypeAttachments.update`
+
+Update project asset type attachment. Updates a project-scoped asset type attachment with a JSON Patch document. Only attachment_type_id may be changed: send [&#123;"op": "replace", "path": "/attachment_type_id", "value": " "&#125;]. A patch that changes any other property is rejected with a validation error. The new attachment type must belong to the same company, be active, and apply to the attachment's source.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectAssetTypeAttachments.update({
+	company_id: '8',
+	project_id: '6778',
+	asset_type_id: '789886',
+	attachment_id: '719417',
+	items: [{ op: 'replace', path: '/description' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `asset_type_id` | `string` | Yes | Unique identifier for the Asset Type |
+| `attachment_id` | `string` | Yes | Unique identifier for the Attachment |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | A JSON Patch document- an array of patch operations |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  op: replace,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file_name?: string | null,
+  attachment_type_id?: string | null,
+  attachment_type_name?: string | null,
+  description?: string | null,
+  modified_at?: string | null,
+  modified_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  attachment_source?: string | null,
+  file_download_url?: string | null,
+  is_company_attachment?: boolean | null,
+  project_id?: string | null,
+  attachment_file_id?: string | null,
+  asset_id?: string | null,
+  asset_code?: string | null,
+  asset_type_id?: string | null,
+  attachment_level?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,78 @@
+---
+title: "Procore API: Company Schedule"
+sidebarTitle: "Company Schedule"
+description: "Procore API reference for Company Schedule: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`companySchedule.getSummary`
+
+Return company schedule summary. Returns per-day counts of schedule tasks and calendar items across company projects for the specified date range. Tasks and calendar items whose start–finish window overlaps the range are included.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companySchedule.getSummary({ company_id: 8, after: 'Company schedule after', before: 'Company schedule before' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `after` | `string` | Yes | Start date of the range to summarize (inclusive). |
+| `before` | `string` | Yes | End date of the range to summarize (inclusive). Maximum span is 90 days from `after`. |
+| `limit_per_day` | `number` | No | Maximum number of projects returned per day. |
+| `project_ids` | `number[]` | No | Filter by project IDs. |
+| `project_stage_ids` | `number[]` | No | Filter by project stage IDs. |
+| `project_type_ids` | `number[]` | No | Filter by project type IDs. |
+| `project_department_ids` | `number[]` | No | Filter by project department IDs. |
+| `project_office_ids` | `number[]` | No | Filter by project office IDs. |
+| `project_region_ids` | `number[]` | No | Filter by project region IDs. |
+| `project_owner_type_ids` | `number[]` | No | Filter by project owner type IDs. |
+| `program_ids` | `number[]` | No | Filter by program IDs. |
+| `resource_ids` | `number[]` | No | Filter tasks by schedule resource IDs. |
+| `query` | `string` | No | Filter projects by name. |
+| `summary` | `boolean` | No | When true, counts only summary tasks. |
+| `milestone` | `boolean` | No | When true, counts only milestone tasks. |
+| `project_role_ids` | `number[]` | No | Filter by project role IDs. |
+| `assignee_ids` | `number[]` | No | Filter calendar items by assignee user IDs. When present, task counts are omitted. |
+| `milestone_ids` | `number[]` | No | Filter by milestone IDs. |
+| `sort_key` | `project_event_count \| project_name \| estimated_start_date \| estimated_completion_date` | No | Property used to sort projects within each day. Defaults to descending `project_event_count`. |
+| `sort_dir` | `asc \| desc` | No | Sort direction for `sort_key`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  projects_count?: number | null,
+  projects?: {
+    id?: number | null,
+    name?: string | null,
+    tasks_count?: number | null,
+    calendar_items_count?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,240 @@
+---
+title: "Procore API: Estimating Project Notes"
+sidebarTitle: "Estimating Project Notes"
+description: "Procore API reference for Estimating Project Notes: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createIn
+
+`estimatingProjectNotes.createIn`
+
+Create a note in the project. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectNotes.createIn({ company_id: '8', project_id: '6778', value: 'Estimating project note: checked on site 2026-04-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `value` | `string` | Yes | The content of the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null | null,
+  updated_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFrom
+
+`estimatingProjectNotes.deleteFrom`
+
+Delete a note from the project. Project-level: takes the project id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.estimatingProjectNotes.deleteFrom({ note_id: '832626', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | Note Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getByIdIn
+
+`estimatingProjectNotes.getByIdIn`
+
+Retrieve a note by Id in the project. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectNotes.getByIdIn({ note_id: '832626', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | Note Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null | null,
+  updated_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIn
+
+`estimatingProjectNotes.listIn`
+
+Retrieve all notes in the project. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.estimatingProjectNotes.listIn({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    value?: string | null,
+    id?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimatingProjectNotes.update`
+
+Update a note of the project. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.estimatingProjectNotes.update({
+	note_id: '832626',
+	company_id: '8',
+	project_id: '6778',
+	value: 'Estimating project note: checked on site 2026-04-09',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | Note Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `project_id` | `string` | Yes | Unique project identifier |
+| `value` | `string` | Yes | The content of the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null | null,
+  updated_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

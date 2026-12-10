@@ -1,0 +1,127 @@
+---
+title: "Procore API: Capital Planning Change History"
+sidebarTitle: "Capital Planning Change History"
+description: "Procore API reference for Capital Planning Change History: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`capitalPlanningChangeHistory.list`
+
+List capital planning change history. Returns a paged, filterable, date-sorted list of change records across every project in the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningChangeHistory.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `search` | `string` | No | Free text, split on whitespace. Matches rows whose project name, item name, or "Changed" label contains any of the terms. |
+| `date_to` | `string` | No | YYYY-MM-DD, inclusive. Applies on its own. |
+| `date_from` | `string` | No | YYYY-MM-DD, inclusive. Applies on its own; pass the same date as date_to for a single day. |
+| `changed` | `string[]` | No | Filter by "Changed" label (e.g. "Planned Amount", "Curve", "Forecast") |
+| `actor_id` | `string[]` | No | Filter by the acting user’s Procore id |
+| `project_id` | `string[]` | No | Filter by procore_project_id |
+| `sort` | `string` | No | Sort by date: "asc" or "desc" (default desc, newest first) |
+| `per_page` | `number` | No | Page size (default 50, max 100) |
+| `page` | `number` | No | Page number, 1-indexed (default 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    procore_project_id?: string | null,
+    project_name?: string | null,
+    item_type?: string | null | null,
+    item_name?: string | null | null,
+    changed?: string | null,
+    old_value?: string | null | null,
+    new_value?: string | null | null,
+    old_value_column_name?: string | null | null,
+    new_value_column_name?: string | null | null,
+    actor_procore_id?: string | null | null,
+    actor_name?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  meta?: {
+    total?: number | null,
+    page?: number | null,
+    per_page?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterOptions
+
+`capitalPlanningChangeHistory.listFilterOptions`
+
+List change history filter options. Returns the selectable values for the Project, Action By, or Changed filter, sourced from change history itself so removed projects and departed users remain reachable.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningChangeHistory.listFilterOptions({ company_id: '8', kind: 'Capital planning change history kind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `limit` | `number` | No | Max options to return (default 50, max 100) |
+| `search` | `string` | No | Case-insensitive substring match on the option label |
+| `kind` | `string` | Yes | One of: project, actor, changed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

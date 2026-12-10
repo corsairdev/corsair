@@ -1,0 +1,472 @@
+---
+title: "Procore API: Equipment Timecard Entries"
+sidebarTitle: "Equipment Timecard Entries"
+description: "Procore API reference for Equipment Timecard Entries: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`equipmentTimecardEntries.bulkCreate`
+
+Bulk Create. Create equipment timecard entries in a bulk transaction. (Current max is set to 25 timecard entries). NOTE, this endpoint is currently in the experimental stage and is subject to change. Please contact support to be added to the beta group. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.bulkCreate({
+	project_id: 6778,
+	company_id: 8,
+	equipment_timecard_entries: [{ timesheet_id: 1234 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `equipment_timecard_entries` | `object[]` | Yes | Array of equipment timecard entries to be created |
+
+<AccordionGroup>
+<Accordion title="equipment_timecard_entries full type">
+
+```text
+{
+  timesheet_id?: number,
+  timesheet_group_id?: number,
+  wbs_code_id?: number,
+  date?: string,
+  equipment_id?: string,
+  location_id?: number,
+  origin_id?: string,
+  origin_data?: string,
+  crew_id?: number,
+  party_id?: number,
+  quantity?: number,
+  idle_quantity?: number,
+  unit_of_measure?: number,
+  client_local_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteForProject
+
+`equipmentTimecardEntries.deleteForProject`
+
+Delete equipment timecard entry (Project). Delete a specific timecard equipment entry. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.deleteForProject({ project_id: 6778, company_id: 8, id: '821470' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the equipment timecard entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getForProject
+
+`equipmentTimecardEntries.getForProject`
+
+Show equipment timecard entry (Project). Return detailed information about a specific equipment timecard entry. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.getForProject({ project_id: 6778, company_id: 8, id: '821470' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the equipment timecard entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`equipmentTimecardEntries.listForProject`
+
+List equipment timecard entries (Project). Returns a list of all equipment timecard entries for the given date range. If no date/date range is provided, it returns entries for the current date. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.listForProject({ project_id: 6778, company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `start_date` | `string` | No | The beginning of the date range for equipment timecard entries. (YYYY-MM-DD) Start date is inclusive. |
+| `end_date` | `string` | No | The end of the date range for equipment timecard entries. (YYYY-MM-DD) End date is inclusive. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `serializer_view` | `default \| compact \| mobile \| extended_costs` | No | Optional response blueprint view. Defaults to `compact`. `extended_costs` adds `cost` and `currency_iso_code` to the default payload when the caller can view timecard entry costs. Those keys are omitted when the caller cannot, or when Cost Calculator cannot be read. An unknown value is rejected. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  equipment_id?: string[],
+  timesheet_id?: number[],
+  wbs_code_id?: number[],
+  party_id?: number[],
+  timesheet_group_id?: number[],
+  id?: number[],
+  updated_at?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    company_id?: number | null,
+    client_local_id?: string | null | null,
+    crew_id?: number | null,
+    created_at?: string | null,
+    created_by_id?: number | null,
+    date?: string | null,
+    equipment_id?: string | null,
+    location_id?: number | null,
+    origin_id?: string | null,
+    origin_data?: string | null,
+    party_id?: number | null,
+    project_id?: number | null,
+    project_name?: string | null | null,
+    quantity?: string | null,
+    idle_quantity?: string | null,
+    timesheet_group_id?: number | null | null,
+    timesheet_id?: number | null,
+    unit_of_measure?: number | null,
+    updated_at?: string | null,
+    wbs_code_id?: number | null,
+    cost?: string | null | null,
+    currency_iso_code?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateApprovalStatus
+
+`equipmentTimecardEntries.updateApprovalStatus`
+
+Update equipment timecard entry approval status. Update approval status of equipment timecard entries (pending, approved, reviewed, billed) for the given project. Supports bulk updates: pass an array of equipment timecard entry IDs and the desired approval_status. Billed entries cannot be changed to another status (except to keep as billed). Requires project Timesheets approval permission, or admin on the company Equipment Register tool while equipment-timesheet-company-view-enabled is on (the Equipment Utilization tab). When that flag is off, only the Timesheets approval check applies. Equipment Register read is not enough. Procore marks this endpoint beta. Needs approval: it can execute, approve, void or record payment on a financial record (approval_status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.updateApprovalStatus({
+	company_id: '8',
+	project_id: '6778',
+	ids: [123456789, 123456790],
+	approval_status: 'approved',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `serializer_view` | `default \| compact \| mobile` | No | Optional response blueprint view. Defaults to `default`. |
+| `ids` | `number[]` | Yes | Array of equipment timecard entry IDs to update |
+| `approval_status` | `pending \| approved \| reviewed \| billed` | Yes | The approval status to set for all specified entries |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  approved_by_id?: string | null | null,
+  approval_status?: string | null,
+  approval_status_updated_at?: string | null | null,
+  company_id?: string | null,
+  client_local_id?: string | null | null,
+  created_at?: string | null,
+  created_by_id?: string | null | null,
+  source_type?: string | null,
+  created_by_name?: string | null | null,
+  crew_id?: string | null | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  equipment_name?: string | null | null,
+  equipment_identification_number?: string | null | null,
+  idle_quantity?: number | null,
+  location_id?: string | null | null,
+  party_id?: string | null | null,
+  project_id?: string | null,
+  project_name?: string | null | null,
+  quantity?: number | null,
+  timesheet_id?: string | null | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  updated_by_id?: string | null | null,
+  wbs_code_id?: string | null | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  timesheet?: {
+    id?: string | null,
+    date?: string | null,
+    name?: string | null | null,
+    number?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    status?: string | null,
+    created_by?: {
+      id?: string | null,
+      login?: string | null,
+      name?: string | null | null
+    } | null | null
+  } | null | null,
+  timesheet_status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForProject
+
+`equipmentTimecardEntries.updateForProject`
+
+Update equipment timecard entry (Project). Update a specific equipment timecard entry. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.equipmentTimecardEntries.updateForProject({
+	project_id: 6778,
+	company_id: 8,
+	id: '821470',
+	timesheet_id: '844984',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the equipment timecard entry |
+| `timesheet_id` | `string` | No | The unique identifier of the timesheet associated with the equipment timecard entry. |
+| `wbs_code_id` | `string` | No | The Work Breakdown Structure (WBS) code associated with the equipment timecard entry. |
+| `date` | `string` | No | The date of the timecard entry in ISO 8601 format. |
+| `equipment_id` | `string` | No | The unique identifier of the equipment associated with the equipment timecard entry. |
+| `location_id` | `string` | No | The unique identifier of the location associated with the equipment timecard entry. |
+| `origin_id` | `string` | No | ID of related external data |
+| `origin_data` | `string` | No | Value of related external data |
+| `crew_id` | `string` | No | The unique identifier of the crew associated with the equipment timecard entry. |
+| `party_id` | `string` | No | The unique identifier of the party associated with the equipment timecard entry. |
+| `quantity` | `number` | No | The quantity of hours worked for the equipment timecard entry. |
+| `idle_quantity` | `number` | No | The quantity of hours the equipment was idle for the equipment timecard entry. |
+| `unit_of_measure` | `string` | No | The unit of measure for the quantity, typically 'hours'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  client_local_id?: string | null | null,
+  crew_id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  date?: string | null,
+  equipment_id?: string | null,
+  location_id?: number | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  party_id?: number | null,
+  project_id?: number | null,
+  project_name?: string | null | null,
+  quantity?: string | null,
+  idle_quantity?: string | null,
+  timesheet_group_id?: number | null | null,
+  timesheet_id?: number | null,
+  unit_of_measure?: number | null,
+  updated_at?: string | null,
+  wbs_code_id?: number | null,
+  cost?: string | null | null,
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

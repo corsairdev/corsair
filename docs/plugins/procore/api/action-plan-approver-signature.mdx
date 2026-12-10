@@ -1,0 +1,199 @@
+---
+title: "Procore API: Action Plan Approver Signature"
+sidebarTitle: "Action Plan Approver Signature"
+description: "Procore API reference for Action Plan Approver Signature: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actionPlanApproverSignature.create`
+
+Create Action Plan Approver Signature. Create a single Action Plan Approver Signature. Note that only one of `attachment` or `attachment_string` may be passed when creating a signature, not both. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanApproverSignature.create({
+	project_id: 6778,
+	plan_approver_id: 64563,
+	signature: { attachment_id: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_approver_id` | `number` | Yes | Action Plan Approver ID |
+| `signature` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  attachment_id: number,
+  upload_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `captured_at` | `string \| null` | No | — |
+| `captured_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | null,
+  content_type?: string | null,
+  name?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captured_by full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  user_id?: number | null,
+  is_employee?: boolean | null,
+  employee_id?: string | null | null,
+  login?: string | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actionPlanApproverSignature.delete`
+
+Delete Action Plan Approver Signature. Delete an Action Plan Approver Signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanApproverSignature.delete({ project_id: 6778, plan_approver_id: 64563 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_approver_id` | `number` | Yes | Action Plan Approver ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`actionPlanApproverSignature.list`
+
+Show Action Plan Approver Signature. Get the details of an Action Plan Approver Signature. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanApproverSignature.list({ project_id: 6778, plan_approver_id: 64563 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_approver_id` | `number` | Yes | Action Plan Approver ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `captured_at` | `string \| null` | No | — |
+| `captured_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | null,
+  content_type?: string | null,
+  name?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captured_by full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  user_id?: number | null,
+  is_employee?: boolean | null,
+  employee_id?: string | null | null,
+  login?: string | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

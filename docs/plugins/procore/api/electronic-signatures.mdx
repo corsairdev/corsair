@@ -1,0 +1,175 @@
+---
+title: "Procore API: Electronic Signatures"
+sidebarTitle: "Electronic Signatures"
+description: "Procore API reference for Electronic Signatures: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`electronicSignatures.create`
+
+Create an Electronic Signature. The Electronic Signature endpoint allows for the creation of a Electronic Signature. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.electronicSignatures.create({ object_id: 387318, object_type: 'Billings::Requisition', account_type: 'manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | company_id (either company_id or project_id is required) |
+| `project_id` | `number` | No | project_id (either project_id or company_id is required) |
+| `object_id` | `number` | Yes | ID of the object for which we need the create the electronic signature |
+| `object_type` | `Billings::Requisition \| Contract \| ChangeOrderPackage \| ChangeOrderRequest \| PotentialChangeOrder \| PaymentApplication \| GenericToolItem` | Yes | Type of the object for which we need the create the electronic signature |
+| `account_type` | `manual` | No | Provider type. Pass "manual" to create a manual upload electronic signature record without requiring DocuSign or ProcoreSign. Omit for standard DocuSign / ProcoreSign flows. |
+| `prostore_file_id` | `number` | No | ID of the pre-uploaded signed document. Required when account_type is "manual". |
+| `redirect_path` | `string` | No | Relative path (no host or scheme) to redirect the user to. Absolute or protocol-relative paths are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `object_id` | `number \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `ball_in_court_names` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  title?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`electronicSignatures.get`
+
+The endpoint gives the ability to view an Electronic Signature. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.electronicSignatures.get({ electronic_signature_id: 815839 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | company_id (either company_id or project_id is required) |
+| `project_id` | `number` | No | project_id (either project_id or company_id is required) |
+| `electronic_signature_id` | `number` | Yes | ID of the Electronic Signature to view. |
+| `view` | `minimal` | No | Specifies how much information to show for the electronic signature. The minimal view returns only electronic signature information currently available. Specifying anything else defaults to all information. It is recommended to use minimal when querying multiple records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `object_id` | `number \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `ball_in_court_names` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  title?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithdraw
+
+`electronicSignatures.updateWithdraw`
+
+The endpoint gives the ability to withdraw an Electronic Signature. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.electronicSignatures.updateWithdraw({ electronic_signature_id: 815839 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | company_id (either company_id or project_id is required) |
+| `project_id` | `number` | No | project_id (either project_id or company_id is required) |
+| `electronic_signature_id` | `number` | Yes | ID of the Electronic Signature to withdraw. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

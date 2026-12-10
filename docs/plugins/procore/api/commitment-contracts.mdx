@@ -1,0 +1,1064 @@
+---
+title: "Procore API: Commitment Contracts"
+sidebarTitle: "Commitment Contracts"
+description: "Procore API reference for Commitment Contracts: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`commitmentContracts.create`
+
+Create Commitment Contract. Creates a new Commitment Contract for a given project. Procore marks this endpoint beta. Needs approval: it signs or requests signatures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentContracts.create({ company_id: '8', project_id: '6778', type: 'WorkOrderContract' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `view` | `default \| extended` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The extended view includes vendor name and custom fields data, while the default view does not. |
+| `type` | `WorkOrderContract \| PurchaseOrderContract` | Yes | The type of the Commitment Contract. |
+| `number` | `string` | No | The Commitment Contract number. Defaults to the project numbering sequence for the respective contract type. |
+| `status` | `string` | No | The Commitment Contract status. |
+| `title` | `string` | No | The Commitment Contract title. |
+| `description` | `string` | No | The Commitment Contract description. |
+| `executed` | `boolean` | No | The Commitment Contract executed status. |
+| `vendor_id` | `string` | No | The ID of the vendor for the contract. The selected invoice contacts must all belong to this vendor. When the vendor is changed, the invoice contacts are reset. |
+| `assignee_id` | `string` | No | Only applicable to Purchase Order Contracts. The ID of the user assigned to the Commitment Contract. The user must belong to the project directory (see the Project Users endpoint). |
+| `signature_required` | `boolean` | No | If true, a signature is required to execute the contract; otherwise no signature is required. |
+| `billing_schedule_of_values_status` | `string` | No | The subcontractor schedule of values (SSOV) status. Only applicable to contracts which use an SSOV. |
+| `inclusions` | `string` | No | Only applicable to Work Order Contracts. The inclusions of the Commitment Contract. |
+| `exclusions` | `string` | No | Only applicable to Work Order Contracts. The exclusions of the Commitment Contract. |
+| `bill_to_address` | `string` | No | Only applicable to Purchase Order Contracts. The address to which invoices are sent. The default will be the bill to address of the most recently created purchase order. |
+| `ship_to_address` | `string` | No | Only applicable to Purchase Order Contracts. The address to which materials are shipped. The default will be the ship to address of the most recently created purchase order. |
+| `ship_via` | `string` | No | Only applicable to Purchase Order Contracts. The shipping method for the Commitment Contract. |
+| `payment_terms` | `string` | No | Only applicable to Purchase Order Contracts. The payment terms for the Commitment Contract. |
+| `payment_terms_id` | `string` | No | UUID of the payment terms record to associate with this Commitment Contract. |
+| `retainage_percent` | `string` | No | An "unformatted" decimal number. Specifically a number with a period as the decimal separator, without a thousands separator, and with an optional sign. It should be assumed that this number includes arbitrary precision and scale, however, the API may not store or process the number with infinite precision and scale. |
+| `accounting_method` | `amount \| unit` | No | The accounting method for the contract. Default is driven by a project setting. |
+| `allow_comments` | `boolean` | No | If true, comments are allowed on the Commitment Contract; otherwise comments are not allowed. Default is driven by a project setting. |
+| `allow_markups` | `boolean` | No | If true, markups are allowed on the Commitment Contract; otherwise markups are not allowed. Default is driven by a project setting. |
+| `change_order_level_of_detail` | `change_order_package \| change_order_request \| potential_change_order \| line_item` | No | The level of details for showing change orders on invoices attached to this contract. |
+| `enable_ssov` | `boolean` | No | If true, the subcontractor schedule of values (SSOV) is enabled for the Commitment Contract; otherwise the SSOV is not enabled. Default is driven by a project setting. |
+| `allow_change_orders_ssov` | `boolean` | No | If true, the subcontractor schedule of values (SSOV) can be enabled on change orders for this Commitment Contract. When enabled, Change Order SSOV toggles become available. Default is false. |
+| `allow_payment_applications` | `boolean` | No | If true, invoices are allowed on the Commitment Contract; otherwise invoices are not allowed. Default is driven by a project setting. |
+| `allow_payments` | `boolean` | No | If true, payments are allowed on the Commitment Contract; otherwise payments are not allowed. Default is driven by a project setting. |
+| `display_materials_retainage` | `boolean` | No | If true, materials retainage is displayed on the Commitment Contract; otherwise materials retainage is not displayed. Default is driven by a project setting. |
+| `display_work_retainage` | `boolean` | No | If true, work retainage is displayed on the Commitment Contract; otherwise work retainage is not displayed. Default is driven by a project setting. |
+| `show_cost_code_on_pdf` | `boolean` | No | If true, cost codes are displayed on the Commitment Contract PDF; otherwise cost codes are not displayed. Default is driven by a project setting. |
+| `ssr_enabled` | `boolean` | No | If true, the sliding scale retention is enabled for the Commitment Contract. Default is driven by a project setting. |
+| `bill_recipient_ids` | `string[]` | No | IDs of users in the project directory (see the Project Users endpoint). These users must belong to the selected vendor and are the invoice contacts for submitting subcontractor invoices. To grant access to view the contract, these users must also be added as accessors. |
+| `private` | `boolean` | No | If true, visible to admins and accessors only; otherwise visible to those with access to the commitments tool. Default based on project level setting. |
+| `show_line_items_to_non_admins` | `boolean` | No | Only applicable to private contracts. If true, line items are visible to non-admins; otherwise visible to admins only. |
+| `accessor_ids` | `string[]` | No | Only applicable to private contracts. IDs of users in the project directory (see the Project Users endpoint). These users will be able to view the commitment contract. |
+| `actual_completion_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `approval_letter_date` | `string` | No | — |
+| `contract_date` | `string` | No | — |
+| `contract_estimated_completion_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `contract_start_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `delivery_date` | `string` | No | Only applicable to Purchase Order Contracts. |
+| `execution_date` | `string` | No | — |
+| `issued_on_date` | `string` | No | — |
+| `letter_of_intent_date` | `string` | No | — |
+| `returned_date` | `string` | No | — |
+| `signed_contract_received_date` | `string` | No | — |
+| `currency_exchange_rate` | `string` | No | Exchange rate used to convert amounts from the contract currency to the project currency. Accepted only on projects with multi-currency enabled and when you have permission to edit the contract exchange rate; otherwise the value is ignored. |
+| `currency_iso_code` | `string` | No | ISO 4217 currency code (e.g. USD, EUR) for the contract. Accepted only on projects with multi-currency enabled; otherwise the value is ignored. |
+| `custom_field_%{custom_field_definition_id}` | `string \| boolean \| string[]` | No | Value of the custom field. The data type of the value passed in corresponds with the data_type of the Custom Field Definition. For a lov_entry data_type the value passed in should be the ID of one of the Custom Field Definition's LOV Entries. For a lov_entries data_type the value passed in should be an array of IDs of the Custom Field Definition's LOV Entries. |
+| `change_event_attachment_ids` | `number[]` | No | List of attachment IDs to attach. These must presently be associated with Change Events. |
+| `request_for_quote_attachment_ids` | `number[]` | No | List of attachment IDs to attach. These must presently be associated with Request For Quotes (or their Quotes / Responses). |
+| `attachment_ids` | `string[]` | No | The current attachments to the item. Values should be omitted to remove attachments. New files cannot be attached via this param. If the key is omitted, the existing attachments will remain unchanged. |
+| `drawing_revision_ids` | `string[]` | No | Drawing Revisions to attach to the response |
+| `file_version_ids` | `string[]` | No | File Versions to attach to the response |
+| `form_ids` | `string[]` | No | Forms to attach to the response |
+| `image_ids` | `string[]` | No | Images to attach to the response |
+| `upload_ids` | `string[]` | No | Uploads to attach to the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  accessor_ids?: number[] | null,
+  bill_recipient_ids?: number[] | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null
+  } | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  total_tax_amount?: string | null,
+  revised_contract_amount?: string | null,
+  approved_change_orders_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`commitmentContracts.delete`
+
+Delete Commitment Contract. Deletes a Commitment Contract for a given project. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentContracts.delete({ company_id: '8', project_id: '6778', commitment_contract_id: '704666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `commitment_contract_id` | `string` | Yes | Unique identifier for the Commitment Contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`commitmentContracts.get`
+
+Show Commitment Contract. Returns a Commitment Contract for a given project. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.commitmentContracts.get({ company_id: '8', project_id: '6778', commitment_contract_id: '704666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `commitment_contract_id` | `string` | Yes | Unique identifier for the Commitment Contract. |
+| `view` | `default \| extended` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The extended view includes vendor name and custom fields data, while the default view does not. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_deleted?: only | with
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  accessor_ids?: number[] | null,
+  bill_recipient_ids?: number[] | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null
+  } | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  total_tax_amount?: string | null,
+  revised_contract_amount?: string | null,
+  approved_change_orders_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`commitmentContracts.list`
+
+List Commitment Contracts. Returns a list of Commitment Contracts for a given project. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.commitmentContracts.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `default \| extended` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The extended view includes vendor name and custom fields data, while the default view does not. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_deleted?: only | with,
+  accounting_method?: unit | amount,
+  type?: WorkOrderContract | PurchaseOrderContract,
+  created_at?: string | string[] | string,
+  deleted_at?: string | string[] | string,
+  id?: number | number[],
+  signature_required?: boolean,
+  status?: string | string[],
+  updated_at?: string | string[] | string,
+  vendor_id?: number | number[],
+  executed?: boolean,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    payment_terms_id?: string | null | null,
+    status?: string | null,
+    executed?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    grand_total?: string | null,
+    private?: boolean | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | null | null,
+      currency_iso_code?: string | null | null,
+      currency_exchange_rate?: string | null | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    accounting_method?: string | null,
+    allow_comments?: boolean | null,
+    allow_markups?: boolean | null,
+    change_order_level_of_detail?: string | null,
+    enable_ssov?: boolean | null,
+    allow_change_orders_ssov?: boolean | null,
+    allow_payment_applications?: boolean | null,
+    allow_payments?: boolean | null,
+    retainage_percent?: number | null,
+    display_materials_retainage?: boolean | null,
+    display_work_retainage?: boolean | null,
+    show_cost_code_on_pdf?: boolean | null,
+    ssr_enabled?: boolean | null,
+    show_line_items_to_non_admins?: boolean | null,
+    signature_required?: boolean | null,
+    billing_schedule_of_values_status?: string | null | null,
+    approval_letter_date?: string | null | null,
+    contract_date?: string | null | null,
+    execution_date?: string | null | null,
+    issued_on_date?: string | null | null,
+    letter_of_intent_date?: string | null | null,
+    returned_date?: string | null | null,
+    signed_contract_received_date?: string | null | null,
+    actual_completion_date?: string | null | null,
+    contract_estimated_completion_date?: string | null | null,
+    contract_start_date?: string | null | null,
+    exclusions?: string | null | null,
+    inclusions?: string | null | null,
+    delivery_date?: string | null | null,
+    bill_to_address?: string | null | null,
+    ship_to_address?: string | null | null,
+    ship_via?: string | null | null,
+    payment_terms?: string | null | null,
+    assignee?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    vendor?: {
+      id?: string | null
+    } | null
+  }[] | {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    payment_terms_id?: string | null | null,
+    status?: string | null,
+    executed?: boolean | null,
+    title?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    grand_total?: string | null,
+    private?: boolean | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | null | null,
+      currency_iso_code?: string | null | null,
+      currency_exchange_rate?: string | null | null
+    } | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    accounting_method?: string | null,
+    allow_comments?: boolean | null,
+    allow_markups?: boolean | null,
+    change_order_level_of_detail?: string | null,
+    enable_ssov?: boolean | null,
+    allow_change_orders_ssov?: boolean | null,
+    allow_payment_applications?: boolean | null,
+    allow_payments?: boolean | null,
+    retainage_percent?: number | null,
+    display_materials_retainage?: boolean | null,
+    display_work_retainage?: boolean | null,
+    show_cost_code_on_pdf?: boolean | null,
+    ssr_enabled?: boolean | null,
+    show_line_items_to_non_admins?: boolean | null,
+    signature_required?: boolean | null,
+    billing_schedule_of_values_status?: string | null | null,
+    approval_letter_date?: string | null | null,
+    contract_date?: string | null | null,
+    execution_date?: string | null | null,
+    issued_on_date?: string | null | null,
+    letter_of_intent_date?: string | null | null,
+    returned_date?: string | null | null,
+    signed_contract_received_date?: string | null | null,
+    actual_completion_date?: string | null | null,
+    contract_estimated_completion_date?: string | null | null,
+    contract_start_date?: string | null | null,
+    exclusions?: string | null | null,
+    inclusions?: string | null | null,
+    delivery_date?: string | null | null,
+    bill_to_address?: string | null | null,
+    ship_to_address?: string | null | null,
+    ship_via?: string | null | null,
+    payment_terms?: string | null | null,
+    assignee?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    vendor?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    external_data?: {
+      origin_id?: string | null | null,
+      origin_code?: string | null | null,
+      origin_data?: string | null | null
+    } | null,
+    total_tax_amount?: string | null,
+    revised_contract_amount?: string | null,
+    approved_change_orders_amount?: string | null
+  }[] | {
+    id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`commitmentContracts.update`
+
+Update Commitment Contract. Updates a Commitment Contract for a given project. Procore marks this endpoint beta. Needs approval: it signs or requests signatures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentContracts.update({
+	company_id: '8',
+	project_id: '6778',
+	commitment_contract_id: '704666',
+	number: 'SC-001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `commitment_contract_id` | `string` | Yes | Unique identifier for the Commitment Contract. |
+| `view` | `default \| extended` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The extended view includes vendor name and custom fields data, while the default view does not. |
+| `number` | `string` | No | The Commitment Contract number. Defaults to the project numbering sequence for the respective contract type. |
+| `status` | `string` | No | The Commitment Contract status. |
+| `title` | `string` | No | The Commitment Contract title. |
+| `description` | `string` | No | The Commitment Contract description. |
+| `executed` | `boolean` | No | The Commitment Contract executed status. |
+| `vendor_id` | `string` | No | The ID of the vendor for the contract. The selected invoice contacts must all belong to this vendor. When the vendor is changed, the invoice contacts are reset. |
+| `assignee_id` | `string` | No | Only applicable to Purchase Order Contracts. The ID of the user assigned to the Commitment Contract. The user must belong to the project directory (see the Project Users endpoint). |
+| `signature_required` | `boolean` | No | If true, a signature is required to execute the contract; otherwise no signature is required. |
+| `billing_schedule_of_values_status` | `string` | No | The subcontractor schedule of values (SSOV) status. Only applicable to contracts which use an SSOV. |
+| `inclusions` | `string` | No | Only applicable to Work Order Contracts. The inclusions of the Commitment Contract. |
+| `exclusions` | `string` | No | Only applicable to Work Order Contracts. The exclusions of the Commitment Contract. |
+| `bill_to_address` | `string` | No | Only applicable to Purchase Order Contracts. The address to which invoices are sent. The default will be the bill to address of the most recently created purchase order. |
+| `ship_to_address` | `string` | No | Only applicable to Purchase Order Contracts. The address to which materials are shipped. The default will be the ship to address of the most recently created purchase order. |
+| `ship_via` | `string` | No | Only applicable to Purchase Order Contracts. The shipping method for the Commitment Contract. |
+| `payment_terms` | `string` | No | Only applicable to Purchase Order Contracts. The payment terms for the Commitment Contract. |
+| `payment_terms_id` | `string` | No | UUID of the payment terms record to associate with this Commitment Contract. |
+| `retainage_percent` | `string` | No | An "unformatted" decimal number. Specifically a number with a period as the decimal separator, without a thousands separator, and with an optional sign. It should be assumed that this number includes arbitrary precision and scale, however, the API may not store or process the number with infinite precision and scale. |
+| `accounting_method` | `amount \| unit` | No | The accounting method for the contract. Default is driven by a project setting. |
+| `allow_comments` | `boolean` | No | If true, comments are allowed on the Commitment Contract; otherwise comments are not allowed. Default is driven by a project setting. |
+| `allow_markups` | `boolean` | No | If true, markups are allowed on the Commitment Contract; otherwise markups are not allowed. Default is driven by a project setting. |
+| `change_order_level_of_detail` | `change_order_package \| change_order_request \| potential_change_order \| line_item` | No | The level of details for showing change orders on invoices attached to this contract. |
+| `enable_ssov` | `boolean` | No | If true, the subcontractor schedule of values (SSOV) is enabled for the Commitment Contract; otherwise the SSOV is not enabled. Default is driven by a project setting. |
+| `allow_change_orders_ssov` | `boolean` | No | If true, the subcontractor schedule of values (SSOV) can be enabled on change orders for this Commitment Contract. When enabled, Change Order SSOV toggles become available. Default is false. |
+| `allow_payment_applications` | `boolean` | No | If true, invoices are allowed on the Commitment Contract; otherwise invoices are not allowed. Default is driven by a project setting. |
+| `allow_payments` | `boolean` | No | If true, payments are allowed on the Commitment Contract; otherwise payments are not allowed. Default is driven by a project setting. |
+| `display_materials_retainage` | `boolean` | No | If true, materials retainage is displayed on the Commitment Contract; otherwise materials retainage is not displayed. Default is driven by a project setting. |
+| `display_work_retainage` | `boolean` | No | If true, work retainage is displayed on the Commitment Contract; otherwise work retainage is not displayed. Default is driven by a project setting. |
+| `show_cost_code_on_pdf` | `boolean` | No | If true, cost codes are displayed on the Commitment Contract PDF; otherwise cost codes are not displayed. Default is driven by a project setting. |
+| `ssr_enabled` | `boolean` | No | If true, the sliding scale retention is enabled for the Commitment Contract. Default is driven by a project setting. |
+| `bill_recipient_ids` | `string[]` | No | IDs of users in the project directory (see the Project Users endpoint). These users must belong to the selected vendor and are the invoice contacts for submitting subcontractor invoices. To grant access to view the contract, these users must also be added as accessors. |
+| `private` | `boolean` | No | If true, visible to admins and accessors only; otherwise visible to those with access to the commitments tool. Default based on project level setting. |
+| `show_line_items_to_non_admins` | `boolean` | No | Only applicable to private contracts. If true, line items are visible to non-admins; otherwise visible to admins only. |
+| `accessor_ids` | `string[]` | No | Only applicable to private contracts. IDs of users in the project directory (see the Project Users endpoint). These users will be able to view the commitment contract. |
+| `actual_completion_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `approval_letter_date` | `string` | No | — |
+| `contract_date` | `string` | No | — |
+| `contract_estimated_completion_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `contract_start_date` | `string` | No | Only applicable to Work Order Contracts. |
+| `delivery_date` | `string` | No | Only applicable to Purchase Order Contracts. |
+| `execution_date` | `string` | No | — |
+| `issued_on_date` | `string` | No | — |
+| `letter_of_intent_date` | `string` | No | — |
+| `returned_date` | `string` | No | — |
+| `signed_contract_received_date` | `string` | No | — |
+| `currency_exchange_rate` | `string` | No | Exchange rate used to convert amounts from the contract currency to the project currency. Accepted only on projects with multi-currency enabled and when you have permission to edit the contract exchange rate; otherwise the value is ignored. |
+| `currency_iso_code` | `string` | No | ISO 4217 currency code (e.g. USD, EUR) for the contract. Accepted only on projects with multi-currency enabled; otherwise the value is ignored. |
+| `custom_field_%{custom_field_definition_id}` | `string \| boolean \| string[]` | No | Value of the custom field. The data type of the value passed in corresponds with the data_type of the Custom Field Definition. For a lov_entry data_type the value passed in should be the ID of one of the Custom Field Definition's LOV Entries. For a lov_entries data_type the value passed in should be an array of IDs of the Custom Field Definition's LOV Entries. |
+| `change_event_attachment_ids` | `number[]` | No | List of attachment IDs to attach. These must presently be associated with Change Events. |
+| `request_for_quote_attachment_ids` | `number[]` | No | List of attachment IDs to attach. These must presently be associated with Request For Quotes (or their Quotes / Responses). |
+| `attachment_ids` | `string[]` | No | The current attachments to the item. Values should be omitted to remove attachments. New files cannot be attached via this param. If the key is omitted, the existing attachments will remain unchanged. |
+| `drawing_revision_ids` | `string[]` | No | Drawing Revisions to attach to the response |
+| `file_version_ids` | `string[]` | No | File Versions to attach to the response |
+| `form_ids` | `string[]` | No | Forms to attach to the response |
+| `image_ids` | `string[]` | No | Images to attach to the response |
+| `upload_ids` | `string[]` | No | Uploads to attach to the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  accessor_ids?: number[] | null,
+  bill_recipient_ids?: number[] | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null
+  } | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  number?: string | null,
+  payment_terms_id?: string | null | null,
+  status?: string | null,
+  executed?: boolean | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grand_total?: string | null,
+  private?: boolean | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  accounting_method?: string | null,
+  allow_comments?: boolean | null,
+  allow_markups?: boolean | null,
+  change_order_level_of_detail?: string | null,
+  enable_ssov?: boolean | null,
+  allow_change_orders_ssov?: boolean | null,
+  allow_payment_applications?: boolean | null,
+  allow_payments?: boolean | null,
+  retainage_percent?: number | null,
+  display_materials_retainage?: boolean | null,
+  display_work_retainage?: boolean | null,
+  show_cost_code_on_pdf?: boolean | null,
+  ssr_enabled?: boolean | null,
+  show_line_items_to_non_admins?: boolean | null,
+  signature_required?: boolean | null,
+  billing_schedule_of_values_status?: string | null | null,
+  approval_letter_date?: string | null | null,
+  contract_date?: string | null | null,
+  execution_date?: string | null | null,
+  issued_on_date?: string | null | null,
+  letter_of_intent_date?: string | null | null,
+  returned_date?: string | null | null,
+  signed_contract_received_date?: string | null | null,
+  actual_completion_date?: string | null | null,
+  contract_estimated_completion_date?: string | null | null,
+  contract_start_date?: string | null | null,
+  exclusions?: string | null | null,
+  inclusions?: string | null | null,
+  delivery_date?: string | null | null,
+  bill_to_address?: string | null | null,
+  ship_to_address?: string | null | null,
+  ship_via?: string | null | null,
+  payment_terms?: string | null | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  prostore_file_ids?: number[] | null,
+  vendor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  total_tax_amount?: string | null,
+  revised_contract_amount?: string | null,
+  approved_change_orders_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

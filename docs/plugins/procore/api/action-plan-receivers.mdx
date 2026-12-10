@@ -1,0 +1,113 @@
+---
+title: "Procore API: Action Plan Receivers"
+sidebarTitle: "Action Plan Receivers"
+description: "Procore API reference for Action Plan Receivers: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`actionPlanReceivers.list`
+
+List Action Plan Receivers. Returns all Action Plan Receivers for a given Project. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanReceivers.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  plan_id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  plan_id?: number | null,
+  updated_at?: string | null,
+  party?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null,
+    is_employee?: boolean | null,
+    employee_id?: string | null | null,
+    login?: string | null,
+    updated_at?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  signature?: {
+    id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    captured_at?: string | null,
+    captured_by?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: number | null | null,
+      login?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

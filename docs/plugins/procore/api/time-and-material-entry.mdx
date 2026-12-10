@@ -1,0 +1,1729 @@
+---
+title: "Procore API: Time And Material Entry"
+sidebarTitle: "Time And Material Entry"
+description: "Procore API reference for Time And Material Entry: 12 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmail
+
+`timeAndMaterialEntry.createEmail`
+
+Email a Time And Material Entry associated with the specified project. Needs approval: its action (email) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.createEmail({ project_id: 6778, id: 650694 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## createNew
+
+`timeAndMaterialEntry.createNew`
+
+Create a new Time And Material Entry associated with the specified project. Custom fields configured on the Time & Material entry fieldset are accepted and returned. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.createNew({
+	project_id: 6778,
+	time_and_material_entry: { name: 'Remove all pipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `time_and_material_entry` | `object` | Yes | Time and Material Entry Object |
+
+<AccordionGroup>
+<Accordion title="time_and_material_entry full type">
+
+```text
+{
+  name?: string,
+  reference_number?: string,
+  description?: string,
+  status?: in_progress | ready_for_review | field_verified | closed | revise_and_resubmit | rejected,
+  private?: boolean,
+  number?: number,
+  customer_signature_id?: number,
+  company_signature_id?: number,
+  company_signee_party_id?: number,
+  customer_signee_party_id?: number,
+  work_performed_on_date?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reference_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `company_signee_party` | `object \| null` | No | — |
+| `company_signature` | `object \| null` | No | — |
+| `customer_signature` | `object \| null` | No | — |
+| `customer_signee_party` | `object \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `location_id` | `number \| null` | No | — |
+| `customer_id` | `number \| null` | No | — |
+| `work_performed_on_date` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `time_and_material_entry_attachments` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_and_material_entry_attachments full type">
+
+```text
+{
+  id?: number | null,
+  attachment_id?: number | null,
+  content_type?: string | null,
+  presentation_url?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPieceEquipment
+
+`timeAndMaterialEntry.createPieceEquipment`
+
+Create a piece of Equipment. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.createPieceEquipment({
+	project_id: 6778,
+	time_and_material_entry: { equipment_name: 'Kubota KH123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `time_and_material_entry` | `object` | Yes | Time and Material Entry Object |
+
+<AccordionGroup>
+<Accordion title="time_and_material_entry full type">
+
+```text
+{
+  equipment_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`timeAndMaterialEntry.delete`
+
+Delete a Time And Material Entry. Deleting a Time And Material Entry associated with the specified project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.delete({ project_id: 6778, id: 650694 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reference_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `company_signee_party` | `object \| null` | No | — |
+| `company_signature` | `object \| null` | No | — |
+| `customer_signature` | `object \| null` | No | — |
+| `customer_signee_party` | `object \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `location_id` | `number \| null` | No | — |
+| `customer_id` | `number \| null` | No | — |
+| `work_performed_on_date` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `time_and_material_entry_attachments` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_and_material_entry_attachments full type">
+
+```text
+{
+  id?: number | null,
+  attachment_id?: number | null,
+  content_type?: string | null,
+  presentation_url?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timeAndMaterialEntry.get`
+
+Show Time And Material Entry. Return Time And Material Entry detailed information.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.get({ project_id: 6778, id: 650694 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+| `with_pricing` | `boolean` | No | When requesting the PDF or XML representation, set to `true` to include billable pricing on the document. Defaults to `false`. Pricing is additionally gated by the company pricing feature and the requesting user's permission to view revenue information; when either is absent the document is returned without pricing regardless of this value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reference_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `company_signee_party` | `object \| null` | No | — |
+| `company_signature` | `object \| null` | No | — |
+| `customer_signature` | `object \| null` | No | — |
+| `customer_signee_party` | `object \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `location_id` | `number \| null` | No | — |
+| `customer_id` | `number \| null` | No | — |
+| `work_performed_on_date` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `time_and_material_entry_attachments` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_and_material_entry_attachments full type">
+
+```text
+{
+  id?: number | null,
+  attachment_id?: number | null,
+  content_type?: string | null,
+  presentation_url?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChangeHistory
+
+`timeAndMaterialEntry.getChangeHistory`
+
+Show Change History For a Time And Material Entry Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.getChangeHistory({ project_id: 6778, id: 650694 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`timeAndMaterialEntry.list`
+
+List all Time And Material Entry. Return a list of all Time And Material Entry associated with the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: (0 | 1 | 2 | 3 | 4 | 5)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  status?: string | null,
+  private?: boolean | null,
+  number?: number | null,
+  company_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  company_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  project_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  customer_id?: number | null,
+  work_performed_on_date?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  created_by_id?: number | null,
+  time_and_material_entry_attachments?: {
+    id?: number | null,
+    attachment_id?: number | null,
+    content_type?: string | null,
+    presentation_url?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null,
+    filename?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigurableFieldSets
+
+`timeAndMaterialEntry.listConfigurableFieldSets`
+
+List all Time And Material Entry Configurable Field Sets. Return a list of all Time And Material Entry Configurable Field Sets associated with the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.listConfigurableFieldSets({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  type?: string | null,
+  category?: string | null,
+  class_name?: string | null,
+  fields?: {
+    field_1?: {
+      name?: string | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: number | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      custom_field_definition_id?: number | null,
+      data_type?: string | null,
+      variant?: string | null,
+      position?: number | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | null,
+      column?: number | null,
+      column_width?: number | null
+    } | null
+  } | null,
+  sections?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    position?: number | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  inspection_type_id?: number | null | null,
+  incident_type_id?: number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: number | null | null,
+  action_plan_type_id?: number | null | null,
+  observations_category_id?: number | null | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`timeAndMaterialEntry.restore`
+
+Restore a Time And Material Entry. Restored a deleted Time And Material Entry. Needs approval: its action (restore) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.restore({ project_id: 6778, id: 650694 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reference_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `company_signee_party` | `object \| null` | No | — |
+| `company_signature` | `object \| null` | No | — |
+| `customer_signature` | `object \| null` | No | — |
+| `customer_signee_party` | `object \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `location_id` | `number \| null` | No | — |
+| `customer_id` | `number \| null` | No | — |
+| `work_performed_on_date` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `time_and_material_entry_attachments` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_and_material_entry_attachments full type">
+
+```text
+{
+  id?: number | null,
+  attachment_id?: number | null,
+  content_type?: string | null,
+  presentation_url?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMatchingKeyword
+
+`timeAndMaterialEntry.searchMatchingKeyword`
+
+List all Time And Material Entry matching the search keyword. Return a list of all Time And Material Entry matching the search keyword.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.searchMatchingKeyword({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `search_keyword` | `string` | No | Keyword for looking up Time And Material Entries |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  status?: string | null,
+  private?: boolean | null,
+  number?: number | null,
+  company_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  company_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  project_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  customer_id?: number | null,
+  work_performed_on_date?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  created_by_id?: number | null,
+  time_and_material_entry_attachments?: {
+    id?: number | null,
+    attachment_id?: number | null,
+    content_type?: string | null,
+    presentation_url?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null,
+    filename?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeAndMaterialEntry.update`
+
+Update a Time And Material Entry. Updating a Time And Material Entry associated with the specified project. Custom fields configured on the Time & Material entry fieldset are accepted and returned. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.update({
+	project_id: 6778,
+	id: 650694,
+	time_and_material_entry: { name: 'Remove all pipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Time & Material entry. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `time_and_material_entry` | `object` | Yes | Time and Material Entry Object |
+
+<AccordionGroup>
+<Accordion title="time_and_material_entry full type">
+
+```text
+{
+  name?: string,
+  reference_number?: string,
+  description?: string,
+  status?: in_progress | ready_for_review | field_verified | closed | revise_and_resubmit | rejected,
+  private?: boolean,
+  number?: number,
+  customer_signature_id?: number,
+  company_signature_id?: number,
+  company_signee_party_id?: number,
+  customer_signee_party_id?: number,
+  work_performed_on_date?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reference_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `company_signee_party` | `object \| null` | No | — |
+| `company_signature` | `object \| null` | No | — |
+| `customer_signature` | `object \| null` | No | — |
+| `customer_signee_party` | `object \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `location_id` | `number \| null` | No | — |
+| `customer_id` | `number \| null` | No | — |
+| `work_performed_on_date` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `time_and_material_entry_attachments` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signature full type">
+
+```text
+{
+  id?: number | null,
+  signature_text?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  medium_thumbnail_url?: string | null,
+  large_thumbnail_url?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_signee_party full type">
+
+```text
+{
+  employee_id?: string | null | null,
+  first_name?: string | null,
+  id?: number | null,
+  is_employee?: boolean | null | null,
+  last_name?: string | null,
+  user_id?: number | null | null,
+  work_classification?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_and_material_entry_attachments full type">
+
+```text
+{
+  id?: number | null,
+  attachment_id?: number | null,
+  content_type?: string | null,
+  presentation_url?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMultiple
+
+`timeAndMaterialEntry.updateMultiple`
+
+Update Multiple Time And Material Entries. Multiple Time And Material Entries Updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.timeAndMaterialEntry.updateMultiple({
+	project_id: 6778,
+	time_and_material_entry: { change_event_id: 65 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `time_and_material_entry` | `object` | Yes | Time and Material Entry Object |
+
+<AccordionGroup>
+<Accordion title="time_and_material_entry full type">
+
+```text
+{
+  time_and_material_entry_ids?: number[],
+  change_event_id?: number,
+  update_change_event_attachment?: boolean,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  reference_number?: string | null,
+  description?: string | null,
+  status?: string | null,
+  private?: boolean | null,
+  number?: number | null,
+  company_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  company_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signature?: {
+    id?: number | null,
+    signature_text?: string | null,
+    file_name?: string | null,
+    url?: string | null,
+    medium_thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_signee_party?: {
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    user_id?: number | null | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  project_id?: number | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  customer_id?: number | null,
+  work_performed_on_date?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  created_by_id?: number | null,
+  time_and_material_entry_attachments?: {
+    id?: number | null,
+    attachment_id?: number | null,
+    content_type?: string | null,
+    presentation_url?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null,
+    filename?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

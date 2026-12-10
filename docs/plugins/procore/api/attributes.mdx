@@ -1,0 +1,225 @@
+---
+title: "Procore API: Attributes"
+sidebarTitle: "Attributes"
+description: "Procore API reference for Attributes: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWbs
+
+`attributes.createWbs`
+
+Create a WBS attribute. Creates a budget code attribute (WBS attribute; UI name: Budget Code Attributes) for one project: a named grouping, such as Phase, that budget codes (WBS codes) can be tagged with. A project has at most 3 attributes, one for each `position` 1, 2 and 3. A duplicate `name` or `position` returns 400, and so does a `position` with no segment in the project's WBS pattern. Requires Admin permission on the project's Admin tool. Attributes belong to the project; creating one does not change other projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.attributes.createWbs({
+	company_id: '8',
+	project_id: '6778',
+	name: 'Attribute A',
+	position: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `name` | `string` | Yes | Attribute name. Unique within the project. |
+| `position` | `number` | Yes | Slot of the attribute in the project, 1 to 3; list existing attributes to see which are free. Unique within the project. The project's WBS pattern must have a segment at that position, or the request returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  position?: number | null,
+  segment_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWbs
+
+`attributes.deleteWbs`
+
+Delete Wbs Attributes for a given project Takes `company_id`, `project_id`, `wbs_attribute_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.attributes.deleteWbs({ company_id: '8', project_id: '6778', wbs_attribute_id: '405258' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `wbs_attribute_id` | `string` | Yes | Unique string ID of the WBS Attribute to operate on. Use as the &#123;wbs_attribute_id&#125; path parameter in PATCH/DELETE /rest/v2.0/companies/&#123;company_id&#125;/projects/&#123;project_id&#125;/wbs/attributes/&#123;wbs_attribute_id&#125;. Retrieve valid IDs from the id field in GET .../attributes responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  position?: number | null,
+  segment_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbs
+
+`attributes.listWbs`
+
+List Wbs Attributes for a given project Takes `company_id`, `project_id`; optional `page`, `per_page`, `sort`, `filters`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.attributes.listWbs({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| position` | No | Field to sort by. If the field is passed with a - (Example: -name) it is sorted in reverse order. For multiple sort fields, separate them with a comma (Example: name,-position) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    segment_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWbs
+
+`attributes.updateWbs`
+
+Update a WBS attribute. Renames a budget code attribute (WBS attribute) in a project. Only `name` can be changed; `position` is ignored. A duplicate `name` returns 400. Requires Admin permission on the project's Admin tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.attributes.updateWbs({
+	company_id: '8',
+	project_id: '6778',
+	wbs_attribute_id: '405258',
+	name: 'Attribute A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `wbs_attribute_id` | `string` | Yes | Unique string ID of the WBS Attribute to operate on. Use as the &#123;wbs_attribute_id&#125; path parameter in PATCH/DELETE /rest/v2.0/companies/&#123;company_id&#125;/projects/&#123;project_id&#125;/wbs/attributes/&#123;wbs_attribute_id&#125;. Retrieve valid IDs from the id field in GET .../attributes responses. |
+| `name` | `string` | Yes | Attribute name. Unique within the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  position?: number | null,
+  segment_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

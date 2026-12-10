@@ -1,0 +1,91 @@
+---
+title: "Procore API: Commitment Change Order Rows Csv Exports"
+sidebarTitle: "Commitment Change Order Rows Csv Exports"
+description: "Procore API reference for Commitment Change Order Rows Csv Exports: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFor
+
+`commitmentChangeOrderRowsCsvExports.createFor`
+
+Create CSV export for Commitment Change Order Rows. Starts an asynchronous CSV export of the Commitment Change Order Rows collection and returns an export identifier. Generation happens in the background; poll the export status endpoint (`GET .../commitment_change_order_rows/csv_exports/{change_order_csv_export_id}`) with the returned `export_id` until it responds with a download URL. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.commitmentChangeOrderRowsCsvExports.createFor({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  export_id?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`commitmentChangeOrderRowsCsvExports.download`
+
+Check CSV export status for Commitment Change Order Rows. Returns the current status of a Commitment Change Order Rows CSV export request. Procore answers with a redirect to the file; the plugin follows it and returns the file. While the export is still being generated Procore answers 202 with no file, and the call fails with "answered without a file": call again shortly. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.commitmentChangeOrderRowsCsvExports.download({ company_id: '8', project_id: '6778', change_order_csv_export_id: '109503' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `change_order_csv_export_id` | `string` | Yes | Unique identifier for a change order CSV export job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

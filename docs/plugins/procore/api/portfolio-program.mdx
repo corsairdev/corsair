@@ -1,0 +1,563 @@
+---
+title: "Procore API: Portfolio Program"
+sidebarTitle: "Portfolio Program"
+description: "Procore API reference for Portfolio Program: 9 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`portfolioProgram.bulkCreate`
+
+Bulk create portfolio programs. Creates multiple portfolio Programs from a flat JSON array. Company-Admin authorized. Every item carries `name`, `parent_provider_uuid`, and `hierarchy_level_id`. Returns `200` when every item was created, `207` when some items were created and others were skipped as duplicates or rejected as invalid, and `422` when no item could be created. Per-item outcomes are returned in request order. A request exceeding the item or distinct-parent caps returns `400`; a concurrent write returns `503` with a `Retry-After` header. Retrying an unresolved request is safe — an item that already exists is reported as a duplicate rather than creating a second Program. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.portfolioProgram.bulkCreate({
+	company_id: '8',
+	items: [{ name: 'West Region', hierarchy_level_id: '8' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `object[]` | Yes | A flat JSON array of Program items to create. Every item carries `name`, `parent_provider_uuid`, and `hierarchy_level_id`. At most 625 items and at most 25 distinct non-null parents per request. Results are returned per item, in request order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  parent_provider_uuid?: string | null,
+  hierarchy_level_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  name?: string | null,
+  parent_provider_uuid?: string | null | null,
+  status?: string | null,
+  reason_code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`portfolioProgram.bulkDelete`
+
+Bulk delete portfolio programs. Deletes multiple empty portfolio Programs from a flat JSON array of ids. Company-Admin authorized. Only empty Programs are deleted — a Program that still holds child Programs or assigned Projects is reported as `not_empty` and left in place. Emptiness is evaluated once against state as it was at the start of the request, so submitting a parent together with its only child reports the parent as `not_empty`; there is no intra-selection cascade. Returns `200` when every Program was deleted, `207` when some were deleted and others were reported `not_empty` or `not_found`, and `422` when none could be deleted. Per-item outcomes are returned in request order. Procore marks this endpoint beta. Needs approval: its action (bulk delete) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.portfolioProgram.bulkDelete({
+	company_id: '8',
+	items: ['42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `string[]` | Yes | A flat JSON array of Program ids to delete. At most 625 items per request. Only empty Programs are deleted — a Program holding child Programs or assigned Projects is reported as `not_empty` and left in place. Results are returned per item, in request order, so a repeated id reports the same outcome at each position it appears. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  id?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  reason_code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`portfolioProgram.create`
+
+Create a portfolio program. Creates a single portfolio Program. Company-Admin authorized. `parent_provider_uuid` must be omitted (or null) for a top-level Program and must otherwise reference an existing Program at the immediately-preceding hierarchy level. Names are unique (case-insensitive) among siblings under the same parent. If a concurrent write prevents completion, the endpoint returns `503` with a `Retry-After` header. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.portfolioProgram.create({
+	company_id: '8',
+	portfolio_program: { name: 'West Region', hierarchy_level_id: '8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `portfolio_program` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="portfolio_program full type">
+
+```text
+{
+  name: string,
+  parent_provider_uuid?: string | null,
+  hierarchy_level_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  parent_provider_uuid?: string | null | null,
+  hierarchy_level_id?: string | null,
+  active?: boolean | null,
+  parent_active?: boolean | null,
+  budget?: string | null | null,
+  unallocated_amount?: string | null | null,
+  allocated_to_children?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  child_program_count?: number | null,
+  project_count?: number | null,
+  can_delete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEmpty
+
+`portfolioProgram.deleteEmpty`
+
+Delete an empty portfolio program. Hard-deletes a portfolio Program that has no child Programs and no assigned Projects. Company-Admin authorized. Does not cascade. Returns `204` on success, `422` with `PROGRAM_NOT_EMPTY` when the Program still has contents, `404` when no Program with that id exists in the company, and `503` with a `Retry-After` header if a concurrent write prevents completion. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.portfolioProgram.deleteEmpty({ company_id: '8', id: '355617' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Program identifier (numeric, string per V2 conventions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`portfolioProgram.get`
+
+Show a portfolio program. Returns a single portfolio Program by its numeric `id`. Returns `404` when no Program with that id exists in the company. Also returns `unallocated_amount` and `allocated_to_children`, the limits a Program Budget change is checked against. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.portfolioProgram.get({ company_id: '8', id: '355617' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Program identifier (numeric, string per V2 conventions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  parent_provider_uuid?: string | null | null,
+  hierarchy_level_id?: string | null,
+  active?: boolean | null,
+  parent_active?: boolean | null,
+  budget?: string | null | null,
+  unallocated_amount?: string | null | null,
+  allocated_to_children?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  child_program_count?: number | null,
+  project_count?: number | null,
+  can_delete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`portfolioProgram.list`
+
+List portfolio programs. Returns the company's flat collection of portfolio Programs in a stable, hierarchy-friendly order (shallower levels first). Each Program exposes a numeric `id` and a public `uuid`, its `name`, the nullable `parent_provider_uuid` (null for top-level Programs), its `hierarchy_level_id`, its own `active` status, `parent_active` (true when there is no parent), occupancy (`child_program_count`, `project_count`), and `can_delete`. By default only Programs visible in the default view are returned. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.portfolioProgram.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `per_page` | `number` | No | Elements per page |
+| `cursor` | `string` | No | Cursor location where the returned list of items are before or after this cursor location. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  name_cont?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    uuid?: string | null,
+    name?: string | null,
+    parent_provider_uuid?: string | null | null,
+    hierarchy_level_id?: string | null,
+    active?: boolean | null,
+    parent_active?: boolean | null,
+    budget?: string | null | null,
+    unallocated_amount?: string | null | null,
+    allocated_to_children?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    child_program_count?: number | null,
+    project_count?: number | null,
+    can_delete?: boolean | null
+  }[] | null,
+  meta?: {
+    next_cursor?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectAssignments
+
+`portfolioProgram.listProjectAssignments`
+
+List portfolio program project assignments. Lists Projects assigned to the company's Portfolio Programs. Each row includes `portfolio_program_uuid`. Unassigned Projects are omitted. Projects under a currently non-leaf Program are returned with `placement_state` of `HOLDING_PEN`. Cursor-paginated; follow `meta.next_cursor` for subsequent pages. `meta.truncated` is true when the result set exceeded the server cap. Requires Company Admin. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.portfolioProgram.listProjectAssignments({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `per_page` | `number` | No | Elements per page |
+| `cursor` | `string` | No | Cursor location where the returned list of items are before or after this cursor location. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  portfolio_program_uuid?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    html_url?: string | null,
+    estimated_budget?: string | null | null,
+    budget?: string | null,
+    budget_source?: string | null,
+    budget_source_override?: string | null | null,
+    available_sources?: string[] | null,
+    portfolio_program_uuid?: string | null,
+    placement_state?: string | null,
+    active?: boolean | null,
+    updated_at?: string | null,
+    project_stage?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null,
+  meta?: {
+    truncated?: boolean | null,
+    next_cursor?: string | null | null,
+    total_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignProjectsFrom
+
+`portfolioProgram.unassignProjectsFrom`
+
+Unassign projects from portfolio programs. Removes one or more Projects from their Portfolio Program without deleting the Projects. Company Admin authorized; the company must have Portfolio Programs. Returns `200` when every Project was unassigned, `207` when some succeeded and others failed, and `422` when none could be unassigned. Per-item outcomes are returned in request order. A request exceeding the item cap or missing `project_ids` returns `400`. Already-unassigned Projects are reported as `unassigned`. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.portfolioProgram.unassignProjectsFrom({
+	company_id: '8',
+	project_ids: ['101', '102'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_ids` | `string[]` | Yes | Numeric Project ids (strings per V2 conventions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  project_id?: string | null,
+  status?: string | null,
+  reason_code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`portfolioProgram.update`
+
+Update a portfolio program. Renames a Program, sets its own `active` status, or both. Company-Admin authorized. `active: true` reactivates the Program; `active: false` marks it inactive. Changing `active` does not change children's own status — marking a Program inactive hides it and its whole subtree from the default list because visibility is derived down the ancestor chain, and reactivating it restores the subtree. Requests that already match the current status return `200` without further writes. Supply at least one of `name` or `active`; an empty object returns `422` with `NO_UPDATABLE_FIELDS`, and any other field returns `422` with `UNSUPPORTED_FIELD`. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.portfolioProgram.update({
+	company_id: '8',
+	id: '355617',
+	portfolio_program: { name: 'West Region' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Program identifier (numeric, string per V2 conventions). |
+| `portfolio_program` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="portfolio_program full type">
+
+```text
+{
+  name?: string,
+  active?: boolean,
+  budget?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  parent_provider_uuid?: string | null | null,
+  hierarchy_level_id?: string | null,
+  active?: boolean | null,
+  parent_active?: boolean | null,
+  budget?: string | null | null,
+  unallocated_amount?: string | null | null,
+  allocated_to_children?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  child_program_count?: number | null,
+  project_count?: number | null,
+  can_delete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

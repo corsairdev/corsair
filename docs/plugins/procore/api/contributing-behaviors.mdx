@@ -1,0 +1,316 @@
+---
+title: "Procore API: Contributing Behaviors"
+sidebarTitle: "Contributing Behaviors"
+description: "Procore API reference for Contributing Behaviors: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`contributingBehaviors.bulkUpdate`
+
+Bulk Update Contributing Behaviors. Updates the active status of multiple contributing behaviors in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingBehaviors.bulkUpdate({
+	company_id: 8,
+	contributing_behavior: {
+		ids: [467],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `contributing_behavior` | `object` | Yes | Contributing behavior bulk update attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  ids?: number[],
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    name_key?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`contributingBehaviors.create`
+
+Create Contributing Behavior. Creates a new contributing behavior for the specified company. The request is idempotent; repeated calls with the same name return the existing record.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingBehaviors.create({
+	company_id: 8,
+	contributing_behavior: { name: 'Contributing behavior A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `contributing_behavior` | `object` | Yes | Contributing behavior attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  name: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contributingBehaviors.delete`
+
+Delete Contributing Behavior. Deletes a Contributing Behavior. Note that Procore provided Contributing Behaviors cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.contributingBehaviors.delete({ company_id: 8, id: 563819 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing behavior. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contributingBehaviors.get`
+
+Show Contributing Behavior. Returns the details for a single contributing behavior identified by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contributingBehaviors.get({ company_id: 8, id: 563819 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing behavior. Returned as id in List and Show responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contributingBehaviors.list`
+
+List Contributing Behaviors. Returns a paginated list of contributing behaviors for the specified company. By default only active contributing behaviors are returned; pass all=true to include inactive ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contributingBehaviors.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -name) to sort descending. |
+| `all` | `boolean` | No | Both active and inactive Contributing Behaviors |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    name_key?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contributingBehaviors.update`
+
+Update Contributing Behavior. Updates a Contributing Behavior. Note that Procore provided Contributing Behaviors' names cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.contributingBehaviors.update({
+	company_id: 8,
+	id: 563819,
+	contributing_behavior: { name: 'Contributing behavior A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the contributing behavior. Returned as id in List and Show responses. |
+| `contributing_behavior` | `object` | Yes | Contributing behavior attributes. |
+
+<AccordionGroup>
+<Accordion title="contributing_behavior full type">
+
+```text
+{
+  name?: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `name_key` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

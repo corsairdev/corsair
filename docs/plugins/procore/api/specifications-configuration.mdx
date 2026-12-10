@@ -1,0 +1,298 @@
+---
+title: "Procore API: Specifications Configuration"
+sidebarTitle: "Specifications Configuration"
+description: "Procore API reference for Specifications Configuration: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`specificationsConfiguration.list`
+
+List Specification Configurations. Returns all specification settings in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationsConfiguration.list({
+	company_id: '8',
+	project_id: '6778',
+	specification_configuration: {
+		specification_section_revisions_ordered_by_letter_first: 'true',
+		specification_by_area: 'true',
+		specification_subscribers: {
+			user_ids: ['1'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `specification_configuration` | `object` | Yes | specification configuration options |
+
+<AccordionGroup>
+<Accordion title="specification_configuration full type">
+
+```text
+{
+  specification_section_revisions_ordered_by_letter_first: true | false,
+  specification_by_area: true | false,
+  specification_subscribers: {
+    user_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  settings?: {
+    specification_revisions_ordered_by_letter_first?: boolean | null,
+    specification_by_area_enabled?: boolean | null,
+    specification_by_area_editable?: boolean | null
+  } | null,
+  specification_subscribers?: {
+    users?: {
+      id?: string | null,
+      company_name?: string | null,
+      locale?: string | null,
+      login?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | {
+  settings?: {
+    specification_revisions_ordered_by_letter_first?: boolean | null,
+    specification_by_area_enabled?: boolean | null,
+    specification_by_area_editable?: boolean | null
+  } | null,
+  specification_subscribers?: {
+    users?: {
+      id?: string | null,
+      company_name?: string | null,
+      locale?: string | null,
+      login?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDistributionGroupsFor
+
+`specificationsConfiguration.listDistributionGroupsFor`
+
+List distribution groups for Specifications. This endpoint returns a paginated list of distribution groups with users for specifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationsConfiguration.listDistributionGroupsFor({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    users?: {
+      id?: string | null,
+      company_name?: string | null,
+      locale?: string | null,
+      login?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPotentialDistributionMembersFor
+
+`specificationsConfiguration.listPotentialDistributionMembersFor`
+
+List potential distribution members for Specifications. This endpoint returns a paginated list of potential distribution members for specifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationsConfiguration.listPotentialDistributionMembersFor({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_name?: string | null,
+    locale?: string | null,
+    login?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`specificationsConfiguration.update`
+
+Update Specification Configurations. Saves configuration changes and returns all updated specification settings in the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationsConfiguration.update({
+	company_id: '8',
+	project_id: '6778',
+	specification_configuration: {
+		specification_section_revisions_ordered_by_letter_first: 'true',
+		specification_by_area: 'true',
+		specification_subscribers: {
+			user_ids: ['1'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `specification_configuration` | `object` | Yes | specification configuration options |
+
+<AccordionGroup>
+<Accordion title="specification_configuration full type">
+
+```text
+{
+  specification_section_revisions_ordered_by_letter_first: true | false,
+  specification_by_area: true | false,
+  specification_subscribers: {
+    user_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  settings?: {
+    specification_revisions_ordered_by_letter_first?: boolean | null,
+    specification_by_area_enabled?: boolean | null,
+    specification_by_area_editable?: boolean | null
+  } | null,
+  specification_subscribers?: {
+    users?: {
+      id?: string | null,
+      company_name?: string | null,
+      locale?: string | null,
+      login?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

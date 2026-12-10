@@ -1,0 +1,575 @@
+---
+title: "Procore API: Budgeted Production Quantities"
+sidebarTitle: "Budgeted Production Quantities"
+description: "Procore API reference for Budgeted Production Quantities: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNew
+
+`budgetedProductionQuantities.createNew`
+
+Create a new Budgeted Production Quantity. Create a Budgeted Production Quantity for a budget code; if the code already has one, it is updated instead and returned with 200. Optionally include a rules-of-credit tree as either components or a top-level scheme. A present-but-malformed tree is rejected with 422 when the project uses rules of credit. quantity and unit_of_measure are required, plus wbs_code_id or cost_code_id. Returns 400 when the budget is locked.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.createNew({
+	project_id: 6778,
+	budgeted_production_quantity: { project_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `budgeted_production_quantity` | `object` | Yes | Budgeted Production Quantity Object |
+
+<AccordionGroup>
+<Accordion title="budgeted_production_quantity full type">
+
+```text
+{
+  project_id?: number,
+  cost_code_id?: number,
+  wbs_code_id?: number,
+  quantity?: number,
+  unit_of_measure?: Any value present in the Company list of Units of Measure except those categorized as "Time" | Any value present in the Company list of Units of Measure,
+  including those categorized as "Time",
+  components?: {
+    name: string,
+    weight: number,
+    planned_quantity: number,
+    uom?: string,
+    scheme?: {
+      claiming_scheme_id: number,
+      steps: {
+        claiming_scheme_step_id: number,
+        planned_quantity: number
+      }[]
+    }
+  }[],
+  scheme?: {
+    claiming_scheme_id: number,
+    steps: {
+      claiming_scheme_step_id: number,
+      planned_quantity: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `unit_of_measure` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `wbs_code_id` | `number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  parent_id?: number | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | null,
+  flat_code?: string | null,
+  description?: string | null,
+  flat_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`budgetedProductionQuantities.delete`
+
+Delete a Budgeted Production Quantity. Deleting a Budgeted Production Quantity associated with the specified Project. On a project that tracks production by rules of credit, the linked planned production quantity is also deleted. A 422 is returned when associated actual quantities exist, or when Production Tracking refuses the delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.delete({
+	project_id: 6778,
+	id: 734876,
+	budgeted_production_quantity: { project_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Id of the Budgeted Production Quantity |
+| `budgeted_production_quantity` | `object` | Yes | Budgeted Production Quantity Object |
+
+<AccordionGroup>
+<Accordion title="budgeted_production_quantity full type">
+
+```text
+{
+  project_id?: number,
+  cost_code_id?: number,
+  wbs_code_id?: number,
+  quantity?: number,
+  unit_of_measure?: Any value present in the Company list of Units of Measure except those categorized as "Time" | Any value present in the Company list of Units of Measure,
+  including those categorized as "Time",
+  components?: {
+    name: string,
+    weight: number,
+    planned_quantity: number,
+    uom?: string,
+    scheme?: {
+      claiming_scheme_id: number,
+      steps: {
+        claiming_scheme_step_id: number,
+        planned_quantity: number
+      }[]
+    }
+  }[],
+  scheme?: {
+    claiming_scheme_id: number,
+    steps: {
+      claiming_scheme_step_id: number,
+      planned_quantity: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`budgetedProductionQuantities.get`
+
+Show a Budgeted Production Quantity associated with the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.get({ project_id: 6778, id: 734876 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Id of the Budgeted Production Quantity |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `unit_of_measure` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `wbs_code_id` | `number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  parent_id?: number | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | null,
+  flat_code?: string | null,
+  description?: string | null,
+  flat_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`budgetedProductionQuantities.listForProject`
+
+List all Project Budgeted Production Quantities. Return a list of all Budgeted Production Quantities with details for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.listForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `serializer_view` | `ids_only` | No | Set to ids_only to return only an array of IDs. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string,
+  id?: number[],
+  cost_code_id?: number,
+  unit_of_measure?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  unit_of_measure?: string | null,
+  project_id?: number | null,
+  wbs_code_id?: number | null,
+  cost_code?: {
+    id?: number | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    parent_id?: number | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    updated_at?: string | null
+  } | null,
+  quantity?: number | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null,
+    flat_name?: string | null
+  } | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectIds
+
+`budgetedProductionQuantities.listProjectIds`
+
+List all Project Budgeted Production Quantity IDs. Return a list of all Budgeted Production Quantity IDs with details for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.listProjectIds({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+
+
+---
+
+## update
+
+`budgetedProductionQuantities.update`
+
+Update a Budgeted Production Quantity. Updating a Budgeted Production Quantity associated with the specified Project. A rules-of-credit tree (components or scheme) may be sent. A component or a step may carry an id, to change one that already exists, or _destroy, to remove one. Update does not check the shape of the tree. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetedProductionQuantities.update({
+	project_id: 6778,
+	id: 734876,
+	budgeted_production_quantity: { quantity: 10.49 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Id of the Budgeted Production Quantity |
+| `budgeted_production_quantity` | `object` | Yes | Budgeted Production Quantity fields to update |
+
+<AccordionGroup>
+<Accordion title="budgeted_production_quantity full type">
+
+```text
+{
+  quantity?: number,
+  unit_of_measure?: Any value present in the Company list of Units of Measure except those categorized as "Time" | Any value present in the Company list of Units of Measure,
+  including those categorized as "Time",
+  wbs_code_id?: number,
+  components?: {
+    id?: number,
+    _destroy?: boolean,
+    name?: string,
+    weight?: number,
+    planned_quantity?: number,
+    uom?: string,
+    scheme?: {
+      claiming_scheme_id?: number,
+      steps?: {
+        id?: number,
+        _destroy?: boolean,
+        claiming_scheme_step_id?: number,
+        planned_quantity?: number
+      }[]
+    }
+  }[],
+  scheme?: {
+    claiming_scheme_id?: number,
+    steps?: {
+      id?: number,
+      _destroy?: boolean,
+      claiming_scheme_step_id?: number,
+      planned_quantity?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `unit_of_measure` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `wbs_code_id` | `number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  parent_id?: number | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | null,
+  flat_code?: string | null,
+  description?: string | null,
+  flat_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

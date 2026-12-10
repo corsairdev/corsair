@@ -1,0 +1,89 @@
+---
+title: "Procore API: Coordination Issue Status Changes"
+sidebarTitle: "Coordination Issue Status Changes"
+description: "Procore API reference for Coordination Issue Status Changes: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listHistoryFor
+
+`coordinationIssueStatusChanges.listHistoryFor`
+
+List status change history for a Coordination Issue. This endpoint returns the status change history for the specified CoordinationIssue. The status change history is sorted by most recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueStatusChanges.listHistoryFor({ id: 713514, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Coordination Issue ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | The extended view provides what is shown below. The normal view is the same as the extended view but excludes attribute created_by, linked_rfi and linked_observation_item. The compact view returns ids only. The default view is normal. Both linked_rfi or linked_observation_item can be empty objects, or at most one of them is populated. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  coordination_issue_id?: number | null,
+  old_status?: string | null,
+  new_status?: string | null,
+  created_by_id?: number | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  linked_rfi?: {
+    id?: number | null,
+    coordination_issue_id?: number | null,
+    item_id?: number | null,
+    item_type?: string | null,
+    item_url?: string | null,
+    item_data?: {
+      has_official_response?: boolean | null,
+      subject?: string | null,
+      number?: string | null
+    } | null
+  } | null,
+  linked_observation_item?: {
+    id?: number | null,
+    number?: string | null,
+    personal?: boolean | null,
+    title?: string | null,
+    url?: string | null,
+    created_by_id?: number | null
+  } | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

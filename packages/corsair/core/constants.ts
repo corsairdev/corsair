@@ -771,6 +771,7 @@ export const BaseProviders = [
 	'posthog',
 	'postman',
 	'prisma',
+	'procore',
 	'productboard',
 	'productlane',
 	'proofly',
@@ -1868,6 +1869,7 @@ export const ProviderDisplayNames = {
 	posthog: 'PostHog',
 	postman: 'Postman',
 	prisma: 'Prisma',
+	procore: 'Procore',
 	productboard: 'Productboard',
 	productlane: 'Productlane',
 	proofly: 'Proofly',
@@ -2972,6 +2974,7 @@ export type AllProviders =
 	| 'posthog'
 	| 'postman'
 	| 'prisma'
+	| 'procore'
 	| 'productboard'
 	| 'productlane'
 	| 'proofly'

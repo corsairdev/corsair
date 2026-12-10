@@ -1,0 +1,119 @@
+---
+title: "Procore API: Company Inactive People"
+sidebarTitle: "Company Inactive People"
+description: "Procore API reference for Company Inactive People: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`companyInactivePeople.list`
+
+List Inactive Company People. Return a list of People associated with a Company. Includes Users in the Directory and Reference Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyInactivePeople.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | ID of the Company |
+| `view` | `normal \| extended` | No | Specifies which view of the resource to return (which attributes should be present in the response). If a valid view is not provided, it will default to normal. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  is_employee?: boolean,
+  reference_users_only?: boolean,
+  without_reference_users?: boolean,
+  search?: string,
+  connected?: boolean,
+  state_code?: string,
+  job_title?: string,
+  vendor_id?: number[],
+  trade_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    contact?: {
+      is_active?: boolean | null,
+      email?: string | null
+    } | null,
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null | null,
+    user_uuid?: string | null | null,
+    work_classification_id?: number | null | null,
+    origin_id?: string | null | null,
+    contact_id?: number | null | null,
+    job_title?: string | null
+  } | {
+    contact?: {
+      is_active?: boolean | null,
+      email?: string | null
+    } | null,
+    employee_id?: string | null | null,
+    first_name?: string | null,
+    id?: number | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null | null,
+    user_uuid?: string | null | null,
+    work_classification_id?: number | null | null,
+    origin_id?: string | null | null,
+    contact_id?: number | null | null,
+    job_title?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    work_classification?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

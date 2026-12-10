@@ -1,0 +1,150 @@
+---
+title: "Procore API: Coordination Issue Procore Item Associations"
+sidebarTitle: "Coordination Issue Procore Item Associations"
+description: "Procore API reference for Coordination Issue Procore Item Associations: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`coordinationIssueProcoreItemAssociations.bulkDelete`
+
+Bulk Delete Procore Item Associations. Delete multiple associations between Coordination Issues and Procore items in a single request. This operation can delete associations across multiple coordination issues within the same project. Authorization: Requires admin permission (`delete_coordination_issue`). Parameters: All associations must belong to the specified project. Non-existent association IDs are ignored and returned in the response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueProcoreItemAssociations.bulkDelete({
+	project_id: 12345,
+	item_type: 'rfi',
+	association_ids: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `item_type` | `rfi` | Yes | Type of Procore Association Items |
+| `association_ids` | `number[]` | Yes | Array of Procore Item Association IDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`coordinationIssueProcoreItemAssociations.create`
+
+Create Procore Item Association. CoordinationIssue can be associated with other procore items. This API endpoint creates that association. The extended view provides what is shown below. The normal view is the same as the extended view but excludes subject and title in item_data. The compact view returns coordination_issue_id, item_id, and item_type only. The default view is normal.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.coordinationIssueProcoreItemAssociations.create({ coordination_issue_id: 725092, project_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `coordination_issue_id` | `number` | Yes | Coordination Issue ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `procore_item` | `object` | No | Details of Procore item to be linked to a CoordinationIssue |
+
+<AccordionGroup>
+<Accordion title="procore_item full type">
+
+```text
+{
+  item_id: number,
+  item_type: rfi
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `coordination_issue_id` | `number \| null` | No | — |
+| `coordination_issue_number` | `number \| null` | No | — |
+| `item_id` | `number \| null` | No | — |
+| `item_type` | `string \| null` | No | — |
+| `item_url` | `string \| null` | No | — |
+| `item_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item_data full type">
+
+```text
+{
+  has_official_response?: boolean | null,
+  subject?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`coordinationIssueProcoreItemAssociations.delete`
+
+Delete Procore Item Association. Delete the association between Coordination Issue and Procore item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueProcoreItemAssociations.delete({
+	coordination_issue_id: 725092,
+	id: 207736,
+	project_id: 6778,
+	item_type: 'rfi',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `coordination_issue_id` | `number` | Yes | Coordination Issue ID |
+| `id` | `number` | Yes | Procore Item Association ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `item_type` | `rfi` | Yes | Type of Procore item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

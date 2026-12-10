@@ -1,0 +1,113 @@
+---
+title: "Procore API: Communication Tags"
+sidebarTitle: "Communication Tags"
+description: "Procore API reference for Communication Tags: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`communicationTags.create`
+
+Create communication tag. Create a communication tag on a given project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.communicationTags.create({
+	project_id: 6778,
+	communication_tag: { title: 'Communication tag A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `communication_tag` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="communication_tag full type">
+
+```text
+{
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`communicationTags.list`
+
+List communication tags on a given project Takes `project_id`; optional `page`, `per_page`, `view`, `search`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.communicationTags.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `extended` | No | View type for the response. |
+| `search` | `string` | No | Search term to filter communication tags by title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    title?: string | null
+  } | {
+    id?: number | null,
+    title?: string | null,
+    communications_count?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

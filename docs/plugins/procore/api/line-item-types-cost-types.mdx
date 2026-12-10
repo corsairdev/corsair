@@ -1,0 +1,295 @@
+---
+title: "Procore API: Line Item Types Cost Types"
+sidebarTitle: "Line Item Types Cost Types"
+description: "Procore API reference for Line Item Types Cost Types: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lineItemTypesCostTypes.create`
+
+Create Line Item Type. Create a new Line Item Type (e.g. L2 for Labor).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.lineItemTypesCostTypes.create({
+	company_id: 8,
+	line_item_type: { name: 'Labor Burden' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | ID of the company that owns the Line Item Type. |
+| `line_item_type` | `object` | Yes | Attributes of the Line Item Type to create or update. |
+
+<AccordionGroup>
+<Accordion title="line_item_type full type">
+
+```text
+{
+  name?: string,
+  csv_import_code?: string,
+  base_type?: labor | equipment | materials | commitment | owner_cost | professional_services | other,
+  origin_data?: string,
+  origin_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `base_type` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## get
+
+`lineItemTypesCostTypes.get`
+
+Show Line Item Type. Return detailed information for a specified Line Item Type.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.lineItemTypesCostTypes.get({ id: 147937, company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `base_type` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lineItemTypesCostTypes.list`
+
+List Line Item Types. Return a list of all defined Line Item Types.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.lineItemTypesCostTypes.list({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. You must supply either a company_id or project_id. |
+| `project_id` | `number` | Yes | Unique identifier for the project. You must supply either a company_id or project_id. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  origin_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  base_type?: string | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`lineItemTypesCostTypes.sync`
+
+Sync Line Item Types. This endpoint creates or updates a batch of Line Item Types.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.lineItemTypesCostTypes.sync({
+	company_id: 8,
+	updates: [{ id: 12345 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | ID of the company that owns the Line Item Types being synced. |
+| `updates` | `object[]` | Yes | Line Item Types to create or update in this batch. An entry with a matching id (or origin_id) is updated; an entry without one is created. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  csv_import_code?: string,
+  base_type?: labor | equipment | materials | commitment | owner_cost | professional_services | other,
+  origin_data?: string,
+  origin_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  code?: string | null,
+  base_type?: string | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lineItemTypesCostTypes.update`
+
+Update Line Item Type. Update a Line Item Type. Takes `id`, `company_id`, `line_item_type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.lineItemTypesCostTypes.update({
+	id: 147937,
+	company_id: 8,
+	line_item_type: { name: 'Labor Burden' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID |
+| `company_id` | `number` | Yes | ID of the company that owns the Line Item Type. |
+| `line_item_type` | `object` | Yes | Attributes of the Line Item Type to create or update. |
+
+<AccordionGroup>
+<Accordion title="line_item_type full type">
+
+```text
+{
+  name?: string,
+  csv_import_code?: string,
+  base_type?: labor | equipment | materials | commitment | owner_cost | professional_services | other,
+  origin_data?: string,
+  origin_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `base_type` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+
+
+
+---
+

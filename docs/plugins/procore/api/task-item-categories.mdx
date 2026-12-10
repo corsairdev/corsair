@@ -1,0 +1,64 @@
+---
+title: "Procore API: Task Item Categories"
+sidebarTitle: "Task Item Categories"
+description: "Procore API reference for Task Item Categories: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`taskItemCategories.list`
+
+List task item categories. Returns the active task item categories defined for the company, ordered by the stored category name. Procore's default categories are returned with a localized name, so the order may not look alphabetical in locales other than English.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taskItemCategories.list({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `ids_only \| compact \| normal \| extended` | No | Serialization view. Defaults to **`normal`**. - **`ids_only`** — JSON array of category IDs (integers); pagination headers apply. - **`compact`** / **`normal`** — `id` and friendly `name`. - **`extended`** — adds `created_at` and `updated_at`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+number[] | {
+  id?: number | null,
+  name?: string | null
+}[] | {
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

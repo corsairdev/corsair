@@ -1,0 +1,106 @@
+---
+title: "Procore API: Document Collections"
+sidebarTitle: "Document Collections"
+description: "Procore API reference for Document Collections: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`documentCollections.list`
+
+List Document Collections. Returns the Document Collections for a Project, including the "All Documents" collection tagged `PDM:collection.all_documents`. Supported filters: `id`, `ids`, `updated_at`. Pass `view=ids_only` to receive an array of Document Collection ids instead of full objects. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentCollections.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `view` | `default \| ids_only` | No | Optional response view. Omit or pass `default` for full Document Collection objects. `ids_only` returns an array of ids and raises the `per_page` ceiling from 100 to 5000. The published `per_page` maximum reflects the default view. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Filter which Document Collections are returned. `id` and `ids` match collection ids and are combined when both are sent. `updated_at` is an inclusive ISO-8601 range `start...end`. Valid filterable fields are: id, ids, updated_at |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | string[],
+  ids?: string | string[],
+  updated_at?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    default_index_type?: string | null,
+    icon?: string | null,
+    position?: string | null,
+    tags?: string[] | null,
+    filters?: {
+      field?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        label?: string | null,
+        description?: string | null,
+        active?: boolean | null,
+        custom_field_definition_id?: string | null,
+        variant?: string | null
+      } | null,
+      acceptable_values?: {
+        id?: string | null,
+        code?: string | null,
+        label?: string | null,
+        active?: boolean | null,
+        tags?: string[] | null
+      }[] | null
+    }[] | null,
+    latest_document_collection_event_id?: string | null,
+    index?: {
+      status?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

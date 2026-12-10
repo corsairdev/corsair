@@ -1,0 +1,159 @@
+---
+title: "Procore API: Calendars"
+sidebarTitle: "Calendars"
+description: "Procore API reference for Calendars: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByIdV21
+
+`calendars.getByIdV21`
+
+Get Calendar by ID (V2.1). Get a single calendar by id, including its intervals. Each exception is returned once, with its working time slots in the availability field (null on other intervals). Public holidays that are not observed in the calendar are not returned. Use the Show Project API when you need the project time zone to interpret UTC timestamps or values expressed in project time.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.calendars.getByIdV21({ company_id: '8', project_id: '6778', calendar_id: '889438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `calendar_id` | `string` | Yes | Calendar ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calendar_id?: string | null,
+  name?: string | null,
+  is_global?: boolean | null,
+  hours_per_day?: number | null,
+  days_per_week?: number | null,
+  days_per_month?: number | null,
+  project_id?: string | null,
+  company_id?: string | null,
+  calendar_intervals?: {
+    interval_id?: string | null,
+    name?: string | null,
+    recurrent_start_date?: string | null,
+    recurrent_end_date?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    type?: string | null,
+    is_working?: boolean | null,
+    availability?: any | null
+  }[] | null,
+  is_archived?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV21
+
+`calendars.listV21`
+
+List Calendars (V2.1). List all calendars in a project associated with the Scheduling/Programming tool, including each calendar's intervals. Each exception is returned once, with its working time slots in the availability field (null on other intervals). Public holidays that are not observed in the calendar are not returned. Use the Show Project API when you need the project time zone to interpret UTC timestamps or values expressed in project time.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.calendars.listV21({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `sort` | `calendar_id \| name \| is_global` | No | Sort by supported fields. Accepts comma separated values to sort by multiple fields. Order is ascending by default, prefix field with '-' for descending |
+| `page` | `number` | No | The page number to retrieve |
+| `per_page` | `number` | No | Number of records per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  calendar_id?: string,
+  name?: string,
+  is_global?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    calendar_id?: string | null,
+    name?: string | null,
+    is_global?: boolean | null,
+    hours_per_day?: number | null,
+    days_per_week?: number | null,
+    days_per_month?: number | null,
+    project_id?: string | null,
+    company_id?: string | null,
+    calendar_intervals?: {
+      interval_id?: string | null,
+      name?: string | null,
+      recurrent_start_date?: string | null,
+      recurrent_end_date?: string | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      type?: string | null,
+      is_working?: boolean | null,
+      availability?: any | null
+    }[] | null,
+    is_archived?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

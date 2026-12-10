@@ -1,0 +1,836 @@
+---
+title: "Procore API: Codes"
+sidebarTitle: "Codes"
+description: "Procore API reference for Codes: 11 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignAttributeItemsToWbs
+
+`codes.assignAttributeItemsToWbs`
+
+Assign attribute items to WBS codes. Assigns attribute items to budget codes (WBS codes). `filters.id` lists the WBS code ids, from List WBS Codes. Leaving out `filters.id` assigns the items to every budget code in the project, including inactive ones. Each assignment replaces the code's current item for that attribute, so send at most one item for each attribute. An item id that is not found in the project returns 422. Returns 204 with no body. Needs Admin on the Project Admin tool, or the Manage WBS Codes granular permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.codes.assignAttributeItemsToWbs({
+	company_id: '8',
+	project_id: '6778',
+	attribute_item_ids: ['106223'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+| `attribute_item_ids` | `string[]` | Yes | IDs of the Attribute Items to be assigned, ids from List WBS Attribute Items. Max size 3. |
+| `body_filters` | `object` | No | Filters to select target WBS Codes. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="body_filters full type">
+
+```text
+{
+  id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## bulkCreateWbs
+
+`codes.bulkCreateWbs`
+
+Bulk Create WBS codes. Finds or creates several WBS codes from segment items in one request. If the combination of segments matches an existing WBS Code, the existing code will be updated with the description provided. Found and created codes are in `entities` and failed entries in `errors`. Results are not positional; match entities to entries by their segment items. Each entry needs at least one segment item; an entry with missing or empty segment_items fails the whole request with 400. If an entry would create or change a code and the user lacks permission to create WBS codes, the request fails with 403. Custom descriptions are saved only when the project allows them.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.codes.bulkCreateWbs({
+	project_id: 6778,
+	bulk: [{ default_uom_id: 5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bulk` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bulk full type">
+
+```text
+{
+  description?: string,
+  segment_items?: {
+    segment_id: number,
+    segment_item_id?: number | null
+  }[],
+  default_uom_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | null,
+  flat_code?: string | null,
+  flat_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  segment_items?: {
+    id?: number | null,
+    code?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    parent_id?: number | null | null,
+    path_ids?: number[] | null,
+    path_code?: string | null,
+    is_parent?: boolean | null,
+    path_codes?: string[] | null,
+    path_names?: string[] | null,
+    in_use?: boolean | null,
+    segment?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      position?: number | null,
+      delimiter?: string | null,
+      required?: boolean | null,
+      segment_items_count?: number | null,
+      project_can_modify_origin_project?: boolean | null,
+      project_can_delete_origin_company?: boolean | null,
+      structure?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      wbs_pattern_id?: number | null
+    } | null,
+    status?: string | null,
+    standard_cost_code_id?: number | null | null,
+    sub_job_id?: number | null,
+    line_item_type_category_id?: number | null | null,
+    total_leaf_descendant_count?: number | null
+  }[] | null,
+  wbs_pattern_id?: number | null,
+  attribute_items?: {
+    attribute_id?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  is_in_group?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+Record<string, (string | {
+})[]>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateWbs
+
+`codes.bulkUpdateWbs`
+
+Bulk update WBS Codes with the same status. Takes `project_id`, `ids`, `attributes`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.codes.bulkUpdateWbs({
+	project_id: 6778,
+	ids: [123, 456, 789],
+	attributes: { status: 'inactive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `ids` | `number[]` | Yes | WBS Code IDs |
+| `attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  status?: active | inactive,
+  default_uom_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## createWbs
+
+`codes.createWbs`
+
+Create a WBS Code. Create a new WBS code using the specified segments. If the combination of segments matches an existing WBS Code, the existing code will be updated with the description provided. Creating a code, or changing an existing code's description or default UOM, needs permission to create WBS codes; finding an existing code without changes does not. Omit description to keep the existing one. Custom descriptions are saved only when the project allows them. Returns the existing code with 201 when a code with the same segment items already exists, including an inactive one, which is not reactivated. A new code is always active; `status` is ignored for an existing code.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.codes.createWbs({
+	project_id: 6778,
+	segment_items: [{ segment_id: 1, segment_item_id: 2 }, { segment_id: 2, segment_item_id: 3 }, { segment_id: 3, segment_item_id: 4 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `description` | `string` | No | Description of the wbs code. |
+| `status` | `active` | No | Status of a new WBS code. Only `active` is accepted; any other value returns 422. Ignored when the code already exists. |
+| `segment_items` | `object[]` | Yes | — |
+| `default_uom_id` | `number \| null` | No | ID of the Unit of Measure to set as the default for this WBS code, from `GET /rest/v1.0/companies/{company_id}/uoms`. Pass null to remove the existing default. Part of the Units of Measure Validation beta. |
+
+<AccordionGroup>
+<Accordion title="segment_items full type">
+
+```text
+{
+  segment_id: number,
+  segment_item_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `flat_code` | `string \| null` | No | — |
+| `flat_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `segment_items` | `object[] \| null` | No | — |
+| `wbs_pattern_id` | `number \| null` | No | — |
+| `attribute_items` | `object[] \| null` | No | — |
+| `is_in_group` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment_items full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null,
+  path_ids?: number[] | null,
+  path_code?: string | null,
+  is_parent?: boolean | null,
+  path_codes?: string[] | null,
+  path_names?: string[] | null,
+  in_use?: boolean | null,
+  segment?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | null,
+    delimiter?: string | null,
+    required?: boolean | null,
+    segment_items_count?: number | null,
+    project_can_modify_origin_project?: boolean | null,
+    project_can_delete_origin_company?: boolean | null,
+    structure?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    wbs_pattern_id?: number | null
+  } | null,
+  status?: string | null,
+  standard_cost_code_id?: number | null | null,
+  sub_job_id?: number | null,
+  line_item_type_category_id?: number | null | null,
+  total_leaf_descendant_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attribute_items full type">
+
+```text
+{
+  attribute_id?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectWbs
+
+`codes.listProjectWbs`
+
+List Project WBS codes. Lists the project's WBS codes with their segment items. A WBS code with both a cost code and a cost type (line_item_type) is a budget code.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.codes.listProjectWbs({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `can_select_divisions` | `boolean` | No | If true, will include WBS Codes with division segment items. Default is true. |
+| `required_segments` | `(cost_code \| line_item_type)[]` | No | Filters results to include only WBS codes that have at least one segment item for each of the specified segment types. Valid values: 'cost_code', 'line_item_type'. Pass multiple values to require more than one segment type. |
+| `scope` | `budget_code \| production_quantity_code` | No | Returns one kind of WBS code. `budget_code`: codes with both a cost code and a cost type (line_item_type). `production_quantity_code`: codes with a cost code and no cost type. |
+| `query` | `string` | No | Searches the WBS code and description values and returns results sorted in descending order of relevance to the search query. |
+| `group_type` | `contract` | No | Along with 'group_id', groups WBS codes by the specified group type and group ID. Only supported option is 'contract'. |
+| `group_id` | `number` | No | Along with 'group_type', groups WBS codes by the specified group type and group ID. ID of a commitment or prime contract on this project, for example from List Commitments; the group is the WBS codes used by that contract's line items. |
+| `hide_not_in_group` | `boolean` | No | If true, will hide WBS codes that are not in the specified 'group_type' and 'group_id'. Default is true. If false, WBS codes in the specified group will be returned first followed by WBS codes not in the group. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: string[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  flat_code?: string | null,
+  flat_name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  segment_items?: {
+    id?: number | null,
+    code?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    parent_id?: number | null | null,
+    path_ids?: number[] | null,
+    path_code?: string | null,
+    is_parent?: boolean | null,
+    path_codes?: string[] | null,
+    path_names?: string[] | null,
+    in_use?: boolean | null,
+    segment?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      position?: number | null,
+      delimiter?: string | null,
+      required?: boolean | null,
+      segment_items_count?: number | null,
+      project_can_modify_origin_project?: boolean | null,
+      project_can_delete_origin_company?: boolean | null,
+      structure?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      wbs_pattern_id?: number | null
+    } | null,
+    status?: string | null,
+    standard_cost_code_id?: number | null | null,
+    sub_job_id?: number | null,
+    line_item_type_category_id?: number | null | null,
+    total_leaf_descendant_count?: number | null
+  }[] | null,
+  wbs_pattern_id?: number | null,
+  attribute_items?: {
+    attribute_id?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  is_in_group?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbs
+
+`codes.listWbs`
+
+List Wbs Codes. Lists the project's WBS codes as a flat summary: code, description, status and budget code attribute names. The v1.0 WBS codes list returns segment items per code.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.codes.listWbs({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `group` | `string` | No | Return groups with the specified filter ID. Supported values: `status`, `segment_id-tier_depth`. For example: `group=500-1` will return objects with all values of tier 2 of the segment with id 500. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[],
+  search?: string,
+  scope?: budget_code | production_quantity_code,
+  status?: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    attribute_1_name?: string | null | null,
+    attribute_2_name?: string | null | null,
+    attribute_3_name?: string | null | null,
+    code?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbsFilterOptions
+
+`codes.listWbsFilterOptions`
+
+List Wbs Codes Filter Options. List Wbs Code Filter Options for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.codes.listWbsFilterOptions({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string[] | null,
+    label?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbsFilters
+
+`codes.listWbsFilters`
+
+List Wbs Codes Filters. List Wbs Code Filters for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.codes.listWbsFilters({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbsIds
+
+`codes.listWbsIds`
+
+List Wbs Code IDs for a given project Takes `company_id`, `project_id`; optional `page`, `per_page`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.codes.listWbsIds({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignAttributeItemsFromWbs
+
+`codes.unassignAttributeItemsFromWbs`
+
+Unassign the Attribute Items from the Wbs Codes. Project-level: takes the project id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.codes.unassignAttributeItemsFromWbs({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  attribute_id?: string[],
+  attribute_item_id?: string[],
+  id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateWbs
+
+`codes.updateWbs`
+
+Update a WBS Code with new custom description or status. Takes `project_id`, `id`; optional `description`, `status`, `default_uom_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.codes.updateWbs({ project_id: 6778, id: 385356, description: 'Project A - Building B - Room C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the WBS code, from List WBS Codes |
+| `description` | `string` | No | New custom description of the WBS Code. An empty string clears the custom description when custom descriptions are on for the project; otherwise the value is ignored. A description equal to the generated name is stored as no custom description. |
+| `status` | `active \| inactive` | No | New status of the WBS Code |
+| `default_uom_id` | `number \| null` | No | ID of the Unit of Measure to set as the default for this WBS code, from `GET /rest/v1.0/companies/{company_id}/uoms`. Pass null to remove the existing default. Part of the Units of Measure Validation beta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `flat_code` | `string \| null` | No | — |
+| `flat_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `segment_items` | `object[] \| null` | No | — |
+| `wbs_pattern_id` | `number \| null` | No | — |
+| `attribute_items` | `object[] \| null` | No | — |
+| `is_in_group` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment_items full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null,
+  path_ids?: number[] | null,
+  path_code?: string | null,
+  is_parent?: boolean | null,
+  path_codes?: string[] | null,
+  path_names?: string[] | null,
+  in_use?: boolean | null,
+  segment?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | null,
+    delimiter?: string | null,
+    required?: boolean | null,
+    segment_items_count?: number | null,
+    project_can_modify_origin_project?: boolean | null,
+    project_can_delete_origin_company?: boolean | null,
+    structure?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    wbs_pattern_id?: number | null
+  } | null,
+  status?: string | null,
+  standard_cost_code_id?: number | null | null,
+  sub_job_id?: number | null,
+  line_item_type_category_id?: number | null | null,
+  total_leaf_descendant_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attribute_items full type">
+
+```text
+{
+  attribute_id?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

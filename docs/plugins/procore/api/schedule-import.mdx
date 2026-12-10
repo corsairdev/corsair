@@ -1,0 +1,84 @@
+---
+title: "Procore API: Schedule Import"
+sidebarTitle: "Schedule Import"
+description: "Procore API reference for Schedule Import: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateInitiate
+
+`scheduleImport.updateInitiate`
+
+Initiate schedule import. Upload a schedule file to import. Takes `company_id`, `project_id`, `schedule_id`, `file`; optional `locale`. Needs approval: its action (import) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.scheduleImport.updateInitiate({
+	company_id: '8',
+	project_id: '6778',
+	schedule_id: '206718',
+	file: { base64: 'JVBERi0xLjQK', contentType: 'application/pdf', filename: 'file.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Optional. Locale for the import report (e.g. en, fr-FR, ja-JP). Determines the language of validation errors and warnings in the generated report. Must be the same locale used when fetching logs via the logs endpoint. |
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule |
+| `file` | `string \| object \| custom` | Yes | Schedule file to import. Supported formats: .mpp, .ppx, .xer. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  status_url?: string | null,
+  finished_at?: string | null,
+  errors?: {
+    message?: string | null,
+    detailed_log_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

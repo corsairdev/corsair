@@ -1,0 +1,165 @@
+---
+title: "Procore API: Operations"
+sidebarTitle: "Operations"
+description: "Procore API reference for Operations: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`operations.getDetails`
+
+Get Operation Details. Retrieve details of a specific asynchronous operation for the company. Available to the operation's creator and company admins. For company-readable operation types (for example `bulk_create_and_initialize_projects`), any company member may read the operation, receiving a restricted payload that omits `result`, `error`, `created_by_id`, and `sub_operations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.operations.getDetails({ company_id: '8', operation_id: '866350' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `operation_id` | `string` | Yes | Unique identifier for the operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  status?: string | null,
+  error?: {
+    message?: string | null
+  } | null | null,
+  result?: {
+  } | null | null,
+  context?: {
+  } | null | null,
+  created_by_id?: string | null | null,
+  project_id?: string | null | null,
+  parent_id?: string | null | null,
+  failure_details?: {
+    errors?: string[] | null,
+    submitted_row?: Record<string, string> | null,
+    row_index?: number | null | null
+  } | null | null,
+  progress?: {
+    total?: number | null,
+    successful?: number | null,
+    failed?: number | null,
+    in_progress?: number | null,
+    percentage?: number | null
+  } | null | null,
+  sub_operations?: {
+    id?: string | null,
+    sub_operation_type?: string | null,
+    started_at?: string | null | null,
+    completed_at?: string | null | null,
+    status?: string | null,
+    error?: {
+      message?: string | null
+    } | null | null,
+    result?: {
+    } | null | null,
+    context?: {
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`operations.list`
+
+List Operations. List all asynchronous operations for the company. Non-admin users only see operations they created, unless the request is filtered to a company-readable operation type (for example `bulk_create_and_initialize_projects`) — either directly via `operation_type` or via `parent_id` — in which case matching operations are returned with a restricted payload that omits `result`, `error`, and `created_by_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.operations.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_id` | `string` | No | Return child operations of the specified parent operation. |
+| `operation_type` | `string` | No | Return operations of the specified type. |
+| `started_after` | `string` | No | Return operations that started after this timestamp. |
+| `started_before` | `string` | No | Return operations that started before this timestamp. |
+| `status` | `created \| in_progress \| done \| failed \| partial_done \| cancelled` | No | Return operations with the specified status. |
+| `project_id` | `string` | No | Return operations associated with the specified project. |
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    operation_type?: string | null,
+    started_at?: string | null | null,
+    completed_at?: string | null | null,
+    status?: string | null,
+    error?: {
+      message?: string | null
+    } | null | null,
+    result?: {
+    } | null | null,
+    context?: {
+    } | null | null,
+    created_by_id?: string | null | null,
+    project_id?: string | null | null,
+    parent_id?: string | null | null,
+    failure_details?: {
+      errors?: string[] | null,
+      submitted_row?: Record<string, string> | null,
+      row_index?: number | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

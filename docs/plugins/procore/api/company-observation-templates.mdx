@@ -1,0 +1,83 @@
+---
+title: "Procore API: Company Observation Templates"
+sidebarTitle: "Company Observation Templates"
+description: "Procore API reference for Company Observation Templates: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`companyObservationTemplates.bulkUpdate`
+
+Bulk Update Company Observation Templates. Sets the same Trade on several Company Observation Templates in one request. `trade_id` is the only attribute this endpoint changes; a Trade that does not belong to the Company is rejected with a `422` before any template is written.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyObservationTemplates.bulkUpdate({
+	company_id: 8,
+	observation_template: { trade_id: 54 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `observation_template_ids` | `number[]` | No | IDs of the Company Observation Templates to update. Comma-separate to include several. Templates not owned by this Company are silently skipped. |
+| `observation_template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="observation_template full type">
+
+```text
+{
+  trade_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  observation_title?: string | null,
+  observation_type?: {
+    id?: number | null,
+    name?: string | null,
+    localized_name?: string | null,
+    category?: string | null,
+    category_key?: string | null,
+    category_id?: number | null,
+    company_active?: boolean | null,
+    active?: boolean | null,
+    kind?: string | null,
+    parent_inactive?: boolean | null,
+    in_use?: boolean | null,
+    name_translations?: Record<string, string> | null | null
+  } | null,
+  trade?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    updated_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1728 @@
+---
+title: "Procore API: Requisitions Subcontractor Invoices"
+sidebarTitle: "Requisitions Subcontractor Invoices"
+description: "Procore API reference for Requisitions Subcontractor Invoices: 9 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addChangeOrderPackageTo
+
+`requisitionsSubcontractorInvoices.addChangeOrderPackageTo`
+
+Add Change Order Package to a Requisition (Subcontractor Invoice). The Add Change Order Package endpoint allows for the addition of a Change Order Package to a Requisition (Subcontractor Invoice) which will cause change_order_items to be added to the Requisition (Subcontractor Invoice) Rejected for invoices whose `contract_invoicing_method` is `simplified`; approved change orders already appear on every simplified invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.addChangeOrderPackageTo({
+	requisition_id: 720740,
+	commitment_id: 94987,
+	project_id: 6778,
+	change_order_package_id: 518255,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `requisition_id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `commitment_id` | `number` | Yes | Commitment ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `change_order_package_id` | `number` | Yes | Change Order Package ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  cost_code_id?: number | null | null,
+  funding_rule_id?: number | null | null,
+  line_item_id?: number | null,
+  commitment_line_item_id?: number | null,
+  commitment_line_item_origin_id?: string | null,
+  description_of_work?: string | null | null,
+  scheduled_value?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  materials_presently_stored?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  scheduled_quantity?: string | null,
+  scheduled_unit_price?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  change_order_package_id?: number | null,
+  subcontractor_claimed_amount?: string | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null,
+  position?: number | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null
+  } | null,
+  materials_moved?: string | null,
+  materials_retainage_retained_moved?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForCommitment
+
+`requisitionsSubcontractorInvoices.createForCommitment`
+
+Create Requisition (Subcontractor Invoices) for Commitment. Create a new Requisition (Subcontractor Invoices) for the specified Commitment Simplified Invoicing: A commitment is invoiced with one of two methods, returned as `contract_invoicing_method`: `progressive` (Construction Progress Invoicing) or `simplified` (Simplified Invoicing). On a `simplified` commitment every invoice stands on its own: any invoice can be edited, not only the most recent one, and new schedule of values lines and approved change orders are available on every invoice without being added. A new invoice only keeps the lines billed in the request. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date, work_completed_retainage_released_this_period).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.createForCommitment({ project_id: 55001, commitment_id: 66005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `view` | `default \| extended \| items \| action_policy \| header_only` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The `header_only` view is intended for split header / line-items rendering on the Subcontractor Invoicing UI: it returns the same shape as `action_policy` plus `tax_summary`, `accounting_method`, and `summary_text`, while skipping `items` and `item_packages`. |
+| `invite_id` | `number` | No | Unique identifier for the invite to associate with the requisition. |
+| `project_id` | `number` | Yes | Project ID |
+| `commitment_id` | `number` | Yes | Commitment ID |
+| `requisition` | `object` | No | Requisition (Subcontractor Invoice) |
+
+<AccordionGroup>
+<Accordion title="requisition full type">
+
+```text
+{
+  items?: {
+    line_item_id?: number,
+    detail_line_item_id?: number,
+    item_type: contract_item | contract_detail_item | change_order_detail_item | change_order_item,
+    work_completed_this_period?: string,
+    materials_presently_stored?: string,
+    materials_presently_stored_from_previous_progress?: string,
+    new_materials?: string,
+    new_materials_quantity?: string,
+    stored_materials?: string,
+    stored_materials_quantity?: number,
+    work_completed_retainage_retained_this_period?: string,
+    materials_stored_retainage_currently_retained?: string,
+    work_completed_retainage_released_this_period?: string,
+    work_completed_this_period_quantity?: string,
+    work_completed_retainage_percent_this_period?: string,
+    materials_stored_retainage_percent_this_period?: string,
+    subcontractor_claimed_amount?: string,
+    status?: approved | rejected | no_action,
+    comment?: string,
+    funding_rule_id?: number | null
+  }[],
+  period_id?: number,
+  requisition_start?: string,
+  requisition_end?: string,
+  billing_date?: string,
+  final?: boolean,
+  invoice_number?: string,
+  payment_date?: string,
+  origin_data?: string,
+  origin_id?: string,
+  status?: draft | under_review | revise_and_resubmit | approved | approved_as_noted | pending_owner_approval,
+  submitted_at?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  currency_exchange_rate?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `previous_requisition_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `commitment_id` | `number \| null` | No | — |
+| `commitment_type` | `string \| null` | No | — |
+| `contract_name` | `string \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `final` | `boolean \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `vendor_name` | `string \| null` | No | — |
+| `vendor_id` | `number \| null` | No | — |
+| `invoice_number` | `string \| null \| null` | No | — |
+| `invoice_type` | `string \| null` | No | — |
+| `contract_invoicing_method` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `payment_date` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_id` | `number \| null` | No | — |
+| `requisition_start` | `string \| null` | No | — |
+| `requisition_end` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `erp_status` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | — |
+| `total_claimed_amount` | `string \| null` | No | — |
+| `electronic_signature_id` | `number \| null` | No | — |
+| `move_materials_to_previous_work_completed` | `boolean \| null` | No | — |
+| `summary_text` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `subtiers_certified_by` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `action_policy` | `object \| null` | No | — |
+| `tax_summary` | `object[] \| null` | No | — |
+| `accounting_method` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `item_packages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary_text full type">
+
+```text
+{
+  project_name?: string | null,
+  project_number?: string | null,
+  to_general_contractor?: string | null,
+  requisition_period_start?: string | null,
+  requisition_period_end?: string | null,
+  subcontractor_name?: string | null,
+  subcontractor_street?: string | null,
+  subcontractor_city?: string | null,
+  subcontractor_state_code?: string | null,
+  subcontractor_zip?: string | null,
+  subcontractor_country_code?: string | null,
+  application_number?: string | null,
+  contract_for?: string | null,
+  contract_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null,
+  new_materials?: string | null,
+  new_materials_quantity?: string | null,
+  stored_materials?: string | null,
+  stored_materials_quantity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtiers_certified_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: number | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action_policy full type">
+
+```text
+{
+  controls?: {
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="tax_summary full type">
+
+```text
+{
+  tax_code_id?: number | null,
+  tax_code_name?: string | null,
+  tax_code_rate?: number | null,
+  applied_amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  item_type?: string | null,
+  item_type_v2?: string | null,
+  accounting_method?: string | null,
+  cost_code_id?: number | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: number | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  line_item_id?: number | null,
+  description_of_work?: string | null | null,
+  net_amount?: string | null,
+  gross_amount?: string | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null,
+    segment_items?: {
+      id?: number | null,
+      code?: string | null,
+      name?: string | null,
+      path_ids?: number[] | null,
+      path_codes?: string[] | null,
+      segment_type?: string | null,
+      segment_id?: number | null
+    }[] | null
+  } | null,
+  scheduled_value?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  materials_presently_stored?: string | null,
+  materials_presently_stored_quantity?: string | null,
+  materials_presently_stored_from_previous_progress?: string | null,
+  materials_previously_stored_quantity?: string | null,
+  materials_moved?: string | null,
+  materials_retainage_retained_moved?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  total_completed_and_stored_to_date_from_previous?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_new_materials?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  scheduled_quantity?: string | null,
+  scheduled_unit_price?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  comment?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  line_number?: string | null,
+  funding_rule_id?: number | null | null,
+  ssr_manual_override?: boolean | null,
+  subcontractor_claimed_amount?: string | null,
+  previous_progress_id?: number | null,
+  taxes?: {
+    tax_code_id?: number | null,
+    tax_code_name?: string | null,
+    tax_code_rate?: number | null
+  }[] | null,
+  uom?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  change_order_id?: number | null | null,
+  number?: string | null | null,
+  title?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  change_order_acronym_number?: string | null,
+  change_order_request?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null,
+  batch?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requisitionsSubcontractorInvoices.delete`
+
+Delete Requisition (Subcontractor Invoice). Delete specified Requisition (Subcontractor Invoice)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.delete({ id: 252282, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getG703DetailLinesFor
+
+`requisitionsSubcontractorInvoices.getG703DetailLinesFor`
+
+Show G703 Detail Lines for Requisition (Subcontractor Invoice). Returns every G703 line of the Requisition (Subcontractor Invoice), contract and change order lines alike, in one unpaginated array. Requires permission to view the G703; a requisition on a commitment the user cannot see returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.getG703DetailLinesFor({ requisition_id: 720740, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `requisition_id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  balance_to_finish?: string | null,
+  materials_presently_stored?: string | null,
+  scheduled_value?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  description_of_work?: string | null | null,
+  item_number?: number | null,
+  item_type?: string | null,
+  item_type_v2?: string | null,
+  cost_code_id?: number | null,
+  scheduled_unit_price?: string | null,
+  scheduled_quantity?: string | null,
+  total_completed_and_stored_to_date_quantity?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  work_completed_retainage_currently_retained?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_from_previous_application?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  materials_stored_retainage_retained_this_period?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  total_retainage_currently_retained?: string | null,
+  total_retainage_from_previous_application?: string | null,
+  materials_moved?: string | null,
+  materials_retainage_retained_moved?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getV11
+
+`requisitionsSubcontractorInvoices.getV11`
+
+Show Requisition (Subcontractor Invoice) (v1.1). Return a Requisition (Subcontractor Invoice) on a specified Project The default view returns the header and `summary` without `items`; request lines with `view=items` or `view=extended`, and an unrecognized `view` returns the default view. A requisition on a commitment the user cannot see returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.getV11({ id: 252282, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `default \| extended \| items \| action_policy \| header_only` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The `header_only` view is intended for split header / line-items rendering on the Subcontractor Invoicing UI: it returns the same shape as `action_policy` plus `tax_summary`, `accounting_method`, and `summary_text`, while skipping `items` and `item_packages`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `previous_requisition_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `commitment_id` | `number \| null` | No | — |
+| `commitment_type` | `string \| null` | No | — |
+| `contract_name` | `string \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `final` | `boolean \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `vendor_name` | `string \| null` | No | — |
+| `vendor_id` | `number \| null` | No | — |
+| `invoice_number` | `string \| null \| null` | No | — |
+| `invoice_type` | `string \| null` | No | — |
+| `contract_invoicing_method` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `payment_date` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_id` | `number \| null` | No | — |
+| `requisition_start` | `string \| null` | No | — |
+| `requisition_end` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `erp_status` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | — |
+| `total_claimed_amount` | `string \| null` | No | — |
+| `electronic_signature_id` | `number \| null` | No | — |
+| `move_materials_to_previous_work_completed` | `boolean \| null` | No | — |
+| `summary_text` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `subtiers_certified_by` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `action_policy` | `object \| null` | No | — |
+| `tax_summary` | `object[] \| null` | No | — |
+| `accounting_method` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `item_packages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary_text full type">
+
+```text
+{
+  project_name?: string | null,
+  project_number?: string | null,
+  to_general_contractor?: string | null,
+  requisition_period_start?: string | null,
+  requisition_period_end?: string | null,
+  subcontractor_name?: string | null,
+  subcontractor_street?: string | null,
+  subcontractor_city?: string | null,
+  subcontractor_state_code?: string | null,
+  subcontractor_zip?: string | null,
+  subcontractor_country_code?: string | null,
+  application_number?: string | null,
+  contract_for?: string | null,
+  contract_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null,
+  new_materials?: string | null,
+  new_materials_quantity?: string | null,
+  stored_materials?: string | null,
+  stored_materials_quantity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtiers_certified_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: number | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action_policy full type">
+
+```text
+{
+  controls?: {
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="tax_summary full type">
+
+```text
+{
+  tax_code_id?: number | null,
+  tax_code_name?: string | null,
+  tax_code_rate?: number | null,
+  applied_amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  item_type?: string | null,
+  item_type_v2?: string | null,
+  accounting_method?: string | null,
+  cost_code_id?: number | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: number | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  line_item_id?: number | null,
+  description_of_work?: string | null | null,
+  net_amount?: string | null,
+  gross_amount?: string | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null,
+    segment_items?: {
+      id?: number | null,
+      code?: string | null,
+      name?: string | null,
+      path_ids?: number[] | null,
+      path_codes?: string[] | null,
+      segment_type?: string | null,
+      segment_id?: number | null
+    }[] | null
+  } | null,
+  scheduled_value?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  materials_presently_stored?: string | null,
+  materials_presently_stored_quantity?: string | null,
+  materials_presently_stored_from_previous_progress?: string | null,
+  materials_previously_stored_quantity?: string | null,
+  materials_moved?: string | null,
+  materials_retainage_retained_moved?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  total_completed_and_stored_to_date_from_previous?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_new_materials?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  scheduled_quantity?: string | null,
+  scheduled_unit_price?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  comment?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  line_number?: string | null,
+  funding_rule_id?: number | null | null,
+  ssr_manual_override?: boolean | null,
+  subcontractor_claimed_amount?: string | null,
+  previous_progress_id?: number | null,
+  taxes?: {
+    tax_code_id?: number | null,
+    tax_code_name?: string | null,
+    tax_code_rate?: number | null
+  }[] | null,
+  uom?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  change_order_id?: number | null | null,
+  number?: string | null | null,
+  title?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  change_order_acronym_number?: string | null,
+  change_order_request?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null,
+  batch?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProjectV11
+
+`requisitionsSubcontractorInvoices.listForProjectV11`
+
+List Requisitions (Subcontractor Invoices) for Project (v1.1). Return a list of Requisitions (Subcontractor Invoices) on a specified project See Filtering on List Actions (https://developers.procore.com/documentation/filtering-on-list-actions) for information on using the filtering capabilities provided by this endpoint. Returns the v1.1 shape, which supports `view` and `filters[is_last]`. Text search (`filters[search]`) is only available on the v1.0 list.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.listForProjectV11({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page, default 30 |
+| `view` | `default \| extended \| items \| action_policy \| header_only` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The `header_only` view is intended for split header / line-items rendering on the Subcontractor Invoicing UI: it returns the same shape as `action_policy` plus `tax_summary`, `accounting_method`, and `summary_text`, while skipping `items` and `item_packages`. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  commitment_id?: number,
+  period_id?: number,
+  status?: draft | under_review | revise_and_resubmit | approved | approved_as_noted | pending_owner_approval,
+  created_at?: string,
+  updated_at?: string,
+  origin_id?: string,
+  is_last?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  previous_requisition_id?: number | null,
+  project_id?: number | null,
+  billing_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  commitment_id?: number | null,
+  commitment_type?: string | null,
+  contract_name?: string | null,
+  deletable?: boolean | null,
+  final?: boolean | null | null,
+  version?: number | null,
+  vendor_name?: string | null,
+  vendor_id?: number | null,
+  invoice_number?: string | null | null,
+  invoice_type?: string | null,
+  contract_invoicing_method?: string | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  payment_date?: string | null | null,
+  percent_complete?: string | null,
+  period_id?: number | null,
+  requisition_start?: string | null,
+  requisition_end?: string | null,
+  status?: string | null,
+  erp_status?: string | null,
+  number?: number | null,
+  submitted_at?: string | null | null,
+  total_claimed_amount?: string | null,
+  electronic_signature_id?: number | null,
+  move_materials_to_previous_work_completed?: boolean | null,
+  summary_text?: {
+    project_name?: string | null,
+    project_number?: string | null,
+    to_general_contractor?: string | null,
+    requisition_period_start?: string | null,
+    requisition_period_end?: string | null,
+    subcontractor_name?: string | null,
+    subcontractor_street?: string | null,
+    subcontractor_city?: string | null,
+    subcontractor_state_code?: string | null,
+    subcontractor_zip?: string | null,
+    subcontractor_country_code?: string | null,
+    application_number?: string | null,
+    contract_for?: string | null,
+    contract_date?: string | null
+  } | null,
+  summary?: {
+    balance_to_finish_including_retainage?: string | null,
+    completed_work_retainage_percent?: string | null,
+    completed_work_retainage_amount?: string | null,
+    contract_sum_to_date?: string | null,
+    current_payment_due?: string | null,
+    formatted_period?: string | null,
+    less_previous_certificates_for_payment?: string | null,
+    negative_change_order_item_total?: string | null,
+    negative_new_change_order_item_total?: string | null,
+    negative_previous_change_order_item_total?: string | null,
+    net_change_by_change_orders?: string | null,
+    original_contract_sum?: string | null,
+    positive_change_order_item_total?: string | null,
+    positive_new_change_order_item_total?: string | null,
+    positive_previous_change_order_item_total?: string | null,
+    stored_materials_retainage_amount?: string | null,
+    stored_materials_retainage_percent?: string | null,
+    tax_applicable_to_this_payment?: string | null,
+    total_completed_and_stored_to_date?: string | null,
+    total_earned_less_retainage?: string | null,
+    total_retainage?: string | null,
+    new_materials?: string | null,
+    new_materials_quantity?: string | null,
+    stored_materials?: string | null,
+    stored_materials_quantity?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null
+  } | null,
+  subtiers_certified_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: number | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null,
+    content_type?: string | null
+  }[] | null,
+  action_policy?: {
+    controls?: {
+    } | null
+  }& any | null,
+  tax_summary?: {
+    tax_code_id?: number | null,
+    tax_code_name?: string | null,
+    tax_code_rate?: number | null,
+    applied_amount?: number | null
+  }[] | null,
+  accounting_method?: string | null,
+  items?: {
+    id?: number | null,
+    item_type?: string | null,
+    item_type_v2?: string | null,
+    accounting_method?: string | null,
+    cost_code_id?: number | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null,
+      currency_exchange_rate?: number | null,
+      base_currency_iso_code?: string | null
+    } | null,
+    line_item_id?: number | null,
+    description_of_work?: string | null | null,
+    net_amount?: string | null,
+    gross_amount?: string | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null,
+      segment_items?: {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        path_ids?: number[] | null,
+        path_codes?: string[] | null,
+        segment_type?: string | null,
+        segment_id?: number | null
+      }[] | null
+    } | null,
+    scheduled_value?: string | null,
+    work_completed_from_previous_application?: string | null,
+    work_completed_this_period?: string | null,
+    materials_presently_stored?: string | null,
+    materials_presently_stored_quantity?: string | null,
+    materials_presently_stored_from_previous_progress?: string | null,
+    materials_previously_stored_quantity?: string | null,
+    materials_moved?: string | null,
+    materials_retainage_retained_moved?: string | null,
+    total_completed_and_stored_to_date?: string | null,
+    total_completed_and_stored_to_date_percent?: string | null,
+    total_completed_and_stored_to_date_from_previous?: string | null,
+    work_completed_retainage_from_previous_application?: string | null,
+    work_completed_retainage_retained_this_period?: string | null,
+    work_completed_retainage_percent_this_period?: string | null,
+    materials_stored_retainage_currently_retained?: string | null,
+    materials_stored_retainage_percent_this_period?: string | null,
+    materials_stored_retainage_new_materials?: string | null,
+    work_completed_retainage_released_this_period?: string | null,
+    materials_stored_retainage_released_this_period?: string | null,
+    scheduled_quantity?: string | null,
+    scheduled_unit_price?: string | null,
+    work_completed_this_period_quantity?: string | null,
+    work_completed_from_previous_application_quantity?: string | null,
+    comment?: string | null | null,
+    status?: string | null,
+    position?: number | null,
+    line_number?: string | null,
+    funding_rule_id?: number | null | null,
+    ssr_manual_override?: boolean | null,
+    subcontractor_claimed_amount?: string | null,
+    previous_progress_id?: number | null,
+    taxes?: {
+      tax_code_id?: number | null,
+      tax_code_name?: string | null,
+      tax_code_rate?: number | null
+    }[] | null,
+    uom?: string | null
+  }[] | null,
+  item_packages?: {
+    id?: number | null,
+    contract_id?: number | null,
+    change_order_id?: number | null | null,
+    number?: string | null | null,
+    title?: string | null | null,
+    status?: string | null,
+    position?: number | null,
+    change_order_acronym_number?: string | null,
+    change_order_request?: {
+      id?: number | null | null,
+      title?: string | null | null,
+      change_order_acronym_number?: string | null
+    } | null,
+    batch?: {
+      id?: number | null | null,
+      title?: string | null | null,
+      change_order_acronym_number?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeChangeOrderPackageFrom
+
+`requisitionsSubcontractorInvoices.removeChangeOrderPackageFrom`
+
+Remove Change Order Package from a Requisition (Subcontractor Invoice). Remove a specified Change Order Package from a Requisition (Subcontractor Invoice) Rejected for invoices whose `contract_invoicing_method` is `simplified`; approved change orders already appear on every simplified invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.removeChangeOrderPackageFrom({
+	requisition_id: 720740,
+	commitment_id: 94987,
+	project_id: 6778,
+	change_order_package_id: 518255,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `requisition_id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `commitment_id` | `number` | Yes | Commitment ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `change_order_package_id` | `number` | Yes | Change Order Package ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`requisitionsSubcontractorInvoices.update`
+
+Update Requisition (Subcontractor Invoice). Update a specified Requisition (Subcontractor Invoice). Users without admin permissions can only update a requisition (sub invoice) if it is the most recent and has a status of 'draft' or 'revise_and_resubmit'. Users with admin permissions can update a requisition (sub invoice) regardless of its status or whether it is the most recent. Requisition items are optional. Simplified Invoicing: A commitment is invoiced with one of two methods, returned as `contract_invoicing_method`: `progressive` (Construction Progress Invoicing) or `simplified` (Simplified Invoicing). Needs approval: it can execute, approve, void or record payment on a financial record (payment_date, work_completed_retainage_released_this_period).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.update({ id: 252282, project_id: 55001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `view` | `default \| extended \| items \| action_policy \| header_only` | No | Specifies which view (which attributes) of the resource is going to be present in the response. The `header_only` view is intended for split header / line-items rendering on the Subcontractor Invoicing UI: it returns the same shape as `action_policy` plus `tax_summary`, `accounting_method`, and `summary_text`, while skipping `items` and `item_packages`. |
+| `project_id` | `number` | Yes | Project ID |
+| `commitment_id` | `number` | No | ID of the requisition's commitment. Optional; when omitted, permissions are checked against the requisition's own commitment. |
+| `requisition` | `object` | No | Requisition (Subcontractor Invoice) |
+
+<AccordionGroup>
+<Accordion title="requisition full type">
+
+```text
+{
+  items?: {
+    id?: number,
+    line_item_id?: number,
+    detail_line_item_id?: number,
+    item_type: contract_item | contract_detail_item | change_order_detail_item | change_order_item,
+    work_completed_this_period?: string,
+    materials_presently_stored?: string,
+    materials_presently_stored_from_previous_progress?: string,
+    new_materials?: string,
+    new_materials_quantity?: string,
+    stored_materials?: string,
+    stored_materials_quantity?: number,
+    work_completed_retainage_retained_this_period?: string,
+    materials_stored_retainage_currently_retained?: string,
+    work_completed_retainage_released_this_period?: string,
+    work_completed_this_period_quantity?: string,
+    work_completed_retainage_percent_this_period?: string,
+    materials_stored_retainage_percent_this_period?: string,
+    subcontractor_claimed_amount?: string,
+    status?: approved | rejected | no_action,
+    comment?: string,
+    funding_rule_id?: number | null
+  }[],
+  period_id?: number,
+  requisition_start?: string,
+  requisition_end?: string,
+  billing_date?: string,
+  final?: boolean,
+  invoice_number?: string,
+  comment?: string,
+  total_claimed_amount?: string,
+  currency_exchange_rate?: number,
+  payment_date?: string,
+  origin_data?: string,
+  origin_id?: string,
+  status?: draft | under_review | revise_and_resubmit | approved | approved_as_noted | pending_owner_approval,
+  submitted_at?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `previous_requisition_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `commitment_id` | `number \| null` | No | — |
+| `commitment_type` | `string \| null` | No | — |
+| `contract_name` | `string \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `final` | `boolean \| null \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `vendor_name` | `string \| null` | No | — |
+| `vendor_id` | `number \| null` | No | — |
+| `invoice_number` | `string \| null \| null` | No | — |
+| `invoice_type` | `string \| null` | No | — |
+| `contract_invoicing_method` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `payment_date` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_id` | `number \| null` | No | — |
+| `requisition_start` | `string \| null` | No | — |
+| `requisition_end` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `erp_status` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `submitted_at` | `string \| null \| null` | No | — |
+| `total_claimed_amount` | `string \| null` | No | — |
+| `electronic_signature_id` | `number \| null` | No | — |
+| `move_materials_to_previous_work_completed` | `boolean \| null` | No | — |
+| `summary_text` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `subtiers_certified_by` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `action_policy` | `object \| null` | No | — |
+| `tax_summary` | `object[] \| null` | No | — |
+| `accounting_method` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `item_packages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary_text full type">
+
+```text
+{
+  project_name?: string | null,
+  project_number?: string | null,
+  to_general_contractor?: string | null,
+  requisition_period_start?: string | null,
+  requisition_period_end?: string | null,
+  subcontractor_name?: string | null,
+  subcontractor_street?: string | null,
+  subcontractor_city?: string | null,
+  subcontractor_state_code?: string | null,
+  subcontractor_zip?: string | null,
+  subcontractor_country_code?: string | null,
+  application_number?: string | null,
+  contract_for?: string | null,
+  contract_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null,
+  new_materials?: string | null,
+  new_materials_quantity?: string | null,
+  stored_materials?: string | null,
+  stored_materials_quantity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtiers_certified_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  login?: string | null,
+  company_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: number | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action_policy full type">
+
+```text
+{
+  controls?: {
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="tax_summary full type">
+
+```text
+{
+  tax_code_id?: number | null,
+  tax_code_name?: string | null,
+  tax_code_rate?: number | null,
+  applied_amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  item_type?: string | null,
+  item_type_v2?: string | null,
+  accounting_method?: string | null,
+  cost_code_id?: number | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: number | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  line_item_id?: number | null,
+  description_of_work?: string | null | null,
+  net_amount?: string | null,
+  gross_amount?: string | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null,
+    segment_items?: {
+      id?: number | null,
+      code?: string | null,
+      name?: string | null,
+      path_ids?: number[] | null,
+      path_codes?: string[] | null,
+      segment_type?: string | null,
+      segment_id?: number | null
+    }[] | null
+  } | null,
+  scheduled_value?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  materials_presently_stored?: string | null,
+  materials_presently_stored_quantity?: string | null,
+  materials_presently_stored_from_previous_progress?: string | null,
+  materials_previously_stored_quantity?: string | null,
+  materials_moved?: string | null,
+  materials_retainage_retained_moved?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  total_completed_and_stored_to_date_from_previous?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_new_materials?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  scheduled_quantity?: string | null,
+  scheduled_unit_price?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  comment?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  line_number?: string | null,
+  funding_rule_id?: number | null | null,
+  ssr_manual_override?: boolean | null,
+  subcontractor_claimed_amount?: string | null,
+  previous_progress_id?: number | null,
+  taxes?: {
+    tax_code_id?: number | null,
+    tax_code_name?: string | null,
+    tax_code_rate?: number | null
+  }[] | null,
+  uom?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  change_order_id?: number | null | null,
+  number?: string | null | null,
+  title?: string | null | null,
+  status?: string | null,
+  position?: number | null,
+  change_order_acronym_number?: string | null,
+  change_order_request?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null,
+  batch?: {
+    id?: number | null | null,
+    title?: string | null | null,
+    change_order_acronym_number?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDueDateFor
+
+`requisitionsSubcontractorInvoices.updateDueDateFor`
+
+Update the Due Date for a Requisition (Subcontractor Invoice). Updates the Due Date for a Requisition (Subcontractor Invoice)
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requisitionsSubcontractorInvoices.updateDueDateFor({
+	company_id: '8',
+	project_id: '6778',
+	id: '252282',
+	due_date: '2024-02-02',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier for the Requisition (Subcontractor Invoice) |
+| `due_date` | `string` | No | Date (YYYY-MM-DD) that payment for the requisition (subcontractor invoice) is due. Send this value to set or change the requisition's payment due date; it is echoed back in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  due_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,278 @@
+---
+title: "Procore API: Billing Periods"
+sidebarTitle: "Billing Periods"
+description: "Procore API reference for Billing Periods: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`billingPeriods.create`
+
+Create billing period. Create a Billing Period Creating a period closes every open period on the project, even when the new period's `status` is `closed`. `start_date` must be on or before `end_date` and the start/end pair must not match another period on the project; overlapping periods and a `due_date` before `end_date` are not rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.billingPeriods.create({
+	project_id: 6778,
+	billing_period: {
+		due_date: '2012-10-25',
+		start_date: '2012-10-01',
+		end_date: '2012-10-31',
+		status: 'open',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `billing_period` | `object` | Yes | The Billing Period object |
+
+<AccordionGroup>
+<Accordion title="billing_period full type">
+
+```text
+{
+  due_date: string,
+  start_date: string,
+  end_date: string,
+  status: open | closed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`billingPeriods.delete`
+
+Delete billing period. Delete a specified Billing Period Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.billingPeriods.delete({ project_id: 6778, id: 350027 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Billing Period ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getForProject
+
+`billingPeriods.getForProject`
+
+Show Billing Period for Project. Return information for a Billing Period.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.billingPeriods.getForProject({ project_id: 6778, id: 350027 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Billing Period ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`billingPeriods.list`
+
+List billing periods. Return a list of all Billing Periods of a specified Project. Periods are returned in descending `position` order. `per_page` defaults to 10,000, which is also the maximum; requires Read on the Commitments tool or permission to create a payment application.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.billingPeriods.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  created_at?: string,
+  updated_at?: string,
+  status?: open | closed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  end_date?: string | null,
+  position?: number | null,
+  project_id?: number | null,
+  start_date?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`billingPeriods.update`
+
+Update billing period. Update a specified Billing Period Update does not close other periods, and setting `status` to `open` while another period is open returns 422.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.billingPeriods.update({
+	project_id: 6778,
+	id: 350027,
+	billing_period: {
+		due_date: '2012-10-25',
+		start_date: '2012-10-01',
+		end_date: '2012-10-31',
+		status: 'open',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Billing Period ID |
+| `billing_period` | `object` | Yes | The Billing Period object |
+
+<AccordionGroup>
+<Accordion title="billing_period full type">
+
+```text
+{
+  due_date: string,
+  start_date: string,
+  end_date: string,
+  status: open | closed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

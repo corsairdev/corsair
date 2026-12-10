@@ -1,0 +1,263 @@
+---
+title: "Procore API: Capital Planning Snapshots"
+sidebarTitle: "Capital Planning Snapshots"
+description: "Procore API reference for Capital Planning Snapshots: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`capitalPlanningSnapshots.create`
+
+Create a snapshot. Validates and creates a pending snapshot, returns 202 immediately, and copies the live plan in the background.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningSnapshots.create({ company_id: '8', name: 'Approved FY27 Plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `table_config` | `object` | No | — |
+| `hierarchy_view` | `structured \| flat` | No | The view (structured \| flat) the snapshot was created in. Null when the hierarchy was off at creation or the snapshot predates the field. |
+| `plan_window_start_year` | `number` | No | Label of the first fiscal year the creator's grid shows. Kept when within one year of the server's own value; otherwise the server's is stored. |
+
+<AccordionGroup>
+<Accordion title="table_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `created_by_name` | `string \| null \| null` | No | — |
+| `created_by_user_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `table_config` | `object \| null` | No | — |
+| `hierarchy_view` | `string \| null \| null` | No | — |
+| `fiscal_year_start` | `string \| null \| null` | No | — |
+| `plan_window_years` | `number \| null \| null` | No | — |
+| `plan_window_start_year` | `number \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`capitalPlanningSnapshots.delete`
+
+Delete a snapshot. Soft-deletes a snapshot (creator only); shadow data is retained.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.capitalPlanningSnapshots.delete({ company_id: '8', id: '195404' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`capitalPlanningSnapshots.get`
+
+Get a snapshot. Returns a single snapshot including its captured table config.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningSnapshots.get({ company_id: '8', id: '195404' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `created_by_name` | `string \| null \| null` | No | — |
+| `created_by_user_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `table_config` | `object \| null` | No | — |
+| `hierarchy_view` | `string \| null \| null` | No | — |
+| `fiscal_year_start` | `string \| null \| null` | No | — |
+| `plan_window_years` | `number \| null \| null` | No | — |
+| `plan_window_start_year` | `number \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`capitalPlanningSnapshots.list`
+
+List snapshots. Returns the company's non-deleted snapshots, newest first (shared across the company).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningSnapshots.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  created_by_name?: string | null | null,
+  created_by_user_id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`capitalPlanningSnapshots.update`
+
+Edit a snapshot. Updates a snapshot name and/or description (creator only).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningSnapshots.update({ company_id: '8', id: '195404', name: 'Renamed Plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `created_by_name` | `string \| null \| null` | No | — |
+| `created_by_user_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `table_config` | `object \| null` | No | — |
+| `hierarchy_view` | `string \| null \| null` | No | — |
+| `fiscal_year_start` | `string \| null \| null` | No | — |
+| `plan_window_years` | `number \| null \| null` | No | — |
+| `plan_window_start_year` | `number \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

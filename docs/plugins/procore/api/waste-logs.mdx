@@ -1,0 +1,650 @@
+---
+title: "Procore API: Waste Logs"
+sidebarTitle: "Waste Logs"
+description: "Procore API reference for Waste Logs: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wasteLogs.create`
+
+Create Waste Log. Creates single Waste Log. See - Daily Log guide (https://developers.procore.com/documentation/daily-logs) - for additional info on * Attachments Project Vendor List (https://developers.procore.com/docs/list-project-vendors)
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.wasteLogs.create({
+	project_id: 6778,
+	waste_log: { time_hour: 10, time_minute: 15 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `waste_log` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="waste_log full type">
+
+```text
+{
+  approximate_quantity?: number,
+  date?: string,
+  datetime?: string,
+  description?: string,
+  disposal_location?: string,
+  material?: string,
+  method_of_disposal?: string,
+  time_hour: number,
+  time_minute: number,
+  vendor_id?: number,
+  contact_id?: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `approximate_quantity` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disposal_location` | `string \| null` | No | — |
+| `material` | `string \| null` | No | — |
+| `method_of_disposal` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `time_hour` | `number \| null` | No | — |
+| `time_minute` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`wasteLogs.delete`
+
+Delete Waste Log. Delete single Waste Log. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.wasteLogs.delete({ project_id: 6778, id: 639541 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Waste Log ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`wasteLogs.get`
+
+Show Waste Logs. Returns single Waste Log. Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.wasteLogs.get({ project_id: 6778, id: 639541 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Waste Log ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `approximate_quantity` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disposal_location` | `string \| null` | No | — |
+| `material` | `string \| null` | No | — |
+| `method_of_disposal` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `time_hour` | `number \| null` | No | — |
+| `time_minute` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wasteLogs.list`
+
+List Waste Logs. Returns all Waste Logs for the current date.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.wasteLogs.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `log_date` | `string` | No | Date of specific logs desired in YYYY-MM-DD format |
+| `start_date` | `string` | No | Start date of specific logs desired in YYYY-MM-DD format (use together with end_date) |
+| `end_date` | `string` | No | End date of specific logs desired in YYYY-MM-DD format (use together with start_date) |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: number[],
+  vendor_id?: number[],
+  daily_log_segment_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rejection_reason?: string | null | null,
+  rejected_by?: {
+    id?: number | null,
+    name?: string | null,
+    company?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  rejected_at?: string | null | null,
+  id?: number | null,
+  approximate_quantity?: number | null,
+  created_at?: string | null,
+  date?: string | null,
+  datetime?: string | null,
+  description?: string | null,
+  disposal_location?: string | null,
+  material?: string | null,
+  method_of_disposal?: string | null,
+  position?: number | null,
+  time_hour?: number | null,
+  time_minute?: number | null,
+  updated_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  contact?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  daily_log_segment_id?: number | null | null,
+  daily_log_segment?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    deleted_at?: string | null | null,
+    deleted?: boolean | null
+  } | null | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`wasteLogs.update`
+
+Update Waste Log. Update single Waste Log. Takes `project_id`, `id`, `waste_log`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.wasteLogs.update({
+	project_id: 6778,
+	id: 639541,
+	waste_log: { rejection_reason: 'You forgot to attach the completed forms.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Waste Log ID |
+| `waste_log` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="waste_log full type">
+
+```text
+{
+  rejection_reason?: string | null,
+  approximate_quantity?: number,
+  date?: string,
+  datetime?: string,
+  description?: string,
+  disposal_location?: string,
+  material?: string,
+  method_of_disposal?: string,
+  time_hour?: number,
+  time_minute?: number,
+  vendor_id?: number,
+  contact_id?: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `approximate_quantity` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disposal_location` | `string \| null` | No | — |
+| `material` | `string \| null` | No | — |
+| `method_of_disposal` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `time_hour` | `number \| null` | No | — |
+| `time_minute` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deleted_at?: string | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

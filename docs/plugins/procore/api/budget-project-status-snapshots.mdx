@@ -1,0 +1,437 @@
+---
+title: "Procore API: Budget Project Status Snapshots"
+sidebarTitle: "Budget Project Status Snapshots"
+description: "Procore API reference for Budget Project Status Snapshots: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompanySummary
+
+`budgetProjectStatusSnapshots.getCompanySummary`
+
+Get Company Snapshots Summary. Returns a summary of all selected snapshots for a company. "Not Submitted" rows are not included in the grand totals. With include_not_submitted=true, their comparison snapshots are included in the comparison values, matching the rows of the list requested with the same parameters. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetProjectStatusSnapshots.getCompanySummary({ company_id: '8', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `budget_view_id` | `string` | Yes | ID of the budget view |
+| `comparison_financial_period_id` | `string` | No | ID of the financial period to use as the comparison baseline. When omitted, no comparison data is returned. |
+| `include_not_submitted` | `boolean` | No | When true, the comparison values also count the comparison snapshots of "Not Submitted" rows, as returned by the list with the same parameters. Defaults to false. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status_id?: string,
+  approval_status?: approved | under_review | custom,
+  financial_period_id?: string[],
+  project_id?: string,
+  project_number?: string[],
+  program_id?: string,
+  region_id?: string,
+  stage_id?: string,
+  office_id?: string,
+  department_id?: string,
+  created_by_id?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_id?: string | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null
+  } | null,
+  grand_total?: {
+    budget_column_id?: string | null,
+    total?: number | null,
+    comparison?: {
+      value?: number | null | null,
+      delta?: number | null | null
+    } | null
+  }[] | null,
+  unique_projects_count?: number | null,
+  has_missing_values?: boolean | null
+} | {
+  company_id?: string | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null
+  } | null,
+  grand_total?: {
+    budget_column_id?: string | null,
+    total?: number | null,
+    comparison?: {
+      value?: number | null | null,
+      delta?: number | null | null
+    } | null
+  }[] | null,
+  unique_projects_count?: number | null,
+  has_missing_values?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`budgetProjectStatusSnapshots.list`
+
+List Project Status Snapshots. Returns a paginated list of project-level project status snapshots with optional filtering and sorting. The page and per_page parameters are both required (per_page at most 100); omitting either returns 400. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetProjectStatusSnapshots.list({ company_id: '8', project_id: '6778', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `budget_view_id` | `string` | Yes | ID of the budget view |
+| `comparison_budget_column_ids` | `string[]` | No | Restrict comparison data to these budget column IDs. When omitted, comparison is returned for all columns. |
+| `sort` | `created_at \| -created_at \| financial_period \| -financial_period` | No | Sort order for the returned snapshots. Prefix a value with `-` for descending order. `created_at` sorts by when the snapshot was taken; `financial_period` sorts by the associated financial period's date range (snapshots without a financial period sort last when ascending). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status_id?: string,
+  approval_status?: approved | under_review | custom,
+  financial_period_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    approval_status?: string | null | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      mapped_to_status?: string | null,
+      available?: boolean | null,
+      initial?: boolean | null,
+      standard_type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null | null,
+    created_by?: {
+      id?: string | null,
+      display?: string | null
+    } | null,
+    created_at?: string | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null
+    } | null,
+    financial_period?: {
+      id?: string | null,
+      name?: string | null,
+      group_name?: string | null,
+      status?: string | null,
+      start_date?: string | null,
+      end_date?: string | null
+    } | null | null,
+    column_totals?: {
+      id?: string | null,
+      total?: string | null,
+      budget_column_id?: string | null,
+      comparison?: {
+        value?: string | null,
+        delta?: string | null | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBudgetViewOptions
+
+`budgetProjectStatusSnapshots.listBudgetViewOptions`
+
+Get Budget View Options. Returns available budget views for company Project Status snapshots. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetProjectStatusSnapshots.listBudgetViewOptions({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    created_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCompany
+
+`budgetProjectStatusSnapshots.listForCompany`
+
+List Company Project Status Snapshots. Returns a paginated list of company-level Project Status snapshots with optional filtering and sorting. The page and per_page parameters are both required (per_page at most 100); omitting either returns 400. With include_not_submitted=true and period IDs in filters[financial_period_id], the list also contains a "Not Submitted" row (approval_status not_submitted, null id) for each active project assigned to the budget view that has no snapshot in a filtered period that has started. With include_not_submitted=true and without filters[financial_period_id], filters[status_id] including -1 adds these rows for the current financial period. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetProjectStatusSnapshots.listForCompany({ company_id: '8', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `budget_view_id` | `string` | Yes | ID of the budget view |
+| `comparison_financial_period_id` | `string` | No | ID of the financial period to use as the comparison baseline. When omitted, no comparison data is returned. |
+| `include_not_submitted` | `boolean` | No | When true, also return "Not Submitted" rows for projects without a snapshot in a filtered financial period (or the current period when filters[status_id] includes -1 without filters[financial_period_id]). Defaults to false. |
+| `comparison_budget_column_ids` | `string[]` | No | Restrict comparison data to these budget column IDs. When omitted, comparison is returned for all columns. |
+| `sort` | `created_at \| -created_at \| project_number \| -project_number \| status \| -status` | No | Sort parameter. "Not Submitted" rows have no created_at or status, so they sort first when descending and last when ascending by those fields. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status_id?: string,
+  approval_status?: approved | under_review | custom,
+  financial_period_id?: string[],
+  project_id?: string,
+  project_number?: string[],
+  program_id?: string,
+  region_id?: string,
+  stage_id?: string,
+  office_id?: string,
+  department_id?: string,
+  created_by_id?: string,
+  created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    approval_status?: string | null | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      mapped_to_status?: string | null,
+      available?: boolean | null,
+      initial?: boolean | null,
+      standard_type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null | null,
+    created_by?: {
+      id?: string | null,
+      display?: string | null
+    } | null | null,
+    created_at?: string | null | null,
+    project?: {
+      id?: string | null,
+      name?: string | null,
+      project_number?: string | null | null
+    } | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null
+    } | null,
+    financial_period?: {
+      id?: string | null,
+      name?: string | null,
+      group_name?: string | null,
+      status?: string | null,
+      start_date?: string | null,
+      end_date?: string | null
+    } | null | null,
+    column_totals?: {
+      id?: string | null,
+      total?: number | null | null,
+      budget_column_id?: string | null,
+      comparison?: {
+        value?: number | null | null,
+        delta?: number | null | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectBudgetViewOptions
+
+`budgetProjectStatusSnapshots.listProjectBudgetViewOptions`
+
+Get Project Budget View Options. Returns available budget views for project Project Status snapshots. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetProjectStatusSnapshots.listProjectBudgetViewOptions({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    created_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

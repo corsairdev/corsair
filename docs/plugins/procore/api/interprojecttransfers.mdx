@@ -1,0 +1,1450 @@
+---
+title: "Procore API: Interprojecttransfers"
+sidebarTitle: "Interprojecttransfers"
+description: "Procore API reference for Interprojecttransfers: 20 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentsToInterProjectTransfer
+
+`interprojecttransfers.addAttachmentsToInterProjectTransfer`
+
+Adds attachments to an inter-project transfer. Uploads one or more attachments to the specified inter-project transfer document. Needs approval: its action (transfer) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.addAttachmentsToInterProjectTransfer({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	items: [{ file_id: '633071' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  file_id?: string | null,
+  file_name?: string | null,
+  attach_type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    url?: string | null | null,
+    type?: string | null | null,
+    url_expires_at?: number | null,
+    status?: string | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCommentsToInterProjectTransfer
+
+`interprojecttransfers.addCommentsToInterProjectTransfer`
+
+Adds comments to an inter-project transfer. Adds up to 100 comments to the specified inter-project transfer document. Needs approval: its action (transfer) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.addCommentsToInterProjectTransfer({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Interprojecttransfer item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## addLineItemToInterProject
+
+`interprojecttransfers.addLineItemToInterProject`
+
+Adds a line item to an inter-project transfer. Adds a new line item to an existing inter-project transfer in Draft state. Requires the caller to be a Company Admin. Needs approval: its action (transfer) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.addLineItemToInterProject({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	body_id: '00000000-0000-0000-4000-0000e9cd7ba9',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document id. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `body_id` | `string` | Yes | The ID of the material/resource (item_physical.id). Required. |
+| `from_location` | `number \| null` | No | From location ID. |
+| `from_condition` | `ACCEPTABLE \| UNACCEPTABLE \| DAMAGED \| SHORT \| OVERAGE \| ADD \| REMOVE \| RETURNED_TO_STOCK` | No | — |
+| `quantity` | `number \| null` | No | Quantity for the line item. Optional (defaults to 1.0). |
+| `notes` | `string \| null` | No | Notes for the line item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  line_number?: string | null | null,
+  item?: {
+    name?: string | null | null,
+    id?: string | null | null,
+    description?: string | null | null,
+    uom?: string | null | null
+  } | null,
+  quantity?: number | null,
+  quantity_available?: number | null | null,
+  from_location?: number | null | null,
+  from_condition?: string | null,
+  notes?: string | null | null,
+  labels?: string[] | null | null,
+  previous_quantity?: number | null | null,
+  line_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNewInterProjectTransfer
+
+`interprojecttransfers.createNewInterProjectTransfer`
+
+Creates a new inter-project transfer document in Draft state with the specified header details. Requires the caller to be a Company Admin. Needs approval: its action (transfer) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.createNewInterProjectTransfer({ company_id: '8', project_id: '6778', name: 'Interprojecttransfer A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `name` | `string \| null` | No | Name of the transfer. Optional — auto-generated if not provided. |
+| `notes` | `string \| null` | No | Notes for the transfer. |
+| `properties` | `Record<string, string> \| null` | No | Properties (key-value pairs) to be associated with the transfer. |
+| `to_project_id` | `string \| null` | No | The ID of the destination project. |
+| `estimated_delivery_at` | `string \| null` | No | The estimated delivery date. |
+| `items` | `object[] \| null` | No | The line items for the transfer. Omitted, `null`, and `[]` are equivalent (no lines yet). |
+| `delivery_instructions` | `string \| null` | No | The delivery instructions for the transfer. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  from_location?: number | null,
+  from_condition?: ACCEPTABLE | UNACCEPTABLE | DAMAGED | SHORT | OVERAGE | ADD | REMOVE | RETURNED_TO_STOCK,
+  quantity?: number | null,
+  notes?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  notes?: string | null | null,
+  created_at?: string | null,
+  state?: string | null,
+  status?: string | null,
+  line_items?: {
+    id?: string | null,
+    line_number?: string | null | null,
+    item?: {
+      name?: string | null | null,
+      id?: string | null | null,
+      description?: string | null | null,
+      uom?: string | null | null
+    } | null,
+    quantity?: number | null,
+    quantity_available?: number | null | null,
+    from_location?: number | null | null,
+    from_condition?: string | null,
+    notes?: string | null | null,
+    labels?: string[] | null | null,
+    previous_quantity?: number | null | null,
+    line_status?: string | null
+  }[] | null | null,
+  to_project_id?: string | null | null,
+  estimated_delivery_at?: string | null | null,
+  delivery_instructions?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAttachmentsFromInterProjectTransfer
+
+`interprojecttransfers.deleteAttachmentsFromInterProjectTransfer`
+
+Deletes attachments from an inter-project transfer. Removes one or more attachments from the specified inter-project transfer document by file IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.deleteAttachmentsFromInterProjectTransfer({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Interprojecttransfer item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    file_id?: string | null | null,
+    deleted?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLineItemFromInterProject
+
+`interprojecttransfers.deleteLineItemFromInterProject`
+
+Deletes a line item from an inter-project transfer. Removes the specified line item from an inter-project transfer. Only transfers in Draft or Ready for Review state allow line item deletion. Requires the caller to be a Company Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.deleteLineItemFromInterProject({
+	transfer_id: '00000000-0000-0000-4000-000070692f16',
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | The inter-project transfer document ID. |
+| `id` | `string` | Yes | The line item ID to delete. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getChangeHistoryForInterProject
+
+`interprojecttransfers.getChangeHistoryForInterProject`
+
+Gets the change history for a specific inter-project transfer. Returns a paginated list of audit history entries for the specified inter-project transfer document, showing field-level changes made over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.getChangeHistoryForInterProject({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  activity_type?: string,
+  display_line_changes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    activity_type?: string | null,
+    description?: string | null | null,
+    activity_timestamp?: string | null | null,
+    old_data?: Record<string, string> | null | null,
+    new_data?: Record<string, string> | null | null,
+    user_id?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentForInterProject
+
+`interprojecttransfers.getDetailsAttachmentForInterProject`
+
+Get details of an attachment for an inter-project transfer. Returns the details of a specific attachment identified by its file ID on the specified inter-project transfer document.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.getDetailsAttachmentForInterProject({
+	transfer_id: '00000000-0000-0000-4000-000070692f16',
+	id: '875116',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | The inter-project transfer document ID. |
+| `id` | `string` | Yes | The attachment file ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  attachments?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    mime_type?: string | null | null,
+    upload_url?: string | null | null,
+    download_url?: string | null | null,
+    url_expires_at?: number | null,
+    status?: string | null | null,
+    uploaded_at?: string | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentsForInterProject
+
+`interprojecttransfers.getDetailsAttachmentsForInterProject`
+
+Get details of attachments for an inter-project transfer. Returns the list of attachments associated with the specified inter-project transfer document.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.getDetailsAttachmentsForInterProject({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  attachments?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    mime_type?: string | null | null,
+    upload_url?: string | null | null,
+    download_url?: string | null | null,
+    url_expires_at?: number | null,
+    status?: string | null | null,
+    uploaded_at?: string | null | null
+  }[] | null | null
+} | {
+  id?: string | null,
+  attachments?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    mime_type?: string | null | null,
+    upload_url?: string | null | null,
+    download_url?: string | null | null,
+    url_expires_at?: number | null,
+    status?: string | null | null,
+    uploaded_at?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHeaderDetailsForInterProject
+
+`interprojecttransfers.getHeaderDetailsForInterProject`
+
+Gets the header details for a specific inter-project transfer. Returns the header information for an inter-project transfer document including status, dates, notes, and properties. Supports Normal (default) and Extended view types.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.getHeaderDetailsForInterProject({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `view` | `Normal \| Extended` | No | The response view type (Normal or Extended). |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  properties?: {
+    key?: string | null | null,
+    value?: string | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  state?: string | null,
+  notes?: string | null | null,
+  line_count?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  has_voided_line_items?: boolean | null,
+  to_project_id?: string | null | null,
+  estimated_delivery_at?: string | null | null,
+  delivery_instructions?: string | null | null
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  properties?: {
+    key?: string | null | null,
+    value?: string | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  state?: string | null,
+  notes?: string | null | null,
+  line_count?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  has_voided_line_items?: boolean | null,
+  to_project_id?: string | null | null,
+  estimated_delivery_at?: string | null | null,
+  delivery_instructions?: string | null | null,
+  connected_document_count?: number | null,
+  attachment_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLineItemsForInterProject
+
+`interprojecttransfers.getLineItemsForInterProject`
+
+Gets line items for a specific inter-project transfer. Returns a paginated list of line items for the specified inter-project transfer document. Each line item includes item details, quantity, location, and condition information.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.getLineItemsForInterProject({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Short \| Normal` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `sort` | `string` | No | The sort string |
+| `page` | `number` | No | The page number |
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  posted_at?: string,
+  assigned_to?: string,
+  document_status?: (DRAFT | FINAL | CLOSED | READY_FOR_REVIEW)[],
+  show_void?: boolean,
+  created_at?: string,
+  adjustment_reasons?: string,
+  labels?: string,
+  from_locations?: string,
+  from_containers?: string[],
+  to_locations?: string,
+  to_containers?: string[],
+  properties?: Record<string, string>,
+  resource_guids?: string[],
+  transfered_at?: string,
+  columns?: string,
+  property_key?: string,
+  property_value?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | null,
+    result?: {
+      id?: string | null,
+      line_number?: string | null | null,
+      item?: {
+        name?: string | null | null,
+        id?: string | null | null,
+        description?: string | null | null,
+        uom?: string | null | null
+      } | null,
+      quantity?: number | null,
+      quantity_available?: number | null | null,
+      from_location?: number | null | null,
+      from_condition?: string | null,
+      notes?: string | null | null,
+      labels?: string[] | null | null,
+      previous_quantity?: number | null | null,
+      line_status?: string | null
+    }[] | null | null
+  } | {
+    totalCount?: number | null,
+    result?: {
+      id?: string | null,
+      line_number?: string | null | null,
+      item?: {
+        name?: string | null | null,
+        id?: string | null | null,
+        description?: string | null | null,
+        uom?: string | null | null
+      } | null,
+      quantity?: number | null,
+      quantity_available?: number | null | null,
+      from_location?: number | null | null,
+      from_condition?: string | null,
+      notes?: string | null | null,
+      labels?: string[] | null | null,
+      previous_quantity?: number | null | null,
+      line_status?: string | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigurableColumnsForInterProject
+
+`interprojecttransfers.listConfigurableColumnsForInterProject`
+
+Gets configurable columns for inter-project transfers. Returns the list of configurable columns available for the inter-project transfer summary or line items view. These columns can be used to customize which fields are displayed in the UI.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.listConfigurableColumnsForInterProject({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Summary \| LineItems \| Items \| Locations` | No | The view type (Summary or LineItems). |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  properties?: {
+    name?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+} | {
+  properties?: {
+    name?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInterProjectTransferLineItems
+
+`interprojecttransfers.listInterProjectTransferLineItems`
+
+Gets a paginated list of inter-project transfer line items. Returns a paginated list of inter-project transfer line items across all transfer documents. Supports multiple view types: Normal (default), Short, Compact, and Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.listInterProjectTransferLineItems({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Short \| Normal` | No | Response view type: Normal (default), Id, Compact, or Short |
+| `sort` | `line_number \| created_at` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  labels?: string,
+  columns?: string,
+  transfer_ids?: string,
+  state?: string,
+  status?: string,
+  from_condition?: string,
+  from_locations?: string,
+  to_locations?: string,
+  to_project_id?: string,
+  created_by?: string,
+  show_void?: boolean,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | null,
+    result?: (string[] | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null
+    } | {
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null | null,
+      line_status?: string | null | null,
+      quantity?: number | null
+    } | {
+      id?: string | null,
+      item?: {
+        name?: string | null | null,
+        id?: string | null | null,
+        description?: string | null | null,
+        uom?: string | null | null
+      } | null,
+      transfer?: {
+        name?: string | null | null,
+        id?: string | null | null
+      } | null,
+      state?: string | null,
+      status?: string | null,
+      quantity?: number | null,
+      from_location?: number | null,
+      from_condition?: string | null,
+      to_project_id?: string | null | null,
+      line_number?: string | null | null,
+      labels?: string[] | null | null,
+      created_at?: string | null,
+      notes?: string | null | null,
+      properties?: Record<string, string> | null | null,
+      quantity_available?: number | null | null,
+      line_status?: string | null,
+      previous_quantity?: number | null | null
+    })[] | null | null
+  } | {
+    totalCount?: number | null,
+    result?: (string[] | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null
+    } | {
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null | null,
+      line_status?: string | null | null,
+      quantity?: number | null
+    } | {
+      id?: string | null,
+      item?: {
+        name?: string | null | null,
+        id?: string | null | null,
+        description?: string | null | null,
+        uom?: string | null | null
+      } | null,
+      transfer?: {
+        name?: string | null | null,
+        id?: string | null | null
+      } | null,
+      state?: string | null,
+      status?: string | null,
+      quantity?: number | null,
+      from_location?: number | null,
+      from_condition?: string | null,
+      to_project_id?: string | null | null,
+      line_number?: string | null | null,
+      labels?: string[] | null | null,
+      created_at?: string | null,
+      notes?: string | null | null,
+      properties?: Record<string, string> | null | null,
+      quantity_available?: number | null | null,
+      line_status?: string | null,
+      previous_quantity?: number | null | null
+    })[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInterProjectTransferSummaries
+
+`interprojecttransfers.listInterProjectTransferSummaries`
+
+Gets a paginated list of inter-project transfer summaries. Returns a paginated list of inter-project transfer documents with filtering and sorting options. Supports multiple view types: Normal (default), Short, Compact, and Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.listInterProjectTransferSummaries({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Short \| Normal` | No | Response view type: Normal (default), Id, Compact, or Short |
+| `sort` | `created_at \| name` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  ids?: string,
+  columns?: string,
+  state?: string,
+  status?: string,
+  created_by?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | null,
+    result?: (string[] | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null
+    } | {
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null | null,
+      status?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      state?: string | null,
+      line_items_count?: number | null,
+      status?: string | null,
+      properties?: Record<string, string> | null | null,
+      created_at?: string | null,
+      created_by?: string | null | null
+    })[] | null | null
+  } | {
+    totalCount?: number | null,
+    result?: (string[] | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null
+    } | {
+      description?: string | null | null,
+      id?: string | null,
+      name?: string | null | null,
+      status?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      state?: string | null,
+      line_items_count?: number | null,
+      status?: string | null,
+      properties?: Record<string, string> | null | null,
+      created_at?: string | null,
+      created_by?: string | null | null
+    })[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPropertiesForInterProjectTransfers
+
+`interprojecttransfers.listPropertiesForInterProjectTransfers`
+
+Gets properties for inter-project transfers. Returns the list of custom properties defined for inter-project transfers. Supports Normal (default) and Keys view types.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.listPropertiesForInterProjectTransfers({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null | null
+}[] | {
+  resourceId?: string | null,
+  key?: string | null | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPropertiesForResource
+
+`interprojecttransfers.listPropertiesForResource`
+
+Get all properties for a resource. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.interprojecttransfers.listPropertiesForResource({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Resource ID |
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | null,
+  property?: {
+    key?: string | null | null,
+    value?: string | null | null,
+    property_type?: string | null
+  } | null
+}[] | string[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recycleInterProjectTransferDocument
+
+`interprojecttransfers.recycleInterProjectTransferDocument`
+
+Recycles an inter-project transfer document. Moves the specified inter-project transfer to the recycle bin. Only transfers in Draft state can be recycled. Requires the caller to be a Company Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.recycleInterProjectTransferDocument({ id: '00000000-0000-0000-4000-00019d1012d4', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAttachmentForInterProjectTransfer
+
+`interprojecttransfers.updateAttachmentForInterProjectTransfer`
+
+Updates an attachment for an inter-project transfer. Updates the metadata of an existing attachment on the specified inter-project transfer document. Needs approval: its action (transfer) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.updateAttachmentForInterProjectTransfer({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	file_id: '633071',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `attach_type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  attachments?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    mime_type?: string | null | null,
+    upload_url?: string | null | null,
+    download_url?: string | null | null,
+    url_expires_at?: number | null,
+    status?: string | null | null,
+    uploaded_at?: string | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePartiallyInterProjectTransferHeader
+
+`interprojecttransfers.updatePartiallyInterProjectTransferHeader`
+
+Partially updates an inter-project transfer header, or voids it when `void` is true. Updates one or more fields on the inter-project transfer header. Only the fields provided in the request body are modified. Requires the caller to be a Company Admin, except when voiding: a Materials Management Admin can void. - Sending "void": true voids the transfer instead of updating fields: the quantity of every line is set to 0 and the void cascades to the linked inter-project transfer shipment (IPS) in the destination project, atomically. - The transfer must be in Final state, and only notes may be sent alongside void. Voiding requires the materials_management_void-enabled feature to be enabled. Needs approval: it can delete nested records (properties_to_delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.updatePartiallyInterProjectTransferHeader({
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	properties_to_add: [{ key: 'Interprojecttransfer key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The inter-project transfer document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `properties_to_add` | `object[] \| null` | No | Collection of resource parameters to add to the document header. |
+| `properties_to_update` | `object[] \| null` | No | Collection of resource parameters to update in the document header. |
+| `properties_to_delete` | `object[] \| null` | No | Collection of resource parameters to delete from the document header. |
+| `name` | `string \| null` | No | Name of the document header. |
+| `description` | `string \| null` | No | Description of the document header. |
+| `notes` | `string \| null` | No | Notes associated with the document header. |
+| `state` | `DRAFT \| FINAL \| CLOSED \| READY_FOR_REVIEW` | No | — |
+| `to_project_id` | `string \| null` | No | — |
+| `estimated_delivery_at` | `string \| null` | No | — |
+| `delivery_instructions` | `string \| null` | No | — |
+| `void` | `boolean \| null` | No | When true, voids the inter-project transfer instead of updating fields: every line quantity is set to 0 and the void cascades to the linked inter-project transfer shipment in the destination project. Only `notes` may be sent alongside it; any other field makes the request invalid. |
+
+<AccordionGroup>
+<Accordion title="properties_to_add full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_update full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_delete full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  properties?: {
+    key?: string | null | null,
+    value?: string | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  state?: string | null,
+  notes?: string | null | null,
+  line_count?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  has_voided_line_items?: boolean | null,
+  to_project_id?: string | null | null,
+  estimated_delivery_at?: string | null | null,
+  delivery_instructions?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePartiallyLineItemOnInter
+
+`interprojecttransfers.updatePartiallyLineItemOnInter`
+
+Partially updates a line item on an inter-project transfer, or voids it when `void` is true. Updates one or more fields on an existing line item. Only the fields provided in the request body are modified. Requires the caller to be a Company Admin, except when voiding: a Materials Management Admin can void. - Sending "void": true voids the line instead of updating fields: its quantity is set to 0 and the void cascades to the matching line on the linked inter-project transfer shipment (IPS) in the destination project, atomically. - The transfer must be in Final state, and only notes may be sent alongside void. Voiding requires the materials_management_void-enabled feature to be enabled. Needs approval: it can execute, approve, void or record payment on a financial record (void).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.interprojecttransfers.updatePartiallyLineItemOnInter({
+	transfer_id: '00000000-0000-0000-4000-000070692f16',
+	id: '00000000-0000-0000-4000-00019d1012d4',
+	company_id: '8',
+	project_id: '6778',
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string` | Yes | The inter-project transfer document id. |
+| `id` | `string` | Yes | The line item id. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `quantity` | `number \| null` | No | — |
+| `from_location` | `number \| null` | No | — |
+| `from_condition` | `ACCEPTABLE \| UNACCEPTABLE \| DAMAGED \| SHORT \| OVERAGE \| ADD \| REMOVE \| RETURNED_TO_STOCK` | No | — |
+| `notes` | `string \| null` | No | — |
+| `void` | `boolean \| null` | No | When true, voids the line instead of updating fields: the quantity is set to 0 and the void cascades to the matching line on the linked inter-project transfer shipment in the destination project. Only `notes` may be sent alongside it; any other field makes the request invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  line_number?: string | null | null,
+  item?: {
+    name?: string | null | null,
+    id?: string | null | null,
+    description?: string | null | null,
+    uom?: string | null | null
+  } | null,
+  quantity?: number | null,
+  quantity_available?: number | null | null,
+  from_location?: number | null | null,
+  from_condition?: string | null,
+  notes?: string | null | null,
+  labels?: string[] | null | null,
+  previous_quantity?: number | null | null,
+  line_status?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,118 @@
+---
+title: "Procore API: Project Incident Configuration"
+sidebarTitle: "Project Incident Configuration"
+description: "Procore API reference for Project Incident Configuration: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectIncidentConfiguration.list`
+
+Get Project Incidents Configuration. Returns the project's Incidents tool configuration including privacy defaults and default distribution list members. The default distribution list includes only users with at least Read-level permissions to the Incidents tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectIncidentConfiguration.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| null` | No | — |
+| `private_by_default` | `boolean \| null` | No | — |
+| `default_distribution` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="default_distribution full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectIncidentConfiguration.update`
+
+Update Project Incidents Configuration. Updates the project's Incidents tool configuration. Modifies privacy defaults and/or the default distribution list for new incidents. Distribution list members must have at least Read-level permissions to the Incidents tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectIncidentConfiguration.update({
+	project_id: 6778,
+	configuration: { private_by_default: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `configuration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  private_by_default?: boolean,
+  default_distribution_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| null` | No | — |
+| `private_by_default` | `boolean \| null` | No | — |
+| `default_distribution` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="default_distribution full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

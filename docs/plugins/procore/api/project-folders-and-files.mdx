@@ -1,0 +1,1528 @@
+---
+title: "Procore API: Project Folders And Files"
+sidebarTitle: "Project Folders And Files"
+description: "Procore API reference for Project Folders And Files: 11 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectFile
+
+`projectFoldersAndFiles.createProjectFile`
+
+Create project File. Create a new File in the specified Project. Needs approval: it changes who can see or do what (explicit_permissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.createProjectFile({
+	project_id: 6778,
+	file: { parent_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `reject_zero_byte_file` | `boolean` | No | When true, an upload whose stored object is zero bytes is rejected instead of being saved. |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  parent_id?: number,
+  parent_path?: {
+    folder_id?: number,
+    path?: string,
+    paths?: string[]
+  },
+  name?: string,
+  is_tracked?: boolean,
+  explicit_permissions?: boolean,
+  description?: string,
+  unique_name?: boolean,
+  upload_uuid?: string,
+  s3_key?: string,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `checked_out_until` | `string \| null \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `checked_out_by` | `object \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `has_public_markup` | `boolean \| null` | No | — |
+| `file_versions` | `object[] \| null` | No | — |
+| `legacy_id` | `number \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checked_out_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="file_versions full type">
+
+```text
+{
+  id?: number | null,
+  notes?: string | null | null,
+  url?: string | null,
+  size?: number | null,
+  created_at?: string | null,
+  number?: number | null,
+  has_public_markup?: boolean | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  prostore_file?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  } | null,
+  file_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProjectFolder
+
+`projectFoldersAndFiles.createProjectFolder`
+
+Create Project Folder. Create a new folder in the specified project. Needs approval: it changes who can see or do what (explicit_permissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.createProjectFolder({
+	project_id: 6778,
+	folder: { name: 'test_folder' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  parent_id?: number,
+  parent_path?: {
+    folder_id?: number,
+    path?: string,
+    paths?: string[]
+  },
+  created_by_id?: number,
+  checked_out_until?: string | null,
+  name: string,
+  is_tracked?: boolean,
+  explicit_permissions?: boolean,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `is_recycle_bin` | `boolean \| null` | No | — |
+| `has_children` | `boolean \| null` | No | — |
+| `has_children_files` | `boolean \| null` | No | — |
+| `has_children_folders` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`projectFoldersAndFiles.createVersion`
+
+Create project file version. Upload a new version of a specific file in the Project Documents tool. See the Procore Support website articles on Project Documents (https://support.procore.com/products/online/user-guide/project-level/documents) for additional information.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.createVersion({
+	project_id: 6778,
+	file_id: 633071,
+	file_version: { name: 'my.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `file_id` | `number` | Yes | The id of the File |
+| `client_created_at` | `string` | No | Timestamp of the version the client last saw. When the File's current version is newer, the request is rejected with a 409. |
+| `file_version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file_version full type">
+
+```text
+{
+  name?: string,
+  notes?: string,
+  upload_uuid?: string,
+  s3_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `has_public_markup` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `prostore_file` | `object \| null` | No | — |
+| `file_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prostore_file full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectFile
+
+`projectFoldersAndFiles.deleteProjectFile`
+
+Delete project File. Delete the specified File by moving it to the recycle bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.deleteProjectFile({ id: 731922, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the File |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteProjectFolder
+
+`projectFoldersAndFiles.deleteProjectFolder`
+
+Delete Project Folder. Delete the specified folder by moving it to the recycle bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.deleteProjectFolder({ id: 731922, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the folder |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getProjectFile
+
+`projectFoldersAndFiles.getProjectFile`
+
+Show project File. Show detailed information about a File. Takes `id`, `project_id`; optional `show_latest_version_only`, `view`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.getProjectFile({ id: 731922, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the File |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `show_latest_version_only` | `boolean` | No | Show only latest File version |
+| `view` | `normal \| viewable_url \| web_normal \| sync_compact` | No | Response projection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `checked_out_until` | `string \| null \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `checked_out_by` | `object \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `has_public_markup` | `boolean \| null` | No | — |
+| `file_versions` | `object[] \| null` | No | — |
+| `legacy_id` | `number \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checked_out_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="file_versions full type">
+
+```text
+{
+  id?: number | null,
+  notes?: string | null | null,
+  url?: string | null,
+  size?: number | null,
+  created_at?: string | null,
+  number?: number | null,
+  has_public_markup?: boolean | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  prostore_file?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  } | null,
+  file_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectFolder
+
+`projectFoldersAndFiles.getProjectFolder`
+
+Show Project Folder. Show detail on the specified folder. Takes `id`, `project_id`; optional `exclude_folders`, `exclude_files`, `show_latest_file_version_only`, `view`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.getProjectFolder({ id: 731922, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the folder |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `exclude_folders` | `boolean` | No | Exclude children Folders from results. Must be either true or false. |
+| `exclude_files` | `boolean` | No | Exclude children files from results. Must be either true or false. |
+| `show_latest_file_version_only` | `boolean` | No | Show only the latest file version. Must be either true or false. |
+| `view` | `normal \| web_normal \| sync_compact` | No | Response projection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `is_recycle_bin` | `boolean \| null` | No | — |
+| `has_children` | `boolean \| null` | No | — |
+| `has_children_files` | `boolean \| null` | No | — |
+| `has_children_folders` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  parent_id?: number | null,
+  private?: boolean | null,
+  updated_at?: string | null,
+  is_tracked?: boolean | null,
+  tracked_folder?: {
+  } | null | null,
+  name_with_path?: string | null,
+  folders?: {
+  }[] | null,
+  files?: {
+  }[] | null,
+  read_only?: boolean | null,
+  is_deleted?: boolean | null,
+  is_recycle_bin?: boolean | null,
+  has_children?: boolean | null,
+  has_children_files?: boolean | null,
+  has_children_folders?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  parent_id?: number | null,
+  size?: number | null,
+  description?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  checked_out_until?: string | null,
+  name_with_path?: string | null,
+  private?: boolean | null,
+  is_tracked?: boolean | null,
+  tracked_folder?: {
+  } | null | null,
+  checked_out_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  file_type?: string | null,
+  has_public_markup?: boolean | null,
+  file_versions?: {
+    id?: number | null,
+    notes?: string | null | null,
+    url?: string | null,
+    size?: number | null,
+    created_at?: string | null,
+    number?: number | null,
+    has_public_markup?: boolean | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    prostore_file?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null,
+      filename?: string | null
+    } | null,
+    file_id?: number | null
+  }[] | null,
+  legacy_id?: number | null,
+  is_deleted?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`projectFoldersAndFiles.getVersion`
+
+Show project file version. Show detailed information about a File Version.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.getVersion({ id: 731922, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the file version |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `has_public_markup` | `boolean \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `prostore_file` | `object \| null` | No | — |
+| `file_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prostore_file full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectFoldersAndFiles.list`
+
+List project folders and files. Returns a list of folders and files for a specified project. Note: this operation will return all of the folders and files within the root folder of that project's document structure. For any folders that are nested more deeply an empty array [] will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `exclude_folders` | `boolean` | No | Exclude child folders from results. Must be either true or false. |
+| `exclude_files` | `boolean` | No | Exclude child files from results. Must be either true or false. |
+| `show_latest_file_version_only` | `boolean` | No | Show only the latest file version. Must be either true or false. |
+| `view` | `normal \| web_normal \| sync_compact` | No | Response projection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `is_recycle_bin` | `boolean \| null` | No | — |
+| `has_children` | `boolean \| null` | No | — |
+| `has_children_files` | `boolean \| null` | No | — |
+| `has_children_folders` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  parent_id?: number | null,
+  private?: boolean | null,
+  updated_at?: string | null,
+  is_tracked?: boolean | null,
+  tracked_folder?: {
+  } | null | null,
+  name_with_path?: string | null,
+  folders?: {
+  }[] | null,
+  files?: {
+  }[] | null,
+  read_only?: boolean | null,
+  is_deleted?: boolean | null,
+  is_recycle_bin?: boolean | null,
+  has_children?: boolean | null,
+  has_children_files?: boolean | null,
+  has_children_folders?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  parent_id?: number | null,
+  size?: number | null,
+  description?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  checked_out_until?: string | null,
+  name_with_path?: string | null,
+  private?: boolean | null,
+  is_tracked?: boolean | null,
+  tracked_folder?: {
+  } | null | null,
+  checked_out_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  file_type?: string | null,
+  has_public_markup?: boolean | null,
+  file_versions?: {
+    id?: number | null,
+    notes?: string | null | null,
+    url?: string | null,
+    size?: number | null,
+    created_at?: string | null,
+    number?: number | null,
+    has_public_markup?: boolean | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    prostore_file?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null,
+      filename?: string | null
+    } | null,
+    file_id?: number | null
+  }[] | null,
+  legacy_id?: number | null,
+  is_deleted?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectFile
+
+`projectFoldersAndFiles.updateProjectFile`
+
+Update project File. Update the specified File (creates a new file version). Needs approval: it changes who can see or do what (explicit_permissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.updateProjectFile({
+	id: 731922,
+	project_id: 6778,
+	file: { parent_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the File |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `client_created_at` | `string` | No | Timestamp of the version the client last saw. When the File's current version is newer, the request is rejected with a 409. |
+| `reject_zero_byte_file` | `boolean` | No | When true, an upload whose stored object is zero bytes is rejected instead of being saved. |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  parent_id?: number,
+  parent_path?: {
+    folder_id?: number,
+    path?: string,
+    paths?: string[]
+  },
+  name?: string,
+  checked_out_until?: string | null,
+  is_tracked?: boolean,
+  explicit_permissions?: boolean,
+  description?: string,
+  upload_uuid?: string,
+  s3_key?: string,
+  version_notes?: string,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `checked_out_until` | `string \| null \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `checked_out_by` | `object \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `has_public_markup` | `boolean \| null` | No | — |
+| `file_versions` | `object[] \| null` | No | — |
+| `legacy_id` | `number \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="checked_out_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="file_versions full type">
+
+```text
+{
+  id?: number | null,
+  notes?: string | null | null,
+  url?: string | null,
+  size?: number | null,
+  created_at?: string | null,
+  number?: number | null,
+  has_public_markup?: boolean | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  prostore_file?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  } | null,
+  file_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectFolder
+
+`projectFoldersAndFiles.updateProjectFolder`
+
+Update Project Folder. Update the specified folder. Takes `id`, `project_id`, `folder`. Needs approval: it changes who can see or do what (explicit_permissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFoldersAndFiles.updateProjectFolder({
+	id: 731922,
+	project_id: 6778,
+	folder: { parent_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the folder |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  parent_id?: number,
+  parent_path?: {
+    folder_id?: number,
+    path?: string,
+    paths?: string[]
+  },
+  checked_out_until?: string | null,
+  name?: string,
+  is_tracked?: boolean,
+  explicit_permissions?: boolean,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `is_tracked` | `boolean \| null` | No | — |
+| `tracked_folder` | `object \| null` | No | — |
+| `name_with_path` | `string \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `is_recycle_bin` | `boolean \| null` | No | — |
+| `has_children` | `boolean \| null` | No | — |
+| `has_children_files` | `boolean \| null` | No | — |
+| `has_children_folders` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracked_folder full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

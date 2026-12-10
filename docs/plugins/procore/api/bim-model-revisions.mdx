@@ -1,0 +1,969 @@
+---
+title: "Procore API: Bim Model Revisions"
+sidebarTitle: "Bim Model Revisions"
+description: "Procore API reference for Bim Model Revisions: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bimModelRevisions.create`
+
+Create BIM Model Revision. Create a Revision for a BIM Model. If a set of upload UUIDs or model artifact references are not provided, the revision will be created with 'unpublished' publish status.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bimModelRevisions.create({
+	project_id: 123,
+	bim_model_revision: {
+		bim_file_id: 123,
+		bim_model_id: 456,
+		suitability: 'issued_for_coordination',
+		min_boundary: { x: '6.24' },
+		max_boundary: { x: '6.24' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bim_model_revision` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bim_model_revision full type">
+
+```text
+{
+  bim_file_id: number,
+  bim_model_id: number,
+  home_viewpoint_id?: number,
+  suitability: issued_for_coordination | partially_signed_off | issued_for_construction | as_built,
+  publisher_name?: string,
+  publisher_version?: string,
+  min_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  max_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  rotation?: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  geometry_file_bundle_id?: number
+} | {
+  bim_file_id: number,
+  bim_model_id: number,
+  home_viewpoint_id?: number,
+  suitability: issued_for_coordination | partially_signed_off | issued_for_construction | as_built,
+  publisher_name?: string,
+  publisher_version?: string,
+  min_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  max_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  rotation?: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  published_model_upload_uuid?: string,
+  object_definition_upload_uuid?: string
+} | {
+  bim_file_id: number,
+  bim_model_id: number,
+  home_viewpoint_id?: number,
+  suitability: issued_for_coordination | partially_signed_off | issued_for_construction | as_built,
+  publisher_name?: string,
+  publisher_version?: string,
+  min_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  max_boundary: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  rotation?: {
+    x?: string,
+    y?: string,
+    z?: string
+  },
+  geometry_file_id?: number,
+  property_file_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  bim_file_id?: number | null,
+  bim_gridline_id?: number | null | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: number | null,
+  bim_file?: {
+    id?: number | null,
+    name?: string | null,
+    uuid?: string | null
+  } | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  min_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  max_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  rotation?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  viewpoints?: {
+    id?: number | null,
+    bim_file_id?: number | null,
+    view_folder_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    snapshot?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null
+    } | null,
+    name?: string | null,
+    render_mode?: string | null,
+    uuid?: string | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: number[] | null,
+        object_ranges?: number[][] | null
+      } | null
+    } | null | null,
+    camera_data?: string | null,
+    redlines_data?: string | null,
+    sections_data?: string | null
+  }[] | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  geometry_file_bundle?: {
+    id?: number | null,
+    project_id?: number | null,
+    created_by_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cell_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    manifest_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null
+  } | null,
+  bim_gridline?: {
+    id?: number | null,
+    filename?: string | null,
+    coordinate_system?: string | null,
+    project_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    gridline_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      url?: string | null
+    } | null
+  } | null,
+  published_model?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null,
+  object_definition?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bimModelRevisions.delete`
+
+Delete BIM Model Revision. Deletes a BIM Model Revision from the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bimModelRevisions.delete({ id: 237786, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Model Revision. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`bimModelRevisions.get`
+
+Show BIM Model Revision. Return a single BIM Model Revision.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bimModelRevisions.get({ id: 237786, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Model Revision. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The normal view does not include the attribute 'published_model', and contains 'bim_gridline_id' instead of object. The extended view contains the response shown below. The default view is normal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  bim_file_id?: number | null,
+  bim_gridline_id?: number | null | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: number | null,
+  bim_file?: {
+    id?: number | null,
+    name?: string | null,
+    uuid?: string | null
+  } | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  min_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  max_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  rotation?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  viewpoints?: {
+    id?: number | null,
+    bim_file_id?: number | null,
+    view_folder_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    snapshot?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null
+    } | null,
+    name?: string | null,
+    render_mode?: string | null,
+    uuid?: string | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: number[] | null,
+        object_ranges?: number[][] | null
+      } | null
+    } | null | null,
+    camera_data?: string | null,
+    redlines_data?: string | null,
+    sections_data?: string | null
+  }[] | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  geometry_file_bundle?: {
+    id?: number | null,
+    project_id?: number | null,
+    created_by_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cell_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    manifest_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null
+  } | null,
+  bim_gridline?: {
+    id?: number | null,
+    filename?: string | null,
+    coordinate_system?: string | null,
+    project_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    gridline_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      url?: string | null
+    } | null
+  } | null,
+  published_model?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null,
+  object_definition?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bimModelRevisions.list`
+
+List BIM Model Revisions. Lists BIM Model Revisions associated with the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bimModelRevisions.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The normal view does not include the attribute 'published_model', and contains 'bim_gridline_id' instead of object. The extended view contains the response shown below. The default view is normal. |
+| `sort` | `revision` | No | Sort item(s) by an attribute. The default sort is ascending. To sort in descending order, prepend the sort value with a hyphen character '-' |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  bim_file_id?: number,
+  bim_model_id?: number,
+  publish_status?: in_progress | unpublished | ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    bim_file_id?: number | null,
+    bim_gridline_id?: number | null | null,
+    bim_model_id?: number | null,
+    geometry_file_bundle_id?: number | null | null,
+    suitability?: string | null,
+    publish_status?: string | null,
+    revision?: number | null,
+    publisher_name?: string | null,
+    publisher_version?: string | null,
+    created_by?: {
+      id?: number | null,
+      name?: string | null,
+      login?: string | null,
+      company_name?: string | null | null,
+      locale?: string | null | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    bim_file?: {
+      id?: number | null,
+      name?: string | null,
+      uuid?: string | null
+    } | null,
+    bim_model_id?: number | null,
+    geometry_file_bundle_id?: number | null | null,
+    suitability?: string | null,
+    publish_status?: string | null,
+    revision?: number | null,
+    publisher_name?: string | null,
+    publisher_version?: string | null,
+    min_boundary?: {
+      x?: string | null,
+      y?: string | null,
+      z?: string | null
+    } | null,
+    max_boundary?: {
+      x?: string | null,
+      y?: string | null,
+      z?: string | null
+    } | null,
+    rotation?: {
+      x?: string | null,
+      y?: string | null,
+      z?: string | null
+    } | null,
+    viewpoints?: {
+      id?: number | null,
+      bim_file_id?: number | null,
+      view_folder_id?: number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      snapshot?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null,
+        url?: string | null
+      } | null,
+      name?: string | null,
+      render_mode?: string | null,
+      uuid?: string | null | null,
+      visibility?: {
+        default_visibility?: boolean | null,
+        exceptions?: {
+          object_ids?: number[] | null,
+          object_ranges?: number[][] | null
+        } | null
+      } | null | null,
+      camera_data?: string | null,
+      redlines_data?: string | null,
+      sections_data?: string | null
+    }[] | null,
+    created_by?: {
+      id?: number | null,
+      name?: string | null,
+      login?: string | null,
+      company_name?: string | null | null,
+      locale?: string | null | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    geometry_file_bundle?: {
+      id?: number | null,
+      project_id?: number | null,
+      created_by_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      cell_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        size?: number | null,
+        url?: string | null
+      } | null,
+      node_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        size?: number | null,
+        url?: string | null
+      } | null,
+      mesh_node_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        size?: number | null,
+        url?: string | null
+      } | null,
+      mesh_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        size?: number | null,
+        url?: string | null
+      } | null,
+      manifest_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        size?: number | null,
+        url?: string | null
+      } | null
+    } | null,
+    bim_gridline?: {
+      id?: number | null,
+      filename?: string | null,
+      coordinate_system?: string | null,
+      project_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      gridline_file?: {
+        id?: number | null,
+        name?: string | null,
+        content_type?: string | null | null,
+        url?: string | null
+      } | null
+    } | null,
+    published_model?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      url?: string | null
+    } | null,
+    object_definition?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      url?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bimModelRevisions.update`
+
+Update BIM Model Revision. Update a BIM Model Revision. The attributes `published_model_upload_uuid` and `object_definition_upload_uuid` should only be provided if the model is not associated to any upload. If a model is already associated to an upload, providing these attributes will cause error response.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bimModelRevisions.update({
+	id: 237786,
+	project_id: 123,
+	bim_model_revision: { home_viewpoint_id: 346 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Model Revision. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bim_model_revision` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bim_model_revision full type">
+
+```text
+{
+  home_viewpoint_id?: number,
+  suitability?: string,
+  publish_status?: string,
+  min_boundary?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  max_boundary?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  rotation?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  published_model_upload_uuid?: string,
+  object_definition_upload_uuid?: string
+} | {
+  home_viewpoint_id?: number,
+  suitability?: string,
+  publish_status?: string,
+  min_boundary?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  max_boundary?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  rotation?: {
+    x?: number,
+    y?: number,
+    z?: number
+  },
+  geometry_file_id?: number,
+  geometry_file_bundle_id?: number,
+  property_file_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  bim_file_id?: number | null,
+  bim_gridline_id?: number | null | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  id?: number | null,
+  bim_file?: {
+    id?: number | null,
+    name?: string | null,
+    uuid?: string | null
+  } | null,
+  bim_model_id?: number | null,
+  geometry_file_bundle_id?: number | null | null,
+  suitability?: string | null,
+  publish_status?: string | null,
+  revision?: number | null,
+  publisher_name?: string | null,
+  publisher_version?: string | null,
+  min_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  max_boundary?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  rotation?: {
+    x?: string | null,
+    y?: string | null,
+    z?: string | null
+  } | null,
+  viewpoints?: {
+    id?: number | null,
+    bim_file_id?: number | null,
+    view_folder_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    snapshot?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null,
+      url?: string | null
+    } | null,
+    name?: string | null,
+    render_mode?: string | null,
+    uuid?: string | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: number[] | null,
+        object_ranges?: number[][] | null
+      } | null
+    } | null | null,
+    camera_data?: string | null,
+    redlines_data?: string | null,
+    sections_data?: string | null
+  }[] | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    company_name?: string | null | null,
+    locale?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  geometry_file_bundle?: {
+    id?: number | null,
+    project_id?: number | null,
+    created_by_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cell_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_node_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    mesh_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null,
+    manifest_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      size?: number | null,
+      url?: string | null
+    } | null
+  } | null,
+  bim_gridline?: {
+    id?: number | null,
+    filename?: string | null,
+    coordinate_system?: string | null,
+    project_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    gridline_file?: {
+      id?: number | null,
+      name?: string | null,
+      content_type?: string | null | null,
+      url?: string | null
+    } | null
+  } | null,
+  published_model?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null,
+  object_definition?: {
+    id?: number | null,
+    name?: string | null,
+    content_type?: string | null | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

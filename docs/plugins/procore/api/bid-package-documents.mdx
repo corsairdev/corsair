@@ -1,0 +1,120 @@
+---
+title: "Procore API: Bid Package Documents"
+sidebarTitle: "Bid Package Documents"
+description: "Procore API reference for Bid Package Documents: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAttachedTo
+
+`bidPackageDocuments.getAttachedTo`
+
+Gets documents attached to Bid Package. Returns list of all documents attached to Bid Package, with meta information about all drawings and PDM (Project Document Management) attachments. Supports optional pagination and sorting for PDM attachments via query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidPackageDocuments.getAttachedTo({ company_id: 8, bid_package_id: 898712 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `pdm_page` | `number` | No | Page number for paginating PDM attachments |
+| `pdm_per_page` | `number` | No | Number of PDM attachments per page |
+| `pdm_sort_by` | `document_revision_id \| document_container_id \| document_collection_id \| created_at \| updated_at` | No | Field to sort PDM attachments by |
+| `pdm_sort_order` | `asc \| desc` | No | Sort order for PDM attachments |
+| `pdm_search` | `string` | No | Search term to filter PDM attachments by document_revision_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `pdm_pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  size?: number | null,
+  file_path?: string | null,
+  s3_source?: string | null,
+  type?: string | null,
+  drawing?: {
+    dpi?: number | null,
+    revision?: string | null,
+    drawing_set_id?: number | null,
+    drawing_id?: number | null,
+    width?: number | null,
+    height?: number | null,
+    png_s3_source?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  pdm?: {
+    id?: number | null,
+    document_revision_id?: string | null,
+    document_container_id?: string | null,
+    document_collection_id?: string | null,
+    document_revision?: {
+      name?: string | null,
+      download_url?: string | null,
+      file_locked?: boolean | null,
+      status?: string | null,
+      description?: string | null,
+      type?: string | null,
+      revision?: string | null,
+      format?: string | null,
+      original_filename?: string | null,
+      file_size?: string | null,
+      originator?: string | null,
+      number?: string | null,
+      location?: string | null,
+      discipline?: string | null,
+      date_authored?: string | null,
+      version?: string | null,
+      uploaded_at?: string | null,
+      permissions?: {
+        allowed_actions?: string[] | null
+      } | null
+    } | null,
+    attachment?: {
+      attached_to_item_id?: string | null,
+      attached_to_item_type?: string | null,
+      viewer_url?: string | null
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pdm_pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  per_page?: number | null,
+  total_count?: number | null,
+  total_pages?: number | null,
+  has_next_page?: boolean | null,
+  has_previous_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

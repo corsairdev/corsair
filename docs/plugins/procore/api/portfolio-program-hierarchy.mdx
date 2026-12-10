@@ -1,0 +1,138 @@
+---
+title: "Procore API: Portfolio Program Hierarchy"
+sidebarTitle: "Portfolio Program Hierarchy"
+description: "Procore API reference for Portfolio Program Hierarchy: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`portfolioProgramHierarchy.list`
+
+Show portfolio program hierarchy. Returns the company's portfolio program hierarchy: an ordered list of named levels (up to 5) plus a `lock_version` used for optimistic concurrency on writes. Returns an empty hierarchy when none has been configured. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.portfolioProgramHierarchy.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lock_version?: number | null | null,
+  levels?: {
+    id?: string | null,
+    label?: string | null,
+    position?: number | null,
+    program_count?: number | null,
+    project_count?: number | null
+  }[] | null
+} | {
+  lock_version?: number | null | null,
+  levels?: {
+    id?: string | null,
+    label?: string | null,
+    position?: number | null,
+    program_count?: number | null,
+    project_count?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`portfolioProgramHierarchy.replace`
+
+Replace portfolio program hierarchy. Atomically replaces the company's portfolio program hierarchy. Requires the latest `lock_version` returned from a prior GET. A stale `lock_version` returns `409 STALE_AGGREGATE`. If a concurrent write prevents the request from completing, the endpoint returns `503` with a `Retry-After` header; retry after the indicated delay. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.portfolioProgramHierarchy.replace({
+	company_id: '8',
+	portfolio_program_hierarchy: {
+		lock_version: 3,
+		levels: [{ label: 'Region', position: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `portfolio_program_hierarchy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="portfolio_program_hierarchy full type">
+
+```text
+{
+  lock_version: number | null,
+  levels: {
+    id?: string,
+    label: string,
+    position: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lock_version?: number | null | null,
+  levels?: {
+    id?: string | null,
+    label?: string | null,
+    position?: number | null,
+    program_count?: number | null,
+    project_count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

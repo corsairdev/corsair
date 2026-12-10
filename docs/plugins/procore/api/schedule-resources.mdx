@@ -1,0 +1,257 @@
+---
+title: "Procore API: Schedule Resources"
+sidebarTitle: "Schedule Resources"
+description: "Procore API reference for Schedule Resources: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduleResources.create`
+
+Create resource. Create a new Resource associated with the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.scheduleResources.create({
+	project_id: 6778,
+	body_project_id: 6778,
+	resource: { name: 'Schedule resource A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `body_project_id` | `number` | Yes | The ID of the Project the Resource belongs to |
+| `resource` | `object` | Yes | Resource object |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  name?: string,
+  source_uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `schedule_attributes` | `Record<string, string> \| null` | No | — |
+| `source_uid` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`scheduleResources.delete`
+
+Delete resource. Delete the specified Resource. Note that when a Resource is deleted, any assignments to Tasks will also be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.scheduleResources.delete({ project_id: 6778, id: 620468 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`scheduleResources.get`
+
+Show resource. Show detail on the specified Resource. Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.scheduleResources.get({ project_id: 6778, id: 620468 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `schedule_attributes` | `Record<string, string> \| null` | No | — |
+| `source_uid` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`scheduleResources.list`
+
+List Resources. Return a list of all resources in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.scheduleResources.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  deleted_at?: string | null | null,
+  name?: string | null,
+  project_id?: number | null,
+  schedule_attributes?: Record<string, string> | null,
+  source_uid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scheduleResources.update`
+
+Update resource. Update the specified Resource. Takes `project_id`, `id`, `body_project_id`, `resource`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.scheduleResources.update({
+	project_id: 6778,
+	id: 620468,
+	body_project_id: 6778,
+	resource: { name: 'Schedule resource A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the resource |
+| `body_project_id` | `number` | Yes | The ID of the Project the Resource belongs to |
+| `resource` | `object` | Yes | Resource object |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  name?: string,
+  source_uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `company_id` | `number \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `schedule_attributes` | `Record<string, string> \| null` | No | — |
+| `source_uid` | `string \| null` | No | — |
+
+
+
+---
+

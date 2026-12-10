@@ -1,0 +1,2213 @@
+---
+title: "Procore API: Request For Quotes"
+sidebarTitle: "Request For Quotes"
+description: "Procore API reference for Request For Quotes: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRfq
+
+`requestForQuotes.createRfq`
+
+Create RFQ. Create a new RFQ in a specified Project and Contract. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requestForQuotes.createRfq({
+	project_id: 585355,
+	contract_id: 423400,
+	rfq: { title: 'Field Bulletin #3 - Steel staircase on roof' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq full type">
+
+```text
+{
+  assigned_id?: number,
+  change_event_event_id?: number,
+  cost_code_id?: number,
+  description?: string,
+  due_date?: string,
+  estimated_amount?: number,
+  estimated_schedule_impact?: number,
+  estimated_status?: rom | final,
+  location_id?: number,
+  number?: string,
+  original_quote?: number,
+  private?: boolean,
+  spec_section_description?: string,
+  spec_section_number?: string,
+  specification_section_id?: number,
+  status?: out_for_pricing | revise_and_resubmit | under_review | pending_final_approval | closed | withdrawn,
+  title: string,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `estimated_amount` | `number \| null` | No | — |
+| `estimated_schedule_impact` | `number \| null` | No | — |
+| `estimated_status` | `string \| null` | No | — |
+| `intent_to_quote` | `boolean \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `original_quote` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `assigned` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specification_section full type">
+
+```text
+{
+  specification_section_id?: number | null,
+  spec_section_description?: string | null,
+  spec_section_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assigned full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null | null,
+  full_code?: string | null,
+  name?: string | null
+} | {
+  id?: number | null,
+  biller?: string | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | null | null,
+  budgeted?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  parent?: {
+    id?: number | null
+  } | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  standard_cost_code_list_id?: number | null | null,
+  updated_at?: string | null,
+  line_item_types?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    base_type?: string | null,
+    origin_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null,
+  currency_exchange_rate?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRfqQuote
+
+`requestForQuotes.createRfqQuote`
+
+Create RFQ Quote. Create a new Quote in a specified RFQ. Takes `rfq_id`, `project_id`, `contract_id`, `rfq_quote`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requestForQuotes.createRfqQuote({
+	rfq_id: 425244,
+	project_id: 449476,
+	contract_id: 205942,
+	rfq_quote: { commitment_quote_number: '45' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq_quote` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq_quote full type">
+
+```text
+{
+  commitment_quote_number?: string,
+  cost?: number,
+  description?: string,
+  schedule_impact?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_quote_number` | `string \| null` | No | — |
+| `cost` | `number \| null` | No | — |
+| `schedule_impact` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `request_for_quote_id` | `number \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `import_origin_id` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRfqResponse
+
+`requestForQuotes.createRfqResponse`
+
+Create RFQ Response. Create a new Response in a specified RFQ.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requestForQuotes.createRfqResponse({
+	rfq_id: 425244,
+	project_id: 256754,
+	contract_id: 392745,
+	rfq_response: { comment: 'This quote needs to be revised. See attached files.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq_response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq_response full type">
+
+```text
+{
+  comment?: string,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRfq
+
+`requestForQuotes.deleteRfq`
+
+Delete RFQ. Delete a specified RFQ in a specified Project and Contract.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requestForQuotes.deleteRfq({ id: 852790, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getRfq
+
+`requestForQuotes.getRfq`
+
+Show RFQ. Return detailed information about a specified RFQ in a specified Project and Contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.getRfq({ id: 852790, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `estimated_amount` | `number \| null` | No | — |
+| `estimated_schedule_impact` | `number \| null` | No | — |
+| `estimated_status` | `string \| null` | No | — |
+| `intent_to_quote` | `boolean \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `original_quote` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `quotes` | `object[] \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `potential_change_orders` | `object \| null` | No | — |
+| `change_order_packages` | `object \| null` | No | — |
+| `commitment_potential_change_orders` | `object \| null` | No | — |
+| `commitment_change_order_packages` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `assigned` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `change_event` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specification_section full type">
+
+```text
+{
+  specification_section_id?: number | null,
+  spec_section_description?: string | null,
+  spec_section_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotes full type">
+
+```text
+{
+  id?: number | null,
+  commitment_quote_number?: string | null,
+  cost?: number | null,
+  schedule_impact?: number | null,
+  description?: string | null,
+  request_for_quote_id?: number | null,
+  attachments_count?: number | null,
+  import_origin_id?: string | null,
+  created_by_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="potential_change_orders full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_request_id?: number | null,
+  executed?: boolean | null,
+  grand_total?: string | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  change_reason?: string | null,
+  change_order_request_title?: string | null,
+  change_order_package_title?: string | null,
+  potential_change_order_acronym_number?: string | null,
+  change_order_request_acronym_number?: string | null,
+  change_order_package_acronym_number?: string | null,
+  change_order_tiers?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_order_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commitment_potential_change_orders full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_request_id?: number | null,
+  executed?: boolean | null,
+  grand_total?: string | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  change_reason?: string | null,
+  change_order_request_title?: string | null,
+  change_order_package_title?: string | null,
+  potential_change_order_acronym_number?: string | null,
+  change_order_request_acronym_number?: string | null,
+  change_order_package_acronym_number?: string | null,
+  change_order_tiers?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commitment_change_order_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_status_id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assigned full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null | null,
+  full_code?: string | null,
+  name?: string | null
+} | {
+  id?: number | null,
+  biller?: string | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | null | null,
+  budgeted?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  parent?: {
+    id?: number | null
+  } | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  standard_cost_code_list_id?: number | null | null,
+  updated_at?: string | null,
+  line_item_types?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    base_type?: string | null,
+    origin_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_event full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  alphanumeric_number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  project_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  event_type?: string | null,
+  event_scope?: string | null,
+  change_event_origin_id?: number | null,
+  change_event_origin_type?: string | null,
+  rfi?: {
+    id?: number | null,
+    title?: string | null,
+    number?: number | null,
+    due_date?: string | null,
+    status?: string | null
+  } | null,
+  change_event_line_items?: {
+    id?: number | null,
+    cost_code_biller_name?: string | null,
+    cost_code?: {
+      id?: number | null | null,
+      full_code?: string | null,
+      name?: string | null
+    } | {
+      id?: number | null,
+      biller?: string | null,
+      biller_id?: number | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | null | null,
+      budgeted?: boolean | null,
+      code?: string | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      full_code?: string | null,
+      name?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null,
+      parent?: {
+        id?: number | null
+      } | null,
+      position?: number | null,
+      sortable_code?: string | null,
+      standard_cost_code_id?: number | null,
+      standard_cost_code_list_id?: number | null | null,
+      updated_at?: string | null,
+      line_item_types?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        base_type?: string | null,
+        origin_id?: string | null | null
+      }[] | null
+    } | null,
+    cost_code_is_budgeted?: boolean | null,
+    description?: string | null,
+    event_id?: number | null,
+    line_item_type?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null | null
+    } | null,
+    rom?: number | null,
+    contract?: {
+      id?: number | null,
+      number?: string | null
+    } | null,
+    links?: {
+      edit?: string | null,
+      view?: string | null,
+      contract?: string | null,
+      prime_pco_cost?: string | null,
+      commitment_contract_cost?: string | null,
+      commitment_pco_cost?: string | null,
+      rfq_amount?: string | null,
+      rom?: string | null
+    } | null,
+    statuses?: {
+      contract?: string | null,
+      commitment_contract_cost?: string | null,
+      commitment_pco_cost?: string | null,
+      prime_pco_cost?: string | null,
+      rfq_amount?: string | null
+    } | null,
+    number?: string | null,
+    status?: string | null,
+    title?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    commitment_contract_cost?: string | null,
+    commitment_pco_cost?: string | null,
+    budget_mod_amount?: string | null,
+    budget_mod?: {
+      created_at?: string | null,
+      transfer_amount?: string | null,
+      notes?: string | null,
+      from_budget_line_item_id?: number | null,
+      to_budget_line_item_id?: number | null
+    } | null,
+    prime_pco_cost?: string | null,
+    rfq_amount?: string | null,
+    rfq_status?: string | null
+  }[] | null,
+  change_order_change_reason?: {
+    id?: number | null,
+    company_id?: number | null,
+    change_reason?: string | null,
+    show_in_select?: boolean | null
+  } | null,
+  change_event_status?: {
+    id?: number | null,
+    name?: string | null,
+    mapped_to_status?: string | null,
+    show_in_select?: boolean | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null,
+  currency_exchange_rate?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRfqQuote
+
+`requestForQuotes.getRfqQuote`
+
+Show RFQ Quote. Return detailed information about a specified Quote in a specified RFQ.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.getRfqQuote({
+	rfq_id: 425244,
+	id: 852790,
+	project_id: 6778,
+	contract_id: 205942,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `id` | `number` | Yes | RFQ Quote ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_quote_number` | `string \| null` | No | — |
+| `cost` | `number \| null` | No | — |
+| `schedule_impact` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `request_for_quote_id` | `number \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `import_origin_id` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRfqResponse
+
+`requestForQuotes.getRfqResponse`
+
+Show RFQ Response. Return detailed information about a specified Response in a specified RFQ.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.getRfqResponse({
+	rfq_id: 425244,
+	id: 852790,
+	project_id: 6778,
+	contract_id: 205942,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRfq
+
+`requestForQuotes.listRfq`
+
+List RFQ Quotes. Return a list of all Quotes in a specified RFQ.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.listRfq({ rfq_id: 425244, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  commitment_quote_number?: string | null,
+  cost?: number | null,
+  schedule_impact?: number | null,
+  description?: string | null,
+  request_for_quote_id?: number | null,
+  attachments_count?: number | null,
+  import_origin_id?: string | null,
+  created_by_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRfqResponses
+
+`requestForQuotes.listRfqResponses`
+
+List RFQ Responses. Return a list of all Responses in a specified RFQ.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.listRfqResponses({ rfq_id: 425244, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRfqs
+
+`requestForQuotes.listRfqs`
+
+List RFQs. Return a list of all RFQs in a specified Project and Contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.requestForQuotes.listRfqs({ project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: out_for_pricing | revise_and_resubmit | under_review | pending_final_approval | closed | withdrawn,
+  created_at?: string,
+  updated_at?: string,
+  commitment_contract_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  commitment_contract_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  estimated_amount?: number | null,
+  estimated_schedule_impact?: number | null,
+  estimated_status?: string | null,
+  intent_to_quote?: boolean | null,
+  number?: string | null,
+  original_quote?: number | null,
+  position?: number | null,
+  private?: boolean | null,
+  prostore_file_ids?: number[] | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  specification_section?: {
+    specification_section_id?: number | null,
+    spec_section_description?: string | null,
+    spec_section_number?: string | null
+  } | null,
+  quotes?: {
+    id?: number | null,
+    commitment_quote_number?: string | null,
+    cost?: number | null,
+    schedule_impact?: number | null,
+    description?: string | null,
+    request_for_quote_id?: number | null,
+    attachments_count?: number | null,
+    import_origin_id?: string | null,
+    created_by_id?: number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    updated_at?: string | null,
+    prostore_file_ids?: number[] | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  responses?: {
+    id?: number | null,
+    comment?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    updated_at?: string | null,
+    prostore_file_ids?: number[] | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  potential_change_orders?: {
+    id?: number | null,
+    created_at?: string | null,
+    created_by_id?: number | null,
+    deleted_at?: string | null,
+    due_date?: string | null,
+    invoiced_date?: string | null,
+    number?: string | null,
+    paid_date?: string | null,
+    reviewed_at?: string | null,
+    title?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    change_order_request_id?: number | null,
+    executed?: boolean | null,
+    grand_total?: string | null,
+    revision?: number | null,
+    schedule_impact_amount?: number | null,
+    change_reason?: string | null,
+    change_order_request_title?: string | null,
+    change_order_package_title?: string | null,
+    potential_change_order_acronym_number?: string | null,
+    change_order_request_acronym_number?: string | null,
+    change_order_package_acronym_number?: string | null,
+    change_order_tiers?: number | null
+  } | null,
+  change_order_packages?: {
+    id?: number | null,
+    contract_id?: number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    due_date?: string | null,
+    invoiced_date?: string | null,
+    number?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    paid_date?: string | null,
+    reviewed_at?: string | null,
+    title?: string | null,
+    status?: string | null,
+    updated_at?: string | null
+  } | null,
+  commitment_potential_change_orders?: {
+    id?: number | null,
+    created_at?: string | null,
+    created_by_id?: number | null,
+    deleted_at?: string | null,
+    due_date?: string | null,
+    invoiced_date?: string | null,
+    number?: string | null,
+    paid_date?: string | null,
+    reviewed_at?: string | null,
+    title?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    change_order_request_id?: number | null,
+    executed?: boolean | null,
+    grand_total?: string | null,
+    revision?: number | null,
+    schedule_impact_amount?: number | null,
+    change_reason?: string | null,
+    change_order_request_title?: string | null,
+    change_order_package_title?: string | null,
+    potential_change_order_acronym_number?: string | null,
+    change_order_request_acronym_number?: string | null,
+    change_order_package_acronym_number?: string | null,
+    change_order_tiers?: number | null
+  } | null,
+  commitment_change_order_packages?: {
+    id?: number | null,
+    contract_id?: number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    due_date?: string | null,
+    invoiced_date?: string | null,
+    number?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    paid_date?: string | null,
+    reviewed_at?: string | null,
+    title?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    change_order_status_id?: number | null | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  assigned?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    node_name?: string | null,
+    parent_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  change_event?: {
+    id?: number | null,
+    number?: number | null,
+    alphanumeric_number?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    project_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    event_type?: string | null,
+    event_scope?: string | null,
+    change_event_origin_id?: number | null,
+    change_event_origin_type?: string | null,
+    rfi?: {
+      id?: number | null,
+      title?: string | null,
+      number?: number | null,
+      due_date?: string | null,
+      status?: string | null
+    } | null,
+    change_event_line_items?: {
+      id?: number | null,
+      cost_code_biller_name?: string | null,
+      cost_code?: {
+        id?: number | null | null,
+        full_code?: string | null,
+        name?: string | null
+      } | {
+        id?: number | null,
+        biller?: string | null,
+        biller_id?: number | null,
+        biller_type?: string | null,
+        biller_origin_id?: string | null | null,
+        budgeted?: boolean | null,
+        code?: string | null,
+        created_at?: string | null,
+        deleted_at?: string | null,
+        full_code?: string | null,
+        name?: string | null,
+        origin_data?: string | null,
+        origin_id?: string | null,
+        parent?: {
+          id?: number | null
+        } | null,
+        position?: number | null,
+        sortable_code?: string | null,
+        standard_cost_code_id?: number | null,
+        standard_cost_code_list_id?: number | null | null,
+        updated_at?: string | null,
+        line_item_types?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          base_type?: string | null,
+          origin_id?: string | null | null
+        }[] | null
+      } | null,
+      cost_code_is_budgeted?: boolean | null,
+      description?: string | null,
+      event_id?: number | null,
+      line_item_type?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        base_type?: string | null,
+        origin_data?: string | null,
+        origin_id?: string | null | null
+      } | null,
+      rom?: number | null,
+      contract?: {
+        id?: number | null,
+        number?: string | null
+      } | null,
+      links?: {
+        edit?: string | null,
+        view?: string | null,
+        contract?: string | null,
+        prime_pco_cost?: string | null,
+        commitment_contract_cost?: string | null,
+        commitment_pco_cost?: string | null,
+        rfq_amount?: string | null,
+        rom?: string | null
+      } | null,
+      statuses?: {
+        contract?: string | null,
+        commitment_contract_cost?: string | null,
+        commitment_pco_cost?: string | null,
+        prime_pco_cost?: string | null,
+        rfq_amount?: string | null
+      } | null,
+      number?: string | null,
+      status?: string | null,
+      title?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      commitment_contract_cost?: string | null,
+      commitment_pco_cost?: string | null,
+      budget_mod_amount?: string | null,
+      budget_mod?: {
+        created_at?: string | null,
+        transfer_amount?: string | null,
+        notes?: string | null,
+        from_budget_line_item_id?: number | null,
+        to_budget_line_item_id?: number | null
+      } | null,
+      prime_pco_cost?: string | null,
+      rfq_amount?: string | null,
+      rfq_status?: string | null
+    }[] | null,
+    change_order_change_reason?: {
+      id?: number | null,
+      company_id?: number | null,
+      change_reason?: string | null,
+      show_in_select?: boolean | null
+    } | null,
+    change_event_status?: {
+      id?: number | null,
+      name?: string | null,
+      mapped_to_status?: string | null,
+      show_in_select?: boolean | null
+    } | null,
+    created_by?: {
+      id?: number | null,
+      login?: string | null,
+      name?: string | null
+    } | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRfq
+
+`requestForQuotes.updateRfq`
+
+Update RFQ. Update an RFQ in a specified Project and Contract. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.requestForQuotes.updateRfq({
+	id: 852790,
+	project_id: 585355,
+	contract_id: 423400,
+	rfq: { assigned_id: 324884 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq full type">
+
+```text
+{
+  assigned_id?: number,
+  change_event_event_id?: number,
+  cost_code_id?: number,
+  description?: string,
+  due_date?: string,
+  estimated_amount?: number,
+  estimated_schedule_impact?: number,
+  estimated_status?: rom | final,
+  location_id?: number,
+  number?: string,
+  original_quote?: number,
+  private?: boolean,
+  spec_section_description?: string,
+  spec_section_number?: string,
+  specification_section_id?: number,
+  status?: out_for_pricing | revise_and_resubmit | under_review | pending_final_approval | closed | withdrawn,
+  title?: string,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `estimated_amount` | `number \| null` | No | — |
+| `estimated_schedule_impact` | `number \| null` | No | — |
+| `estimated_status` | `string \| null` | No | — |
+| `intent_to_quote` | `boolean \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `original_quote` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `quotes` | `object[] \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `potential_change_orders` | `object \| null` | No | — |
+| `change_order_packages` | `object \| null` | No | — |
+| `commitment_potential_change_orders` | `object \| null` | No | — |
+| `commitment_change_order_packages` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `assigned` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `change_event` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specification_section full type">
+
+```text
+{
+  specification_section_id?: number | null,
+  spec_section_description?: string | null,
+  spec_section_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotes full type">
+
+```text
+{
+  id?: number | null,
+  commitment_quote_number?: string | null,
+  cost?: number | null,
+  schedule_impact?: number | null,
+  description?: string | null,
+  request_for_quote_id?: number | null,
+  attachments_count?: number | null,
+  import_origin_id?: string | null,
+  created_by_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  updated_at?: string | null,
+  prostore_file_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="potential_change_orders full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_request_id?: number | null,
+  executed?: boolean | null,
+  grand_total?: string | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  change_reason?: string | null,
+  change_order_request_title?: string | null,
+  change_order_package_title?: string | null,
+  potential_change_order_acronym_number?: string | null,
+  change_order_request_acronym_number?: string | null,
+  change_order_package_acronym_number?: string | null,
+  change_order_tiers?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_order_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commitment_potential_change_orders full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_request_id?: number | null,
+  executed?: boolean | null,
+  grand_total?: string | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  change_reason?: string | null,
+  change_order_request_title?: string | null,
+  change_order_package_title?: string | null,
+  potential_change_order_acronym_number?: string | null,
+  change_order_request_acronym_number?: string | null,
+  change_order_package_acronym_number?: string | null,
+  change_order_tiers?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commitment_change_order_packages full type">
+
+```text
+{
+  id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  reviewed_at?: string | null,
+  title?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  change_order_status_id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assigned full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  node_name?: string | null,
+  parent_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | null | null,
+  full_code?: string | null,
+  name?: string | null
+} | {
+  id?: number | null,
+  biller?: string | null,
+  biller_id?: number | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | null | null,
+  budgeted?: boolean | null,
+  code?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  full_code?: string | null,
+  name?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  parent?: {
+    id?: number | null
+  } | null,
+  position?: number | null,
+  sortable_code?: string | null,
+  standard_cost_code_id?: number | null,
+  standard_cost_code_list_id?: number | null | null,
+  updated_at?: string | null,
+  line_item_types?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    base_type?: string | null,
+    origin_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_event full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  alphanumeric_number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  project_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  event_type?: string | null,
+  event_scope?: string | null,
+  change_event_origin_id?: number | null,
+  change_event_origin_type?: string | null,
+  rfi?: {
+    id?: number | null,
+    title?: string | null,
+    number?: number | null,
+    due_date?: string | null,
+    status?: string | null
+  } | null,
+  change_event_line_items?: {
+    id?: number | null,
+    cost_code_biller_name?: string | null,
+    cost_code?: {
+      id?: number | null | null,
+      full_code?: string | null,
+      name?: string | null
+    } | {
+      id?: number | null,
+      biller?: string | null,
+      biller_id?: number | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | null | null,
+      budgeted?: boolean | null,
+      code?: string | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      full_code?: string | null,
+      name?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null,
+      parent?: {
+        id?: number | null
+      } | null,
+      position?: number | null,
+      sortable_code?: string | null,
+      standard_cost_code_id?: number | null,
+      standard_cost_code_list_id?: number | null | null,
+      updated_at?: string | null,
+      line_item_types?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        base_type?: string | null,
+        origin_id?: string | null | null
+      }[] | null
+    } | null,
+    cost_code_is_budgeted?: boolean | null,
+    description?: string | null,
+    event_id?: number | null,
+    line_item_type?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_data?: string | null,
+      origin_id?: string | null | null
+    } | null,
+    rom?: number | null,
+    contract?: {
+      id?: number | null,
+      number?: string | null
+    } | null,
+    links?: {
+      edit?: string | null,
+      view?: string | null,
+      contract?: string | null,
+      prime_pco_cost?: string | null,
+      commitment_contract_cost?: string | null,
+      commitment_pco_cost?: string | null,
+      rfq_amount?: string | null,
+      rom?: string | null
+    } | null,
+    statuses?: {
+      contract?: string | null,
+      commitment_contract_cost?: string | null,
+      commitment_pco_cost?: string | null,
+      prime_pco_cost?: string | null,
+      rfq_amount?: string | null
+    } | null,
+    number?: string | null,
+    status?: string | null,
+    title?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    commitment_contract_cost?: string | null,
+    commitment_pco_cost?: string | null,
+    budget_mod_amount?: string | null,
+    budget_mod?: {
+      created_at?: string | null,
+      transfer_amount?: string | null,
+      notes?: string | null,
+      from_budget_line_item_id?: number | null,
+      to_budget_line_item_id?: number | null
+    } | null,
+    prime_pco_cost?: string | null,
+    rfq_amount?: string | null,
+    rfq_status?: string | null
+  }[] | null,
+  change_order_change_reason?: {
+    id?: number | null,
+    company_id?: number | null,
+    change_reason?: string | null,
+    show_in_select?: boolean | null
+  } | null,
+  change_event_status?: {
+    id?: number | null,
+    name?: string | null,
+    mapped_to_status?: string | null,
+    show_in_select?: boolean | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null,
+  currency_exchange_rate?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRfqQuote
+
+`requestForQuotes.updateRfqQuote`
+
+Update RFQ Quote. Update a specified Quote in a specified RFQ.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requestForQuotes.updateRfqQuote({
+	rfq_id: 425244,
+	id: 852790,
+	project_id: 449476,
+	contract_id: 205942,
+	rfq_quote: { commitment_quote_number: '45' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `id` | `number` | Yes | RFQ Quote ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq_quote` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq_quote full type">
+
+```text
+{
+  commitment_quote_number?: string,
+  cost?: number,
+  description?: string,
+  schedule_impact?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `commitment_quote_number` | `string \| null` | No | — |
+| `cost` | `number \| null` | No | — |
+| `schedule_impact` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `request_for_quote_id` | `number \| null` | No | — |
+| `attachments_count` | `number \| null` | No | — |
+| `import_origin_id` | `string \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRfqResponse
+
+`requestForQuotes.updateRfqResponse`
+
+Update RFQ Response. Update a specified Response in a specified RFQ.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requestForQuotes.updateRfqResponse({
+	rfq_id: 425244,
+	id: 852790,
+	project_id: 256754,
+	contract_id: 392745,
+	rfq_response: { comment: 'This quote needs to be revised. See attached files.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `rfq_id` | `number` | Yes | RFQ ID |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `rfq_response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfq_response full type">
+
+```text
+{
+  comment?: string,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `prostore_file_ids` | `number[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

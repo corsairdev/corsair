@@ -1,0 +1,663 @@
+---
+title: "Procore API: Instructions"
+sidebarTitle: "Instructions"
+description: "Procore API reference for Instructions: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`instructions.create`
+
+Create Instructions. Create a new Instruction associated with the specified Project. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.instructions.create({
+	project_id: 6778,
+	instruction: { title: 'Fix this thing', status: 'draft', instruction_type_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `instruction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instruction full type">
+
+```text
+{
+  number?: string,
+  title: string,
+  status: draft | issued,
+  instruction_type_id: number,
+  instruction_from_id?: number,
+  date_received?: string,
+  schedule_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  cost_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  private?: boolean,
+  description?: string,
+  attention_ids?: number[],
+  distribution_member_ids?: number[],
+  trade_ids?: number[],
+  attachments?: string[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `plain_text_description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `date_issued` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `instruction_type` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `instruction_from` | `object \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `attentions` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  prefix?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attentions full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`instructions.delete`
+
+Delete Instruction. Delete the specified Instruction. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.instructions.delete({ project_id: 6778, id: 325818 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Instruction ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`instructions.get`
+
+Show Instruction. Return detailed information on the specified Instruction.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.instructions.get({ project_id: 6778, id: 325818 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Instruction ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `plain_text_description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `date_issued` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `instruction_type` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `instruction_from` | `object \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `attentions` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  prefix?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attentions full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnProject
+
+`instructions.listOnProject`
+
+List Instructions on a project. Return a list of all Instructions from a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.instructions.listOnProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  title?: string | null,
+  rich_text_description?: string | null,
+  plain_text_description?: string | null,
+  created_at?: string | null,
+  date_received?: string | null,
+  date_issued?: string | null,
+  status?: string | null,
+  private?: boolean | null,
+  schedule_impact?: {
+    status?: string | null,
+    value?: number | null
+  } | null,
+  cost_impact?: {
+    status?: string | null,
+    value?: number | null
+  } | null,
+  instruction_type?: {
+    id?: number | null,
+    name?: string | null,
+    prefix?: string | null
+  } | null,
+  created_by?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  instruction_from?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  distribution_members?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  }[] | null,
+  attentions?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  }[] | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  trades?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`instructions.update`
+
+Update Instruction. Update the specified Instruction. Takes `project_id`, `id`, `instruction`; optional `send_emails`. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.instructions.update({
+	project_id: 6778,
+	id: 325818,
+	instruction: { number: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Instruction ID |
+| `send_emails` | `boolean` | No | Designates whether or not emails will be sent (default false) |
+| `instruction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instruction full type">
+
+```text
+{
+  number?: string,
+  title?: string,
+  status?: draft | issued | closed,
+  instruction_type_id?: number,
+  instruction_from_id?: number,
+  date_received?: string,
+  schedule_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  cost_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  private?: boolean,
+  description?: string,
+  attention_ids?: number[],
+  distribution_member_ids?: number[],
+  trade_ids?: number[],
+  attachments?: string[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `rich_text_description` | `string \| null` | No | — |
+| `plain_text_description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `date_received` | `string \| null` | No | — |
+| `date_issued` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `instruction_type` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `instruction_from` | `object \| null` | No | — |
+| `distribution_members` | `object[] \| null` | No | — |
+| `attentions` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_type full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  prefix?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instruction_from full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distribution_members full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attentions full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trades full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

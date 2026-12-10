@@ -1,0 +1,1267 @@
+---
+title: "Procore API: Prime Change Orders"
+sidebarTitle: "Prime Change Orders"
+description: "Procore API reference for Prime Change Orders: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`primeChangeOrders.create`
+
+Create Prime Change Order. Create a new Prime Change Order. This endpoint currently only supports projects using 1 and 2 tier change order configurations. Needs approval: it signs or requests signatures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.primeChangeOrders.create({
+	project_id: 6778,
+	change_order: { contract_id: 512340 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `change_order` | `object` | Yes | Change Order object |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  contract_id: number,
+  batch_id?: number,
+  legacy_request_id?: number | new,
+  change_order_change_reason_id?: number,
+  location_id?: number,
+  designated_reviewer_id?: number,
+  received_from_id?: number,
+  description?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null,
+  invoiced_date?: string | null,
+  title?: string | null,
+  status?: string,
+  change_order_status_id?: number | null,
+  reference?: string | null,
+  number?: string | null,
+  revision?: number,
+  field_change?: boolean | null,
+  signature_required?: boolean,
+  signed_change_order_received_date?: string | null,
+  schedule_impact_amount?: number | null,
+  executed?: boolean,
+  private?: boolean,
+  paid?: boolean,
+  reason?: string | null,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  enable_ssov?: boolean,
+  billing_schedule_of_values_status?: draft | under_review | revise_and_resubmit | approved,
+  revised_substantial_completion_date?: string | null,
+  change_event_attachment_ids?: number[],
+  request_for_quote_attachment_ids?: number[],
+  attachment_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+} | {
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  total_tax_amount?: string | null,
+  change_events?: {
+    id?: number | null,
+    number?: string | null
+  }[] | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null,
+    type?: string | null,
+    status?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  change_order_request?: {
+    id?: number | null,
+    title?: string | null | null,
+    number?: string | null
+  } | null | null,
+  batch?: {
+    id?: number | null,
+    title?: string | null,
+    number?: string | null
+  } | null | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`primeChangeOrders.delete`
+
+Delete Prime Change Order. Delete the specified Prime Change Order. This endpoint currently only supports projects using 1 and 2 tier change order configurations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.primeChangeOrders.delete({ project_id: 6778, id: 672758 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Prime Change Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`primeChangeOrders.get`
+
+Show Prime Change Order. Show the details of the Prime Change Order. This endpoint currently only supports projects using 1 and 2 tier change order configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.primeChangeOrders.get({ project_id: 6778, id: 672758 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Prime Change Order |
+| `view` | `default \| extended` | No | Specifies Which view (which attributes) of the resource is going to be present in the response. the extended view includes change events data, while the default view does not. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+} | {
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  total_tax_amount?: string | null,
+  change_events?: {
+    id?: number | null,
+    number?: string | null
+  }[] | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null,
+    type?: string | null,
+    status?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  change_order_request?: {
+    id?: number | null,
+    title?: string | null | null,
+    number?: string | null
+  } | null | null,
+  batch?: {
+    id?: number | null,
+    title?: string | null,
+    number?: string | null
+  } | null | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`primeChangeOrders.list`
+
+Show All Prime Change Orders. Returns a paginated list of Prime Change Orders for the specified Project. The default page size is 100. Use `page` and `per_page` to retrieve additional records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.primeChangeOrders.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `default \| extended` | No | Specifies Which view (which attributes) of the resource is going to be present in the response. the extended view includes change events data, while the default view does not. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `id \| created_at` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number,
+  batch_id?: number,
+  legacy_package_id?: number,
+  contract_id?: number,
+  vendor_id?: number,
+  signature_required?: boolean,
+  executed?: boolean,
+  status?: draft | pricing | not_pricing | pending | revised | proceeding | not_proceeding | pending_billable | no_charge | approved | rejected | void,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    batch_id?: number | null | null,
+    contract_id?: number | null,
+    legacy_package_id?: number | null | null,
+    legacy_request_id?: number | null | null,
+    location_id?: number | null | null,
+    description?: string | null | null,
+    title?: string | null | null,
+    invoiced_date?: string | null | null,
+    paid_date?: string | null | null,
+    due_date?: string | null | null,
+    revised_substantial_completion_date?: string | null | null,
+    signed_change_order_received_date?: string | null | null,
+    updated_at?: string | null | null,
+    created_at?: string | null,
+    reviewed_at?: string | null | null,
+    review_notes?: string | null | null,
+    executed?: boolean | null,
+    paid?: boolean | null,
+    signature_required?: boolean | null,
+    private?: boolean | null,
+    field_change?: boolean | null,
+    grand_total?: string | null,
+    schedule_impact_amount?: number | null | null,
+    number?: string | null | null,
+    type?: string | null,
+    revision?: number | null | null,
+    status?: string | null,
+    change_order_status_id?: number | null | null,
+    reference?: string | null | null,
+    created_by?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null,
+    designated_reviewer?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    received_from?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    reviewed_by?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    change_order_change_reason?: {
+      id?: number | null | null,
+      change_reason?: string | null | null
+    } | null | null,
+    enable_ssov?: boolean | null,
+    billing_schedule_of_values_status?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | null | null,
+      currency_iso_code?: string | null | null,
+      currency_exchange_rate?: string | null | null
+    } | null
+  } | {
+    total_tax_amount?: string | null,
+    change_events?: {
+      id?: number | null,
+      number?: string | null
+    }[] | null,
+    external_data?: {
+      origin_id?: string | null | null,
+      origin_code?: string | null | null,
+      origin_data?: string | null | null
+    } | null,
+    contract?: {
+      id?: number | null,
+      number?: string | null,
+      title?: string | null,
+      type?: string | null,
+      status?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    change_order_request?: {
+      id?: number | null,
+      title?: string | null | null,
+      number?: string | null
+    } | null | null,
+    batch?: {
+      id?: number | null,
+      title?: string | null,
+      number?: string | null
+    } | null | null,
+    id?: number | null,
+    batch_id?: number | null | null,
+    contract_id?: number | null,
+    legacy_package_id?: number | null | null,
+    legacy_request_id?: number | null | null,
+    location_id?: number | null | null,
+    description?: string | null | null,
+    title?: string | null | null,
+    invoiced_date?: string | null | null,
+    paid_date?: string | null | null,
+    due_date?: string | null | null,
+    revised_substantial_completion_date?: string | null | null,
+    signed_change_order_received_date?: string | null | null,
+    updated_at?: string | null | null,
+    created_at?: string | null,
+    reviewed_at?: string | null | null,
+    review_notes?: string | null | null,
+    executed?: boolean | null,
+    paid?: boolean | null,
+    signature_required?: boolean | null,
+    private?: boolean | null,
+    field_change?: boolean | null,
+    grand_total?: string | null,
+    schedule_impact_amount?: number | null | null,
+    number?: string | null | null,
+    type?: string | null,
+    revision?: number | null | null,
+    status?: string | null,
+    change_order_status_id?: number | null | null,
+    reference?: string | null | null,
+    created_by?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null,
+    designated_reviewer?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    received_from?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    reviewed_by?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null | null,
+    change_order_change_reason?: {
+      id?: number | null | null,
+      change_reason?: string | null | null
+    } | null | null,
+    enable_ssov?: boolean | null,
+    billing_schedule_of_values_status?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        } | null,
+        variant?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: number | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | null | null,
+      currency_iso_code?: string | null | null,
+      currency_exchange_rate?: string | null | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`primeChangeOrders.update`
+
+Update Prime Change Order. Update the specified Prime Change Order. This endpoint currently only supports projects using 1 and 2 tier change order configurations. Needs approval: it signs or requests signatures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.primeChangeOrders.update({
+	project_id: 6778,
+	id: 672758,
+	change_order: { contract_id: 512340 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Prime Change Order |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `view` | `default \| extended` | No | Specifies Which view (which attributes) of the resource is going to be present in the response. the extended view includes change events data, while the default view does not. |
+| `change_order` | `object` | Yes | Change Order object |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  contract_id?: number,
+  batch_id?: number,
+  legacy_request_id?: number | new,
+  change_order_change_reason_id?: number,
+  location_id?: number,
+  designated_reviewer_id?: number,
+  received_from_id?: number,
+  description?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null,
+  invoiced_date?: string | null,
+  title?: string | null,
+  status?: string,
+  change_order_status_id?: number | null,
+  reference?: string | null,
+  number?: string | null,
+  revision?: number,
+  field_change?: boolean | null,
+  signature_required?: boolean,
+  signed_change_order_received_date?: string | null,
+  schedule_impact_amount?: number | null,
+  executed?: boolean,
+  private?: boolean,
+  paid?: boolean,
+  reason?: string | null,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  enable_ssov?: boolean,
+  billing_schedule_of_values_status?: draft | under_review | revise_and_resubmit | approved,
+  revised_substantial_completion_date?: string | null,
+  change_event_attachment_ids?: number[],
+  request_for_quote_attachment_ids?: number[],
+  attachment_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+} | {
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  total_tax_amount?: string | null,
+  change_events?: {
+    id?: number | null,
+    number?: string | null
+  }[] | null,
+  external_data?: {
+    origin_id?: string | null | null,
+    origin_code?: string | null | null,
+    origin_data?: string | null | null
+  } | null,
+  contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null,
+    type?: string | null,
+    status?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  change_order_request?: {
+    id?: number | null,
+    title?: string | null | null,
+    number?: string | null
+  } | null | null,
+  batch?: {
+    id?: number | null,
+    title?: string | null,
+    number?: string | null
+  } | null | null,
+  id?: number | null,
+  batch_id?: number | null | null,
+  contract_id?: number | null,
+  legacy_package_id?: number | null | null,
+  legacy_request_id?: number | null | null,
+  location_id?: number | null | null,
+  description?: string | null | null,
+  title?: string | null | null,
+  invoiced_date?: string | null | null,
+  paid_date?: string | null | null,
+  due_date?: string | null | null,
+  revised_substantial_completion_date?: string | null | null,
+  signed_change_order_received_date?: string | null | null,
+  updated_at?: string | null | null,
+  created_at?: string | null,
+  reviewed_at?: string | null | null,
+  review_notes?: string | null | null,
+  executed?: boolean | null,
+  paid?: boolean | null,
+  signature_required?: boolean | null,
+  private?: boolean | null,
+  field_change?: boolean | null,
+  grand_total?: string | null,
+  schedule_impact_amount?: number | null | null,
+  number?: string | null | null,
+  type?: string | null,
+  revision?: number | null | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  reference?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  designated_reviewer?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  received_from?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  reviewed_by?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null | null,
+  change_order_change_reason?: {
+    id?: number | null | null,
+    change_reason?: string | null | null
+  } | null | null,
+  enable_ssov?: boolean | null,
+  billing_schedule_of_values_status?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null,
+    currency_exchange_rate?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

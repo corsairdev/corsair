@@ -1,0 +1,160 @@
+---
+title: "Procore API: Distributed Submittals"
+sidebarTitle: "Distributed Submittals"
+description: "Procore API reference for Distributed Submittals: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## closeDistributeLog
+
+`distributedSubmittals.closeDistributeLog`
+
+Close and Distribute a Submittal Log. Closes the specified Submittal Log (transitioning it to the Closed status supplied in the request body) and distributes the selected approver responses and attachments to the chosen recipients. Returns the created distributed submittal record. Needs approval: it can email the people named in recipient_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.distributedSubmittals.closeDistributeLog({ project_id: 6778, id: 172328, submittal_log_status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Submittal ID |
+| `submittal_log_status_id` | `number` | No | The ID of a Submittal Status (from `GET /rest/v1.0/companies/{company_id}/submittal_statuses`) whose `status` is `Closed`. The Submittal Log will be transitioned to this status as part of the call. |
+| `submittal_description` | `string` | No | — |
+| `message` | `string` | No | — |
+| `prostore_file_ids` | `number[]` | No | Prostore File IDs to attach directly to the distribution (e.g., new files uploaded as part of the distribution message). |
+| `submittal_attachment_ids` | `number[]` | No | SubmittalAssociatedAttachment IDs to include in the distribution. IDs are resolved by `SubmittalAssociatedAttachment.id`. Available from `GET /rest/v1.0/projects/{project_id}/submittal_logs/{id}`. |
+| `recipient_ids` | `number[]` | No | LoginInformation IDs of users to be notified of the distribution. Available from `GET /rest/v1.0/projects/{project_id}/users`. |
+| `selected_approvers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="selected_approvers full type">
+
+```text
+{
+  id?: number,
+  include_comment?: boolean,
+  attachment_ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `submittal_description` | `string \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `distributed_by` | `object \| null` | No | — |
+| `distributed_to` | `object[] \| null` | No | — |
+| `distributed_attachments` | `object[] \| null` | No | — |
+| `download_all_attachments_url` | `string \| null` | No | — |
+| `submittal_distributed_attachments` | `object[] \| null` | No | — |
+| `download_all_submittal_distributed_attachments_url` | `string \| null` | No | — |
+| `message_distributed_attachments` | `object[] \| null` | No | — |
+| `download_all_message_distributed_attachments_url` | `string \| null` | No | — |
+| `distributed_responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="distributed_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distributed_to full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distributed_attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittal_distributed_attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="message_distributed_attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distributed_responses full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  distributed_attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  response_name?: string | null,
+  submittal_response?: {
+    name?: string | null,
+    considered?: string | null,
+    id?: number | null
+  } | null,
+  submittal_response_id?: number | null,
+  submittal_approver_id?: number | null,
+  user_id?: number | null,
+  user?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

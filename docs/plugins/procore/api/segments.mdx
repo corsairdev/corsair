@@ -1,0 +1,366 @@
+---
+title: "Procore API: Segments"
+sidebarTitle: "Segments"
+description: "Procore API reference for Segments: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCompanyWbs
+
+`segments.createCompanyWbs`
+
+Create a Company WBS Segment. Create a new company level WBS Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segments.createCompanyWbs({
+	company_id: 8,
+	segment: { name: 'Phase', structure: 'flat' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  name: string,
+  project_can_modify_origin_project?: boolean,
+  project_can_delete_origin_company?: boolean,
+  structure: tiered | flat,
+  required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `segment_items_count` | `number \| null \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `delimiter` | `string \| null` | No | — |
+| `project_can_modify_origin_project` | `boolean \| null` | No | — |
+| `project_can_delete_origin_company` | `boolean \| null` | No | — |
+| `structure` | `string \| null` | No | — |
+| `tier_depth` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wbs_pattern_id` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteWbs
+
+`segments.deleteWbs`
+
+Delete WBS Segment. Company-level: takes the company id. Takes `company_id`, `id`; optional `segment_item_list_id`, `include`, `include_action_policy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.segments.deleteWbs({ company_id: 8, id: 454600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique integer ID of the WBS Segment to operate on. Retrieve valid IDs from the segments[].id field in the list endpoint response. |
+| `segment_item_list_id` | `number` | No | ID of the Segment Item List to scope the show response to. When provided the response includes list-specific metadata for the segment. Retrieve valid IDs from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments/&#123;segment_id&#125;/lists. |
+| `include` | `action_policy[]` | No | Optional sideloads to include in the segment object. Valid values: 'action_policy' (adds the action_policy object with permitted actions for the current user). |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, the segment includes an action_policy object describing permitted actions for the current user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCompanyWbs
+
+`segments.getCompanyWbs`
+
+Show Company WBS Segment. Show a company level segment Takes `company_id`, `id`; optional `segment_item_list_id`, `include`, `include_action_policy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segments.getCompanyWbs({ company_id: 8, id: 454600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique integer ID of the WBS Segment to operate on. Retrieve valid IDs from the segments[].id field in the list endpoint response. |
+| `segment_item_list_id` | `number` | No | ID of the Segment Item List to scope the show response to. When provided the response includes list-specific metadata for the segment. Retrieve valid IDs from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments/&#123;segment_id&#125;/lists. |
+| `include` | `action_policy[]` | No | Optional sideloads to include in the segment object. Valid values: 'action_policy' (adds the action_policy object with permitted actions for the current user). |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, the segment includes an action_policy object describing permitted actions for the current user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `segment_items_count` | `number \| null \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `delimiter` | `string \| null` | No | — |
+| `project_can_modify_origin_project` | `boolean \| null` | No | — |
+| `project_can_delete_origin_company` | `boolean \| null` | No | — |
+| `structure` | `string \| null` | No | — |
+| `tier_depth` | `number \| null` | No | — |
+| `selectable_tiers` | `boolean \| null` | No | — |
+| `is_included_in_project_pattern` | `boolean \| null` | No | — |
+| `tiered` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wbs_pattern_id` | `number \| null` | No | — |
+
+
+
+---
+
+## getProjectWbs
+
+`segments.getProjectWbs`
+
+Show Project WBS Segment. Show a project level segment Takes `project_id`, `id`; optional `legacy_sub_job_id`, `include`, `include_action_policy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segments.getProjectWbs({ project_id: 6778, id: 454600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique integer ID of the WBS Segment to operate on. Retrieve valid IDs from the segments[].id field in the list endpoint response. |
+| `legacy_sub_job_id` | `number` | No | Legacy sub-job integer ID used to scope the segment response to a specific sub-job context. Pass when querying segments on projects that use sub-jobs. |
+| `include` | `action_policy[]` | No | Optional sideloads to include in the segment object. Valid values: 'action_policy' (adds the action_policy object with permitted actions for the current user). |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, the segment includes an action_policy object describing permitted actions for the current user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `segment_items_count` | `number \| null \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `delimiter` | `string \| null` | No | — |
+| `project_can_modify_origin_project` | `boolean \| null` | No | — |
+| `project_can_delete_origin_company` | `boolean \| null` | No | — |
+| `structure` | `string \| null` | No | — |
+| `tier_depth` | `number \| null` | No | — |
+| `selectable_tiers` | `boolean \| null` | No | — |
+| `is_included_in_project_pattern` | `boolean \| null` | No | — |
+| `tiered` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wbs_pattern_id` | `number \| null` | No | — |
+
+
+
+---
+
+## listCompanyWbs
+
+`segments.listCompanyWbs`
+
+List Company WBS Segments. Lists every WBS segment defined for the company. A project's pattern can use a subset of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segments.listCompanyWbs({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `include` | `(tier_depth \| action_policy)[]` | No | Optional sideloads to include in each segment object. Valid values: 'tier_depth' (adds the tier_depth integer field), 'action_policy' (adds the action_policy object with permitted actions for the current user). Multiple values may be passed as include[]=tier_depth&include[]=action_policy. |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, each segment includes an action_policy object describing permitted actions for the current user. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  position?: number | null,
+  segment_items_count?: number | null | null,
+  required?: boolean | null,
+  delimiter?: string | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  tier_depth?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjectWbs
+
+`segments.listProjectWbs`
+
+List Project WBS Segments. All Segments for a given project Takes `project_id`; optional `include`, `include_action_policy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segments.listProjectWbs({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `include` | `(tier_depth \| action_policy)[]` | No | Optional sideloads to include in each segment object. Valid values: 'tier_depth' (adds the tier_depth integer field), 'action_policy' (adds the action_policy object with permitted actions for the current user). |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, each segment includes an action_policy object describing permitted actions for the current user. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  position?: number | null,
+  segment_items_count?: number | null | null,
+  required?: boolean | null,
+  delimiter?: string | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  tier_depth?: number | null,
+  selectable_tiers?: boolean | null,
+  is_included_in_project_pattern?: boolean | null,
+  tiered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCompanyWbs
+
+`segments.updateCompanyWbs`
+
+Update Company WBS Segment. Update company level WBS Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segments.updateCompanyWbs({
+	company_id: 8,
+	id: 454600,
+	segment: { name: 'Phase' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique integer ID of the WBS Segment to operate on. Retrieve valid IDs from the segments[].id field in the list endpoint response. |
+| `segment_item_list_id` | `number` | No | ID of the Segment Item List to scope the show response to. When provided the response includes list-specific metadata for the segment. Retrieve valid IDs from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments/&#123;segment_id&#125;/lists. |
+| `include` | `action_policy[]` | No | Optional sideloads to include in the segment object. Valid values: 'action_policy' (adds the action_policy object with permitted actions for the current user). |
+| `include_action_policy` | `boolean` | No | Convenience flag equivalent to passing include[]=action_policy. When true, the segment includes an action_policy object describing permitted actions for the current user. |
+| `segment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  name?: string,
+  project_can_modify_origin_project?: boolean,
+  project_can_delete_origin_company?: boolean,
+  required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

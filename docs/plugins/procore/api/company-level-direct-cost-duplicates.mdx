@@ -1,0 +1,117 @@
+---
+title: "Procore API: Company Level Direct Cost Duplicates"
+sidebarTitle: "Company Level Direct Cost Duplicates"
+description: "Procore API reference for Company Level Direct Cost Duplicates: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`companyLevelDirectCostDuplicates.find`
+
+Find Duplicate Direct Costs. Checks a list of Direct Cost IDs to identify which ones are duplicates. Direct Costs are considered duplicates if they share the same vendor Direct Cost number, vendor, and invoice date, with existing Direct Costs in the company. Returns only the Direct Costs from the input list that have duplicates.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostDuplicates.find({
+	company_id: '8',
+	ids: ['123', '456', '789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `ids` | `string[]` | Yes | List of Direct Cost IDs to check for duplicates |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    vendor_name?: string | null | null,
+    invoice_number?: string | null | null,
+    status?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFor
+
+`companyLevelDirectCostDuplicates.listFor`
+
+Get All Duplicates for a Direct Cost. Returns all Direct Costs that are duplicates of the specified Direct Cost. Direct Costs are considered duplicates if they share the same vendor Direct Cost number, vendor, and invoice date. This endpoint is used to show a user all existing duplicates when viewing a specific Direct Cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostDuplicates.listFor({ company_id: '8', direct_cost_id: '377247' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    vendor_name?: string | null | null,
+    invoice_number?: string | null | null,
+    status?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

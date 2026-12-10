@@ -1,0 +1,172 @@
+---
+title: "Procore plugin"
+sidebarTitle: "Overview"
+description: "Read and manage Procore construction projects: RFIs, submittals, drawings, documents, daily logs, inspections, observations, budgets, contracts, change orders, invoices, timesheets, equipment and the company directory (2939 operations)."
+---
+
+Use **Procore** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Procore's REST API (developers.procore.com). Create an app in the [Procore Developer Portal](https://developers.procore.com) (free; it comes with a Developer Sandbox company with seed data), and connect it one of two ways:
+
+- **OAuth 2 (`oauth_2`, default):** a user signs in with Procore. Store the app's `client_id` and `client_secret` on the integration. Access tokens last 90 minutes and each refresh token works once; core refreshes them. Calls act with that user's Procore permissions.
+- **Service account (`api_key`):** a Developer Managed Service Account (DMSA) app installed in the customer's company. Store its `client_id` and `client_secret` on the account; the plugin exchanges them for a token (client credentials grant, 90 minutes) and mints a new one before it expires.
+
+Set `environment: 'sandbox'` for an app's Developer Sandbox credentials (login-sandbox.procore.com and sandbox.procore.com); a Procore app's credentials work in one environment only, so the option applies to every tenant. On-demand sandboxes use production.
+
+Procore needs the company on every call: operations whose path or query has `company_id` send it as the `Procore-Company-Id` header too, and the others take an optional `company_id`; leave it out to use the account's stored `company_id` (`companies.list` lists the companies the token can reach).
+
+Lists page with `page` and `per_page` (Procore recommends at most 1,000 per page; v2 lists default to 10 and allow 100). A paged list returns `{ data, total, per_page, next_page }`: `data` is Procore's answer and the rest come from its `Total`, `Per-Page` and `Link` headers. `filters` takes Procore's `filters[name]=value` query parameters as an object. File links in answers need the Procore token to open (Procore's own download operations, such as `documentRevisions.download`, return the bytes).
+
+Rate limits: Procore counts requests per app and user (or per company for service accounts) in a 10-second spike window and an hourly window, and answers 429 with `X-Rate-Limit-Reset` (no Retry-After). Spike-window waits are retried; an hourly-window reset more than a minute away is returned as an error instead of waited out.
+
+Webhooks: Procore doesn't sign deliveries; it sends each one with the `destination_headers` set on the hook. Store an `Authorization` value of your choosing as the account's `webhook_signature` first: `hooks.createForCompany`/`createForProject`/`update*` send it as the hook's `Authorization` header (the agent never sees it), the handler compares it in constant time, and hook reads return it masked. Events route to the tenant whose stored `company_id` matches the event's `company_id`. Hub doesn't store the Authorization header for retries, so retried deliveries need Hub's own verification (self-hosted `processWebhook` checks the header).
+
+**What you get:**
+
+- 2940 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/procore better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/procore better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/procore better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/procore better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { procore } from '@corsair-dev/procore';
+
+export const corsair = createCorsair({
+	plugins: [
+		procore(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Procore OAuth app.
+
+```ts
+procore()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Procore API key before the first call: `pnpm corsair setup --plugin=procore --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+procore({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'procore',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a company's projects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.procore.api.projects.list({ company_id: 8, page: 1, per_page: 100 });
+```
+
+
+**Create an RFI**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.procore.api.rfis.create({
+	project_id: 6778,
+	rfi: {
+		subject: 'Wall Color',
+		question: { body: 'What color should the kitchen wall be?' },
+		rfi_manager_id: 1,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/procore/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/procore/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/procore/api">
+    Every `procore.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/procore/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

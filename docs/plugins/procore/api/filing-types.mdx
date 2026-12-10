@@ -1,0 +1,209 @@
+---
+title: "Procore API: Filing Types"
+sidebarTitle: "Filing Types"
+description: "Procore API reference for Filing Types: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`filingTypes.get`
+
+Show Filing Type. Returns a single incident filing type by its ID, including the associated severity level.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.filingTypes.get({ company_id: 8, id: 466064 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the filing type. Use the id from the List Filing Types response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `severity_level` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="severity_level full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  procore_default_name?: string | null,
+  active?: boolean | null,
+  email_trigger?: boolean | null,
+  push_notification_trigger?: boolean | null,
+  order?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIncident
+
+`filingTypes.listIncident`
+
+List Incident Filing Types. Returns a paginated list of incident filing types for the specified company. Each filing type represents a severity classification (e.g. first aid, lost time, fatality) that can be assigned to an injury record.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.filingTypes.listIncident({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| severity_level` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -name) to sort descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  active?: boolean,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  severity_level?: {
+    id?: number | null,
+    name?: string | null,
+    procore_default_name?: string | null,
+    active?: boolean | null,
+    email_trigger?: boolean | null,
+    push_notification_trigger?: boolean | null,
+    order?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`filingTypes.update`
+
+Update Filing Type. Updates the severity level assignment for the specified filing type. Procore-provided filing type names cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.filingTypes.update({
+	company_id: 8,
+	id: 466064,
+	filing_type: { severity_level_id: 435 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the filing type. Use the id from the List Filing Types response. |
+| `filing_type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filing_type full type">
+
+```text
+{
+  severity_level_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `severity_level` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="severity_level full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  procore_default_name?: string | null,
+  active?: boolean | null,
+  email_trigger?: boolean | null,
+  push_notification_trigger?: boolean | null,
+  order?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

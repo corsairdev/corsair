@@ -1,0 +1,1158 @@
+---
+title: "Procore API: Near Misses"
+sidebarTitle: "Near Misses"
+description: "Procore API reference for Near Misses: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`nearMisses.create`
+
+Create Near Miss. Creates a new near miss record associated with the specified incident. Requires incident_id. Optionally specify description, affected person information, harm source, potential injury details, and custom fields. Pass run_configurable_validations=true to enforce custom validation rules. The operation is idempotent.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.nearMisses.create({
+	project_id: 6778,
+	near_miss: { incident_id: 204388 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `near_miss` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="near_miss full type">
+
+```text
+{
+  incident_id: number,
+  description?: string,
+  affected_person_id?: number,
+  affected_party_id?: number,
+  harm_source_id?: number,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`nearMisses.delete`
+
+Destroy Near Miss. Soft-deletes the specified near miss record, moving it to the recycle bin where it remains recoverable. The near miss can be restored via the recycle bin restore endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.nearMisses.delete({ project_id: 6778, id: 274988 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Near Miss ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`nearMisses.get`
+
+Show Near Miss. Returns specific Near Miss Takes `project_id`, `id`; optional `incident_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.nearMisses.get({ project_id: 6778, id: 274988 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Near Miss ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`nearMisses.getRecycled`
+
+Show Recycled Near Miss. Returns the specified recycled near miss record with full details. The response structure is identical to the Show Near Miss endpoint but represents a soft-deleted near miss.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.nearMisses.getRecycled({ project_id: 6778, id: 274988 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Near Miss ID |
+| `incident_id` | `number` | No | Incident ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`nearMisses.list`
+
+List Near Misses. Returns a paginated list of near miss records for the specified project, optionally scoped to a single incident via incident_id. Each near miss includes description, affected person, harm source, potential for injury details, and custom fields. By default sorted by descending full_number (incident.number). Supports filtering by affected party, harm source, managed equipment, and full-text search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.nearMisses.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Optional incident ID to scope results. When provided, returns only near miss records belonging to the specified incident. Omit to retrieve near misses across all incidents in the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `affected_company \| affected_person \| created_at \| managed_equipment \| full_number \| harm_source \| number \| work_activity` | No | — |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  affected_company_id?: number[],
+  affected_party_id?: number[],
+  affected_person_id?: number[],
+  harm_source_id?: number[],
+  work_activity_id?: number[],
+  managed_equipment_id?: number,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  full_number?: string | null,
+  incident_id?: number | null,
+  recordable?: boolean | null,
+  type?: string | null,
+  incident_title?: string | null,
+  incident_private?: boolean | null,
+  summary?: string | null,
+  description_plain_text?: string | null,
+  description?: string | null,
+  affected_company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  managed_equipment?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  incident_created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null,
+  work_activity?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_party?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  affected_person?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  harm_source?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`nearMisses.listRecycled`
+
+List Recycled Near Misses. Returns a paginated list of soft-deleted near miss records in the project's recycle bin, optionally scoped to a single incident via incident_id. Supports the same filtering and sorting options as the main near misses list. Recycled near misses can be restored via the restore endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.nearMisses.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `incident_id` | `number` | No | Optional incident ID to scope results. When provided, returns only near miss records belonging to the specified incident. Omit to retrieve near misses across all incidents in the project. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `sort` | `affected_company \| affected_person \| created_at \| managed_equipment \| full_number \| harm_source \| number \| work_activity` | No | — |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  affected_company_id?: number[],
+  affected_party_id?: number[],
+  affected_person_id?: number[],
+  harm_source_id?: number[],
+  work_activity_id?: number[],
+  managed_equipment_id?: number,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  full_number?: string | null,
+  incident_id?: number | null,
+  recordable?: boolean | null,
+  type?: string | null,
+  incident_title?: string | null,
+  incident_private?: boolean | null,
+  summary?: string | null,
+  description_plain_text?: string | null,
+  description?: string | null,
+  affected_company?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  managed_equipment?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  incident_created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null,
+  updated_at?: string | null,
+  work_activity?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  affected_party?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  affected_person?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  harm_source?: {
+    id?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`nearMisses.restore`
+
+Retrieve Recycled Near Miss. Retrieves a specific Recycled Near Miss from the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.nearMisses.restore({ project_id: 6778, id: 274988 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Near Miss ID |
+| `incident_id` | `number` | No | Incident ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`nearMisses.update`
+
+Update Near Miss. Update a Near Miss' attributes Takes `project_id`, `id`, `near_miss`; optional `incident_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.nearMisses.update({
+	project_id: 6778,
+	id: 274988,
+	near_miss: { description: '<p>Sprain to <b>Hand</b> by Ground</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `id` | `number` | Yes | Near Miss ID |
+| `near_miss` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="near_miss full type">
+
+```text
+{
+  description?: string,
+  affected_person_id?: number,
+  affected_party_id?: number,
+  harm_source_id?: number,
+  affected_company_id?: number,
+  managed_equipment_id?: number,
+  work_activity_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `full_number` | `string \| null` | No | — |
+| `incident_id` | `number \| null` | No | — |
+| `recordable` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `incident_title` | `string \| null` | No | — |
+| `incident_private` | `boolean \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description_plain_text` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `affected_company` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `managed_equipment` | `object \| null` | No | — |
+| `incident_created_by` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `work_activity` | `object \| null` | No | — |
+| `affected_party` | `object \| null` | No | — |
+| `affected_person` | `object \| null` | No | — |
+| `harm_source` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affected_company full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incident_created_by full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="work_activity full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_party full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="affected_person full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="harm_source full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

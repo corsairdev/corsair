@@ -1,0 +1,1974 @@
+---
+title: "Procore API: Action Plan Items"
+sidebarTitle: "Action Plan Items"
+description: "Procore API reference for Action Plan Items: 10 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`actionPlanItems.bulkUpdate`
+
+Bulk Update Action Plan Item. Updates multiple Action Plan Items. For Procore mobile clients (identified by a `Procore-OSName` header of `iOS` or `android`), any company-custom item status in the response is downgraded to the built-in Procore status it maps to (`status` enum: `open`, `in_progress`, `delayed`, `closed`), so the returned `status` object and `status_id` always reference one of the four built-in statuses (ids 1-4). All other clients receive the untouched status. Use the v2 endpoint to always receive the full company-custom status. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.bulkUpdate({
+	project_id: 6778,
+	plan_items: [{ id: 43584 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan_items full type">
+
+```text
+{
+  id: number,
+  title?: string,
+  description?: string,
+  notes?: string,
+  due_at?: string,
+  status_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  plan_item_assignees?: {
+    id?: number | null,
+    created_at?: string | null,
+    is_holding?: boolean | null,
+    is_locked?: boolean | null,
+    party?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: string | null | null,
+      login?: string | null,
+      updated_at?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    role?: string | null,
+    role_id?: number | null,
+    signature?: {
+      id?: number | null,
+      attachment?: {
+        id?: number | null,
+        content_type?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      captured_at?: string | null,
+      captured_by?: {
+        id?: number | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: number | null,
+        is_employee?: boolean | null,
+        employee_id?: number | null | null,
+        login?: string | null,
+        vendor?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      } | null | null
+    } | null | null,
+    updated_at?: string | null,
+    verification_method?: {
+      id?: number | null,
+      active?: boolean | null,
+      name?: string | null,
+      source_key?: string | null
+    } | null | null
+  }[] | null,
+  created_at?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  description?: string | null | null,
+  due_at?: string | null | null,
+  holding_type?: string | null,
+  is_blocked?: boolean | null,
+  is_blocking?: boolean | null,
+  has_unfulfilled_required_records?: boolean | null,
+  has_open_linked_records?: boolean | null,
+  notes?: string | null | null,
+  plan_id?: number | null,
+  position?: number | null,
+  plan_section_id?: number | null,
+  title?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    global?: boolean | null
+  } | null,
+  template_item_id?: number | null | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`actionPlanItems.create`
+
+Create Action Plan Item. Creates an Action Plan Item for a given Action Plan Section. For Procore mobile clients (identified by a `Procore-OSName` header of `iOS` or `android`), any company-custom item status in the response is downgraded to the built-in Procore status it maps to (`status` enum: `open`, `in_progress`, `delayed`, `closed`), so the returned `status` object and `status_id` always reference one of the four built-in statuses (ids 1-4). All other clients receive the untouched status. Use the v2 endpoint to always receive the full company-custom status. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.create({
+	project_id: 6778,
+	plan_item: { plan_section_id: 42, title: 'A new Action Plan Item' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan_item full type">
+
+```text
+{
+  plan_section_id: number,
+  title: string,
+  description?: string,
+  notes?: string,
+  due_at?: string,
+  holding_type?: plan | section,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `plan_item_assignees` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `due_at` | `string \| null \| null` | No | — |
+| `holding_type` | `string \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `is_blocking` | `boolean \| null` | No | — |
+| `has_unfulfilled_required_records` | `boolean \| null` | No | — |
+| `has_open_linked_records` | `boolean \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `plan_id` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `plan_section_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `template_item_id` | `number \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_item_assignees full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  is_holding?: boolean | null,
+  is_locked?: boolean | null,
+  party?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null,
+    is_employee?: boolean | null,
+    employee_id?: string | null | null,
+    login?: string | null,
+    updated_at?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  role?: string | null,
+  role_id?: number | null,
+  signature?: {
+    id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    captured_at?: string | null,
+    captured_by?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: number | null | null,
+      login?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null | null
+  } | null | null,
+  updated_at?: string | null,
+  verification_method?: {
+    id?: number | null,
+    active?: boolean | null,
+    name?: string | null,
+    source_key?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  global?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCopyInSSection
+
+`actionPlanItems.createCopyInSSection`
+
+Create a copy of the Action Plan Item in the Item's Section. For Procore mobile clients (identified by a `Procore-OSName` header of `iOS` or `android`), any company-custom item status in the response is downgraded to the built-in Procore status it maps to (`status` enum: `open`, `in_progress`, `delayed`, `closed`), so the returned `status` object and `status_id` always reference one of the four built-in statuses (ids 1-4). All other clients receive the untouched status. Use the v2 endpoint to always receive the full company-custom status. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.createCopyInSSection({ project_id: 6778, plan_item_id: 4435 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `plan_item_id` | `number` | Yes | ID of the Action Plan Item to copy from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `plan_item_assignees` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `due_at` | `string \| null \| null` | No | — |
+| `holding_type` | `string \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `is_blocking` | `boolean \| null` | No | — |
+| `has_unfulfilled_required_records` | `boolean \| null` | No | — |
+| `has_open_linked_records` | `boolean \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `plan_id` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `plan_section_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `template_item_id` | `number \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_item_assignees full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  is_holding?: boolean | null,
+  is_locked?: boolean | null,
+  party?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null,
+    is_employee?: boolean | null,
+    employee_id?: string | null | null,
+    login?: string | null,
+    updated_at?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  role?: string | null,
+  role_id?: number | null,
+  signature?: {
+    id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    captured_at?: string | null,
+    captured_by?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: number | null | null,
+      login?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null | null
+  } | null | null,
+  updated_at?: string | null,
+  verification_method?: {
+    id?: number | null,
+    active?: boolean | null,
+    name?: string | null,
+    source_key?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: string | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: number | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    variant?: string | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | null,
+    value?: {
+      id?: number | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  global?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actionPlanItems.delete`
+
+Delete Action Plan Item. Deletes an Action Plan Item Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.delete({ project_id: 6778, id: 684585 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Item ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`actionPlanItems.get`
+
+Show Action Plan Item. Returns one Action Plan Item. Use `view=details` to include the item's references and test records in the same response. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.get({ company_id: '8', project_id: '6778', id: '684585' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `view` | `normal \| extended \| flat_v0 \| details` | No | Selects the response shape. `normal` (default) returns the full item; `extended` adds the parent plan and plan section; `flat_v0` returns a bare `status_id`; `details` returns the `extended` item plus its `references` and `test_records`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    plan_item_assignees?: {
+      id?: string | null,
+      created_at?: string | null,
+      is_holding?: boolean | null,
+      is_locked?: boolean | null,
+      party?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null,
+      role?: string | null,
+      role_id?: string | null,
+      signature?: {
+        id?: string | null,
+        attachment?: {
+          id?: string | null,
+          content_type?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        captured_at?: string | null,
+        captured_by?: {
+          id?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          name?: string | null,
+          user_id?: string | null,
+          is_employee?: boolean | null,
+          employee_id?: string | null | null,
+          login?: string | null,
+          updated_at?: string | null,
+          vendor?: {
+            id?: string | null,
+            name?: string | null
+          } | null | null
+        } | null | null
+      } | null | null,
+      updated_at?: string | null,
+      verification_method?: {
+        id?: string | null,
+        active?: boolean | null,
+        name?: string | null,
+        source_key?: string | null
+      } | null | null
+    }[] | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    plan_id?: string | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      global?: boolean | null
+    } | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null
+  } | null
+} | {
+  data?: {
+    id?: string | null,
+    plan_item_assignees?: {
+      id?: string | null,
+      created_at?: string | null,
+      is_holding?: boolean | null,
+      is_locked?: boolean | null,
+      party?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null,
+      role?: string | null,
+      role_id?: string | null,
+      signature?: {
+        id?: string | null,
+        attachment?: {
+          id?: string | null,
+          content_type?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        captured_at?: string | null,
+        captured_by?: {
+          id?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          name?: string | null,
+          user_id?: string | null,
+          is_employee?: boolean | null,
+          employee_id?: string | null | null,
+          login?: string | null,
+          updated_at?: string | null,
+          vendor?: {
+            id?: string | null,
+            name?: string | null
+          } | null | null
+        } | null | null
+      } | null | null,
+      updated_at?: string | null,
+      verification_method?: {
+        id?: string | null,
+        active?: boolean | null,
+        name?: string | null,
+        source_key?: string | null
+      } | null | null
+    }[] | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    plan_id?: string | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      global?: boolean | null
+    } | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null,
+    plan?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    plan_section?: {
+      id?: string | null,
+      title?: string | null,
+      position?: number | null
+    } | null
+  } | null
+} | {
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status_id?: string | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null
+  } | null
+} | {
+  data?: {
+    id?: string | null,
+    plan_item_assignees?: {
+      id?: string | null,
+      created_at?: string | null,
+      is_holding?: boolean | null,
+      is_locked?: boolean | null,
+      party?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null,
+      role?: string | null,
+      role_id?: string | null,
+      signature?: {
+        id?: string | null,
+        attachment?: {
+          id?: string | null,
+          content_type?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        captured_at?: string | null,
+        captured_by?: {
+          id?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          name?: string | null,
+          user_id?: string | null,
+          is_employee?: boolean | null,
+          employee_id?: string | null | null,
+          login?: string | null,
+          updated_at?: string | null,
+          vendor?: {
+            id?: string | null,
+            name?: string | null
+          } | null | null
+        } | null | null
+      } | null | null,
+      updated_at?: string | null,
+      verification_method?: {
+        id?: string | null,
+        active?: boolean | null,
+        name?: string | null,
+        source_key?: string | null
+      } | null | null
+    }[] | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    plan_id?: string | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      global?: boolean | null
+    } | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null,
+    plan?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    plan_section?: {
+      id?: string | null,
+      title?: string | null,
+      position?: number | null
+    } | null,
+    references?: {
+      id?: string | null,
+      plan_item_id?: string | null,
+      plan_id?: string | null,
+      type?: string | null,
+      payload?: {
+        attachment?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          content_type?: string | null,
+          thumbnail_url?: string | null | null,
+          viewer_url?: string | null
+        } | null,
+        drawing_id?: string | null,
+        drawing_revision_id?: string | null,
+        folder_id?: string | null,
+        file_version_id?: string | null,
+        specification_section_id?: string | null,
+        specification_section_current_revision_id?: string | null | null,
+        submittal_log_id?: string | null,
+        generic_tool_item_id?: string | null,
+        generic_tool_id?: string | null,
+        form_id?: string | null,
+        meeting_id?: string | null,
+        observation_item_id?: string | null,
+        image_id?: string | null,
+        viewer_url?: string | null,
+        collection_id?: string | null,
+        container_id?: string | null,
+        document_revision_id?: string | null | null,
+        document_name?: string | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    test_records?: {
+      id?: string | null,
+      plan_item_id?: string | null,
+      plan_id?: string | null,
+      plan_test_record_request_id?: string | null,
+      type?: string | null,
+      payload?: {
+        checklist_id?: string | null,
+        checklist_template_id?: string | null,
+        form_id?: string | null,
+        form_template_id?: string | null | null,
+        generic_tool_item_id?: string | null,
+        generic_tool_id?: string | null | null,
+        meeting_id?: string | null,
+        submittal_log_id?: string | null,
+        observation_item_id?: string | null,
+        attachment?: {
+          id?: string | null,
+          name?: string | null,
+          url?: string | null,
+          content_type?: string | null,
+          thumbnail_url?: string | null | null,
+          viewer_url?: string | null
+        } | null,
+        document_management_document_revision_id?: string | null,
+        attachment_type?: string | null,
+        viewer_url?: string | null
+      } | null,
+      source_name?: string | null | null,
+      source_status?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecycled
+
+`actionPlanItems.getRecycled`
+
+Show Recycled Action Plan Item. Returns a Specific Recycled Action Plan Item for a given Project. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.getRecycled({ project_id: 6778, id: 684585 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Item ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `plan_item_assignees` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `due_at` | `string \| null \| null` | No | — |
+| `holding_type` | `string \| null \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `is_blocking` | `boolean \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `plan_id` | `number \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `plan_section_id` | `number \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `template_item_id` | `number \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_item_assignees full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  is_holding?: boolean | null,
+  is_locked?: boolean | null,
+  party?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    name?: string | null,
+    user_id?: number | null,
+    is_employee?: boolean | null,
+    employee_id?: string | null | null,
+    login?: string | null,
+    updated_at?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  role?: string | null,
+  role_id?: number | null,
+  signature?: {
+    id?: number | null,
+    attachment?: {
+      id?: number | null,
+      content_type?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    captured_at?: string | null,
+    captured_by?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: number | null | null,
+      login?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null | null
+  } | null | null,
+  updated_at?: string | null,
+  verification_method?: {
+    id?: number | null,
+    active?: boolean | null,
+    name?: string | null,
+    source_key?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  global?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actionPlanItems.list`
+
+List Action Plan Items. Returns Action Plan Items for a project. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `normal \| extended \| flat_v0 \| details \| ids` | No | Selects the response shape. `normal` (default) returns the full item; `extended` returns that same item plus the parent plan (`id`, `title`) and plan section (`id`, `title`, `position`); `flat_v0` returns a flattened representation with a bare `status_id`; `details` returns the `extended` item plus its `references` and `test_records`, in the same shape as the `details` view of Show Action Plan Item; `ids` returns only item ids. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  id?: number[],
+  plan_section_id?: number[],
+  plan_id?: number[],
+  updated_at?: string,
+  query?: string,
+  due_at?: string,
+  status_id?: number[],
+  assignee_party_id_or_role_id?: number[],
+  attachment_id?: number[],
+  drawing_revision_id?: number[],
+  file_version_id?: number[],
+  plan_test_record_request_id?: number[],
+  specification_section_id?: number[],
+  verification_method_id?: number[],
+  generic_tool_item_id?: number[],
+  form_id?: number[],
+  meeting_id?: number[],
+  observation_item_id?: number[],
+  submittal_log_id?: number[],
+  record_checklist_template_id?: number,
+  record_generic_tool_id?: number,
+  reference_type?: (attachment | document | drawing | generic_tool_item | specification_section | submittals)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    plan_item_assignees?: {
+      id?: string | null,
+      created_at?: string | null,
+      is_holding?: boolean | null,
+      is_locked?: boolean | null,
+      party?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null,
+      role?: string | null,
+      role_id?: string | null,
+      signature?: {
+        id?: string | null,
+        attachment?: {
+          id?: string | null,
+          content_type?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        captured_at?: string | null,
+        captured_by?: {
+          id?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          name?: string | null,
+          user_id?: string | null,
+          is_employee?: boolean | null,
+          employee_id?: string | null | null,
+          login?: string | null,
+          updated_at?: string | null,
+          vendor?: {
+            id?: string | null,
+            name?: string | null
+          } | null | null
+        } | null | null
+      } | null | null,
+      updated_at?: string | null,
+      verification_method?: {
+        id?: string | null,
+        active?: boolean | null,
+        name?: string | null,
+        source_key?: string | null
+      } | null | null
+    }[] | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    plan_id?: string | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      global?: boolean | null
+    } | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  data?: {
+    id?: string | null,
+    plan_item_assignees?: {
+      id?: string | null,
+      created_at?: string | null,
+      is_holding?: boolean | null,
+      is_locked?: boolean | null,
+      party?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null,
+      role?: string | null,
+      role_id?: string | null,
+      signature?: {
+        id?: string | null,
+        attachment?: {
+          id?: string | null,
+          content_type?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        captured_at?: string | null,
+        captured_by?: {
+          id?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          name?: string | null,
+          user_id?: string | null,
+          is_employee?: boolean | null,
+          employee_id?: string | null | null,
+          login?: string | null,
+          updated_at?: string | null,
+          vendor?: {
+            id?: string | null,
+            name?: string | null
+          } | null | null
+        } | null | null
+      } | null | null,
+      updated_at?: string | null,
+      verification_method?: {
+        id?: string | null,
+        active?: boolean | null,
+        name?: string | null,
+        source_key?: string | null
+      } | null | null
+    }[] | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    plan_id?: string | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      global?: boolean | null
+    } | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null,
+    plan?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    plan_section?: {
+      id?: string | null,
+      title?: string | null,
+      position?: number | null
+    } | null
+  }[] | null
+} | {
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: string | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: number | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | null,
+        value?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null
+      } | null
+    } | null,
+    description?: string | null | null,
+    due_at?: string | null | null,
+    holding_type?: string | null,
+    is_blocked?: boolean | null,
+    is_blocking?: boolean | null,
+    has_unfulfilled_required_records?: boolean | null,
+    has_open_linked_records?: boolean | null,
+    notes?: string | null | null,
+    position?: number | null,
+    plan_section_id?: string | null,
+    title?: string | null,
+    status_id?: string | null,
+    template_item_id?: string | null | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  data?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`actionPlanItems.listRecycled`
+
+List Recycled Action Plan Items. Returns all Recycled Action Plan Items for a given Project. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  id?: number[],
+  plan_section_id?: number[],
+  plan_id?: number[],
+  updated_at?: string,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  plan_item_assignees?: {
+    id?: number | null,
+    created_at?: string | null,
+    is_holding?: boolean | null,
+    is_locked?: boolean | null,
+    party?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: number | null,
+      is_employee?: boolean | null,
+      employee_id?: string | null | null,
+      login?: string | null,
+      updated_at?: string | null,
+      vendor?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    role?: string | null,
+    role_id?: number | null,
+    signature?: {
+      id?: number | null,
+      attachment?: {
+        id?: number | null,
+        content_type?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      captured_at?: string | null,
+      captured_by?: {
+        id?: number | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: number | null,
+        is_employee?: boolean | null,
+        employee_id?: number | null | null,
+        login?: string | null,
+        vendor?: {
+          id?: number | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      } | null | null
+    } | null | null,
+    updated_at?: string | null,
+    verification_method?: {
+      id?: number | null,
+      active?: boolean | null,
+      name?: string | null,
+      source_key?: string | null
+    } | null | null
+  }[] | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  description?: string | null | null,
+  due_at?: string | null | null,
+  holding_type?: string | null | null,
+  is_blocked?: boolean | null,
+  is_blocking?: boolean | null,
+  notes?: string | null | null,
+  plan_id?: number | null,
+  position?: number | null,
+  plan_section_id?: number | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    global?: boolean | null
+  } | null,
+  template_item_id?: number | null | null,
+  title?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveWithinAcrossSections
+
+`actionPlanItems.moveWithinAcrossSections`
+
+Move Action Plan Item within or across Sections. Move Action Plan Item within or across Action Plan Sections.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actionPlanItems.moveWithinAcrossSections({ project_id: 6778, id: 684585, plan_section_id: 597225 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Item ID |
+| `next_plan_item_id` | `number` | No | ID of the Action Plan Item that will follow the newly moved Item. When moving an Item to the last position of the Section, do not provide this parameter. |
+| `plan_section_id` | `number` | Yes | ID of the Action Plan Section the Item will move within or to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`actionPlanItems.update`
+
+Update Action Plan Item. Updates one Action Plan Item. Title, description, and holding type can be changed only when the parent Action Plan is in draft. Due date, notes, and status can be updated while the plan is in progress if the user has permission. When the required-records feature is enabled, the status cannot be set to Closed (422) until every required record request on the item has at least one linked record. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanItems.update({
+	company_id: '8',
+	project_id: '6778',
+	id: '684585',
+	plan_item: { title: 'Inspect fire extinguishers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `view` | `normal \| extended \| flat_v0 \| details` | No | Selects the shape of the returned item, matching the same view on Show Action Plan Item. `normal` (default) returns the full item; `extended` adds the parent plan and plan section; `flat_v0` returns a bare `status_id`; `details` returns the `extended` item plus its `references` and `test_records`. |
+| `plan_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan_item full type">
+
+```text
+{
+  title?: string,
+  description?: string | null,
+  due_at?: string | null,
+  holding_type?: plan | section,
+  notes?: string | null,
+  status_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  plan_item_assignees?: {
+    id?: string | null,
+    created_at?: string | null,
+    is_holding?: boolean | null,
+    is_locked?: boolean | null,
+    party?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      name?: string | null,
+      user_id?: string | null,
+      is_employee?: boolean | null,
+      employee_id?: string | null | null,
+      login?: string | null,
+      updated_at?: string | null,
+      vendor?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    role?: string | null,
+    role_id?: string | null,
+    signature?: {
+      id?: string | null,
+      attachment?: {
+        id?: string | null,
+        content_type?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      captured_at?: string | null,
+      captured_by?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        name?: string | null,
+        user_id?: string | null,
+        is_employee?: boolean | null,
+        employee_id?: string | null | null,
+        login?: string | null,
+        updated_at?: string | null,
+        vendor?: {
+          id?: string | null,
+          name?: string | null
+        } | null | null
+      } | null | null
+    } | null | null,
+    updated_at?: string | null,
+    verification_method?: {
+      id?: string | null,
+      active?: boolean | null,
+      name?: string | null,
+      source_key?: string | null
+    } | null | null
+  }[] | null,
+  created_at?: string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  description?: string | null | null,
+  due_at?: string | null | null,
+  holding_type?: string | null,
+  is_blocked?: boolean | null,
+  is_blocking?: boolean | null,
+  has_unfulfilled_required_records?: boolean | null,
+  has_open_linked_records?: boolean | null,
+  notes?: string | null | null,
+  plan_id?: string | null,
+  position?: number | null,
+  plan_section_id?: string | null,
+  title?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    global?: boolean | null
+  } | null,
+  template_item_id?: string | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

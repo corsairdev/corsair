@@ -1,0 +1,832 @@
+---
+title: "Procore API: Segment Items"
+sidebarTitle: "Segment Items"
+description: "Procore API reference for Segment Items: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteForCompany
+
+`segmentItems.bulkDeleteForCompany`
+
+Bulk Delete Company Segment Items. Company-level: takes the company id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.segmentItems.bulkDeleteForCompany({
+	company_id: 8,
+	segment_id: 517741,
+	segment_item_ids: [23, 24],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `segment_item_ids` | `number[]` | Yes | Array of segment item IDs to delete. Retrieve valid IDs from the index endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successes` | `number[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  id?: number | null,
+  error?: string | null,
+  error_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDeleteForProject
+
+`segmentItems.bulkDeleteForProject`
+
+Bulk Delete Project Segment Items. Project-level: takes the project id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.segmentItems.bulkDeleteForProject({
+	project_id: 6778,
+	segment_id: 517741,
+	segment_item_ids: [23, 24],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `segment_item_ids` | `number[]` | Yes | Array of segment item IDs to delete. Retrieve valid IDs from the index endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successes` | `number[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  id?: number | null,
+  error?: string | null,
+  error_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForCompany
+
+`segmentItems.createForCompany`
+
+Create Company Segment Item. Create a Company Segment Item. Takes `company_id`, `segment_id`, `code`, `name`; optional `segment_item_list_id`, `parent_id`, `status`, `default_uom_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.createForCompany({
+	company_id: 8,
+	segment_id: 517741,
+	code: '300',
+	name: 'Concrete',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `code` | `string` | Yes | Short alphanumeric code for this segment item (e.g., '300'). For tiered segments, provide the leaf-level code only — not the full path code including parent prefixes. |
+| `name` | `string` | Yes | Display name of this segment item (e.g., 'Concrete'). Shown in the WBS picker when building a WBS code. |
+| `segment_item_list_id` | `number` | No | ID of the Segment Item List (Standard Cost Code List) to associate this item with. Required for cost_code segments; optional for other segment types. Retrieve valid list IDs from GET .../segments/&#123;segment_id&#125;/lists. |
+| `parent_id` | `number` | No | ID of the parent segment item for tiered segments. Omit to create a root-level item. Not applicable for flat-structure segments. |
+| `status` | `active \| inactive` | No | Initial lifecycle status of the segment item. One of: 'active' (available for selection), 'inactive' (hidden from the WBS picker). Defaults to 'active' when omitted. |
+| `default_uom_id` | `number \| null` | No | ID of the default unit of measure. Applies to line_item_type segment items only (company scope); ignored for other segment types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `path_ids` | `number[] \| null` | No | — |
+| `path_code` | `string \| null` | No | — |
+| `is_parent` | `boolean \| null` | No | — |
+| `path_codes` | `string[] \| null` | No | — |
+| `path_names` | `string[] \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  position?: number | null,
+  delimiter?: string | null,
+  required?: boolean | null,
+  segment_items_count?: number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForProject
+
+`segmentItems.createForProject`
+
+Create Project Segment Item. Create a Project Segment Item Takes `project_id`, `segment_id`, `code`, `name`; optional `parent_id`, `sub_job_id`, `status`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.createForProject({
+	project_id: 6778,
+	segment_id: 517741,
+	code: '300',
+	name: 'Concrete',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `code` | `string` | Yes | Short alphanumeric code for this segment item (e.g., '300'). For tiered segments, provide the leaf-level code only — not the full path code including parent prefixes. |
+| `name` | `string` | Yes | Display name of this segment item (e.g., 'Concrete'). Shown in the WBS picker when building a WBS code. |
+| `parent_id` | `number` | No | ID of the parent segment item for tiered segments. Omit to create a root-level item. Not applicable for flat-structure segments. |
+| `sub_job_id` | `number` | No | ID of the Sub Job to associate this cost code with. Required when creating a cost code that belongs to a specific sub job rather than the project directly. |
+| `status` | `active \| inactive` | No | Initial lifecycle status of the segment item. One of: 'active' (available for selection), 'inactive' (hidden from the WBS picker). Defaults to 'active' when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `path_ids` | `number[] \| null` | No | — |
+| `path_code` | `string \| null` | No | — |
+| `is_parent` | `boolean \| null` | No | — |
+| `path_codes` | `string[] \| null` | No | — |
+| `path_names` | `string[] \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `standard_cost_code_id` | `number \| null \| null` | No | — |
+| `sub_job_id` | `number \| null` | No | — |
+| `line_item_type_category_id` | `number \| null \| null` | No | — |
+| `total_leaf_descendant_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  position?: number | null,
+  delimiter?: string | null,
+  required?: boolean | null,
+  segment_items_count?: number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteForCompany
+
+`segmentItems.deleteForCompany`
+
+Delete Company Segment Item. Delete a specific Company Segment Item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.segmentItems.deleteForCompany({ company_id: 8, segment_id: 517741, id: 301560 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `id` | `number` | Yes | Segment Item ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteForProject
+
+`segmentItems.deleteForProject`
+
+Delete Project Segment Item. Delete a specific Project Segment Item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.segmentItems.deleteForProject({ project_id: 6778, segment_id: 517741, id: 301560 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `id` | `number` | Yes | Segment Item ID |
+| `sub_job_id` | `number` | No | ID of the Sub Job to scope this operation to. When provided, the action targets cost codes belonging to this sub job rather than the project directly. Only relevant for cost_code segments on projects that have sub jobs enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getForCompany
+
+`segmentItems.getForCompany`
+
+Show Company Segment Item. Return details on a specific Company Segment Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segmentItems.getForCompany({ company_id: 8, segment_id: 517741, id: 301560 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `id` | `number` | Yes | Segment Item ID |
+| `standard_cost_code_list_id` | `number` | No | ID of the Standard Cost Code List to scope this request to. Required for cost_code segments — omitting it will result in an error for those segments. Retrieve valid list IDs from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments/&#123;segment_id&#125;/lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `path_ids` | `number[] \| null` | No | — |
+| `path_code` | `string \| null` | No | — |
+| `is_parent` | `boolean \| null` | No | — |
+| `path_codes` | `string[] \| null` | No | — |
+| `path_names` | `string[] \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  position?: number | null,
+  delimiter?: string | null,
+  required?: boolean | null,
+  segment_items_count?: number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCompany
+
+`segmentItems.listForCompany`
+
+List Company Segment Items. List Segment Items for a specific segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segmentItems.listForCompany({ company_id: 8, segment_id: 517741 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `segment_item_list_id` | `number` | No | Used to filter legacy segment items by list. Required for Cost Codes. |
+| `only_active_items` | `boolean` | No | When true, returns only active segment items (status=active). Defaults to false (returns all items including inactive). |
+| `include_action_policy` | `boolean` | No | When true, includes an action_policy object on each segment item indicating which operations (create, update, delete) are permitted for the current user and ERP integration state. |
+| `query` | `string` | No | Searches segment items by code and name. A partial or slightly different term can still match. The closest matches are returned first, with exact code and name matches ahead of other matches. Equally close matches follow the segment's usual order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null,
+  path_ids?: number[] | null,
+  path_code?: string | null,
+  is_parent?: boolean | null,
+  path_codes?: string[] | null,
+  path_names?: string[] | null,
+  in_use?: boolean | null,
+  segment?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | null,
+    delimiter?: string | null,
+    required?: boolean | null,
+    segment_items_count?: number | null,
+    project_can_modify_origin_project?: boolean | null,
+    project_can_delete_origin_company?: boolean | null,
+    structure?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    wbs_pattern_id?: number | null
+  } | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`segmentItems.listForProject`
+
+List Project Segment Items. Lists the items of one WBS segment on the project. Cost codes, cost types and sub jobs are the items of the cost_code, line_item_type (cost type) and sub_job segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.segmentItems.listForProject({ project_id: 6778, segment_id: 517741 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `legacy_sub_job_id` | `number` | No | Used to filter legacy cost codes by sub job. Default will filter by project. |
+| `legacy_cost_code_id` | `number` | No | ERP-specific filter: ID of the legacy cost code record from the connected ERP system. Only applicable for ERP-integrated projects. Ignored for non-ERP-integrated projects. |
+| `include_action_policy` | `boolean` | No | When true, includes an action_policy object on each segment item indicating which operations (create, update, delete) are permitted for the current user and ERP integration state. |
+| `only_active_items` | `boolean` | No | When true, returns only active segment items (status=active). Defaults to false (returns all items including inactive). |
+| `with_descendant_counts` | `boolean` | No | When true, includes a count of descendant segment items on each parent item in the response. Useful for rendering tiered segment trees without loading all children upfront. |
+| `include_sub_job_cost_codes` | `boolean` | No | When true, includes cost codes that are associated with sub jobs in the response. Only relevant for cost_code segments on projects that have sub jobs enabled. |
+| `with_sub_job_cost_codes_count` | `boolean` | No | Used to include the count of cost codes that can be used to create wbs codes for each sub job. ONLY supported by sub jobs. |
+| `query` | `string` | No | Searches segment items by code and name. A partial or slightly different term can still match. The closest matches are returned first, with exact code and name matches ahead of other matches. Equally close matches follow the segment's usual order. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: number | null | null,
+  path_ids?: number[] | null,
+  path_code?: string | null,
+  is_parent?: boolean | null,
+  path_codes?: string[] | null,
+  path_names?: string[] | null,
+  in_use?: boolean | null,
+  segment?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | null,
+    delimiter?: string | null,
+    required?: boolean | null,
+    segment_items_count?: number | null,
+    project_can_modify_origin_project?: boolean | null,
+    project_can_delete_origin_company?: boolean | null,
+    structure?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    wbs_pattern_id?: number | null
+  } | null,
+  status?: string | null,
+  standard_cost_code_id?: number | null | null,
+  sub_job_id?: number | null,
+  line_item_type_category_id?: number | null | null,
+  total_leaf_descendant_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanySegmentItem
+
+`segmentItems.updateCompanySegmentItem`
+
+Update Company Segment Item. Update a specific Company Segment Item. For cost types (line item types), the status attribute can be used to activate or deactivate the cost type when the cost type deactivation feature is enabled. Deactivating the default cost type (Other) or the last remaining active cost type will return a 422 error. Segment types that cannot be updated at the company level, such as sub jobs, also return a 422 error.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.updateCompanySegmentItem({
+	company_id: 8,
+	segment_id: 517741,
+	id: 301560,
+	code: '300',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `id` | `number` | Yes | Segment Item ID |
+| `standard_cost_code_list_id` | `number` | No | ID of the Standard Cost Code List to scope this request to. Required for cost_code segments — omitting it will result in an error for those segments. Retrieve valid list IDs from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments/&#123;segment_id&#125;/lists. |
+| `code` | `string` | No | Short alphanumeric code for this segment item (e.g., '300'). For tiered segments, provide the leaf-level code only — not the full path code including parent prefixes. |
+| `name` | `string` | No | Display name of this segment item (e.g., 'Concrete'). Shown in the WBS picker when building a WBS code. |
+| `status` | `active \| inactive` | No | Lifecycle status of the segment item. One of: 'active' (available for selection when building WBS codes), 'inactive' (hidden from the WBS picker but retained for historical records). |
+| `parent_id` | `number \| null` | No | ID of the new parent segment item for tiered segments. Set to null to move the item to the root level. |
+| `default_uom_id` | `number \| null` | No | ID of the default unit of measure. Applies to line_item_type segment items only (company scope); ignored for other segment types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `path_ids` | `number[] \| null` | No | — |
+| `path_code` | `string \| null` | No | — |
+| `is_parent` | `boolean \| null` | No | — |
+| `path_codes` | `string[] \| null` | No | — |
+| `path_names` | `string[] \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  position?: number | null,
+  delimiter?: string | null,
+  required?: boolean | null,
+  segment_items_count?: number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanySegmentItems
+
+`segmentItems.updateCompanySegmentItems`
+
+Update All Company Segment Items. Update All Segment Items with the same attributes. The endpoint handles updating status (deactivating or reactivating) for segment items and their children, including cost types when the cost type deactivation feature is enabled. Deactivating the default cost type (Other) or the last remaining active cost type is not allowed. For bulk status changes on the Cost types (line item types) segment, `attributes` must contain only `status`. Any other property in `attributes` results in 400 Bad Request with an error message. Other segment types may define their own allowed `attributes` keys.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.updateCompanySegmentItems({
+	company_id: 8,
+	segment_id: 517741,
+	ids: [23, 24],
+	attributes: { status: 'inactive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `ids` | `number[]` | Yes | List of segment item IDs. The API will find and update the children of the provided IDs. |
+| `attributes` | `object` | Yes | Fields to apply to every selected segment item. For bulk **Cost types** status updates (when cost type deactivation is enabled), send **only** `status`; extra keys are rejected with **400 Bad Request**. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  status?: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateProjectSegmentItem
+
+`segmentItems.updateProjectSegmentItem`
+
+Update Project Segment Item. Update a specific Project Segment Item. The ID of the record is subject to change under certain conditions, please store the response accordingly. Segment types that cannot be updated at the project level, such as cost types (line item types), return a 422 error.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.updateProjectSegmentItem({
+	project_id: 6778,
+	segment_id: 517741,
+	id: 301560,
+	code: '300',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `id` | `number` | Yes | Segment Item ID |
+| `code` | `string` | No | Short alphanumeric code for this segment item (e.g., '300'). For tiered segments, provide the leaf-level code only — not the full path code including parent prefixes. |
+| `name` | `string` | No | Display name of this segment item (e.g., 'Concrete'). Shown in the WBS picker when building a WBS code. |
+| `status` | `active \| inactive` | No | Lifecycle status of the segment item. One of: 'active' (available for selection when building WBS codes), 'inactive' (hidden from the WBS picker but retained for historical records). |
+| `sub_job_id` | `number` | No | ID of the Sub Job that owns this cost code. Required when updating a cost code belonging to a specific sub job rather than the project directly. |
+| `parent_id` | `number \| null` | No | ID of the new parent segment item for tiered segments. Set to null to move the item to the root level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `number \| null \| null` | No | — |
+| `path_ids` | `number[] \| null` | No | — |
+| `path_code` | `string \| null` | No | — |
+| `is_parent` | `boolean \| null` | No | — |
+| `path_codes` | `string[] \| null` | No | — |
+| `path_names` | `string[] \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `standard_cost_code_id` | `number \| null \| null` | No | — |
+| `sub_job_id` | `number \| null` | No | — |
+| `line_item_type_category_id` | `number \| null \| null` | No | — |
+| `total_leaf_descendant_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  position?: number | null,
+  delimiter?: string | null,
+  required?: boolean | null,
+  segment_items_count?: number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  wbs_pattern_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectSegmentItems
+
+`segmentItems.updateProjectSegmentItems`
+
+Update All Project Segment Items. Update All Segment Items with the same attributes. The endpoint currently handles updating status (deactivating or reactivating) for segment items and their children. Bulk status updates on a segment may require `attributes` to contain only `status`; see segment-specific documentation. Sending unsupported properties can result in 400 Bad Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.segmentItems.updateProjectSegmentItems({
+	project_id: 6778,
+	segment_id: 517741,
+	ids: [23, 24],
+	attributes: { status: 'inactive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to scope this request to (e.g., the cost_code or line_item_type segment). On project routes, use a segment in the project's pattern (segments[].id in GET .../projects/&#123;project_id&#125;/work_breakdown_structure/patterns); other segment IDs return 404. On company routes, use segments[].id from GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/segments. |
+| `ids` | `number[]` | Yes | List of segment item IDs. The API will find and update the children of the provided IDs. |
+| `attributes` | `object` | Yes | Fields to apply to every selected segment item. For bulk status-only operations, send only the properties supported for that segment type; unsupported keys may yield **400 Bad Request**. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  status?: active | inactive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

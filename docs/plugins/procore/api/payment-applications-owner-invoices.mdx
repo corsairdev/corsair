@@ -1,0 +1,933 @@
+---
+title: "Procore API: Payment Applications Owner Invoices"
+sidebarTitle: "Payment Applications Owner Invoices"
+description: "Procore API reference for Payment Applications Owner Invoices: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForPrimeContract
+
+`paymentApplicationsOwnerInvoices.createForPrimeContract`
+
+Create Payment Application (Owner Invoice) for Prime Contract. Create a Payment Application (Owner Invoice) on a specified Prime Contract The prime contract must be approved and allow payment applications, or the request returns 400; v1.0 creates a payment application without prefill, with a line for every schedule of values line and markup line, plus billable change order packages when the project is set to add prime change orders to payment applications or the change order is already on the previous payment application. Null fields are ignored, `billing_date` defaults to the billing period's end date, and `status` defaults to `draft`. Needs approval: its action (payment) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.createForPrimeContract({ prime_contract_id: 391515, project_id: 55001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `prime_contract_id` | `number` | Yes | Prime Contract ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `attachments` | `string[]` | No | Payment application attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `payment_application` | `object` | No | Payment Application (Owner Invoice) |
+
+<AccordionGroup>
+<Accordion title="payment_application full type">
+
+```text
+{
+  commitment_billing_period_id?: number,
+  period_start?: string,
+  period_end?: string,
+  billing_date?: string,
+  invoice_number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  status?: draft | under_review | revise_and_resubmit | approved,
+  include_attachments?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+| `g703` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `period_id` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total_amount_paid` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `total_amount_accrued_this_period` | `string \| null` | No | — |
+| `formatted_contract_company` | `string \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `description_type` | `string \| null` | No | — |
+| `g702` | `object \| null` | No | — |
+| `billing_period` | `object \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="g703 full type">
+
+```text
+{
+  id?: number | null,
+  balance_to_finish?: string | null,
+  materials_presently_stored?: string | null,
+  scheduled_value?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  description_of_work?: string | null | null,
+  description_override?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: string | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  funding_rule_id?: number | null | null,
+  item_number?: number | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null,
+  scheduled_unit_price?: string | null,
+  scheduled_quantity?: string | null,
+  total_completed_and_stored_to_date_quantity?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  work_completed_retainage_currently_retained?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_from_previous_application?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  materials_stored_retainage_retained_this_period?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  total_retainage_currently_retained?: string | null,
+  total_retainage_from_previous_application?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: string | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="g702 full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentApplicationsOwnerInvoices.delete`
+
+Delete a Payment Application (Owner Invoice) based on its id. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.delete({ id: 767992, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Payment Application (Owner Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getV10WithG702G703
+
+`paymentApplicationsOwnerInvoices.getV10WithG702G703`
+
+Show Payment Application (Owner Invoice) (v1.0, with G702 and G703). Return a Payment Application (Owner Invoice) The response includes the `g702` summary and the `g703` lines, with markup lines and contract lines in one array; `g703` is omitted when the user cannot view payment application detail. The billing period is returned as `period_id`, and the v1.0 create and update endpoints take it as `commitment_billing_period_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.getV10WithG702G703({ id: 767992, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Payment Application (Owner Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+| `g703` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `period_id` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total_amount_paid` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `total_amount_accrued_this_period` | `string \| null` | No | — |
+| `total_amount_accrued_this_period_with_tax` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `formatted_contract_company` | `string \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `description_type` | `string \| null` | No | — |
+| `g702` | `object \| null` | No | — |
+| `billing_period` | `object \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="g703 full type">
+
+```text
+{
+  id?: number | null,
+  origin_id?: number | null,
+  origin_type?: string | null,
+  added_from_source?: string | null,
+  added_from_source_id?: number | null,
+  balance_to_finish?: string | null,
+  materials_presently_stored?: string | null,
+  scheduled_value?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  description_of_work?: string | null | null,
+  description_override?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null
+  } | null,
+  funding_rule_id?: number | null | null,
+  item_number?: number | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null,
+  scheduled_unit_price?: string | null,
+  scheduled_quantity?: string | null,
+  total_completed_and_stored_to_date_quantity?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  work_completed_retainage_currently_retained?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_from_previous_application?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  materials_stored_retainage_retained_this_period?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  total_retainage_currently_retained?: string | null,
+  total_retainage_from_previous_application?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: string | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="g702 full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  current_payment_due_with_tax?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForPrimeContract
+
+`paymentApplicationsOwnerInvoices.listForPrimeContract`
+
+List Payment Applications (Owner Invoices) for Prime Contract. Return a list of all Payment Applications (Owner Invoices) on a specified Prime Contract See Filtering on List Actions (https://developers.procore.com/documentation/filtering-on-list-actions) for information on using the filtering capabilities provided by this endpoint. Returns each payment application's header and `g702` summary, without `g703` lines. `per_page` defaults to 30, which is also used for 0; keep it between 1 and 10,000, because values outside that range fail the request. A prime contract the user cannot see returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.listForPrimeContract({ prime_contract_id: 391515, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `prime_contract_id` | `number` | Yes | Prime Contract ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page (default 30) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  is_last?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  billing_date?: string | null,
+  invoice_number?: string | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  percent_complete?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  period_id?: number | null | null,
+  status?: string | null,
+  total_amount_paid?: string | null,
+  number?: number | null,
+  total_amount_accrued_this_period?: string | null,
+  total_amount_accrued_this_period_with_tax?: string | null,
+  formatted_contract_company?: string | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: string | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  g702?: {
+    balance_to_finish_including_retainage?: string | null,
+    completed_work_retainage_percent?: string | null,
+    completed_work_retainage_amount?: string | null,
+    contract_sum_to_date?: string | null,
+    current_payment_due?: string | null,
+    current_payment_due_with_tax?: string | null,
+    formatted_period?: string | null,
+    less_previous_certificates_for_payment?: string | null,
+    negative_change_order_item_total?: string | null,
+    negative_new_change_order_item_total?: string | null,
+    negative_previous_change_order_item_total?: string | null,
+    net_change_by_change_orders?: string | null,
+    original_contract_sum?: string | null,
+    positive_change_order_item_total?: string | null,
+    positive_new_change_order_item_total?: string | null,
+    positive_previous_change_order_item_total?: string | null,
+    stored_materials_retainage_amount?: string | null,
+    stored_materials_retainage_percent?: string | null,
+    tax_applicable_to_this_payment?: string | null,
+    total_completed_and_stored_to_date?: string | null,
+    total_earned_less_retainage?: string | null,
+    total_retainage?: string | null
+  } | null,
+  billing_period?: {
+    start_date?: string | null,
+    end_date?: string | null
+  } | null | null,
+  contract?: {
+    id?: number | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`paymentApplicationsOwnerInvoices.listForProject`
+
+List Payment Applications (Owner Invoices) for a Project. Return a list of all Payment Applications (Owner Invoices) on a specified Project See Filtering on List Actions (https://developers.procore.com/documentation/filtering-on-list-actions) for information on using the filtering capabilities provided by this endpoint. Returns the payment applications on every prime contract of the project that the user can see; no filters are supported. `per_page` defaults to 10,000, which is also the maximum, and a value of 0 or less returns 400.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.listForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  billing_date?: string | null,
+  invoice_number?: string | null,
+  origin_data?: string | null | null,
+  origin_id?: string | null | null,
+  percent_complete?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  period_id?: number | null | null,
+  status?: string | null,
+  total_amount_paid?: string | null,
+  number?: number | null,
+  total_amount_accrued_this_period?: string | null,
+  total_amount_accrued_this_period_with_tax?: string | null,
+  formatted_contract_company?: string | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: string | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  g702?: {
+    balance_to_finish_including_retainage?: string | null,
+    completed_work_retainage_percent?: string | null,
+    completed_work_retainage_amount?: string | null,
+    contract_sum_to_date?: string | null,
+    current_payment_due?: string | null,
+    current_payment_due_with_tax?: string | null,
+    formatted_period?: string | null,
+    less_previous_certificates_for_payment?: string | null,
+    negative_change_order_item_total?: string | null,
+    negative_new_change_order_item_total?: string | null,
+    negative_previous_change_order_item_total?: string | null,
+    net_change_by_change_orders?: string | null,
+    original_contract_sum?: string | null,
+    positive_change_order_item_total?: string | null,
+    positive_new_change_order_item_total?: string | null,
+    positive_previous_change_order_item_total?: string | null,
+    stored_materials_retainage_amount?: string | null,
+    stored_materials_retainage_percent?: string | null,
+    tax_applicable_to_this_payment?: string | null,
+    total_completed_and_stored_to_date?: string | null,
+    total_earned_less_retainage?: string | null,
+    total_retainage?: string | null
+  } | null,
+  billing_period?: {
+    start_date?: string | null,
+    end_date?: string | null
+  } | null | null,
+  contract?: {
+    id?: number | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForPrimeContract
+
+`paymentApplicationsOwnerInvoices.updateForPrimeContract`
+
+Update Payment Application (Owner Invoice) for Prime Contract. Update a Payment Application (Owner Invoice) on a specified Prime Contract. Null or absent fields are left unchanged, so the billing period cannot be cleared; the payment application is found by `id` within the project, and `prime_contract_id` only has to be a prime contract the user can see. Changing `status` returns 403 when the payment application is in a workflow, the project has a workflow preset, or it was sent to or synced with the ERP; approving it also approves prefilled subcontractor invoices when the prime contract is set to do so. Needs approval: its action (payment) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.paymentApplicationsOwnerInvoices.updateForPrimeContract({ prime_contract_id: 391515, id: 767992, project_id: 55001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `prime_contract_id` | `number` | Yes | Prime Contract ID |
+| `id` | `number` | Yes | Payment Application (Owner Invoice) ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `attachments` | `string[]` | No | Payment application attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `payment_application` | `object` | No | Payment Application (Owner Invoice) |
+
+<AccordionGroup>
+<Accordion title="payment_application full type">
+
+```text
+{
+  commitment_billing_period_id?: number,
+  period_start?: string,
+  period_end?: string,
+  billing_date?: string,
+  invoice_number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  status?: draft | under_review | revise_and_resubmit | approved,
+  currency_exchange_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+| `g703` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `billing_date` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `origin_data` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null \| null` | No | — |
+| `percent_complete` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `period_id` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total_amount_paid` | `string \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `total_amount_accrued_this_period` | `string \| null` | No | — |
+| `formatted_contract_company` | `string \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `description_type` | `string \| null` | No | — |
+| `g702` | `object \| null` | No | — |
+| `billing_period` | `object \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="g703 full type">
+
+```text
+{
+  id?: number | null,
+  balance_to_finish?: string | null,
+  materials_presently_stored?: string | null,
+  scheduled_value?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_completed_and_stored_to_date_percent?: string | null,
+  work_completed_from_previous_application?: string | null,
+  work_completed_this_period?: string | null,
+  description_of_work?: string | null | null,
+  description_override?: string | null | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null,
+    currency_exchange_rate?: string | null,
+    base_currency_iso_code?: string | null
+  } | null,
+  funding_rule_id?: number | null | null,
+  item_number?: number | null,
+  cost_code?: {
+    id?: number | null | null,
+    full_code?: string | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    biller?: string | null,
+    biller_id?: number | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | null | null,
+    budgeted?: boolean | null,
+    code?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    full_code?: string | null,
+    name?: string | null,
+    origin_data?: string | null,
+    origin_id?: string | null,
+    parent?: {
+      id?: number | null
+    } | null,
+    position?: number | null,
+    sortable_code?: string | null,
+    standard_cost_code_id?: number | null,
+    standard_cost_code_list_id?: number | null | null,
+    updated_at?: string | null,
+    line_item_types?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      base_type?: string | null,
+      origin_id?: string | null | null
+    }[] | null
+  } | null,
+  wbs_code?: {
+    id?: number | null,
+    flat_code?: string | null,
+    description?: string | null
+  } | null,
+  scheduled_unit_price?: string | null,
+  scheduled_quantity?: string | null,
+  total_completed_and_stored_to_date_quantity?: string | null,
+  work_completed_this_period_quantity?: string | null,
+  work_completed_from_previous_application_quantity?: string | null,
+  work_completed_retainage_currently_retained?: string | null,
+  work_completed_retainage_from_previous_application?: string | null,
+  work_completed_retainage_released_this_period?: string | null,
+  work_completed_retainage_retained_this_period?: string | null,
+  work_completed_retainage_percent_this_period?: string | null,
+  materials_stored_retainage_currently_retained?: string | null,
+  materials_stored_retainage_from_previous_application?: string | null,
+  materials_stored_retainage_released_this_period?: string | null,
+  materials_stored_retainage_retained_this_period?: string | null,
+  materials_stored_retainage_percent_this_period?: string | null,
+  total_retainage_currently_retained?: string | null,
+  total_retainage_from_previous_application?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | null,
+  currency_exchange_rate?: string | null,
+  base_currency_iso_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="g702 full type">
+
+```text
+{
+  balance_to_finish_including_retainage?: string | null,
+  completed_work_retainage_percent?: string | null,
+  completed_work_retainage_amount?: string | null,
+  contract_sum_to_date?: string | null,
+  current_payment_due?: string | null,
+  formatted_period?: string | null,
+  less_previous_certificates_for_payment?: string | null,
+  negative_change_order_item_total?: string | null,
+  negative_new_change_order_item_total?: string | null,
+  negative_previous_change_order_item_total?: string | null,
+  net_change_by_change_orders?: string | null,
+  original_contract_sum?: string | null,
+  positive_change_order_item_total?: string | null,
+  positive_new_change_order_item_total?: string | null,
+  positive_previous_change_order_item_total?: string | null,
+  stored_materials_retainage_amount?: string | null,
+  stored_materials_retainage_percent?: string | null,
+  tax_applicable_to_this_payment?: string | null,
+  total_completed_and_stored_to_date?: string | null,
+  total_earned_less_retainage?: string | null,
+  total_retainage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

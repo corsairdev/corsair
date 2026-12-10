@@ -1,0 +1,725 @@
+---
+title: "Procore API: Budget Change"
+sidebarTitle: "Budget Change"
+description: "Procore API reference for Budget Change: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`budgetChange.create`
+
+Create a budget change with adjustments. Each adjustment row (type change_event) can carry line items (type budget_change) whose non-zero amounts have the opposite sign to the adjustment and whose absolute total does not exceed the adjustment's. When the project's budget configuration has net_zero_budget_change_required on, the adjustments of the whole budget change must total zero. Needs approval: it can delete nested records (_delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetChange.create({ project_id: 6778, status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `number` | `number` | No | Number field of budget change. If not provided, it will be assigned. |
+| `status` | `draft \| approved \| under_review \| void` | Yes | Status of budget change |
+| `title` | `string` | No | Title of budget change |
+| `description` | `string` | No | Description of budget change in HTML format |
+| `budget_change_type_id` | `number \| null` | No | ID of the Budget Change Type for this budget change. |
+| `prime_contract_id` | `number \| null` | No | ID of the prime contract this budget change bills against. Ignored unless the project allows billable budget changes. |
+| `custom_fields` | `object` | No | Custom field values for the budget change, keyed by custom field. |
+| `adjustment_line_items` | `object[]` | No | Adjustments (type change_event) and their line items (type budget_change). A line item's non-zero amount must have the opposite sign to its adjustment. |
+| `prostore_file_ids` | `number[]` | No | The prostore file identifiers that will be associated with this budget change as attachments |
+| `production_quantities` | `object[]` | No | List of budget change production quantities |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="adjustment_line_items full type">
+
+```text
+{
+  ref?: string | null,
+  adjustment_number?: number,
+  wbs_code_id?: number,
+  description?: string | null,
+  comment?: string | null,
+  calculation_strategy?: automatic | manual,
+  quantity?: number,
+  type?: change_event | budget_change,
+  uom?: string,
+  unit_cost?: number,
+  amount?: number,
+  change_event_line_item_id?: number | null,
+  tax_code_ids?: number[],
+  budget_change_adjustment_line_items?: {
+    id?: number,
+    ref?: string,
+    wbs_code_id?: number,
+    amount?: number,
+    quantity?: number,
+    unit_cost?: number,
+    uom?: string,
+    calculation_strategy?: automatic | manual,
+    description?: string | null,
+    comment?: string | null,
+    _delete?: boolean
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="production_quantities full type">
+
+```text
+{
+  comment?: string | null,
+  cost_code_id: number,
+  description?: string | null,
+  quantity: number,
+  ref?: string | null,
+  uom: string,
+  change_event_production_quantity_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  erp_status?: string | null,
+  attachments?: {
+    prostore_file_id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  adjustment_line_items?: {
+    id?: number | null,
+    ref?: string | null | null,
+    adjustment_number?: number | null,
+    budget_change_id?: number | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    description?: string | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    calculation_strategy?: string | null,
+    quantity?: number | null,
+    type?: string | null,
+    uom?: string | null,
+    unit_cost?: number | null,
+    amount?: number | null,
+    change_event_line_item_id?: number | null | null,
+    change_event_line_item?: {
+      id?: number | null,
+      event_id?: number | null
+    } | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null | null
+    } | null
+  }[] | null,
+  created_change_event?: {
+    id?: number | null,
+    number?: string | null
+  } | null | null,
+  production_quantities?: {
+    id?: number | null,
+    budget_change_id?: number | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    ref?: string | null | null,
+    uom?: string | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    cost_code?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    sub_job?: {
+      id?: number | null | null,
+      label?: string | null | null
+    } | null,
+    change_event_production_quantity_id?: number | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`budgetChange.delete`
+
+Delete a Budget Change. Delete Budget Change Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetChange.delete({ project_id: 6778, id: 371021 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of budget change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getInformation
+
+`budgetChange.getInformation`
+
+Get information of a budget change (without adjustment) Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetChange.getInformation({ project_id: 6778, id: 371021 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of budget change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  erp_status?: string | null,
+  amount?: number | null,
+  prime_contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null
+  } | null | null,
+  budget_change_type?: {
+    id?: number | null,
+    display_name?: string | null
+  } | null | null,
+  attachments?: {
+    prostore_file_id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  adjustment_line_items?: {
+    id?: number | null,
+    ref?: string | null | null,
+    adjustment_number?: number | null,
+    budget_change_id?: number | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    description?: string | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    calculation_strategy?: string | null,
+    quantity?: number | null,
+    type?: string | null,
+    uom?: string | null,
+    unit_cost?: number | null,
+    amount?: number | null,
+    change_event_line_item_id?: number | null | null,
+    change_event_line_item?: {
+      id?: number | null,
+      event_id?: number | null
+    } | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null | null
+    } | null
+  }[] | null,
+  production_quantities?: {
+    id?: number | null,
+    budget_change_id?: number | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    ref?: string | null | null,
+    uom?: string | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    cost_code?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    sub_job?: {
+      id?: number | null | null,
+      label?: string | null | null
+    } | null,
+    change_event_production_quantity_id?: number | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummaries
+
+`budgetChange.listSummaries`
+
+List Budget Change Summaries. Return a list of budget change summary rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetChange.listSummaries({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `exclude_custom_fields` | `boolean` | No | When true, omits custom_fields from each summary row for faster response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  erp_status?: string | null,
+  prime_contract_id?: number | null | null,
+  amount?: number | null,
+  change_event_line_item_ids?: number[] | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInformation
+
+`budgetChange.updateInformation`
+
+Update information of a Budget Change. Update a budget change and its adjustments, using the same sign and net-zero rules as create. Adjustments can be changed only while the budget change is in Draft and has not been sent to ERP; number, title and description can change outside Draft only when the same request sets status to draft. Needs approval: it can delete nested records (_delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetChange.updateInformation({ project_id: 6778, id: 371021, body_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of budget change |
+| `body_id` | `number` | No | Unique identifier of this budget change |
+| `number` | `number` | No | Number field of budget change |
+| `status` | `draft \| approved \| under_review \| void` | No | Status of budget change |
+| `title` | `string` | No | Title of budget change |
+| `description` | `string` | No | Description of budget change in HTML format |
+| `budget_change_type_id` | `number \| null` | No | ID of the Budget Change Type for this budget change. |
+| `prime_contract_id` | `number \| null` | No | ID of the prime contract this budget change bills against. Ignored unless the project allows billable budget changes. |
+| `custom_fields` | `object` | No | Custom field values for the budget change, keyed by custom field. |
+| `adjustment_line_items` | `object[]` | No | Adjustments (type change_event) and their line items (type budget_change). A line item's non-zero amount must have the opposite sign to its adjustment. |
+| `prostore_file_ids` | `number[]` | No | The desired prostore file identifiers that will replace the current collection of attachments associated with the budget change |
+| `production_quantities` | `object[]` | No | List of budget change production quantities |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="adjustment_line_items full type">
+
+```text
+{
+  id?: number | null,
+  type?: change_event | budget_change,
+  ref?: string | null,
+  adjustment_number?: number,
+  wbs_code_id?: number,
+  description?: string | null,
+  comment?: string | null,
+  calculation_strategy?: automatic | manual,
+  quantity?: number,
+  uom?: string,
+  unit_cost?: number,
+  amount?: number,
+  change_event_line_item_id?: number | null,
+  tax_code_ids?: number[],
+  budget_change_adjustment_line_items?: {
+    id?: number,
+    ref?: string,
+    wbs_code_id?: number,
+    amount?: number,
+    quantity?: number,
+    unit_cost?: number,
+    uom?: string,
+    calculation_strategy?: automatic | manual,
+    description?: string | null,
+    comment?: string | null,
+    _delete?: boolean
+  }[],
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="production_quantities full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  cost_code_id: number,
+  description?: string | null,
+  quantity: number,
+  ref?: string | null,
+  uom: string,
+  change_event_production_quantity_id?: number | null,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  erp_status?: string | null,
+  amount?: number | null,
+  prime_contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null
+  } | null | null,
+  budget_change_type?: {
+    id?: number | null,
+    display_name?: string | null
+  } | null | null,
+  attachments?: {
+    prostore_file_id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  adjustment_line_items?: {
+    id?: number | null,
+    ref?: string | null | null,
+    adjustment_number?: number | null,
+    budget_change_id?: number | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    description?: string | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    calculation_strategy?: string | null,
+    quantity?: number | null,
+    type?: string | null,
+    uom?: string | null,
+    unit_cost?: number | null,
+    amount?: number | null,
+    change_event_line_item_id?: number | null | null,
+    change_event_line_item?: {
+      id?: number | null,
+      event_id?: number | null
+    } | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | null | null
+    } | null
+  }[] | null,
+  production_quantities?: {
+    id?: number | null,
+    budget_change_id?: number | null | null,
+    comment?: string | null | null,
+    created_at?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    ref?: string | null | null,
+    uom?: string | null,
+    wbs_code?: {
+      id?: number | null,
+      flat_code?: string | null,
+      description?: string | null
+    } | null,
+    cost_code?: {
+      id?: number | null,
+      label?: string | null
+    } | null,
+    sub_job?: {
+      id?: number | null | null,
+      label?: string | null | null
+    } | null,
+    change_event_production_quantity_id?: number | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: string | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: number | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      } | null,
+      variant?: string | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | null,
+      value?: {
+        id?: number | null,
+        label?: string | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,99 @@
+---
+title: "Procore API: Recyclebin"
+sidebarTitle: "Recyclebin"
+description: "Procore API reference for Recyclebin: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRecycledResourcesMatchingSpecifiedFilter
+
+`recyclebin.getRecycledResourcesMatchingSpecifiedFilter`
+
+Retrieves recycled resources matching the specified filter criteria. The returned collection is streamed asynchronously, which allows efficient handling of large result sets. The response will have a status code of 200 (OK) if successful, or 406 (Not Acceptable) if the request parameters are invalid.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.recyclebin.getRecycledResourcesMatchingSpecifiedFilter({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string` | No | The sort string |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  resource_type?: string,
+  recycled_at?: string,
+  recycled_by_user?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | null,
+    result?: {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      uom?: string | null | null,
+      resource_type?: string | null | null,
+      subtype?: string | null | null,
+      recycled_at?: string | null,
+      created_at?: string | null,
+      recycled_by?: number | null
+    }[] | null | null
+  } | {
+    totalCount?: number | null,
+    result?: {
+      id?: string | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      uom?: string | null | null,
+      resource_type?: string | null | null,
+      subtype?: string | null | null,
+      recycled_at?: string | null,
+      created_at?: string | null,
+      recycled_by?: number | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

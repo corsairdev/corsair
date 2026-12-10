@@ -1,0 +1,681 @@
+---
+title: "Procore API: Task Items"
+sidebarTitle: "Task Items"
+description: "Procore API reference for Task Items: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskItems.create`
+
+Create task item. Creates a task item on a given project Takes `project_id`, `task_item`; optional `view`. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taskItems.create({
+	project_id: 6778,
+	task_item: { title: 'Safety audit of sector 7G' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | Serialization view for the created task item in the response. Defaults to **`extended`** when omitted. |
+| `task_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_item full type">
+
+```text
+{
+  title?: string,
+  number?: string,
+  description?: string,
+  due_date?: string,
+  status?: initiated | in_progress | ready_for_review | closed | void,
+  task_item_category_id?: number,
+  private?: boolean,
+  assigned_id?: number,
+  assignee_ids?: number[],
+  distribution_member_ids?: number[],
+  prostore_file_ids?: number[],
+  attachments?: string[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | {
+  number?: string | null,
+  date_notified?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+} | {
+  created_at?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  origin_procore_item?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    reentry_url?: string | null | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  number?: string | null,
+  date_notified?: string | null | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taskItems.delete`
+
+Destroy task item. Send a task item to the recycle bin. Takes `project_id`, `id`; optional `view`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taskItems.delete({ project_id: 6778, id: 40591 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Task Item ID |
+| `view` | `compact \| normal \| extended` | No | Serialization view for the task item. When omitted, defaults to **`extended`** for this API version. - **`compact`** — `id` and `title` only. - **`normal`** — standard shape without extended-only fields. - **`extended`** — full detail including origin, attachments, and `created_by` (default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taskItems.get`
+
+Show task item. Show detailed information for a specific task item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taskItems.get({ project_id: 6778, id: 40591 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Task Item ID |
+| `view` | `compact \| normal \| extended` | No | Serialization view for the task item. When omitted, defaults to **`extended`** for this API version. - **`compact`** — `id` and `title` only. - **`normal`** — standard shape without extended-only fields. - **`extended`** — full detail including origin, attachments, and `created_by` (default). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | {
+  number?: string | null,
+  date_notified?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+} | {
+  created_at?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  origin_procore_item?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    reentry_url?: string | null | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  number?: string | null,
+  date_notified?: string | null | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`taskItems.list`
+
+List task items. Returns a list of task items on a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taskItems.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `number \| title \| assignee \| due_date \| status \| category` | No | Return item(s) with the specified sort. |
+| `view` | `ids_only \| compact \| normal \| extended` | No | Serialization view for each task item in the list. When omitted, defaults to `normal`. - **`ids_only`** — JSON array of task item IDs (integers) only; pagination headers still apply. - **`compact`** — `id` and `title` only. - **`normal`** — standard list shape (default). - **`extended`** — additional fields (e.g. origin, attachments, `created_by`). |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  query?: string,
+  assigned_id?: string,
+  created_at?: string,
+  created_by_id?: number[],
+  due_date?: string,
+  status?: string[],
+  task_item_category_id?: number,
+  id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+number[] | {
+  id?: number | null,
+  title?: string | null
+}[] | {
+  number?: string | null,
+  date_notified?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+}[] | {
+  created_at?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  origin_procore_item?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    reentry_url?: string | null | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  number?: string | null,
+  date_notified?: string | null | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendUnsent
+
+`taskItems.sendUnsent`
+
+Send unsent Task Items. Sends email notifications for unsent Task Items. Needs approval: its action (send) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taskItems.sendUnsent({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taskItems.update`
+
+Update task item. Update a task item's attributes Takes `project_id`, `id`, `task_item`; optional `view`. Needs approval: it can email the people named in distribution_member_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taskItems.update({
+	project_id: 6778,
+	id: 40591,
+	task_item: { title: 'Safety audit of sector 7G' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Task Item ID |
+| `view` | `compact \| normal \| extended` | No | Serialization view for the updated task item in the response. Defaults to **`extended`** when omitted. |
+| `task_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_item full type">
+
+```text
+{
+  title?: string,
+  number?: string,
+  description?: string,
+  due_date?: string,
+  status?: initiated | in_progress | ready_for_review | closed | void,
+  task_item_category_id?: number,
+  private?: boolean,
+  assigned_id?: number,
+  assignee_ids?: number[],
+  distribution_member_ids?: number[],
+  prostore_file_ids?: number[],
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom)[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+} | {
+  number?: string | null,
+  date_notified?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+} | {
+  created_at?: string | null,
+  created_by?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  origin_procore_item?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    reentry_url?: string | null | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  number?: string | null,
+  date_notified?: string | null | null,
+  description?: string | null,
+  description_rich_text?: string | null | null,
+  due_date?: string | null | null,
+  status?: string | null,
+  private?: boolean | null | null,
+  task_item_category?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  assignee?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  assignees?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  distribution_members?: {
+    login?: string | null,
+    id?: number | null,
+    name?: string | null,
+    date_notified?: string | null
+  }[] | null,
+  id?: number | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

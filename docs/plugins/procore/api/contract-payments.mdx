@@ -1,0 +1,390 @@
+---
+title: "Procore API: Contract Payments"
+sidebarTitle: "Contract Payments"
+description: "Procore API reference for Contract Payments: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contractPayments.create`
+
+Create Contract Payment. Create a new Contract Payment. Requires permission to edit contract payments in the tool that owns the Contract: Prime Contracts for a prime contract, Commitments for a commitment. Needs approval: it can execute, approve, void or record payment on a financial record (payment_method).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.contractPayments.create({ project_id: 66005, contract_id: 85302 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `attachments` | `string[]` | No | Contract payment attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `contract_payment` | `object` | No | Contract Payment object |
+
+<AccordionGroup>
+<Accordion title="contract_payment full type">
+
+```text
+{
+  date?: string,
+  invoice_number?: string,
+  check_number?: string,
+  invoice_date?: string,
+  draw_request_number?: number,
+  notes?: string,
+  payment_number?: number,
+  payment_method?: check | credit_card | electronic | ach,
+  amount?: string,
+  origin_id?: string,
+  origin_data?: string,
+  requisition_id?: number,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `legacy_amount_in_cents` | `number \| null \| null` | No | — |
+| `bank_id` | `string \| null \| null` | No | — |
+| `check_number` | `string \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `invoice_date` | `string \| null \| null` | No | — |
+| `date_payment_funded` | `string \| null \| null` | No | — |
+| `date_payment_settled` | `string \| null` | No | — |
+| `date_payment_initiated` | `string \| null` | No | — |
+| `draw_request_number` | `number \| null` | No | — |
+| `external_payment_id` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payment_number` | `number \| null` | No | — |
+| `payment_method` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `requisition_id` | `number \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_code` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contractPayments.delete`
+
+Delete Contract Payment. Deletes a specified Contract Payment. Requires permission to edit contract payments in the tool that owns the Contract: Prime Contracts for a prime contract, Commitments for a commitment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.contractPayments.delete({ id: 64539, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the Contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contractPayments.get`
+
+Show Contract Payment. Return detailed information on the specified Contract Payment. Requires permission to view contract payments in the tool that owns the Contract: Prime Contracts for a prime contract, Commitments for a commitment.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contractPayments.get({ id: 64539, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the Contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `legacy_amount_in_cents` | `number \| null \| null` | No | — |
+| `bank_id` | `string \| null \| null` | No | — |
+| `check_number` | `string \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `invoice_date` | `string \| null \| null` | No | — |
+| `date_payment_funded` | `string \| null \| null` | No | — |
+| `date_payment_settled` | `string \| null` | No | — |
+| `date_payment_initiated` | `string \| null` | No | — |
+| `draw_request_number` | `number \| null` | No | — |
+| `external_payment_id` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payment_number` | `number \| null` | No | — |
+| `payment_method` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `requisition_id` | `number \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_code` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contractPayments.list`
+
+List Contract Payments. Return a list of Contract Payments for the specified Contract. Requires permission to view contract payments in the tool that owns the Contract: Prime Contracts for a prime contract, Commitments for a commitment.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.contractPayments.list({ project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the Contract |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string | null,
+  legacy_amount_in_cents?: number | null | null,
+  bank_id?: string | null | null,
+  check_number?: string | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  date?: string | null,
+  invoice_date?: string | null | null,
+  date_payment_funded?: string | null | null,
+  date_payment_settled?: string | null,
+  date_payment_initiated?: string | null,
+  draw_request_number?: number | null,
+  external_payment_id?: string | null,
+  invoice_number?: string | null,
+  notes?: string | null,
+  payment_number?: number | null,
+  payment_method?: string | null | null,
+  attachments?: {
+    id?: number | null,
+    url?: string | null,
+    filename?: string | null,
+    name?: string | null
+  }[] | null,
+  project_id?: number | null,
+  requisition_id?: number | null,
+  origin_id?: string | null,
+  origin_code?: string | null,
+  origin_data?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contractPayments.update`
+
+Update Contract Payment. Update a Contract Payment. All attributes other than 'attachments', 'origin_id', and 'origin_data' will be locked if the contract payment is synced with an ERP system. Requires permission to edit contract payments in the tool that owns the Contract: Prime Contracts for a prime contract, Commitments for a commitment. Needs approval: it can execute, approve, void or record payment on a financial record (payment_method).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.contractPayments.update({ id: 64539, project_id: 66005, contract_id: 85302 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | Contract ID |
+| `attachments` | `string[]` | No | Contract payment attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `contract_payment` | `object` | No | Contract Payment object |
+
+<AccordionGroup>
+<Accordion title="contract_payment full type">
+
+```text
+{
+  date?: string,
+  invoice_number?: string,
+  check_number?: string,
+  invoice_date?: string,
+  draw_request_number?: number,
+  notes?: string,
+  payment_number?: number,
+  payment_method?: check | credit_card | electronic | ach,
+  amount?: string,
+  origin_id?: string,
+  origin_data?: string,
+  requisition_id?: number,
+  prostore_file_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `legacy_amount_in_cents` | `number \| null \| null` | No | — |
+| `bank_id` | `string \| null \| null` | No | — |
+| `check_number` | `string \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `invoice_date` | `string \| null \| null` | No | — |
+| `date_payment_funded` | `string \| null \| null` | No | — |
+| `date_payment_settled` | `string \| null` | No | — |
+| `date_payment_initiated` | `string \| null` | No | — |
+| `draw_request_number` | `number \| null` | No | — |
+| `external_payment_id` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payment_number` | `number \| null` | No | — |
+| `payment_method` | `string \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `requisition_id` | `number \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_code` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

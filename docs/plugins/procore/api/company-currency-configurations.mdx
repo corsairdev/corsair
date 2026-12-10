@@ -1,0 +1,132 @@
+---
+title: "Procore API: Company Currency Configurations"
+sidebarTitle: "Company Currency Configurations"
+description: "Procore API reference for Company Currency Configurations: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyCurrencyConfigurations.create`
+
+Create Company Currency Configuration. Creates the initial currency configuration for the specified company. The supplied `currency_iso_code` becomes the company's base currency. Setting `multicurrency_enabled=true` requires a signed multicurrency beta agreement, otherwise the API returns 400 MISSING_BETA_AGREEMENT. Returns the created configuration wrapped under a `data` key (V2 convention).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyCurrencyConfigurations.create({ company_id: '8', currency_iso_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | String ID of the Procore company for which to create the currency configuration. Obtainable from GET /rest/v1.0/companies (cast to string). |
+| `currency_iso_code` | `string` | Yes | ISO 4217 three-letter code for the company's base currency (e.g., 'USD', 'EUR', 'JPY'). Required. Determines the default currency for all company-level financial objects. Cannot be changed via the v1 PATCH endpoint, so choose carefully. |
+| `currency_display` | `symbol \| code` | No | How currency amounts should be rendered. 'symbol' renders with the locale currency glyph (e.g., $); 'code' renders with the ISO code (e.g., USD). Omit to leave unset. |
+| `multicurrency_enabled` | `boolean` | No | Whether to enable multicurrency for the company on creation. When true, projects under this company may be configured with their own currency and exchange rates; requires a signed multicurrency beta agreement, otherwise the API returns 400 MISSING_BETA_AGREEMENT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_id?: string | null,
+  currency_iso_code?: string | null,
+  currency_display?: string | null | null,
+  multicurrency_enabled?: boolean | null | null,
+  multicurrency_enabled_effective_date?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyCurrencyConfigurations.list`
+
+Get Company Currency Configuration. Returns the company's currency configuration (used as the fallback for projects without their own currency); if none exists yet, returns 200 with null currency fields and populated eligibility and toggle defaults. Readable by any user with company access; changes require Admin on the Company Admin tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyCurrencyConfigurations.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company. Obtainable from GET /rest/v1.0/companies. Identifies which company's currency configuration to act on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| null` | No | — |
+| `currency_iso_code` | `string \| null \| null` | No | — |
+| `currency_display` | `string \| null \| null` | No | — |
+| `multicurrency_enabled` | `boolean \| null` | No | — |
+| `multicurrency_enabled_effective_date` | `string \| null \| null` | No | — |
+| `eligible_for_multicurrency` | `boolean \| null` | No | — |
+| `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`companyCurrencyConfigurations.update`
+
+Update Company Currency Configuration. Updates the company's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Note that `currency_iso_code` cannot be changed via this endpoint — the base currency is fixed once set. Enabling multicurrency for the first time requires a signed beta agreement (returns 400 MISSING_BETA_AGREEMENT otherwise).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyCurrencyConfigurations.update({ company_id: 8, currency_display: 'symbol' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company. Obtainable from GET /rest/v1.0/companies. Identifies which company's currency configuration to act on. |
+| `currency_display` | `symbol \| code` | No | How currency amounts should be rendered. 'symbol' renders with the locale currency glyph (e.g., $); 'code' renders with the ISO code (e.g., USD). Defaults to 'symbol' on first configuration. Omit to leave the existing value unchanged. |
+| `multicurrency_enabled` | `boolean` | No | Whether to enable multicurrency for the company. When true, projects under this company may be configured with their own currency and exchange rates. The first time you set this to true the company must have a signed multicurrency beta agreement; otherwise the API returns 400 MISSING_BETA_AGREEMENT. Omit to leave the existing value unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| null` | No | — |
+| `currency_iso_code` | `string \| null` | No | — |
+| `currency_display` | `string \| null` | No | — |
+| `multicurrency_enabled` | `boolean \| null` | No | — |
+| `multicurrency_enabled_effective_date` | `string \| null \| null` | No | — |
+| `eligible_for_multicurrency` | `boolean \| null` | No | — |
+| `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+

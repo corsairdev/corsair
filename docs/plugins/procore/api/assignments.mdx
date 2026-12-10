@@ -1,0 +1,459 @@
+---
+title: "Procore API: Assignments"
+sidebarTitle: "Assignments"
+description: "Procore API reference for Assignments: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCurrentForCompany
+
+`assignments.getCurrentForCompany`
+
+Get Current Company Assignments. Returns all of the current Resource Planning Assignment data for the given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.assignments.getCurrentForCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | null,
+  current_page?: number | null,
+  data?: {
+    person_id?: string | null,
+    person_name?: string | null,
+    employee_number?: string | null,
+    job_title_name?: string | null,
+    job_title_id?: string | null,
+    job_title_color?: string | null,
+    assignments?: {
+      assignment_status?: {
+        abbreviation?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      start_day?: string | null,
+      end_day?: string | null,
+      project_name?: string | null,
+      project_number?: string | null,
+      project_id?: string | null,
+      procore_project_id?: number | null,
+      category_name?: string | null | null,
+      category_id?: string | null | null,
+      subcategory_name?: string | null | null,
+      subcategory_id?: string | null | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      work_days?: {
+        0?: boolean | null,
+        1?: boolean | null,
+        2?: boolean | null,
+        3?: boolean | null,
+        4?: boolean | null,
+        5?: boolean | null,
+        6?: boolean | null
+      } | null,
+      id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null | null
+    }[] | null,
+    timeoff?: {
+      reason?: string | null,
+      is_paid?: boolean | null,
+      repeat?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      start_day?: string | null,
+      end_day?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForCompany
+
+`assignments.getForCompany`
+
+Get Company Assignments. Returns all of the Resource Planning Assignment data for the given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.assignments.getForCompany({ company_id: 8, dayRange: '15', start_day: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `created_after` | `string` | No | Filters items created on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `created_at` | `string` | No | Filters items based on their creation timestamp. Accepts an ISO 8601 date string. |
+| `created_before` | `string` | No | Filters items created on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `dayRange` | `string` | Yes | A value specifying how many days forward you would like to get assignments for from the specified startDay. Assignments whose start_day falls within the given range will be returned in the response. The startDay parameter in conjunction with the dayRange parameter will create a range of dates that will filter each assignment based on its start_day field. For example, passing in a startDay of 2024-01-01 and a dayRange of 1 will return all assignments that begin on either the 1st or 2nd of January. If we pass in the same startDay, but with a dayRange of 15, the results will include all assignments whose start_day exists between the dates of 2024-01-01 and 2024-01-15. Max value is 365. |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `start_day` | `string` | Yes | The starting day to filter assignments by. |
+| `updated_after` | `string` | No | Filters items updated on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_at` | `string` | No | Filters items based on their last updated timestamp. Accepts an ISO 8601 date string. |
+| `updated_before` | `string` | No | Filters items updated on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | null,
+  current_page?: number | null,
+  data?: {
+    person_id?: string | null,
+    person_name?: string | null,
+    employee_number?: string | null,
+    job_title_name?: string | null,
+    job_title_id?: string | null,
+    job_title_color?: string | null,
+    assignments?: {
+      assignment_status?: {
+        abbreviation?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      start_day?: string | null,
+      end_day?: string | null,
+      project_name?: string | null,
+      project_number?: string | null,
+      project_id?: string | null,
+      procore_project_id?: number | null,
+      category_name?: string | null | null,
+      category_id?: string | null | null,
+      subcategory_name?: string | null | null,
+      subcategory_id?: string | null | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      work_days?: {
+        0?: boolean | null,
+        1?: boolean | null,
+        2?: boolean | null,
+        3?: boolean | null,
+        4?: boolean | null,
+        5?: boolean | null,
+        6?: boolean | null
+      } | null,
+      id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null | null
+    }[] | null,
+    timeoff?: {
+      reason?: string | null,
+      is_paid?: boolean | null,
+      repeat?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      start_day?: string | null,
+      end_day?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForProject
+
+`assignments.getForProject`
+
+Get Project Assignments. Returns the Resource Planning Assignment data for the given company and project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.assignments.getForProject({
+	company_id: 8,
+	project_id: 6778,
+	dayRange: '15',
+	start_day: '2024-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `dayRange` | `string` | Yes | A value specifying how many days forward you would like to get assignments for from the specified startDay. Assignments whose start_day falls within the given range will be returned in the response. The startDay parameter in conjunction with the dayRange parameter will create a range of dates that will filter each assignment based on its start_day field. For example, passing in a startDay of 2024-01-01 and a dayRange of 1 will return all assignments that begin on either the 1st or 2nd of January. If we pass in the same startDay, but with a dayRange of 15, the results will include all assignments whose start_day exists between the dates of 2024-01-01 and 2024-01-15. Max value is 365. |
+| `start_day` | `string` | Yes | The starting day to filter assignments by. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    start_day?: string | null,
+    start_time?: string | null,
+    end_day?: string | null,
+    end_time?: string | null,
+    updated_at?: string | null | null,
+    state?: string | null | null,
+    person_id?: string | null,
+    person_name?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    project_number?: string | null,
+    category_name?: string | null | null,
+    category_id?: string | null | null,
+    subcategory_name?: string | null | null,
+    subcategory_id?: string | null | null,
+    work_days?: {
+      0?: boolean | null,
+      1?: boolean | null,
+      2?: boolean | null,
+      3?: boolean | null,
+      4?: boolean | null,
+      5?: boolean | null,
+      6?: boolean | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGroup
+
+`assignments.getGroup`
+
+Get Group Assignments. Returns the Resource Planning Assignment data for the given company and group.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.assignments.getGroup({
+	company_id: 8,
+	group_id: 50779,
+	dayRange: '15',
+	start_day: '2024-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `dayRange` | `string` | Yes | A value specifying how many days forward you would like to get assignments for from the specified startDay. Assignments whose start_day falls within the given range will be returned in the response. The startDay parameter in conjunction with the dayRange parameter will create a range of dates that will filter each assignment based on its start_day field. For example, passing in a startDay of 2024-01-01 and a dayRange of 1 will return all assignments that begin on either the 1st or 2nd of January. If we pass in the same startDay, but with a dayRange of 15, the results will include all assignments whose start_day exists between the dates of 2024-01-01 and 2024-01-15. Max value is 365. |
+| `start_day` | `string` | Yes | The starting day to filter assignments by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | null,
+  current_page?: number | null,
+  data?: {
+    person_id?: string | null,
+    person_name?: string | null,
+    employee_number?: string | null,
+    job_title_name?: string | null,
+    job_title_id?: string | null,
+    job_title_color?: string | null,
+    assignments?: {
+      assignment_status?: {
+        abbreviation?: string | null,
+        color?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      start_day?: string | null,
+      end_day?: string | null,
+      project_name?: string | null,
+      project_number?: string | null,
+      project_id?: string | null,
+      procore_project_id?: number | null,
+      category_name?: string | null | null,
+      category_id?: string | null | null,
+      subcategory_name?: string | null | null,
+      subcategory_id?: string | null | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      work_days?: {
+        0?: boolean | null,
+        1?: boolean | null,
+        2?: boolean | null,
+        3?: boolean | null,
+        4?: boolean | null,
+        5?: boolean | null,
+        6?: boolean | null
+      } | null,
+      id?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null | null
+    }[] | null,
+    timeoff?: {
+      reason?: string | null,
+      is_paid?: boolean | null,
+      repeat?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      start_day?: string | null,
+      end_day?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerson
+
+`assignments.getPerson`
+
+Get Person Assignments. Returns the Resource Planning Assignment data for the given company and person.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.assignments.getPerson({
+	company_id: 8,
+	person_id: 31959,
+	dayRange: '15',
+	start_day: '2024-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `dayRange` | `string` | Yes | A value specifying how many days forward you would like to get assignments for from the specified startDay. Assignments whose start_day falls within the given range will be returned in the response. The startDay parameter in conjunction with the dayRange parameter will create a range of dates that will filter each assignment based on its start_day field. For example, passing in a startDay of 2024-01-01 and a dayRange of 1 will return all assignments that begin on either the 1st or 2nd of January. If we pass in the same startDay, but with a dayRange of 15, the results will include all assignments whose start_day exists between the dates of 2024-01-01 and 2024-01-15. Max value is 365. |
+| `start_day` | `string` | Yes | The starting day to filter assignments by. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    start_day?: string | null,
+    start_time?: string | null,
+    end_day?: string | null,
+    end_time?: string | null,
+    updated_at?: string | null | null,
+    state?: {
+      abbreviation?: string | null,
+      color?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    person_id?: string | null,
+    person_name?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    project_color?: string | null,
+    job_number?: string | null,
+    category_name?: string | null | null,
+    category_id?: string | null | null,
+    subcategory_name?: string | null | null,
+    subcategory_id?: string | null | null,
+    work_days?: {
+      0?: boolean | null,
+      1?: boolean | null,
+      2?: boolean | null,
+      3?: boolean | null,
+      4?: boolean | null,
+      5?: boolean | null,
+      6?: boolean | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

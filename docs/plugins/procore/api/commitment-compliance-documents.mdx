@@ -1,0 +1,333 @@
+---
+title: "Procore API: Commitment Compliance Documents"
+sidebarTitle: "Commitment Compliance Documents"
+description: "Procore API reference for Commitment Compliance Documents: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`commitmentComplianceDocuments.create`
+
+Create a compliance document on a contract. Takes `project_id`, `contract_id`; optional `attributes`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentComplianceDocuments.create({
+	project_id: 6778,
+	contract_id: 205942,
+	attributes: { name: 'General Liability Certificate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | identifier for the commitment contract |
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string,
+  notes?: string,
+  type?: bond | license | master_agreement | permit | safety | w9 | other | payroll | stored_material | closeout,
+  status?: compliant | not_compliant,
+  effective_at?: string | null,
+  expires_at?: string | null,
+  send_expiration_notification?: boolean,
+  attachment_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `effective_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `send_expiration_notification` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`commitmentComplianceDocuments.delete`
+
+Delete a compliance document. Delete the specified compliance document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentComplianceDocuments.delete({ project_id: 6778, contract_id: 205942, id: 377514 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | identifier for the commitment contract |
+| `id` | `number` | Yes | identifier for the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`commitmentComplianceDocuments.get`
+
+Show a compliance document. Show a specific compliance document by id. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentComplianceDocuments.get({ project_id: 6778, contract_id: 205942, id: 377514 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | identifier for the a commitment contract |
+| `id` | `number` | Yes | identifier for the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `effective_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `send_expiration_notification` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForContract
+
+`commitmentComplianceDocuments.getForContract`
+
+Show compliance documents for a contract. Return all the compliance documents for a contract. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentComplianceDocuments.getForContract({ project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | identifier for the a commitment contract |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  type?: string | null,
+  status?: string | null | null,
+  effective_at?: string | null | null,
+  expires_at?: string | null | null,
+  send_expiration_notification?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    filename?: string | null | null,
+    content_type?: string | null | null,
+    url?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`commitmentComplianceDocuments.update`
+
+Update a compliance document. Update the specified compliance document. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.commitmentComplianceDocuments.update({
+	project_id: 6778,
+	contract_id: 205942,
+	id: 377514,
+	attributes: { name: 'General Liability Certificate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | identifier for the commitment contract |
+| `id` | `number` | Yes | identifier for the document |
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string,
+  notes?: string,
+  type?: bond | license | master_agreement | permit | safety | w9 | other | payroll | stored_material | closeout,
+  status?: compliant | not_compliant,
+  effective_at?: string | null,
+  expires_at?: string | null,
+  send_expiration_notification?: boolean,
+  attachment_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `effective_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `send_expiration_notification` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

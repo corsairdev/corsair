@@ -1,0 +1,672 @@
+---
+title: "Procore API: Change Order Requests"
+sidebarTitle: "Change Order Requests"
+description: "Procore API reference for Change Order Requests: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`changeOrderRequests.create`
+
+Create Change Order Request (COR). Takes `change_order`, `project_id`, `contract_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.changeOrderRequests.create({
+	change_order: {
+		drawing_revision_ids: [4, 5],
+	},
+	project_id: 38276,
+	contract_id: 957294,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the contract (Prime or Commitment Contract) the change order request belongs to. |
+| `change_order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[],
+  change_order_package_id?: number,
+  description?: string,
+  due_date?: string,
+  invoiced_date?: string,
+  number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  paid_date?: string,
+  revision?: number,
+  schedule_impact_amount?: number,
+  status?: draft | not_pricing | pricing | pending | revised | proceeding | not_proceeding | no_charge | approved | rejected | void,
+  change_order_status_id?: number | null,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `grand_total` | `string \| null` | No | — |
+| `invoiced_date` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `paid_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `schedule_impact_amount` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`changeOrderRequests.get`
+
+Show Change Order Request. Return detailed information about a specified Change Order Request (COR).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.changeOrderRequests.get({ id: 836908, project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the contract (Prime, Purchase Order, or Work Order Contract) the change order requests belong to. |
+| `view` | `extended` | No | Parameter affecting the level of detail returned. The `extended` view includes the total tax amount for the Change Order Request. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  include_deleted?: only | with
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `change_order_package_id` | `number \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `executed` | `boolean \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `grand_total` | `string \| null` | No | — |
+| `total_tax_amount` | `string \| null` | No | — |
+| `invoiced_date` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `paid_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `schedule_impact_amount` | `number \| null` | No | — |
+| `signed_change_order_received_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `change_order_status_id` | `number \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+| `batch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  title?: string | null,
+  type?: string | null,
+  status?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="batch full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  number?: string | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changeOrderRequests.list`
+
+List Change Order Requests. Return a list of all Change Order Requests (COR) to a specific Contract in a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.changeOrderRequests.list({ project_id: 6778, contract_id: 205942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the contract (Prime, Purchase Order, or Work Order Contract) the change order requests belong to. |
+| `view` | `extended` | No | Parameter affecting the level of detail returned. The `extended` view includes the total tax amount for each Change Order Request. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  created_at?: string,
+  updated_at?: string,
+  due_date?: string,
+  invoiced_date?: string,
+  paid_date?: string,
+  change_order_package_id?: number,
+  status?: string[],
+  not_status?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  created_by_id?: number | null,
+  deleted_at?: string | null,
+  due_date?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  paid_date?: string | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  title?: string | null,
+  change_order_package_id?: number | null,
+  updated_at?: string | null,
+  revision?: number | null,
+  grand_total?: string | null,
+  total_tax_amount?: string | null,
+  schedule_impact_amount?: number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`changeOrderRequests.sync`
+
+Sync Change Order Requests. This endpoint creates or updates a batch of Change Order Requests (COR).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.changeOrderRequests.sync({
+	project_id: 6778,
+	contract_id: 205942,
+	updates: [{ id: 1361673 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the contract (Prime, Purchase Order, or Work Order Contract) the change order requests belong to. |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  change_order_package_id?: number,
+  description?: string,
+  due_date?: string,
+  invoiced_date?: string,
+  number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  paid_date?: string,
+  revision?: number,
+  schedule_impact_amount?: number,
+  status?: draft | not_pricing | pricing | pending | revised | proceeding | not_proceeding | pending_billable | no_charge | approved | rejected | void,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | null,
+  change_order_package_id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  executed?: boolean | null,
+  creator?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  grand_total?: string | null,
+  total_tax_amount?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  position?: number | null,
+  private?: boolean | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  signed_change_order_received_date?: string | null,
+  status?: string | null,
+  change_order_status_id?: number | null | null,
+  title?: string | null,
+  updated_at?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    filename?: string | null
+  }[] | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | null | null,
+    currency_iso_code?: string | null | null
+  } | null,
+  contract?: {
+    id?: number | null,
+    number?: string | null,
+    title?: string | null,
+    type?: string | null,
+    status?: string | null,
+    vendor?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  batch?: {
+    id?: number | null,
+    title?: string | null,
+    number?: string | null,
+    status?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | null,
+  change_order_package_id?: number | null,
+  contract_id?: number | null,
+  created_at?: string | null,
+  creator?: {
+    id?: number | null,
+    login?: string | null,
+    name?: string | null
+  } | null,
+  deleted_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  grand_total?: string | null,
+  invoiced_date?: string | null,
+  number?: string | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  paid_date?: string | null,
+  position?: number | null,
+  private?: boolean | null,
+  revision?: number | null,
+  schedule_impact_amount?: number | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  errors?: {
+    field_name?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`changeOrderRequests.update`
+
+Update Change Order Request. Update information about a specific Change Order Request (COR).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.changeOrderRequests.update({
+	id: 836908,
+	change_order: {
+		drawing_revision_ids: [4, 5],
+	},
+	project_id: 38276,
+	contract_id: 957294,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the contract (Prime or Commitment Contract) the change order request belongs to. |
+| `change_order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[],
+  change_order_package_id?: number,
+  description?: string,
+  due_date?: string,
+  invoiced_date?: string,
+  number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  paid_date?: string,
+  revision?: number,
+  schedule_impact_amount?: number,
+  status?: draft | not_pricing | pricing | pending | revised | proceeding | not_proceeding | no_charge | approved | rejected | void,
+  change_order_status_id?: number | null,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `change_order_package_id` | `number \| null` | No | — |
+| `contract_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `executed` | `boolean \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `grand_total` | `string \| null` | No | — |
+| `total_tax_amount` | `string \| null` | No | — |
+| `invoiced_date` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `paid_date` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `schedule_impact_amount` | `number \| null` | No | — |
+| `signed_change_order_received_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `change_order_status_id` | `number \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+| `batch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  login?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  filename?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | null | null,
+  currency_iso_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  title?: string | null,
+  type?: string | null,
+  status?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="batch full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  number?: string | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

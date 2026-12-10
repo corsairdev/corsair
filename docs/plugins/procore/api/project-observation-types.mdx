@@ -1,0 +1,235 @@
+---
+title: "Procore API: Project Observation Types"
+sidebarTitle: "Project Observation Types"
+description: "Procore API reference for Project Observation Types: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectObservationTypes.create`
+
+Create Project Observation Type. Creates an Observation Type scoped to this Project. Project types are selectable only within their own Project; to create a type available across all Projects, use the Company Observation Types endpoint instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectObservationTypes.create({
+	project_id: 6778,
+	observation_type: { name: 'Air Quality' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `observation_type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="observation_type full type">
+
+```text
+{
+  name?: string,
+  category?: string,
+  observations_category_id?: number,
+  active?: boolean,
+  parent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `localized_name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `category_key` | `string \| null` | No | — |
+| `category_id` | `number \| null` | No | — |
+| `company_active` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `parent_inactive` | `boolean \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `name_translations` | `Record<string, string> \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projectObservationTypes.delete`
+
+Delete Project Observation Type. Deletes a Project Observation Type. Check the type's `in_use` flag first — deleting a type that Observations still reference is rejected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectObservationTypes.delete({ project_id: 6778, id: 798396 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Project Observation Type, as returned in `id` by the list endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`projectObservationTypes.list`
+
+List Project Observation Types. Returns the Observation Types available on this Project — both project-specific types and Company types activated for the Project. Only active types are returned unless you pass `filters[active]` explicitly.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectObservationTypes.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  localized_name?: string | null,
+  category?: string | null,
+  category_key?: string | null,
+  category_id?: number | null,
+  company_active?: boolean | null,
+  active?: boolean | null,
+  kind?: string | null,
+  parent_inactive?: boolean | null,
+  in_use?: boolean | null,
+  name_translations?: Record<string, string> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectObservationTypes.update`
+
+Update Project Observation Type. Updates a Project Observation Type. Only the attributes you send are changed. Setting `active` to false hides the type from the picker without affecting Observations that already use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectObservationTypes.update({
+	project_id: 6778,
+	id: 798396,
+	observation_type: { observations_category_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Project Observation Type, as returned in `id` by the list endpoint. |
+| `observation_type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="observation_type full type">
+
+```text
+{
+  name?: string,
+  category?: string,
+  observations_category_id?: number,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `localized_name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `category_key` | `string \| null` | No | — |
+| `category_id` | `number \| null` | No | — |
+| `company_active` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `parent_inactive` | `boolean \| null` | No | — |
+| `in_use` | `boolean \| null` | No | — |
+| `name_translations` | `Record<string, string> \| null \| null` | No | — |
+
+
+
+---
+

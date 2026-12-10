@@ -1,0 +1,1193 @@
+---
+title: "Procore API: Company Users"
+sidebarTitle: "Company Users"
+description: "Procore API reference for Company Users: 12 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAddToProjects
+
+`companyUsers.bulkAddToProjects`
+
+Bulk add company users to projects. This endpoint allows company users to be bulk added to multiple projects with a permission template in one request. If the user was already part of that project it will not update the assigned permission template. Procore marks this endpoint beta. Needs approval: it changes who can see or do what (permission_template_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.bulkAddToProjects({
+	company_id: '8',
+	users: [{ user_id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `users` | `object[]` | Yes | Array of existing company users with a permission template id and project id that they will be assinged to. The maximum amount per request is 50 user_id, project_id, permission_template_id triplets. If more than 50 objects are sent then a worker will be triggered to perform the action asynchronously. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  project_id?: string,
+  permission_template_id?: string,
+  project_role_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  data?: {
+    status?: string | null,
+    batch_id?: string | null
+  }[] | null
+} | {
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  errors?: {
+    user_id?: number | null,
+    errors?: {
+      project_id?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkRemoveFromProjects
+
+`companyUsers.bulkRemoveFromProjects`
+
+Bulk remove company users from projects. This endpoint allows company users to be bulk removed from multiple projects. Procore marks this endpoint beta. Needs approval: it changes who can see or work in a project or company (X38).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.bulkRemoveFromProjects({
+	company_id: '8',
+	users: [{ user_id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `users` | `object[]` | Yes | Array of existing company users with a project id that they will be removed from. The maximum amount per request is 50 user_id, project_id duplets. If more than 50 objects are sent then a worker will be triggered to perform the action asynchronously. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  project_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    {
+      user_id
+    }?: Record<string, string> | null
+  }[] | null
+} | {
+  data?: {
+    status?: string | null,
+    batch_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkRemoveProjectDetailsForOn
+
+`companyUsers.bulkRemoveProjectDetailsForOn`
+
+Bulk remove project details for company users on projects. This endpoint allows company users to bulk remove project details on multiple projects. Procore marks this endpoint beta. Needs approval: it changes who can see or do what (permission_template_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.bulkRemoveProjectDetailsForOn({
+	company_id: '8',
+	users: [{ user_id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `users` | `object[]` | Yes | Array of existing company users with a permission template id, project_role_ids, and project id that they want updated. The maximum amount per request is 1000 user_id, project_id, project_role_ids, permission_template_id objects. If more than 1000 objects are sent then a worker will be triggered to perform the action asynchronously. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  project_id?: string,
+  permission_template_id?: string,
+  project_role_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    errors?: {
+      user_id?: number | null,
+      errors?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpdateProjectDetailsForOn
+
+`companyUsers.bulkUpdateProjectDetailsForOn`
+
+Bulk update project details for company users on projects. This endpoint allows company users to bulk update their project details on multiple projects. Users must already be assigned to the project before their project details (roles, permission templates) can be updated. Procore marks this endpoint beta. Needs approval: it changes who can see or do what (permission_template_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.bulkUpdateProjectDetailsForOn({
+	company_id: '8',
+	users: [{ user_id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `users` | `object[]` | Yes | Array of existing company users with a permission template id, project_role_ids, and project id that they want updated. The maximum amount per request is 1000 user_id, project_id, project_role_ids, permission_template_id objects. If more than 1000 objects are sent then a worker will be triggered to perform the action asynchronously. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: string,
+  project_id?: string,
+  permission_template_id?: string,
+  project_role_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  data?: {
+    entities?: {
+      user_id?: number | null,
+      projects?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    errors?: {
+      user_id?: number | null,
+      errors?: {
+        project_id?: number | null,
+        message?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`companyUsers.create`
+
+Create company user. Create a new User in the specified Company. Uploading avatar To upload avatar you must upload whole payload as `multipart/form-data` content-type and specify each parameter as form-data together with `user[avatar]` as file. Needs approval: it can email the people named in email_signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.create({
+	company_id: 8,
+	user: { email_address: 'jane.doe@acme.com', last_name: 'Doe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string,
+  last_name: string,
+  job_title?: string,
+  address?: string,
+  city?: string,
+  zip?: string,
+  business_phone?: string,
+  business_phone_extension?: number,
+  mobile_phone?: string,
+  fax_number?: string,
+  email_address: string,
+  email_signature?: string,
+  is_active?: boolean,
+  is_employee?: boolean,
+  employee_id?: string,
+  notes?: string,
+  country_code?: string,
+  state_code?: string,
+  initials?: string,
+  origin_id?: string,
+  origin_data?: string,
+  vendor_id?: number,
+  default_permission_template_id?: number,
+  company_permission_template_id?: number,
+  work_classification_id?: number,
+  avatar?: string,
+  bid_contact?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | — |
+| `add_to_new_projects` | `boolean \| null` | No | — |
+| `can_add_new_projects` | `boolean \| null` | No | — |
+| `avatar` | `string \| null \| null` | No | — |
+| `business_id` | `string \| null \| null` | No | — |
+| `business_phone` | `string \| null \| null` | No | — |
+| `business_phone_extension` | `number \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `email_signature` | `string \| null \| null` | No | — |
+| `employee_id` | `string \| null \| null` | No | — |
+| `fax_number` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `initials` | `string \| null \| null` | No | — |
+| `is_active` | `boolean \| null \| null` | No | — |
+| `is_employee` | `boolean \| null \| null` | No | — |
+| `is_insurance_manager` | `boolean \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `last_login_at` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `state_code` | `string \| null \| null` | No | — |
+| `zip` | `string \| null \| null` | No | — |
+| `locale` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `work_classification_id` | `number \| null \| null` | No | — |
+| `default_permission_template_id` | `number \| null \| null` | No | — |
+| `company_permission_template_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`companyUsers.get`
+
+Show company user. Show detail on a specified User. Takes `company_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyUsers.get({ company_id: 8, id: 403402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Login ID of the user. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address?: string | null | null,
+  add_to_new_projects?: boolean | null,
+  can_add_new_projects?: boolean | null,
+  avatar?: string | null | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  country_code?: string | null | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  is_insurance_manager?: boolean | null | null,
+  job_title?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  state_code?: string | null | null,
+  zip?: string | null | null,
+  locale?: string | null | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  work_classification_id?: number | null | null,
+  default_permission_template_id?: number | null | null,
+  company_permission_template_id?: number | null | null
+} | {
+  address?: string | null | null,
+  avatar?: string | null | null,
+  bid_contact?: boolean | null,
+  can_add_new_projects?: boolean | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  company_permission_template_id?: number | null | null,
+  contact_id?: number | null,
+  country_code?: string | null | null,
+  created_at?: string | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  erp_integrated_accountant?: boolean | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  job_title?: string | null | null,
+  last_activated_at?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  origin_data?: string | null,
+  origin_id?: string | null,
+  permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null
+  } | null | null,
+  role?: string | null,
+  state_code?: string | null | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  verified_employee?: boolean | null,
+  welcome_email_sent_at?: string | null | null,
+  zip?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`companyUsers.getCurrent`
+
+Show current company user. Show detail on the current Company User.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyUsers.getCurrent({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | — |
+| `avatar` | `string \| null \| null` | No | — |
+| `business_phone` | `string \| null \| null` | No | — |
+| `business_phone_extension` | `number \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `email_signature` | `string \| null \| null` | No | — |
+| `employee_id` | `string \| null \| null` | No | — |
+| `erp_integrated_accountant` | `boolean \| null` | No | — |
+| `fax_number` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `initials` | `string \| null \| null` | No | — |
+| `is_active` | `boolean \| null \| null` | No | — |
+| `is_employee` | `boolean \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `last_login_at` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `state_code` | `string \| null \| null` | No | — |
+| `welcome_email_sent_at` | `string \| null` | No | — |
+| `zip` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `is_insurance_manager` | `boolean \| null \| null` | No | — |
+| `party_id` | `number \| null \| null` | No | — |
+| `work_classification_id` | `number \| null \| null` | No | — |
+| `default_permission_template_id` | `number \| null \| null` | No | — |
+| `permission_template` | `object \| null` | No | — |
+| `company_permission_template_id` | `number \| null \| null` | No | — |
+| `business_id` | `string \| null \| null` | No | — |
+| `login_information_uuid` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permission_template full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  project_specific?: boolean | null,
+  type?: string | null,
+  category?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatusAsyncronousJobBulkCommand
+
+`companyUsers.getStatusAsyncronousJobBulkCommand`
+
+Retrieves the status of the asyncronous job that a bulk users command queued. Company-level: takes the company id. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyUsers.getStatusAsyncronousJobBulkCommand({ company_id: '8', id: '403402' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | ID of the batch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: {
+    is_complete?: boolean | null,
+    bid?: string | null,
+    total?: number | null,
+    pending?: number | null,
+    description?: string | null | null,
+    failures?: number | null,
+    created_at?: number | null | null,
+    complete_at?: number | null | null,
+    success_at?: number | null | null,
+    death_at?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyUsers.list`
+
+List company users. Return a list of all active users associated with a company. To retrieve a list of inactive users, see List Company Inactive Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyUsers.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `view` | `extended \| ids_only \| normal` | No | Specifies which view of the resource to return (which attributes should be present in the response). If a valid view is not provided, it will return the default view: normal. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| vendor_name \| permission_template \| full_name \| projects \| email \| job_title` | No | Return items with the specified sort. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: string,
+  updated_at?: string,
+  vendor_id?: number[],
+  origin_id?: string,
+  trade_id?: number[],
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(number | {
+  address?: string | null | null,
+  avatar?: string | null | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  contact_id?: number | null,
+  country_code?: string | null | null,
+  created_at?: string | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  erp_integrated_accountant?: boolean | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  job_title?: string | null | null,
+  last_activated_at?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  origin_id?: string | null | null,
+  origin_data?: string | null | null,
+  state_code?: string | null | null,
+  updated_at?: string | null,
+  welcome_email_sent_at?: string | null | null,
+  zip?: string | null | null,
+  work_classification_id?: number | null | null,
+  party_id?: number | null | null,
+  permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  company_permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null
+} | {
+  address?: string | null | null,
+  avatar?: string | null | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  contact_id?: number | null,
+  country_code?: string | null | null,
+  created_at?: string | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  erp_integrated_accountant?: boolean | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  job_title?: string | null | null,
+  last_activated_at?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  origin_id?: string | null | null,
+  origin_data?: string | null | null,
+  state_code?: string | null | null,
+  updated_at?: string | null,
+  welcome_email_sent_at?: string | null | null,
+  zip?: string | null | null,
+  work_classification_id?: number | null | null,
+  party_id?: number | null | null,
+  permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  company_permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null,
+    category?: string | null | null
+  } | null | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  role?: string | null,
+  verified_employee?: boolean | null,
+  add_to_new_projects?: boolean | null,
+  can_add_new_projects?: boolean | null
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInvite
+
+`companyUsers.sendInvite`
+
+Send invite email to specified user. Takes `company_id`, `id`. Needs approval: it changes who can see or work in a project or company (X38).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.sendInvite({ company_id: 8, id: 403402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Login ID of the user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sync
+
+`companyUsers.sync`
+
+Sync company users. This endpoint creates or updates a batch of Company Users. Requires Directory Admin permissions. Needs approval: it can email the people named in email_signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.sync({
+	company_id: 8,
+	updates: [{ id: 123 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  first_name?: string,
+  last_name?: string,
+  job_title?: string,
+  address?: string,
+  city?: string,
+  zip?: string,
+  business_phone?: string,
+  business_phone_extension?: number,
+  mobile_phone?: string,
+  fax_number?: string,
+  email_address?: string,
+  email_signature?: string,
+  is_active?: boolean,
+  is_employee?: boolean,
+  employee_id?: string,
+  notes?: string,
+  country_code?: string,
+  state_code?: string,
+  initials?: string,
+  origin_id?: string,
+  origin_data?: string,
+  vendor_id?: number,
+  default_permission_template_id?: number,
+  company_permission_template_id?: number,
+  work_classification_id?: number,
+  avatar?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  address?: string | null | null,
+  avatar?: string | null | null,
+  business_id?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  country_code?: string | null | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  is_insurance_manager?: boolean | null | null,
+  job_title?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  state_code?: string | null | null,
+  zip?: string | null | null,
+  locale?: string | null | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  work_classification_id?: number | null | null,
+  default_permission_template_id?: number | null | null,
+  company_permission_template_id?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  address?: string | null | null,
+  avatar?: string | null | null,
+  business_phone?: string | null | null,
+  business_phone_extension?: number | null | null,
+  city?: string | null | null,
+  country_code?: string | null | null,
+  email_address?: string | null | null,
+  email_signature?: string | null | null,
+  employee_id?: string | null | null,
+  erp_integrated_accountant?: boolean | null,
+  fax_number?: string | null | null,
+  first_name?: string | null | null,
+  id?: number | null,
+  initials?: string | null | null,
+  is_active?: boolean | null | null,
+  is_employee?: boolean | null | null,
+  job_title?: string | null | null,
+  last_login_at?: string | null | null,
+  last_name?: string | null,
+  mobile_phone?: string | null | null,
+  name?: string | null,
+  notes?: string | null | null,
+  state_code?: string | null | null,
+  welcome_email_sent_at?: string | null,
+  zip?: string | null | null,
+  origin_id?: string | null,
+  origin_data?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vendor?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  work_classification_id?: number | null | null,
+  default_permission_template_id?: number | null | null,
+  permission_template?: {
+    id?: number | null,
+    name?: string | null,
+    project_specific?: boolean | null,
+    type?: string | null
+  } | null,
+  company_permission_template_id?: number | null | null,
+  errors?: {
+    field_name?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyUsers.update`
+
+Update company user. Update the specified User. Uploading avatar To upload avatar you must upload whole payload as `multipart/form-data` content-type and specify each parameter as form-data together with `user[avatar]` as file. Needs approval: it can email the people named in email_signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyUsers.update({
+	company_id: 8,
+	id: 403402,
+	user: { first_name: 'Jane' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Login ID of the user. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  job_title?: string,
+  address?: string,
+  city?: string,
+  zip?: string,
+  business_phone?: string,
+  business_phone_extension?: number,
+  mobile_phone?: string,
+  fax_number?: string,
+  email_address?: string,
+  email_signature?: string,
+  is_active?: boolean,
+  is_employee?: boolean,
+  employee_id?: string,
+  notes?: string,
+  country_code?: string,
+  state_code?: string,
+  initials?: string,
+  origin_id?: string,
+  origin_data?: string,
+  vendor_id?: number,
+  default_permission_template_id?: number,
+  company_permission_template_id?: number,
+  work_classification_id?: number,
+  avatar?: string,
+  add_to_new_projects?: boolean,
+  can_add_new_projects?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null \| null` | No | — |
+| `add_to_new_projects` | `boolean \| null` | No | — |
+| `can_add_new_projects` | `boolean \| null` | No | — |
+| `avatar` | `string \| null \| null` | No | — |
+| `business_id` | `string \| null \| null` | No | — |
+| `business_phone` | `string \| null \| null` | No | — |
+| `business_phone_extension` | `number \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `email_signature` | `string \| null \| null` | No | — |
+| `employee_id` | `string \| null \| null` | No | — |
+| `fax_number` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `initials` | `string \| null \| null` | No | — |
+| `is_active` | `boolean \| null \| null` | No | — |
+| `is_employee` | `boolean \| null \| null` | No | — |
+| `is_insurance_manager` | `boolean \| null \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `last_login_at` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `state_code` | `string \| null \| null` | No | — |
+| `zip` | `string \| null \| null` | No | — |
+| `locale` | `string \| null \| null` | No | — |
+| `origin_id` | `string \| null` | No | — |
+| `origin_data` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `work_classification_id` | `number \| null \| null` | No | — |
+| `default_permission_template_id` | `number \| null \| null` | No | — |
+| `company_permission_template_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

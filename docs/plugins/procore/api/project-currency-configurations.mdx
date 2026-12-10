@@ -1,0 +1,193 @@
+---
+title: "Procore API: Project Currency Configurations"
+sidebarTitle: "Project Currency Configurations"
+description: "Procore API reference for Project Currency Configurations: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirm
+
+`projectCurrencyConfigurations.confirm`
+
+Confirm Project Currency Configuration. Confirms the project's currency, locking it against further change. The endpoint confirms the currency already saved on the project, or, when the project has no currency configuration yet, creates one from the company base currency and confirms it in the same transaction. The request must name that currency in `currency_iso_code`; if the project or company currency has changed since the caller read it, nothing is confirmed and the response is 409 with `error.code` `CONFLICT`. Confirming an already-confirmed project with its currency succeeds without recording a further change.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectCurrencyConfigurations.confirm({ company_id: '8', project_id: '6778', currency_iso_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | String ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies (cast to string). |
+| `project_id` | `string` | Yes | String ID of the Procore project whose currency is being confirmed. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects (cast to string). |
+| `currency_iso_code` | `string` | Yes | Uppercase ISO 4217 code of the currency the caller expects to confirm, which is the currency it showed the user. Must be a supported currency, and must equal the project currency, or the company base currency when the project has none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_id?: string | null,
+  project_id?: string | null,
+  currency_iso_code?: string | null,
+  currency_status?: string | null | null,
+  confirmed_at?: string | null | null,
+  confirmed_by?: string | null | null,
+  currency_display?: string | null,
+  company_currency_exchange_rate_override?: string | null | null,
+  multicurrency_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projectCurrencyConfigurations.create`
+
+Create Project Currency Configuration. Creates a project currency configuration. Requires the parent company to have multicurrency enabled, otherwise the API returns 400. The project currency may differ from the company base currency. Returns 400 if a configuration already exists for the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectCurrencyConfigurations.create({ company_id: 8, project_id: 6778, currency_iso_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. Identifies which project's currency configuration to act on. |
+| `currency_iso_code` | `string` | Yes | ISO 4217 three-letter code for the project's currency (e.g., 'EUR'). Required. May differ from the company base currency when company-level multicurrency is enabled. |
+| `company_currency_exchange_rate_override` | `string` | No | Optional decimal override (sent as a string for precision). When set, overrides the company-level exchange rate when converting between this project's currency and the company base currency. Omit to use the company exchange rate. |
+| `currency_display` | `symbol \| code` | No | Controls how currency amounts are formatted in responses and rendered to end users. 'symbol' uses the locale currency glyph (e.g., $); 'code' uses the ISO code (e.g., USD). Defaults to 'symbol'. |
+| `multicurrency_enabled` | `boolean` | No | Whether to apply project-level currency settings to this project's financial objects. Defaults to false. Requires the parent company to also have multicurrency enabled; otherwise the API returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `currency_iso_code` | `string \| null` | No | — |
+| `currency_display` | `string \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `multicurrency_enabled` | `boolean \| null` | No | — |
+| `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
+| `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
+| `currency_status` | `string \| null` | No | — |
+| `confirmed_at` | `string \| null \| null` | No | — |
+| `confirmed_by` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectCurrencyConfigurations.list`
+
+Get Project Currency Configuration. Returns the project's currency configuration (including `currency_status`, `confirmed_at`, and `confirmed_by`, with `currency_status` defaulting to `pending`); if none exists yet, returns 200 with null currency fields and populated defaults, and when `currency_iso_code` is null the company currency from GET /rest/v1.0/companies/&#123;company_id&#125;/currency_configuration applies. Readable by any user with project access. POST and PATCH on this path require Admin on the Project Admin tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectCurrencyConfigurations.list({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. Identifies which project's currency configuration to act on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `currency_iso_code` | `string \| null \| null` | No | — |
+| `currency_display` | `string \| null \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `currency_iso_code_eligible_for_update` | `boolean \| null` | No | — |
+| `multicurrency_enabled` | `boolean \| null` | No | — |
+| `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
+| `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
+| `currency_status` | `string \| null` | No | — |
+| `confirmed_at` | `string \| null \| null` | No | — |
+| `confirmed_by` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projectCurrencyConfigurations.update`
+
+Update Project Currency Configuration. Updates the project's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Once the project currency is confirmed (`currency_status` is `confirmed`), `currency_iso_code` can no longer be changed: sending a different value returns 400. Sending the current value, and updating the other settings (display, exchange rate override, multicurrency), still succeeds.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectCurrencyConfigurations.update({ company_id: 8, project_id: 6778, currency_iso_code: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Integer ID of the Procore company that owns the project. Obtainable from GET /rest/v1.0/companies. |
+| `project_id` | `number` | Yes | Integer ID of the Procore project. Obtainable from GET /rest/v1.0/companies/&#123;company_id&#125;/projects. Identifies which project's currency configuration to act on. |
+| `currency_iso_code` | `string` | No | Optional. ISO 4217 three-letter code for the project's currency (e.g., 'EUR'). Cannot be changed once the project currency is confirmed (`currency_status` is `confirmed` in the GET response); sending a different value returns 400. |
+| `company_currency_exchange_rate_override` | `string \| null` | No | Optional decimal override (sent as a string for precision). When set, supersedes the company-level exchange rate when converting between this project's currency and the company base currency. Send null to clear the override and revert to the company rate. |
+| `currency_display` | `symbol \| code` | No | How currency amounts should be rendered for this project. 'symbol' renders with the locale currency glyph (e.g., $); 'code' renders with the ISO code (e.g., USD). Omit to leave unchanged. |
+| `multicurrency_enabled` | `boolean` | No | Whether to apply project-level currency settings to this project's financial objects. Requires the parent company to also have multicurrency enabled; otherwise the API returns 400. Omit to leave the existing value unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `currency_iso_code` | `string \| null` | No | — |
+| `currency_display` | `string \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `multicurrency_enabled` | `boolean \| null` | No | — |
+| `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
+| `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
+| `currency_status` | `string \| null` | No | — |
+| `confirmed_at` | `string \| null \| null` | No | — |
+| `confirmed_by` | `number \| null \| null` | No | — |
+
+
+
+---
+
