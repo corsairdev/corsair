@@ -61,6 +61,55 @@ it('does not download an artifact absent from the requested run', async () => {
 
 	await expect(
 		client.artifacts.download({ run_id: 'wr_1', artifact_id: 'art_other' }),
-	).rejects.toThrow('Skyvern returned no signed HTTPS URL for this artifact');
+	).rejects.toThrow('Skyvern did not list this artifact in the requested run');
 	expect(download).not.toHaveBeenCalled();
+});
+
+it('uses authenticated content for a run artifact stored without a signed URL', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json([{ artifact_id: 'art_local', signed_url: null }]),
+		)
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([42, 43]), {
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+		);
+	const client = createCorsair({
+		plugins: [skyvern({ key: 'synthetic-test-key' })],
+	}).skyvern.api;
+	await expect(
+		client.artifacts.download({ run_id: 'wr_1', artifact_id: 'art_local' }),
+	).resolves.toMatchObject({ contentBase64: 'Kis=' });
+	expect(fetch.mock.calls[1]?.[0]).toBe(
+		'https://api.skyvern.com/v1/artifacts/art_local/content',
+	);
+	expect(new Headers(fetch.mock.calls[1]?.[1]?.headers).get('x-api-key')).toBe(
+		'synthetic-test-key',
+	);
+	expect(download).not.toHaveBeenCalled();
+});
+
+it.each([
+	'Could not download the file (403). Its URL must be publicly reachable.',
+	'The file is larger than the 25 MB limit.',
+	'Could not resolve files.example.test.',
+])('preserves the signed download failure: %s', async (message) => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json([
+			{
+				artifact_id: 'art_1',
+				signed_url:
+					'https://files.example.test/download?signature=mock-signature',
+			},
+		]),
+	);
+	download.mockRejectedValueOnce(new Error(message));
+	const client = createCorsair({
+		plugins: [skyvern({ key: 'synthetic-test-key' })],
+	}).skyvern.api;
+	await expect(
+		client.artifacts.download({ run_id: 'wr_1', artifact_id: 'art_1' }),
+	).rejects.toHaveProperty('message', message);
 });

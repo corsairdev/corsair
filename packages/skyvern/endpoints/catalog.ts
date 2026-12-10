@@ -210,12 +210,12 @@ export const skyvernEndpointMeta = {
 	'runs.listAgents': {
 		riskLevel: 'read',
 		description:
-			'List agent workflow runs across the organization. Filter by status or workflow creation date and use the documented pagination fields.',
+			'List agent workflow runs across the organization. Filter by status, search_key, error_code or workflow creation date. Free-text searches default to the 30 days before created_at_end or the current time when created_at_start is omitted.',
 	},
 	'runs.listByAgent': {
 		riskLevel: 'read',
 		description:
-			'List runs of one agent by permanent ID. Use pagination and status or date filters to find earlier runs.',
+			'List runs of one agent by permanent ID. Use pagination, search_key, error_code, and status or date filters to find earlier runs.',
 	},
 	'agents.create': {
 		riskLevel: 'destructive',
@@ -464,12 +464,12 @@ export const skyvernEndpointMeta = {
 	'schedules.disable': {
 		riskLevel: 'write',
 		description:
-			'Pause a schedule so it stops triggering runs, without deleting it. Returns the updated schedule. Each triggered run incurs ordinary agent charges, up to 30 credits per action (15 for a cached action).',
+			'Pause a schedule without deleting it. This stops future scheduled runs and their charges. Returns the updated schedule.',
 	},
 	'schedules.enable': {
 		riskLevel: 'destructive',
 		description:
-			'Resume a paused schedule so it starts triggering runs again. Returns the updated schedule.',
+			'Resume a paused schedule so it starts triggering runs again. Each run costs up to 30 credits per action (15 for a cached action). Returns the updated schedule.',
 	},
 	'schedules.get': {
 		riskLevel: 'read',
@@ -489,7 +489,7 @@ export const skyvernEndpointMeta = {
 	'schedules.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace a schedule's cron expression, interval or one-time run_at, timezone, run parameters, and enabled state. A one-time schedule stays one-time and can change only until it fires; afterwards this returns 409. Returns the updated schedule and its next upcoming run times.",
+			"Replace a schedule's cron expression, interval or one-time run_at, timezone, run parameters, and enabled state. A one-time schedule stays one-time and can change only until it fires; afterwards this returns 409. Returns the updated schedule and its next upcoming run times. Enabling it resumes runs that cost up to 30 credits per action (15 for a cached action).",
 	},
 	'server.getVersion': {
 		riskLevel: 'read',

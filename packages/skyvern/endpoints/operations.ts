@@ -275,7 +275,10 @@ async function downloadRunArtifact(
 		(item) =>
 			item && typeof item === 'object' && item.artifact_id === artifactId,
 	);
-	const url: unknown = artifact?.signed_url;
+	if (!artifact)
+		throw new Error('Skyvern did not list this artifact in the requested run');
+	const url: unknown = artifact.signed_url;
+	if (url == null) return undefined;
 	if (typeof url !== 'string' || !url.startsWith('https://')) {
 		throw new Error('Skyvern returned no signed HTTPS URL for this artifact');
 	}
@@ -378,7 +381,8 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 			const artifactId = pathParameters.artifact_id;
 			if (!artifactId) throw new Error('Skyvern requires an artifact ID');
 			response = await downloadRunArtifact(ctx, valid.run_id, artifactId);
-		} else if (operation.response === 'file') {
+		}
+		if (response === undefined && operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeSkyvernRequest(ctx, request);
 			if (!isBinaryResponse(binary))
@@ -389,14 +393,14 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
 			});
-		} else if (operation.response === 'empty') {
+		} else if (response === undefined && operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Skyvern (a proxy page) and throw instead of
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeSkyvernRequest(ctx, request));
 			response = { success: true };
-		} else {
+		} else if (response === undefined) {
 			let result = await makeSkyvernRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Skyvern answer.

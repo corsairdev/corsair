@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { skyvernEndpointMeta } from './endpoints/catalog';
-import { skyvernOperations } from './endpoints/manifest';
 
 // Skyvern returns HTTP 429 when a rate limit is exceeded.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,8 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	skyvernOperations
-		.filter(
-			(operation) =>
-				skyvernEndpointMeta[operation.id as keyof typeof skyvernEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+function canRetryServerFailure(error: Error): boolean {
+	return error instanceof ApiError && error.request.method === 'GET';
 }
 
 export const errorHandlers = {
@@ -88,7 +72,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// Agent creation accepts an idempotency key. Other mutations may run twice.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},
