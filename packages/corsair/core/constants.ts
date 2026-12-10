@@ -829,6 +829,7 @@ export const BaseProviders = [
 	'retently',
 	'revai',
 	'revolt',
+	'ringcentral',
 	'ritekit',
 	'roam',
 	'roboflow',
@@ -1936,6 +1937,7 @@ export const ProviderDisplayNames = {
 	retently: 'Retently',
 	revai: 'RevAI',
 	revolt: 'Revolt (Stoat)',
+	ringcentral: 'RingCentral',
 	ritekit: 'RiteKit',
 	roam: 'Roam HQ',
 	roboflow: 'Roboflow',
@@ -3050,6 +3052,7 @@ export type AllProviders =
 	| 'retently'
 	| 'revai'
 	| 'revolt'
+	| 'ringcentral'
 	| 'ritekit'
 	| 'roam'
 	| 'roboflow'
