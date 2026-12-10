@@ -147,6 +147,24 @@ describe('account names, notes and the default', () => {
 		expect((await listAccounts(scope(t)))[0]?.note).toBeUndefined();
 	});
 
+	test('a note may run over several lines; a name may not', async () => {
+		const out = await update(t, {
+			account: 'w',
+			note: 'Use this one for sending.\r\nNever for newsletters.',
+		});
+		expect(out.account.note).toBe(
+			'Use this one for sending.\nNever for newsletters.',
+		);
+		const err = await update(t, { account: 'w', name: 'two\nlines' }).catch(
+			(e) => e,
+		);
+		expect(err.status).toBe(400);
+		const tab = await update(t, { account: 'w', note: 'a\u0007bell' }).catch(
+			(e) => e,
+		);
+		expect(tab.status).toBe(400);
+	});
+
 	test('the account keeps its tokens when named', async () => {
 		await update(t, { account: 'w', name: 'work', note: 'n', default: true });
 		const row = await t.database.db

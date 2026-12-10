@@ -347,10 +347,15 @@ function choiceString(
 	if (!trimmed) return null;
 	if (trimmed.length > max)
 		throw badRequest(`${field} is longer than ${max} characters`);
-	// A name is written in `{ as }`: one line, no control characters.
-	if (/[\u0000-\u001f\u007f]/.test(trimmed))
+	// A name is written in `{ as }`: one line, no control characters. A note
+	// may run over several lines (\n, \r\n) and hold tabs, nothing else unprintable.
+	const controls =
+		field === 'name'
+			? /[\u0000-\u001f\u007f]/
+			: /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+	if (controls.test(trimmed))
 		throw badRequest(`${field} has a control character`);
-	return trimmed;
+	return field === 'note' ? trimmed.replace(/\r\n?/g, '\n') : trimmed;
 }
 
 /**
