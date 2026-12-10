@@ -224,6 +224,7 @@ export const BaseProviders = [
 	'coinranking',
 	'collegefootballdata',
 	'commcare',
+	'commercelayer',
 	'companieshouse',
 	'companyenrich',
 	'composio',
@@ -1321,6 +1322,7 @@ export const ProviderDisplayNames = {
 	coinranking: 'Coinranking',
 	collegefootballdata: 'College Football Data',
 	commcare: 'CommCare',
+	commercelayer: 'Commerce Layer',
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
@@ -2425,6 +2427,7 @@ export type AllProviders =
 	| 'coinranking'
 	| 'collegefootballdata'
 	| 'commcare'
+	| 'commercelayer'
 	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
