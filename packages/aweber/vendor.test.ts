@@ -750,4 +750,37 @@ describe('errors', () => {
 			'AWeber 400: Page 2 cannot hold [REDACTED] with otp_code [REDACTED] in PL (BadRequestError)',
 		);
 	});
+
+	it('scrubs a short postal code and last name, and a string sent as both a link and a token anywhere (CodeRabbit)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/accounts/123/lists/456/subscribers',
+					body: {
+						zipCode: '02',
+						lastName: 'Li',
+						countryCode: 'PL',
+						dataSourceUrl: 'lexpad-7f3a9c',
+						webhook_token: 'lexpad-7f3a9c',
+					},
+				},
+				{
+					url: 'https://api.aweber.com/1.0/accounts/123/lists/456/subscribers',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(
+						'Invalid ZIP 02 for Li in PL; token lexpad-7f3a9cZ rejected',
+						'BadRequestError',
+					),
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Invalid ZIP [REDACTED] for [REDACTED] in PL; token [REDACTED]Z rejected (BadRequestError)',
+		);
+	});
 });

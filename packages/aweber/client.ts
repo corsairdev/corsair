@@ -550,6 +550,21 @@ const PERSONAL_WORDS = new Set([
 	'emails',
 	'address',
 	'addresses',
+	'zip',
+	'zipcode',
+	'postal',
+	'postcode',
+	'surname',
+]);
+
+/** `name` is a person's after one of these (`first_name`, `lastName`). */
+const PERSON_NAME_AFTER = new Set([
+	'first',
+	'last',
+	'middle',
+	'full',
+	'given',
+	'family',
 ]);
 
 /** Whole names of the fields that hold a message's recipients or sender. */
@@ -563,14 +578,18 @@ const PERSONAL_NAMES = new Set([
 ]);
 
 /**
- * Short values and numbers under these keys (a secret, a phone number, an
- * email) are scrubbed at any size.
+ * Short values and numbers under these keys (a secret, a phone number, a
+ * postal code, a last name) are scrubbed at any size.
  */
 function isScrubbedName(key: string): boolean {
 	return (
 		isSecretName(key) ||
 		PERSONAL_NAMES.has(key) ||
-		nameWords(key).some((word) => PERSONAL_WORDS.has(word))
+		nameWords(key).some(
+			(word, index, words) =>
+				PERSONAL_WORDS.has(word) ||
+				(word === 'name' && PERSON_NAME_AFTER.has(words[index - 1] ?? '')),
+		)
 	);
 }
 
@@ -600,8 +619,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
-			if ((value.length >= 3 || secret) && !found.has(value)) {
-				found.set(value, !secret || value.length < WHOLE_WORD_BELOW);
+			if (value.length >= 3 || secret) {
+				// The same text sent twice (a link and a token) is matched anywhere
+				// when any of its occurrences needs that (a long secret).
+				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
+				found.set(value, (found.get(value) ?? true) && wholeWord);
 			}
 			return;
 		}
