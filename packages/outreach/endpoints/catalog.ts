@@ -760,7 +760,7 @@ export const outreachEndpointMeta = {
 	'accounts.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Account. A descriptor of a named company used to categorize prospects within an account-based sales approach.',
+			'Update an Account. A descriptor of a named company used to categorize prospects within an account-based sales approach. Sending `tags` replaces the whole list.',
 	},
 	'auditLogs.list': {
 		riskLevel: 'read',
@@ -1289,7 +1289,7 @@ export const outreachEndpointMeta = {
 	'opportunities.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Opportunity. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance.',
+			'Update an Opportunity. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance. Sending `tags` replaces the whole list.',
 	},
 	'opportunityProspectRoles.create': {
 		riskLevel: 'write',
@@ -1471,8 +1471,9 @@ export const outreachEndpointMeta = {
 		description: 'Update a Prospect Note. Notes related to prospects.',
 	},
 	'prospects.create': {
-		riskLevel: 'write',
-		description: 'Create a New Prospect. A descriptor of a person.',
+		riskLevel: 'destructive',
+		description:
+			"Create a New Prospect. A descriptor of a person. Sets the prospect's opt-out state when `optedOut`, `emailOptedOut`, `callOptedOut`, `emailsOptStatus` or `callsOptStatus` is sent.",
 	},
 	'prospects.delete': {
 		riskLevel: 'destructive',
@@ -1488,8 +1489,9 @@ export const outreachEndpointMeta = {
 		description: 'Get a Collection of Prospects. A descriptor of a person.',
 	},
 	'prospects.update': {
-		riskLevel: 'write',
-		description: 'Update a Prospect. A descriptor of a person.',
+		riskLevel: 'destructive',
+		description:
+			'Update a Prospect. A descriptor of a person. Sending `tags`, `emails` or a phone list replaces the whole list. Can undo an opt-out: `optedOut: false` reverts it, and `emailsOptStatus` or `callsOptStatus` can be set to `opted_in`.',
 	},
 	'purchases.create': {
 		riskLevel: 'write',
@@ -1694,9 +1696,9 @@ export const outreachEndpointMeta = {
 			'Enables the sequence. Activating a sequence starts sending its steps to every prospect in it.',
 	},
 	'sequences.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a New Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time.',
+			"Create a New Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. A `transactional` sequence ignores prospects' opt-out preferences, and the `ruleset` it links decides whether opted-out prospects can be added.",
 	},
 	'sequences.deactivate': {
 		riskLevel: 'write',
@@ -1726,9 +1728,9 @@ export const outreachEndpointMeta = {
 		description: 'Unarchives the sequence.',
 	},
 	'sequences.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time.',
+			"Update a Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. Sending `tags` replaces the whole list. Setting `transactional` makes the sequence ignore prospects' opt-out preferences, and changing its `ruleset` changes whether opted-out prospects can be added.",
 	},
 	'snippets.create': {
 		riskLevel: 'write',
@@ -1753,7 +1755,7 @@ export const outreachEndpointMeta = {
 	'snippets.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Snippet. A piece of an email to be reused in multiple messages.',
+			'Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list.',
 	},
 	'stages.create': {
 		riskLevel: 'write',
@@ -1946,7 +1948,8 @@ export const outreachEndpointMeta = {
 	},
 	'templates.update': {
 		riskLevel: 'write',
-		description: 'Update a Template. A reusable template for building emails.',
+		description:
+			'Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
@@ -1971,7 +1974,7 @@ export const outreachEndpointMeta = {
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a New Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. Sends Outreach events to the given URL.',
+			"Create a New Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. Sends Outreach events to the given URL.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
@@ -1981,16 +1984,16 @@ export const outreachEndpointMeta = {
 	'webhooks.get': {
 		riskLevel: 'read',
 		description:
-			'Get a Webhook by ID. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified.',
+			"Get a Webhook by ID. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential.",
 	},
 	'webhooks.list': {
 		riskLevel: 'read',
 		description:
-			'Get a Collection of Webhooks. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified.',
+			"Get a Collection of Webhooks. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential.",
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. Changes where and which Outreach events are sent.',
+			"Update a Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. Changes where and which Outreach events are sent.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof outreachEndpointsNested>;

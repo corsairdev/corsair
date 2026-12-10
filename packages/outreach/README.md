@@ -21,7 +21,7 @@ pnpm add @corsair-dev/outreach
 | `accounts.delete` | `outreach.api.accounts.delete` | `destructive` | Delete an Existing Account by ID. |
 | `accounts.get` | `outreach.api.accounts.get` | `read` | Get an Account by ID. A descriptor of a named company used to categorize prospects within an account-based sales approach. |
 | `accounts.list` | `outreach.api.accounts.list` | `read` | Get a Collection of Accounts. A descriptor of a named company used to categorize prospects within an account-based sales approach. |
-| `accounts.update` | `outreach.api.accounts.update` | `write` | Update an Account. A descriptor of a named company used to categorize prospects within an account-based sales approach. |
+| `accounts.update` | `outreach.api.accounts.update` | `write` | Update an Account. A descriptor of a named company used to categorize prospects within an account-based sales approach. Sending `tags` replaces the whole list. |
 | `auditLogs.list` | `outreach.api.auditLogs.list` | `read` | Get a Collection of Audit Logs. Audit log events are usually kept for 90 days. Each event's type is in `eventName` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type. |
 | `batches.addAccountAssignments` | `outreach.api.batches.addAccountAssignments` | `destructive` | Adds assignments to the accounts targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body. |
 | `batches.addAccountTags` | `outreach.api.batches.addAccountTags` | `destructive` | Adds tags to the accounts targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body. |
@@ -128,7 +128,7 @@ pnpm add @corsair-dev/outreach
 | `opportunities.delete` | `outreach.api.opportunities.delete` | `destructive` | Delete an Existing Opportunity by ID. |
 | `opportunities.get` | `outreach.api.opportunities.get` | `read` | Get an Opportunity by ID. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance. |
 | `opportunities.list` | `outreach.api.opportunities.list` | `read` | Get a Collection of Opportunities. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance. |
-| `opportunities.update` | `outreach.api.opportunities.update` | `write` | Update an Opportunity. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance. |
+| `opportunities.update` | `outreach.api.opportunities.update` | `write` | Update an Opportunity. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance. Sending `tags` replaces the whole list. |
 | `opportunityProspectRoles.create` | `outreach.api.opportunityProspectRoles.create` | `write` | Create a New Opportunity Prospect Role. A prospect's role and association with an opportunity. |
 | `opportunityProspectRoles.delete` | `outreach.api.opportunityProspectRoles.delete` | `destructive` | Delete an Existing Opportunity Prospect Role by ID. |
 | `opportunityProspectRoles.get` | `outreach.api.opportunityProspectRoles.get` | `read` | Get an Opportunity Prospect Role by ID. A prospect's role and association with an opportunity. |
@@ -166,11 +166,11 @@ pnpm add @corsair-dev/outreach
 | `prospectNotes.get` | `outreach.api.prospectNotes.get` | `read` | Get a Prospect Note by ID. Notes related to prospects. |
 | `prospectNotes.list` | `outreach.api.prospectNotes.list` | `read` | Get a Collection of Prospect Notes. Notes related to prospects. |
 | `prospectNotes.update` | `outreach.api.prospectNotes.update` | `write` | Update a Prospect Note. Notes related to prospects. |
-| `prospects.create` | `outreach.api.prospects.create` | `write` | Create a New Prospect. A descriptor of a person. |
+| `prospects.create` | `outreach.api.prospects.create` | `destructive` | Create a New Prospect. A descriptor of a person. Sets the prospect's opt-out state when `optedOut`, `emailOptedOut`, `callOptedOut`, `emailsOptStatus` or `callsOptStatus` is sent. |
 | `prospects.delete` | `outreach.api.prospects.delete` | `destructive` | Delete an Existing Prospect by ID. |
 | `prospects.get` | `outreach.api.prospects.get` | `read` | Get a Prospect by ID. A descriptor of a person. |
 | `prospects.list` | `outreach.api.prospects.list` | `read` | Get a Collection of Prospects. A descriptor of a person. |
-| `prospects.update` | `outreach.api.prospects.update` | `write` | Update a Prospect. A descriptor of a person. |
+| `prospects.update` | `outreach.api.prospects.update` | `destructive` | Update a Prospect. A descriptor of a person. Sending `tags`, `emails` or a phone list replaces the whole list. Can undo an opt-out: `optedOut: false` reverts it, and `emailsOptStatus` or `callsOptStatus` can be set to `opted_in`. |
 | `purchases.create` | `outreach.api.purchases.create` | `write` | Create a New Purchase. Contains all the list of products which are related to the accounts. |
 | `purchases.delete` | `outreach.api.purchases.delete` | `destructive` | Delete an Existing Purchase by ID. |
 | `purchases.get` | `outreach.api.purchases.get` | `read` | Get a Purchase by ID. Contains all the list of products which are related to the accounts. |
@@ -194,14 +194,14 @@ pnpm add @corsair-dev/outreach
 | `schema.customFields` | `outreach.api.schema.customFields` | `read` | List the custom fields (`custom1` to `customN`) of accounts, opportunities, opportunity line items, opportunity prospect roles, products, prospects and purchases, with the type, label, required flag and options an admin set. |
 | `schema.get` | `outreach.api.schema.get` | `read` | Get the JSON schema of every resource, the org's custom objects included (their internal names, fields and references), as soon as an admin changes them. |
 | `sequences.activate` | `outreach.api.sequences.activate` | `destructive` | Enables the sequence. Activating a sequence starts sending its steps to every prospect in it. |
-| `sequences.create` | `outreach.api.sequences.create` | `write` | Create a New Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. |
+| `sequences.create` | `outreach.api.sequences.create` | `destructive` | Create a New Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. A `transactional` sequence ignores prospects' opt-out preferences, and the `ruleset` it links decides whether opted-out prospects can be added. |
 | `sequences.deactivate` | `outreach.api.sequences.deactivate` | `write` | Disables the sequence. |
 | `sequences.delete` | `outreach.api.sequences.delete` | `destructive` | Delete an Existing Sequence by ID. |
 | `sequences.get` | `outreach.api.sequences.get` | `read` | Get a Sequence by ID. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. |
 | `sequences.list` | `outreach.api.sequences.list` | `read` | Get a Collection of Sequences. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. |
 | `sequences.lock` | `outreach.api.sequences.lock` | `write` | Archives the sequence. |
 | `sequences.unlock` | `outreach.api.sequences.unlock` | `write` | Unarchives the sequence. |
-| `sequences.update` | `outreach.api.sequences.update` | `write` | Update a Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. |
+| `sequences.update` | `outreach.api.sequences.update` | `destructive` | Update a Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. Sending `tags` replaces the whole list. Setting `transactional` makes the sequence ignore prospects' opt-out preferences, and changing its `ruleset` changes whether opted-out prospects can be added. |
 | `sequenceStates.create` | `outreach.api.sequenceStates.create` | `destructive` | Create a New Sequence State. A descriptor of a currently sequenced prospect, which includes relationships to its sequence, prospect and user. Adding a prospect to a sequence starts its automated emails and tasks. |
 | `sequenceStates.delete` | `outreach.api.sequenceStates.delete` | `destructive` | Delete an Existing Sequence State by ID. |
 | `sequenceStates.finish` | `outreach.api.sequenceStates.finish` | `write` | Finishes an active sequence state. |
@@ -224,7 +224,7 @@ pnpm add @corsair-dev/outreach
 | `snippets.delete` | `outreach.api.snippets.delete` | `destructive` | Delete an Existing Snippet by ID. |
 | `snippets.get` | `outreach.api.snippets.get` | `read` | Get a Snippet by ID. A piece of an email to be reused in multiple messages. |
 | `snippets.list` | `outreach.api.snippets.list` | `read` | Get a Collection of Snippets. A piece of an email to be reused in multiple messages. |
-| `snippets.update` | `outreach.api.snippets.update` | `write` | Update a Snippet. A piece of an email to be reused in multiple messages. |
+| `snippets.update` | `outreach.api.snippets.update` | `write` | Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list. |
 | `stages.create` | `outreach.api.stages.create` | `write` | Create a New Stage. A descriptor of the point in the process, used for categorizing Prospects. |
 | `stages.delete` | `outreach.api.stages.delete` | `destructive` | Delete an Existing Stage by ID. |
 | `stages.get` | `outreach.api.stages.get` | `read` | Get a Stage by ID. A descriptor of the point in the process, used for categorizing Prospects. |
@@ -265,16 +265,16 @@ pnpm add @corsair-dev/outreach
 | `templates.delete` | `outreach.api.templates.delete` | `destructive` | Delete an Existing Template by ID. |
 | `templates.get` | `outreach.api.templates.get` | `read` | Get a Template by ID. A reusable template for building emails. |
 | `templates.list` | `outreach.api.templates.list` | `read` | Get a Collection of Templates. A reusable template for building emails. |
-| `templates.update` | `outreach.api.templates.update` | `write` | Update a Template. A reusable template for building emails. |
+| `templates.update` | `outreach.api.templates.update` | `write` | Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list. |
 | `users.create` | `outreach.api.users.create` | `destructive` | Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user emails them an invitation unless meta.sendInvite is false. |
 | `users.get` | `outreach.api.users.get` | `read` | Get a User by ID. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. |
 | `users.list` | `outreach.api.users.list` | `read` | Get a Collection of Users. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. |
 | `users.update` | `outreach.api.users.update` | `destructive` | Update a User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Changes a user's name, title, role, profile and locked state (the email cannot be changed through the API). |
-| `webhooks.create` | `outreach.api.webhooks.create` | `destructive` | Create a New Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. Sends Outreach events to the given URL. |
+| `webhooks.create` | `outreach.api.webhooks.create` | `destructive` | Create a New Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. Sends Outreach events to the given URL. |
 | `webhooks.delete` | `outreach.api.webhooks.delete` | `destructive` | Delete an Existing Webhook by ID. |
-| `webhooks.get` | `outreach.api.webhooks.get` | `read` | Get a Webhook by ID. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. |
-| `webhooks.list` | `outreach.api.webhooks.list` | `read` | Get a Collection of Webhooks. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. |
-| `webhooks.update` | `outreach.api.webhooks.update` | `destructive` | Update a Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. Changes where and which Outreach events are sent. |
+| `webhooks.get` | `outreach.api.webhooks.get` | `read` | Get a Webhook by ID. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. |
+| `webhooks.list` | `outreach.api.webhooks.list` | `read` | Get a Collection of Webhooks. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. |
+| `webhooks.update` | `outreach.api.webhooks.update` | `destructive` | Update a Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. The answer's `url` keeps only its origin (`https://foo.bar/[REDACTED]`): a webhook URL can work as a credential. Changes where and which Outreach events are sent. |
 
 ## Auth
 

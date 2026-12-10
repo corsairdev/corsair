@@ -109,7 +109,33 @@ describe('outreach plugin', () => {
 			]),
 		);
 		for (const scope of OUTREACH_OAUTH_SCOPES) {
-			expect(scope).toMatch(/^[a-z][A-Za-z]+\.all$/);
+			expect(scope).toMatch(/^[a-z][A-Za-z]+\.(all|read|write)$/);
+		}
+	});
+
+	// One scope the app's picker lacks fails every sign-in ("The requested scope is invalid,
+	// unknown, or malformed"): read-only and write-only resources ask for that level, and
+	// custom objects and /types ask for none.
+	it('asks for the one level Outreach offers where it offers one', () => {
+		expect(OUTREACH_OAUTH_SCOPES).toEqual(
+			expect.arrayContaining([
+				'auditLogs.read',
+				'duties.read',
+				'kaiaRecordings.read',
+				'mailAliases.read',
+				'taskPriorities.read',
+				'kaiaVoiceImports.write',
+			]),
+		);
+		for (const missing of [
+			'auditLogs.all',
+			'kaiaRecordings.all',
+			'kaiaVoiceImports.all',
+			'customObjects.all',
+			'types.all',
+			'schema.all',
+		]) {
+			expect(OUTREACH_OAUTH_SCOPES).not.toContain(missing);
 		}
 	});
 

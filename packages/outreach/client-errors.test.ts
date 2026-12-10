@@ -315,6 +315,11 @@ describe('429 retries (Y14: hourly and daily windows)', () => {
 		expect(outreachRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});
 
+	it('stops when the waits of one call would pass a minute in all (Y64)', () => {
+		expect(outreachRetryWaitMs(limited(20_000), 2, 40_000)).toBe(20_000);
+		expect(outreachRetryWaitMs(limited(25_000), 3, 40_000)).toBeUndefined();
+	});
+
 	it('fails at once when the 429 names no reset', () => {
 		expect(
 			outreachRetryWaitMs(limited(undefined, { errors: [] }), 1),

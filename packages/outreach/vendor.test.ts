@@ -203,14 +203,14 @@ describe('Outreach API v2, literal docs examples', () => {
 		respond([200, { data: { type: 'orgSetting', id: 1, attributes: {} } }]);
 		await createOutreachOperation('orgSettings.update')(context(), {
 			id,
-			attributes: { sendExclusions: 'ceo@northwind.example' },
+			attributes: { sendExclusions: 'ceo@acme.example' },
 		});
 		expect(sent[0]?.url.pathname).toBe(`/api/v2/orgSettings/${id}`);
 		expect(sentDocument()).toEqual({
 			data: {
 				type: 'orgSetting',
 				id,
-				attributes: { sendExclusions: 'ceo@northwind.example' },
+				attributes: { sendExclusions: 'ceo@acme.example' },
 			},
 		});
 	});
@@ -359,7 +359,62 @@ describe('Outreach API v2, literal docs examples', () => {
 		expect(JSON.stringify(result)).not.toContain(WEBHOOK_SECRET);
 		expect(JSON.stringify(result)).not.toContain('cleanup');
 		expect(result).toMatchObject({
-			data: { attributes: { action: 'completed', active: true } },
+			data: {
+				attributes: {
+					action: 'completed',
+					active: true,
+					url: 'https://hooks.corsair.dev/[REDACTED]',
+				},
+			},
+		});
+	});
+
+	// developers.outreach.io/api/webhooks: "attributes that should not be visible to anyone like
+	// the `secret` used for payload signing, the `cleanupToken` or sensitive parts of the URL".
+	it('keeps only the origin of a webhook URL on every read (Y27/Y44)', async () => {
+		const webhook = (id: number, url: string) => ({
+			type: 'webhook',
+			id,
+			attributes: { action: '*', active: true, resource: '*', url },
+		});
+		respond(
+			[
+				200,
+				{
+					data: [
+						webhook(
+							1,
+							'https://hooks.zapier.com/hooks/catch/123/abc/?token=s3cr3t-tok',
+						),
+						webhook(2, 'https://user:pa55@foo.bar/'),
+						webhook(3, 'https://foo.bar'),
+						webhook(4, 'not a url'),
+					],
+				},
+			],
+			[
+				200,
+				{ data: webhook(1, 'https://hooks.slack.com/services/T000/B000/XXXX') },
+			],
+		);
+		const list = await createOutreachOperation('webhooks.list')(context(), {});
+		expect(JSON.stringify(list)).not.toContain('s3cr3t-tok');
+		expect(JSON.stringify(list)).not.toContain('pa55');
+		expect(
+			(list as { data: Array<{ attributes: { url: string } }> }).data.map(
+				(item) => item.attributes.url,
+			),
+		).toEqual([
+			'https://hooks.zapier.com/[REDACTED]',
+			'https://foo.bar/[REDACTED]',
+			'https://foo.bar/',
+			'[REDACTED]',
+		]);
+		const one = await createOutreachOperation('webhooks.get')(context(), {
+			id: 1,
+		});
+		expect(one).toMatchObject({
+			data: { attributes: { url: 'https://hooks.slack.com/[REDACTED]' } },
 		});
 	});
 
@@ -368,7 +423,7 @@ describe('Outreach API v2, literal docs examples', () => {
 			type: 'mailbox',
 			id: 3,
 			attributes: {
-				email: 'rep@northwind.example',
+				email: 'rep@acme.example',
 				sendgridWebhookUrl: 'https://api.outreach.io/sendgrid/hooks/abc123',
 			},
 		};
@@ -379,7 +434,7 @@ describe('Outreach API v2, literal docs examples', () => {
 		);
 		expect(JSON.stringify(result)).not.toContain('sendgrid/hooks');
 		expect(result).toMatchObject({
-			data: [{ attributes: { email: 'rep@northwind.example' } }],
+			data: [{ attributes: { email: 'rep@acme.example' } }],
 		});
 	});
 
@@ -478,7 +533,7 @@ describe('Outreach API v2, literal docs examples', () => {
 			},
 		]);
 		const error = await createOutreachOperation('accounts.create')(context(), {
-			attributes: { domain: 'northwind.example' },
+			attributes: { domain: 'acme.example' },
 		}).catch((caught: unknown) => caught);
 		expect((error as ApiError).status).toBe(422);
 		expect((error as ApiError).message).toContain(
@@ -516,20 +571,18 @@ describe('Outreach API v2, literal docs examples', () => {
 					{
 						id: 'validationError',
 						title: 'Validation Error',
-						detail: 'jane.doe@northwind.example has already been taken.',
+						detail: 'jane.doe@acme.example has already been taken.',
 						source: { pointer: '/data/attributes/emails' },
 					},
 				],
 			},
 		]);
 		const error = await createOutreachOperation('prospects.create')(context(), {
-			attributes: { emails: ['jane.doe@northwind.example'] },
+			attributes: { emails: ['jane.doe@acme.example'] },
 		}).catch((caught: unknown) => caught);
 		expect((error as ApiError).status).toBe(422);
-		expect(JSON.stringify(error)).not.toContain('jane.doe@northwind.example');
-		expect((error as ApiError).message).not.toContain(
-			'jane.doe@northwind.example',
-		);
+		expect(JSON.stringify(error)).not.toContain('jane.doe@acme.example');
+		expect((error as ApiError).message).not.toContain('jane.doe@acme.example');
 		expect((error as ApiError).message).toContain('has already been taken');
 	});
 
@@ -545,13 +598,25 @@ describe('Outreach API v2, literal docs examples', () => {
 		],
 	});
 
-	it('waits until the time a 429 names when it is within a minute, then retries', async () => {
+	// "All responses include three rate-limiting headers ... the `X-RateLimit-Reset` header (alias
+	// as the `Retry-After` header) indicates when the rate limit counter will reset": a Unix time.
+	const limitHeaders = (resetAt: string) => {
+		const epoch = String(Date.parse(`${resetAt}Z`) / 1000);
+		return {
+			'x-ratelimit-limit': '10000',
+			'x-ratelimit-remaining': '0',
+			'x-ratelimit-reset': epoch,
+			'retry-after': epoch,
+		};
+	};
+
+	it('waits until the reset a 429 names when it is within a minute, then retries', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
 		respond(
 			[
 				429,
 				rateLimited('2026-12-09T10:00:05'),
-				{ 'x-ratelimit-limit': '10000', 'x-ratelimit-remaining': '0' },
+				limitHeaders('2026-12-09T10:00:05'),
 			],
 			[200, { data: [] }],
 		);
@@ -568,7 +633,7 @@ describe('Outreach API v2, literal docs examples', () => {
 		respond([
 			429,
 			rateLimited('2026-12-09T10:41:00'),
-			{ 'x-ratelimit-limit': '10000', 'x-ratelimit-remaining': '0' },
+			limitHeaders('2026-12-09T10:41:00'),
 		]);
 		const error = await createOutreachOperation('prospects.list')(
 			context(),
@@ -576,9 +641,71 @@ describe('Outreach API v2, literal docs examples', () => {
 		).catch((caught: unknown) => caught);
 		expect(sent).toHaveLength(1);
 		expect((error as ApiError).status).toBe(429);
+		// The reset 41 minutes away, not the Unix time read as seconds (Y72).
+		expect((error as ApiError).retryAfter).toBe(41 * 60 * 1000);
+		expect((error as ApiError).rateLimitReset).toBe(
+			Date.parse('2026-12-09T10:41:00Z'),
+		);
 		expect((error as ApiError).rateLimitRemaining).toBe(0);
 		expect((error as ApiError).rateLimitLimit).toBe(10000);
 		expect((error as ApiError).message).toContain('please try again at');
+	});
+
+	it('stops retrying once the waits of one call would pass a minute in all (Y64)', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
+		respond(
+			[
+				429,
+				rateLimited('2026-12-09T10:00:25'),
+				limitHeaders('2026-12-09T10:00:25'),
+			],
+			[
+				429,
+				rateLimited('2026-12-09T10:00:50'),
+				limitHeaders('2026-12-09T10:00:50'),
+			],
+			[
+				429,
+				rateLimited('2026-12-09T10:01:15'),
+				limitHeaders('2026-12-09T10:01:15'),
+			],
+			[200, { data: [] }],
+		);
+		const pending = createOutreachOperation('prospects.list')(
+			context(),
+			{},
+		).catch((caught: unknown) => caught);
+		await jest.advanceTimersByTimeAsync(50_000);
+		const error = await pending;
+		expect(sent).toHaveLength(3);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).retryAfter).toBe(25_000);
+	});
+
+	// getting-started, Maintenance: a 503 with "a ISO-8601-formatted timestamp in its `Retry-After`
+	// header" and the same time in the error.
+	it('gives a maintenance 503 the wait until the time it names', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
+		respond([
+			503,
+			{
+				errors: [
+					{
+						id: 'scheduledServerMaintenance',
+						title: 'Scheduled Server Maintenance',
+						detail:
+							'Scheduled server maintenance is under way; please try again at 2026-12-09T10:30:00',
+					},
+				],
+			},
+			{ 'retry-after': '2026-12-09T10:30:00' },
+		]);
+		const error = await createOutreachOperation('prospects.create')(context(), {
+			attributes: { firstName: 'Sally' },
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(503);
+		expect((error as ApiError).retryAfter).toBe(30 * 60 * 1000);
+		expect((error as ApiError).message).toContain('scheduledServerMaintenance');
 	});
 });
 
@@ -600,6 +727,20 @@ describe('risk levels', () => {
 			'imports.bulkUpsert',
 			'imports.generateUploadLink',
 			'mailboxes.unlinkEwsMasterAccount',
+		]) {
+			expect([id, risk(id)]).toEqual([id, 'destructive']);
+		}
+	});
+
+	// Y71: `optedOut: false` "revert[s] the opt out"; a `transactional` sequence decides "whether
+	// prospect opt out preferences are respected"; rulesets.update is rated for the same effect.
+	it('asks approval for writes that can undo or skip an opt-out', () => {
+		for (const id of [
+			'prospects.create',
+			'prospects.update',
+			'sequences.create',
+			'sequences.update',
+			'rulesets.update',
 		]) {
 			expect([id, risk(id)]).toEqual([id, 'destructive']);
 		}
@@ -634,6 +775,23 @@ describe('inputs', () => {
 			'Invalid input for outreach prospects.create: input: 1 unknown field; this operation takes attributes, relationships',
 		);
 		expect(sent).toHaveLength(0);
+	});
+
+	// Y17/Y71: 'A string ("opted_in", "opted_out", "null")'; null itself stays allowed.
+	it('takes only the documented opt statuses', async () => {
+		respond([200, { data: prospect }]);
+		const error = await createOutreachOperation('prospects.update')(context(), {
+			id: 1,
+			// `never` because the undocumented value is the point of the test.
+			attributes: { emailsOptStatus: 'maybe' } as never,
+		}).catch((caught: unknown) => caught);
+		expect((error as Error).message).toContain('emailsOptStatus');
+		expect(sent).toHaveLength(0);
+		await createOutreachOperation('prospects.update')(context(), {
+			id: 1,
+			attributes: { emailsOptStatus: 'opted_out', callsOptStatus: null },
+		});
+		expect(sent).toHaveLength(1);
 	});
 
 	it('refuses an unknown key inside the document at any depth (Y36)', async () => {
@@ -676,13 +834,13 @@ describe('inputs', () => {
 	it('creates a user without the invitation email (Invite New Users)', async () => {
 		respond([201, { data: { type: 'user', id: 1 } }]);
 		await createOutreachOperation('users.create')(context(), {
-			attributes: { email: 'new.rep@northwind.example' },
+			attributes: { email: 'test-user@acme.example' },
 			meta: { sendInvite: false },
 		});
 		expect(sentDocument()).toEqual({
 			data: {
 				type: 'user',
-				attributes: { email: 'new.rep@northwind.example' },
+				attributes: { email: 'test-user@acme.example' },
 				meta: { sendInvite: false },
 			},
 		});
@@ -697,9 +855,9 @@ describe('inputs', () => {
 					id: 1,
 					attributes: {
 						direction: 'outbound',
-						recordingUrl: 'https://recordings.northwind.example/calls/1.wav',
+						recordingUrl: 'https://recordings.acme.example/calls/1.wav',
 						voicemailRecordingUrl:
-							'https://recordings.northwind.example/calls/1-voicemail.wav',
+							'https://recordings.acme.example/calls/1-voicemail.wav',
 					},
 				},
 			},
@@ -712,9 +870,9 @@ describe('inputs', () => {
 
 	it('hands the audio links back on calls.getRecordingLinks, asking only for them (Y54)', async () => {
 		const links = {
-			recordingUrl: 'https://recordings.northwind.example/calls/1.wav',
+			recordingUrl: 'https://recordings.acme.example/calls/1.wav',
 			voicemailRecordingUrl:
-				'https://recordings.northwind.example/calls/1-voicemail.wav',
+				'https://recordings.acme.example/calls/1-voicemail.wav',
 		};
 		respond([200, { data: { type: 'call', id: 1, attributes: links } }]);
 		const result = await createOutreachOperation('calls.getRecordingLinks')(
@@ -733,9 +891,8 @@ describe('inputs', () => {
 
 	it("hands a Kaia recording's audio and transcript links back on kaiaRecordings.getLinks (Y54)", async () => {
 		const links = {
-			recordingUrl: 'https://kaia.northwind.example/recordings/7.mp3',
-			transcriptUrl:
-				'https://kaia.northwind.example/transcripts/7.json?sig=abc',
+			recordingUrl: 'https://kaia.acme.example/recordings/7.mp3',
+			transcriptUrl: 'https://kaia.acme.example/transcripts/7.json?sig=abc',
 		};
 		respond([
 			200,

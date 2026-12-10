@@ -7,11 +7,11 @@ category: crm
 description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (263 operations)."
 recommendedAuth: oauth_2
 overviewNote: |
-  Outreach's API takes OAuth 2.0 tokens only. Create an Outreach app on the Outreach Developer Portal, turn on API access, add your redirect URI and pick the API scopes (each is `<resource>.read`, `.write`, `.delete` or `.all`); the plugin asks for the `.all` scope of every resource it covers. Access tokens last 2 hours and refresh tokens 14 days; the plugin refreshes the token through core and keeps the newest refresh token, as Outreach asks. Development credentials work for up to 10 people in the app owner's org without review; production credentials need Outreach's app review.
+  Outreach's API takes OAuth 2.0 tokens only. Create an Outreach app on the Outreach Developer Portal, turn on API access, add your redirect URI and pick the API scopes (each is `<resource>.read`, `.write`, `.delete` or `.all`); the plugin asks for the `.all` scope of every resource it covers, or the one level Outreach offers (`auditLogs`, `duties`, `kaiaRecordings`, `mailAliases` and `taskPriorities` read, `kaiaVoiceImports` write), and the app must enable each of them or every sign-in fails. Custom object records need each object's own scope on the app. Access tokens last 2 hours and refresh tokens 14 days; the plugin refreshes the token through core and keeps the newest refresh token, as Outreach asks. Development credentials work for up to 10 people in the app owner's org without review; production credentials need Outreach's app review.
 
   Outreach implements JSON:API 1.0. Pass `attributes` and `relationships` to create and update operations; the plugin wraps them in the `{data: {type, id, attributes, relationships}}` envelope and sends `Content-Type: application/vnd.api+json`. Collections take `filter`, `sort`, `include`, `fields`, `pageSize` (up to 1000), `pageAfter` and `count`: read the next page by passing the `page[after]` value of `links.next` as `pageAfter`. A filter value that is a list or a `{gte, lte}` object switches the request to Outreach's new filter syntax.
 
-  Updates change only the attributes and relationships sent; deletes cannot be undone. Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter, and each needs approval: each returns a batch (read it with `batches.get`) that waits in `confirming` until `batches.confirm`, unless `actionParams.skipConfirmation` is true. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset is within a minute. Custom object records (`customObjects.*`) take the object's internal name as `objectName`; `schema.get` lists every custom object with its fields. `users.create` emails the new user an invitation unless `meta.sendInvite` is false.
+  Updates change only the attributes and relationships sent; deletes cannot be undone. Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter, and each needs approval: each returns a batch (read it with `batches.get`) that waits in `confirming` until `batches.confirm`, unless `actionParams.skipConfirmation` is true. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset (`X-RateLimit-Reset`, a Unix time) is within a minute, and a call waits a minute at most in all. Custom object records (`customObjects.*`) take the object's internal name as `objectName`; `schema.get` lists every custom object with its fields. `users.create` emails the new user an invitation unless `meta.sendInvite` is false.
 
   Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`.
 
@@ -137,7 +137,7 @@ apiExamples:
   calls.list:
     args: {"pageSize": 25}
   complianceRequests.create:
-    args: {"attributes": {"request_type": "Delete", "object_type": "Prospect", "request_object_email": "sally.ng@northwind.example", "requester_email": "privacy@northwind.example"}}
+    args: {"attributes": {"request_type": "Delete", "object_type": "Prospect", "request_object_email": "sally.smith@acme.example", "requester_email": "privacy@acme.example"}}
   complianceRequests.get:
     args: {"id": 1}
   complianceRequests.list:
@@ -179,7 +179,7 @@ apiExamples:
   duties.list:
     args: {"pageSize": 25}
   emailAddresses.create:
-    args: {"attributes": {"email": "sally.ng@northwind.example", "emailType": "work"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
+    args: {"attributes": {"email": "sally.smith@acme.example", "emailType": "work"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
   emailAddresses.delete:
     args: {"id": 1}
   emailAddresses.get:
@@ -201,7 +201,7 @@ apiExamples:
   favorites.list:
     args: {"pageSize": 25}
   imports.bulkUpsert:
-    args: {"attributes": {"fileName": "prospects-2026-12.json", "dupeMethod": "overwrite", "records": [{"type": "prospect", "attributes": {"firstName": "Sally", "lastName": "Ng", "emails": ["sally.ng@northwind.example"]}}]}}
+    args: {"attributes": {"fileName": "prospects-2026-12.json", "dupeMethod": "overwrite", "records": [{"type": "prospect", "attributes": {"firstName": "Sally", "lastName": "Ng", "emails": ["sally.smith@acme.example"]}}]}}
   imports.generateUploadLink:
     args: {}
   imports.get:
@@ -221,13 +221,13 @@ apiExamples:
   kaiaRecordings.list:
     args: {"pageSize": 25}
   kaiaVoiceImports.create:
-    args: {"attributes": {"callId": "8812", "recordingUrl": "https://recordings.northwind.example/calls/8812.wav"}}
+    args: {"attributes": {"callId": "8812", "recordingUrl": "https://recordings.acme.example/calls/8812.wav"}}
   mailAliases.get:
     args: {"id": 1}
   mailAliases.list:
     args: {"pageSize": 25}
   mailboxes.create:
-    args: {"attributes": {"email": "rep@northwind.example", "emailProvider": "gmail_api", "maxMailingsPerDay": 200}, "relationships": {"user": {"data": {"type": "user", "id": 5}}}}
+    args: {"attributes": {"email": "rep@acme.example", "emailProvider": "gmail_api", "maxMailingsPerDay": 200}, "relationships": {"user": {"data": {"type": "user", "id": 5}}}}
   mailboxes.delete:
     args: {"id": 1}
   mailboxes.get:
@@ -251,7 +251,7 @@ apiExamples:
   mailings.list:
     args: {"pageSize": 25}
   opportunities.create:
-    args: {"attributes": {"name": "Northwind renewal 2027", "amount": 48000, "closeDate": "2027-03-31T00:00:00.000Z"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}, "opportunityStage": {"data": {"type": "opportunityStage", "id": 2}}}}
+    args: {"attributes": {"name": "Acme renewal 2027", "amount": 48000, "closeDate": "2027-03-31T00:00:00.000Z"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}, "opportunityStage": {"data": {"type": "opportunityStage", "id": 2}}}}
   opportunities.delete:
     args: {"id": 1}
   opportunities.get:
@@ -283,7 +283,7 @@ apiExamples:
   orgSettings.get:
     args: {"id": "0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10"}
   orgSettings.update:
-    args: {"id": "0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10", "attributes": {"sendExclusions": "ceo@northwind.example"}}
+    args: {"id": "0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10", "attributes": {"sendExclusions": "ceo@acme.example"}}
   personas.create:
     args: {"attributes": {"name": "IT Director", "description": "Owns the tooling budget."}}
   personas.delete:
@@ -355,7 +355,7 @@ apiExamples:
   purchases.update:
     args: {"id": 1, "attributes": {"totalValue": 15000}}
   recipients.create:
-    args: {"attributes": {"recipientType": "cc", "value": "cfo@northwind.example"}}
+    args: {"attributes": {"recipientType": "cc", "value": "cfo@acme.example"}}
   recipients.delete:
     args: {"id": 1}
   recipients.get:
@@ -535,7 +535,7 @@ apiExamples:
   templates.update:
     args: {"id": 12, "attributes": {"subject": "Next steps from our demo"}}
   users.create:
-    args: {"attributes": {"email": "new.rep@northwind.example", "firstName": "Priya", "lastName": "Shah"}, "meta": {"sendInvite": false}}
+    args: {"attributes": {"email": "test-user@acme.example", "firstName": "Sally", "lastName": "Smith"}, "meta": {"sendInvite": false}}
   users.get:
     args: {"id": 1}
   users.list:
@@ -543,7 +543,7 @@ apiExamples:
   users.update:
     args: {"id": 5, "attributes": {"title": "Account Executive"}}
   webhooks.create:
-    args: {"attributes": {"action": "completed", "resource": "task", "url": "https://hooks.corsair.dev/outreach"}}
+    args: {"attributes": {"action": "completed", "resource": "task", "url": "https://foo.bar/webhooks"}}
   webhooks.delete:
     args: {"id": 1}
   webhooks.get:

@@ -1916,7 +1916,7 @@ export type OutreachProspectAttributesInputInput = {
 	/** Whether the prospect is opted out of calling, or opted out in general if granular opt-out is not enabled. */
 	callOptedOut?: boolean | null;
 	/** A string ("opted_in", "opted_out", "null") that represents whether a prospect has opted into or out of calls. */
-	callsOptStatus?: string | null;
+	callsOptStatus?: 'opted_in' | 'opted_out' | null;
 	/** The name of the campaign the prospect is associated with. */
 	campaignName?: string | null;
 	/** The name of the company the prospect works at. If associated with an account, this is the name of the account. (e.g. Acme International). */
@@ -2230,7 +2230,7 @@ export type OutreachProspectAttributesInputInput = {
 	/** A list of email addresses associated with the prospect. */
 	emails?: Array<string> | null;
 	/** A string ("opted_in", "opted_out", "null") that represents whether a prospect has opted into or out of emails. */
-	emailsOptStatus?: string | null;
+	emailsOptStatus?: 'opted_in' | 'opted_out' | null;
 	/** The name of the event the prospect was met at. */
 	eventName?: string | null;
 	/** A custom ID for the prospect, often referencing an ID in an external system. */

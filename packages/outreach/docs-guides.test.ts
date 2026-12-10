@@ -1638,7 +1638,7 @@ const RESPONSES: {
 		op: 'users.create',
 		input: {
 			attributes: {
-				email: 'new.rep@northwind.example',
+				email: 'test-user@acme.example',
 			},
 		},
 		answer: {
@@ -1660,10 +1660,10 @@ const RESPONSES: {
 		op: 'complianceRequests.create',
 		input: {
 			attributes: {
-				requester_email: 'privacy@northwind.example',
+				requester_email: 'privacy@acme.example',
 				request_type: 'Delete',
 				object_type: 'Prospect',
-				request_object_email: 'sally.ng@northwind.example',
+				request_object_email: 'sally.smith@acme.example',
 			},
 		},
 		answer: {
@@ -1917,8 +1917,8 @@ const RESPONSES: {
 				},
 			},
 		},
-		path: ['data', 'attributes', 'url'],
-		value: 'https://foo.bar/webhooks',
+		path: ['data', 'attributes', 'action'],
+		value: 'completed',
 	},
 	{
 		doc: 'api/custom-objects',

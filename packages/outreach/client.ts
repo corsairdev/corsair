@@ -22,14 +22,17 @@ export const OUTREACH_OAUTH_TOKEN_URL = 'https://api.outreach.io/oauth/token';
 
 /**
  * The scopes the plugin asks for: `<resource>.all` (read, write and delete) for every resource it
- * covers. Outreach scopes are a pluralized resource name and `read`, `write`, `delete` or `all`
+ * covers, except those Outreach offers at one level only (`auditLogs`, `duties`, `kaiaRecordings`,
+ * `mailAliases` and `taskPriorities` read, `kaiaVoiceImports` write). Outreach scopes are a
+ * pluralized resource name and `read`, `write`, `delete` or `all`
  * (developers.outreach.io/api/getting-started, Authorization); the Outreach app must enable the
- * same ones on its API access tab.
+ * same ones on its API access tab, or every sign-in fails. Custom object records need each
+ * object's own scope, added on the app by the org; `schema.get` and `schema.customFields` need none.
  */
 export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
 	'accountNotes.all',
 	'accounts.all',
-	'auditLogs.all',
+	'auditLogs.read',
 	'batchItems.all',
 	'batches.all',
 	'callDispositions.all',
@@ -39,15 +42,14 @@ export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
 	'contentCategories.all',
 	'contentCategoryMemberships.all',
 	'contentCategoryOwnerships.all',
-	'customObjects.all',
-	'duties.all',
+	'duties.read',
 	'emailAddresses.all',
 	'events.all',
 	'favorites.all',
 	'imports.all',
-	'kaiaRecordings.all',
-	'kaiaVoiceImports.all',
-	'mailAliases.all',
+	'kaiaRecordings.read',
+	'kaiaVoiceImports.write',
+	'mailAliases.read',
 	'mailboxes.all',
 	'mailings.all',
 	'opportunities.all',
@@ -71,12 +73,11 @@ export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
 	'snippets.all',
 	'stages.all',
 	'taskDispositions.all',
-	'taskPriorities.all',
+	'taskPriorities.read',
 	'taskPurposes.all',
 	'tasks.all',
 	'teams.all',
 	'templates.all',
-	'types.all',
 	'users.all',
 	'webhooks.all',
 ];
@@ -169,6 +170,15 @@ const CREDENTIAL_FIELDS: Readonly<Record<string, readonly string[]>> = {
 	call: ['recordingUrl', 'voicemailRecordingUrl'],
 };
 
+/**
+ * Answer URLs cut to their origin, by resource type (Y27/Y44). Outreach hides "sensitive parts of
+ * the URL" of a webhook along with its `secret` and `cleanupToken` (developers.outreach.io/api/
+ * webhooks), and a catch-hook URL (Zapier, Slack) works as a credential through its path or query.
+ */
+const MASKED_URL_FIELDS: Readonly<Record<string, readonly string[]>> = {
+	webhook: ['url'],
+};
+
 export const OUTREACH_DEFAULT_TIMEOUT_MS = 60_000;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
@@ -253,14 +263,16 @@ function configFor(base: string, key: string) {
 
 /**
  * Outreach limits each user to "10,000 requests per hour", and Kaia recordings and transcripts to
- * "3 API calls per second" and "6,000 API calls per day" per org. A 429 says "please try again at
- * <time>", and `X-RateLimit-Reset` ("alias as the `Retry-After` header") "indicates when the rate
- * limit counter will reset" (developers.outreach.io/api/getting-started, Rate Limiting). Core
- * sleeps any `Retry-After` in full, however long, so it sends each request once (`maxRetries: 0`)
- * and `makeOutreachRequest` retries a 429 itself, up to three times, only when the 429 names its
- * reset (`Retry-After` in seconds, or the "try again at" time) and the reset is at most a minute
- * away. A 429 that names no reset, or a later one, reaches the caller at once with its
- * `retryAfter`. `X-RateLimit-Reset` is not mapped: core would read it as epoch seconds.
+ * "3 API calls per second" and "6,000 API calls per day" per org. Every answer carries
+ * `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, which "indicates when the
+ * rate limit counter will reset" and comes again "as the `Retry-After` header"
+ * (developers.outreach.io/api/getting-started, Rate Limiting): a Unix time, not a number of
+ * seconds, so `Retry-After` is not read as seconds and core turns the reset time into the 429's
+ * `retryAfter`. Core sleeps any wait in full, however long, so it sends each request once
+ * (`maxRetries: 0`) and `makeOutreachRequest` retries a 429 itself, up to three times, when the
+ * reset (or the "please try again at <time>" the error names) is near: each wait, and all the
+ * waits of one call together, stay within a minute (Y64). Any other 429 reaches the caller at
+ * once with its `retryAfter`.
  */
 export const OUTREACH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -268,7 +280,7 @@ export const OUTREACH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
-		retryAfter: 'retry-after',
+		resetTime: 'x-ratelimit-reset',
 		remaining: 'x-ratelimit-remaining',
 		limit: 'x-ratelimit-limit',
 	},
@@ -277,7 +289,10 @@ export const OUTREACH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 /** How many times a 429 is retried. */
 export const OUTREACH_MAX_RETRIES = 3;
 
-/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+/**
+ * The longest wait before a retry, and for all the retries of one call together (Y64); a later
+ * reset fails at once.
+ */
 export const OUTREACH_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
@@ -287,6 +302,7 @@ export const OUTREACH_MAX_RETRY_WAIT_MS = 60_000;
 export function outreachRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > OUTREACH_MAX_RETRIES) return undefined;
 	const at = tryAgainAtMs(error.body);
@@ -294,7 +310,7 @@ export function outreachRetryWaitMs(
 	const wait =
 		error.retryAfter ??
 		(at !== undefined ? Math.max(0, at - Date.now()) : undefined);
-	return wait === undefined || wait > OUTREACH_MAX_RETRY_WAIT_MS
+	return wait === undefined || waited + wait > OUTREACH_MAX_RETRY_WAIT_MS
 		? undefined
 		: wait;
 }
@@ -333,6 +349,7 @@ export async function makeOutreachRequest(
 			? { responseType: options.responseType }
 			: { requireJsonResponse: true }),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -341,9 +358,10 @@ export async function makeOutreachRequest(
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
-					? outreachRetryWaitMs(error, attempt)
+					? outreachRetryWaitMs(error, attempt, waited)
 					: undefined;
 			if (wait !== undefined) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -407,7 +425,7 @@ export function withoutRequestData(
 		},
 		message,
 		{
-			retryAfter: error.retryAfter,
+			retryAfter: error.retryAfter ?? namedWaitMs(body),
 			rateLimitReset: error.rateLimitReset,
 			rateLimitRemaining: error.rateLimitRemaining,
 			rateLimitLimit: error.rateLimitLimit,
@@ -776,6 +794,16 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 }
 
 /**
+ * The wait until the time an error names ("please try again at 2017-01-01T00:00:00"): a
+ * maintenance 503 names it in the body and as an ISO-8601 `Retry-After`, which core does not read.
+ */
+// `unknown` because the body is untrusted provider text or JSON.
+function namedWaitMs(body: unknown): number | undefined {
+	const at = tryAgainAtMs(body);
+	return at === undefined ? undefined : Math.max(0, at - Date.now());
+}
+
+/**
  * The time an Outreach 429 or 503 error names ("please try again at 2017-01-01T00:00:00"), in
  * epoch ms; a time without a zone is read as UTC.
  */
@@ -901,13 +929,17 @@ export function withoutCredentialFields<T>(resource: T): T {
 	if (typeof resource !== 'object' || resource === null) return resource;
 	// `unknown` because the resource's fields are read one by one.
 	const record = resource as Record<string, unknown>;
+	const type = typeof record.type === 'string' ? record.type : undefined;
 	const fields =
-		typeof record.type === 'string' &&
-		Object.prototype.hasOwnProperty.call(CREDENTIAL_FIELDS, record.type)
-			? CREDENTIAL_FIELDS[record.type]
+		type && Object.prototype.hasOwnProperty.call(CREDENTIAL_FIELDS, type)
+			? CREDENTIAL_FIELDS[type]
+			: undefined;
+	const urls =
+		type && Object.prototype.hasOwnProperty.call(MASKED_URL_FIELDS, type)
+			? MASKED_URL_FIELDS[type]
 			: undefined;
 	if (
-		!fields ||
+		(!fields && !urls) ||
 		typeof record.attributes !== 'object' ||
 		record.attributes === null
 	) {
@@ -915,9 +947,34 @@ export function withoutCredentialFields<T>(resource: T): T {
 	}
 	// `unknown` because the attribute values keep their provider types.
 	const attributes = { ...(record.attributes as Record<string, unknown>) };
-	for (const field of fields) delete attributes[field];
+	for (const field of fields ?? []) delete attributes[field];
+	for (const field of urls ?? []) {
+		if (field in attributes) attributes[field] = maskedUrl(attributes[field]);
+	}
 	// Safe: the same resource object, its attributes less the credential fields.
 	return { ...record, attributes } as T;
+}
+
+/**
+ * A URL as its origin, with the path, query, fragment and any user info replaced by
+ * `[REDACTED]` (`https://hooks.zapier.com/[REDACTED]`); a bare origin stays as it is.
+ */
+// `unknown` because the value is untrusted provider JSON.
+export function maskedUrl(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		return REDACTED;
+	}
+	const bare =
+		(url.pathname === '/' || url.pathname === '') &&
+		url.search === '' &&
+		url.hash === '' &&
+		url.username === '' &&
+		url.password === '';
+	return bare ? `${url.origin}/` : `${url.origin}/${REDACTED}`;
 }
 
 /**
