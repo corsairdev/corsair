@@ -12,7 +12,7 @@ Part of the [BILL API reference](/plugins/billcom/api), which lists every operat
 
 `webhookSubscriptions.create`
 
-Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.
 
 **Risk:** `destructive`
 
@@ -73,6 +73,7 @@ await corsair.billcom.api.webhookSubscriptions.create({
 | `createdTime` | `string \| null` | No | Subscription created date and time |
 | `updatedTime` | `string \| null` | No | Subscription updated date and time |
 | `securityKeyStored` | `boolean \| null` | No | True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. |
+| `idempotencyKey` | `string \| null` | No | The X-Idempotent-Key sent with this call (the caller's, or a UUID4 made by Corsair). Send it again as idempotencyKey to retry the same call. |
 
 <AccordionGroup>
 <Accordion title="status full type">
@@ -348,7 +349,7 @@ await corsair.billcom.api.webhookSubscriptions.replace({
 
 `webhookSubscriptions.rotateSecurityKey`
 
-Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.
 
 **Risk:** `destructive`
 
@@ -371,6 +372,7 @@ await corsair.billcom.api.webhookSubscriptions.rotateSecurityKey({ subscriptionI
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `securityKeyStored` | `boolean \| null` | No | True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. |
+| `idempotencyKey` | `string \| null` | No | The X-Idempotent-Key sent with this call (the caller's, or a UUID4 made by Corsair). Send it again as idempotencyKey to retry the same call. |
 
 
 

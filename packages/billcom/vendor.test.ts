@@ -5,6 +5,7 @@
 // so the payloads are the documented shapes, trimmed to the fields each test reads.
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { isSecretKey } from './client';
 import { createBillcomOperation } from './endpoints';
 import { billcomEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
@@ -406,6 +407,10 @@ describe('developer-key sessions (webhooks API)', () => {
 		);
 		expect(answer).not.toHaveProperty('securityKey');
 		expect(answer.securityKeyStored).toBe(true);
+		// Y70: the key that went out comes back, so a retry can reuse it.
+		expect(answer.idempotencyKey).toBe(
+			sent[1]?.headers.get('x-idempotent-key'),
+		);
 		expect(stored.webhook_signature).toBe(
 			`hand-set-key ${SUBSCRIPTION_ID}=sk-one-time-8c2f4e6a1b3d`,
 		);
@@ -911,9 +916,159 @@ describe('review 4 rules (Y44, Y50, Y51, Y54-Y56, Y64, Y66)', () => {
 				true,
 			]);
 		}
+		// Y73: a PUT drops every line item left out; the rule PATCH replaces its lists in full.
+		for (const id of [
+			'creditMemos.replace',
+			'creditMemos.replaceMany',
+			'vendorCredits.replace',
+			'vendorCredits.replaceMany',
+			'spend.customFieldRules.update',
+		]) {
+			expect([id, level(id).riskLevel]).toEqual([id, 'destructive']);
+		}
 		// Y56: a download that returns the file is a read.
 		expect(level('attachments.download').riskLevel).toBe('read');
 		expect(level('documents.download').riskLevel).toBe('read');
+	});
+});
+
+describe('echo scrub (Y78, Y79)', () => {
+	it('matches secret keys on whole words only (Y78)', () => {
+		for (const key of [
+			'password',
+			'accountNumber',
+			'routing_number',
+			'apiKey',
+			'access_token',
+			'otp_code',
+			'phone',
+			'contactEmail',
+			'devKey',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, true]);
+		}
+		for (const key of [
+			'max_tokens',
+			'pageNumber',
+			'country_code',
+			'keyword',
+			'invoiceNumber',
+			'max',
+			'photo',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, false]);
+		}
+	});
+
+	it('keeps every word of the reason except the vendor name it sent (Y79)', async () => {
+		// `US` is sent too and is a word of BILL's sentence, as is `Band` inside the name:
+		// only the vendor name itself may go.
+		respond([
+			[
+				400,
+				[
+					{
+						timestamp: '2026-12-10T23:25:27.127+00:00',
+						code: 'BDC_1001',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message:
+							'Vendor Paperless Band in US is missing a valid zipOrPostalCode',
+					},
+				],
+			],
+		]);
+		const error = await failure(
+			createBillcomOperation('vendors.create')(context(ACCESS_TOKEN), {
+				name: 'Paperless Band',
+				accountType: 'BUSINESS',
+				address: {
+					line1: '12 Pier Rd',
+					city: 'Portland',
+					zipOrPostalCode: '0',
+					country: 'US',
+				},
+			}),
+		);
+		expect(error.message).toBe(
+			'BILL 400: BDC_1001: Vendor [REDACTED] in US is missing a valid zipOrPostalCode',
+		);
+	});
+});
+
+describe('idempotency keys (Y70)', () => {
+	const stored: Stored = {
+		dev_key: DEV_KEY,
+		username: 'ap@harborcoffee.co',
+		password: 'correct horse battery',
+		organization_id: ORG_ID,
+	};
+
+	async function create(tenantId: string, idempotencyKey?: string) {
+		const keys = keysOf({ ...stored });
+		const key = await keyBuilder(
+			{ tenantId, meteredOperationId: 'webhookSubscriptions.create', keys },
+			'endpoint',
+		);
+		return createBillcomOperation('webhookSubscriptions.create')(
+			context(key, keys, tenantId),
+			{
+				name: 'Bill events',
+				status: { enabled: true },
+				events: [{ type: 'bill.created', version: '1' }],
+				notificationUrl: 'https://hooks.corsair.dev/billcom',
+				...(idempotencyKey ? { idempotencyKey } : {}),
+			},
+		);
+	}
+
+	it('names the key it sent when BILL answers 500, and sends no second create', async () => {
+		respond([
+			[200, { sessionId: 'sess-idem', organizationId: ORG_ID }],
+			[
+				500,
+				[
+					{
+						timestamp: '2026-12-10T23:25:27.127+00:00',
+						code: 'BDC_1001',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message: 'Unexpected error',
+					},
+				],
+			],
+		]);
+		const error = await create('idem-500').catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(Error);
+		const sentKey = sent[1]?.headers.get('x-idempotent-key');
+		expect(sentKey).toMatch(/^[0-9a-f-]{36}$/);
+		expect((error as Error).message).toContain('BDC_1001: Unexpected error');
+		expect((error as Error).message).toContain(`idempotencyKey ${sentKey}`);
+		// A POST is never resent on a 5xx (Y61): sign-in plus one create.
+		expect(sent).toHaveLength(2);
+	});
+
+	it('sends a key the caller gives unchanged and returns it', async () => {
+		const given = '4f9c2b7e-1d3a-4e8b-9c6f-2a7d5e1b3c90';
+		respond([
+			[200, { sessionId: 'sess-given', organizationId: ORG_ID }],
+			[
+				200,
+				{
+					id: SUBSCRIPTION_ID,
+					name: 'Bill events',
+					organizationId: ORG_ID,
+					status: { enabled: true, actor: 'CLIENT' },
+					events: [{ type: 'bill.created', version: '1' }],
+					notificationUrl: 'https://hooks.corsair.dev/billcom',
+					createdTime: '2026-12-10T23:25:27.127+00:00',
+					securityKey: 'sk-one-time-1a2b3c4d5e6f',
+				},
+			],
+		]);
+		const answer = await create('idem-given', given);
+		expect(sent[1]?.headers.get('x-idempotent-key')).toBe(given);
+		expect(answer.idempotencyKey).toBe(given);
 	});
 });
 

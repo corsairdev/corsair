@@ -6134,6 +6134,8 @@ export type BillcomScheduledPaymentDto = {
 export type BillcomSecurityKeyDto = {
 	/** True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. */
 	securityKeyStored?: boolean | null;
+	/** The X-Idempotent-Key sent with this call (the caller's, or a UUID4 made by Corsair). Send it again as idempotencyKey to retry the same call. */
+	idempotencyKey?: string | null;
 };
 
 /** Login session info. */
@@ -6228,6 +6230,8 @@ export type BillcomSubscriptionWithSecurityKeyResponseDto = {
 	updatedTime?: string | null;
 	/** True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. */
 	securityKeyStored?: boolean | null;
+	/** The X-Idempotent-Key sent with this call (the caller's, or a UUID4 made by Corsair). Send it again as idempotencyKey to retry the same call. */
+	idempotencyKey?: string | null;
 };
 
 /** The enum Tax id type enum. */

@@ -275,6 +275,41 @@ export function queryValue(value: unknown): unknown {
 }
 
 /**
+ * Y70: BILL requires a UUID4 `X-Idempotent-Key` on subscription and security key creation. One
+ * is made when the caller sends none; it comes back in the answer and in every error, so a retry
+ * after a timeout or an unreadable answer reuses it instead of creating a second subscription or
+ * key.
+ */
+function withIdempotencyKey<Id extends BillcomOperationId>(
+	id: Id,
+	run: BillcomOperationEndpoint<Id>,
+): BillcomOperationEndpoint<Id> {
+	const keyed = billcomInputFields(id).some(
+		(field) => field.name === 'idempotencyKey' && field.in === 'header',
+	);
+	if (!keyed) return run;
+	return async (ctx, input) => {
+		// `unknown` because the fields differ per operation; run() validates them.
+		const given = (input as Record<string, unknown> | undefined)
+			?.idempotencyKey;
+		const key =
+			typeof given === 'string' && given !== '' ? given : randomUUID();
+		try {
+			const output = await run(ctx, {
+				...input,
+				idempotencyKey: key,
+			});
+			return Object.assign({}, output, { idempotencyKey: key });
+		} catch (error) {
+			if (error instanceof Error) {
+				error.message = `${error.message} (idempotencyKey ${key}: if BILL got the call, retry with this idempotencyKey so it is not done twice)`;
+			}
+			throw error;
+		}
+	};
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -282,7 +317,7 @@ export function queryValue(value: unknown): unknown {
 export function createBillcomOperation<Id extends BillcomOperationId>(
 	id: Id,
 ): BillcomOperationEndpoint<Id> {
-	return async (ctx, input) => {
+	const run: BillcomOperationEndpoint<Id> = async (ctx, input) => {
 		const operation = billcomOperationFor(id);
 		const parsedInput = getBillcomInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {
@@ -470,4 +505,5 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		);
 		return parsedOutput.data as BillcomOperationOutputs[Id];
 	};
+	return withIdempotencyKey(id, run);
 }

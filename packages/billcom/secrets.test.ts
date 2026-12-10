@@ -71,6 +71,9 @@ describe('secret-looking fields in answers (Y27)', () => {
 			walk(operation.output, operation.id, new Set(), found);
 		}
 		expect([...found.keys()].sort()).toEqual([
+			// Y70: the X-Idempotent-Key the call sent, returned so a retry can reuse it. It only
+			// replays that one create; it opens nothing.
+			'idempotencyKey',
 			// An approval rule's condition: "Rule key. Currently, only `BILL_AMOUNT` is supported".
 			'key',
 			// A bank branch record's key ("Bank branch info for a Bank account"), not a credential.
@@ -80,6 +83,10 @@ describe('secret-looking fields in answers (Y27)', () => {
 		]);
 		expect([...(found.get('token') ?? [])]).toEqual([
 			'spend.cards.getPanToken',
+		]);
+		expect([...(found.get('idempotencyKey') ?? [])].sort()).toEqual([
+			'webhookSubscriptions.create',
+			'webhookSubscriptions.rotateSecurityKey',
 		]);
 	});
 

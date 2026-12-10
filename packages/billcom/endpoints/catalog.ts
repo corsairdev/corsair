@@ -1103,7 +1103,7 @@ export const billcomEndpointMeta = {
 	'bills.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in a bill. You can also update other bill details. You can use the PUT operation to add, remove, or replace the number of line items in a bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill.',
+			'Update the number of line items in a bill. You can also update other bill details. You can use the PUT operation to add, remove, or replace the number of line items in a bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill. A replace removes every line item left out; bills.update changes only the line items sent and keeps the others.',
 	},
 	'bills.restore': {
 		riskLevel: 'destructive',
@@ -1203,14 +1203,14 @@ export const billcomEndpointMeta = {
 		description: 'Get a list of credit memo objects.',
 	},
 	'creditMemos.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in a credit memo. You can also update other credit memo details. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo.',
+			'Update the number of line items in a credit memo. You can also update other credit memo details. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo. A replace removes every line item left out; creditMemos.update changes only the line items sent and keeps the others.',
 	},
 	'creditMemos.replaceMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in multiple credit memos with one API request. You can also update other details for each credit memo. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo.',
+			'Update the number of line items in multiple credit memos with one API request. You can also update other details for each credit memo. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo. A replace removes every line item left out; creditMemos.updateMany changes only the line items sent and keeps the others.',
 	},
 	'creditMemos.restore': {
 		riskLevel: 'write',
@@ -1486,7 +1486,7 @@ export const billcomEndpointMeta = {
 	'invoices.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in an invoice. You can also update other invoice details. You can use the PUT operation to add, remove, or replace the number of line items in an invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice.',
+			'Update the number of line items in an invoice. You can also update other invoice details. You can use the PUT operation to add, remove, or replace the number of line items in an invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice. A replace removes every line item left out; invoices.update changes only the line items sent and keeps the others.',
 	},
 	'invoices.restore': {
 		riskLevel: 'write',
@@ -1795,7 +1795,7 @@ export const billcomEndpointMeta = {
 	'recurringBills.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in a recurring bill. You can also update other recurring bill details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill. When a recurring bill is modified, all future bills are automatically changed.',
+			'Update the number of line items in a recurring bill. You can also update other recurring bill details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill. When a recurring bill is modified, all future bills are automatically changed. A replace removes every line item left out; recurringBills.update changes only the line items sent and keeps the others.',
 	},
 	'recurringBills.restore': {
 		riskLevel: 'destructive',
@@ -1828,7 +1828,7 @@ export const billcomEndpointMeta = {
 	'recurringInvoices.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in a recurring invoice. You can also update other recurring invoice details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
+			'Update the number of line items in a recurring invoice. You can also update other recurring invoice details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice. When a recurring invoice is modified, all future invoices are automatically changed. A replace removes every line item left out; recurringInvoices.update changes only the line items sent and keeps the others.',
 	},
 	'recurringInvoices.restore': {
 		riskLevel: 'destructive',
@@ -1989,7 +1989,7 @@ export const billcomEndpointMeta = {
 			'Get a list of custom field rule objects. A custom field rule decides which custom fields are shown, and which are required, when its conditions match.',
 	},
 	'spend.customFieldRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update details about an existing custom field rule. When you set `conditions` or `visibilityEntries`, the list replaces the current list in full. A list that you leave out stays as it is.',
 	},
@@ -2236,14 +2236,14 @@ export const billcomEndpointMeta = {
 		description: 'Get a list of vendor credit objects.',
 	},
 	'vendorCredits.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in a vendor credit. You can also update other vendor credit details. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit.',
+			'Update the number of line items in a vendor credit. You can also update other vendor credit details. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit. A replace removes every line item left out; vendorCredits.update changes only the line items sent and keeps the others.',
 	},
 	'vendorCredits.replaceMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the number of line items in multiple vendor credits with one API request. You can also update other details for each vendor credit. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit.',
+			'Update the number of line items in multiple vendor credits with one API request. You can also update other details for each vendor credit. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit. A replace removes every line item left out; vendorCredits.updateMany changes only the line items sent and keeps the others.',
 	},
 	'vendorCredits.update': {
 		riskLevel: 'write',
@@ -2321,7 +2321,7 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.',
 	},
 	'webhookSubscriptions.delete': {
 		riskLevel: 'destructive',
@@ -2345,7 +2345,7 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.rotateSecurityKey': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.',
 	},
 	'webhookSubscriptions.sendTest': {
 		riskLevel: 'write',

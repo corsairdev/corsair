@@ -511,9 +511,53 @@ export function billcomErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/** Words that make a key secret or personal wherever they stand in it. */
+const SECRET_WORDS = new Set([
+	'password',
+	'passcode',
+	'passphrase',
+	'secret',
+	'credential',
+	'credentials',
+	'otp',
+	'pin',
+	'cvv',
+	'cvc',
+	'ssn',
+	'signature',
+	'phone',
+	'email',
+	'address',
+]);
+
+/** `key`, `token`, `code` and `number` are secret only after one of these words. */
+const SECRET_PAIRS: Record<string, RegExp> = {
+	key: /^(?:api|access|private|secret|signing|security|client|session|dev|app|auth|license)$/,
+	token: /^(?:api|access|refresh|bearer|id|auth|session|app|pan|card)$/,
+	code: /^(?:otp|mfa|verification|auth|security|sms|access|pin)$/,
+	number:
+		/^(?:account|routing|card|tax|phone|iban|ssn|passport|license|social)$/,
+};
+
+/**
+ * Numbers under keys like these (a phone number, a code) are scrubbed at any size. Y78: a key
+ * is split into words (`accountNumber`, `account_number`), so `max_tokens`, `pageNumber`,
+ * `country_code` and `keyword` stay ordinary keys.
+ */
+export function isSecretKey(key: string): boolean {
+	const words = key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+	const last = words[words.length - 1] ?? '';
+	if (words.length === 1 && /^(?:pass|token|key|code|to|from)$/.test(last)) {
+		return true;
+	}
+	if (words.some((word) => SECRET_WORDS.has(word))) return true;
+	const before = words[words.length - 2];
+	return before !== undefined && (SECRET_PAIRS[last]?.test(before) ?? false);
+}
 
 /** Keys whose values are ids (`id`, `vendorId`, `ids`, `vendor_id`): short ones are scrubbed too. */
 const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
@@ -571,7 +615,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(
 					inner,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secret || isSecretKey(key),
 					sentBody,
 					identifier || IDENTIFIER_KEY.test(key),
 				);
