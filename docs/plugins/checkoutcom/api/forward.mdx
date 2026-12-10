@@ -1,0 +1,212 @@
+---
+title: "Checkout.com API: Forward"
+sidebarTitle: "Forward"
+description: "Checkout.com API reference for Forward: 2 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`forward.get`
+
+Retrieve the details of a successfully forwarded API request. The details can be retrieved for up to 14 days after the request was initiated.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.forward.get({ id: 'fwd_01HK153X00VZ1K15Z3HYC0QGPN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the forward request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The unique identifier for the forward request. |
+| `reference` | `string \| null` | No | The unique reference for the forward request. |
+| `entity_id` | `string \| null` | No | The client entity linked to the forward request. |
+| `destination_request` | `object \| null` | No | The parameters of the HTTP request forwarded to the destination. |
+| `destination_response` | `object \| null` | No | The HTTP response received from the destination. Sensitive PCI data is not included in the response. |
+| `created_on` | `string \| null` | No | The date and time the forward request was created, in UTC. |
+
+<AccordionGroup>
+<Accordion title="destination_request full type">
+
+```text
+{
+  url?: string | null,
+  method?: string | null,
+  headers?: Record<string, string> | null,
+  body?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination_response full type">
+
+```text
+{
+  status?: number | null,
+  headers?: Record<string, string[]> | null,
+  body?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`forward.send`
+
+Forwards an API request to a third-party endpoint. For example, you can forward payment credentials you've stored in our Vault to a third-party payment processor. Sends an HTTP request to a third-party endpoint with the card details Checkout.com holds put into it (PCI vault forwarding), so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.forward.send({
+	source: { type: 'id', id: 'src_v5rgkf3gdtpuzjqesyxmyodnya' },
+	reference: 'ORD-5023-4E89',
+	destination_request: {
+		url: 'https://example.com/payments',
+		method: 'POST',
+		headers: {
+			raw: { 'Idempotency-Key': 'xe4fad12367dfgrds' },
+		},
+		body: '{"amount": 1000, "card": {"number": "{{card_number}}"}}',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | No | A value you choose to identify the payment attempt. Required on every use of a reusable token, which is a token created with `max_usage_attempts` set to `2` or more. This also applies to reusable CVV and PIN tokens sent in `cvv_token` or `pin_token` when you forward a stored payment instrument. This is not the `cko-session-id` returned in 3DS redirect URLs. Empty or whitespace values are treated as absent. The first use binds the session. The first use of a reusable token stores this value against the token and counts as one use. If two first uses arrive at the same time with different values, only one succeeds, and the other returns `token_session_mismatch`. Later uses must send the same value. Each successful use counts towards `max_usage_attempts`. A use is counted when the token is read, before the request reaches the destination. A request that fails at the destination still uses an attempt. A missing session ID on a reusable token is rejected before anything is counted. Expiry takes priority. After 15 minutes, the token is rejected with `token_used`, even if attempts remain. Once the expired token's records are cleaned up, the request returns `unknown_source_id` instead, as it does for any expired token. Single-use tokens don't need this header. If you send it on the first use, a retry with the same value within the token's lifetime succeeds instead of returning `token_used`, and the request is forwarded to the destination again. A retry with a different value returns `token_session_mismatch`. |
+| `source` | `object` | Yes | The payment source to enrich the forward request with. You can provide placeholder values in `destination_request.body`. The request will be enriched with the respective payment credentials from the token or payment instrument you specified. For example, `{{card_number}}`. |
+| `reference` | `string` | No | The unique reference for the forward request. |
+| `processing_channel_id` | `string` | No | The processing channel ID to associate the billing for the forward request with. |
+| `network_token` | `object` | No | Specifies if and how a network token should be used in the forward request. |
+| `destination_request` | `object` | Yes | The parameters of the forward request. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type: string,
+  id: string,
+  cvv_token?: string,
+  pin_token?: string
+} | {
+  type: string,
+  token: string,
+  store_for_future_use?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="network_token full type">
+
+```text
+{
+  enabled?: boolean,
+  request_cryptogram?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="destination_request full type">
+
+```text
+{
+  url: string,
+  method: GET | HEAD | POST | PUT | DELETE | OPTIONS | TRACE | PATCH,
+  headers: {
+    encrypted?: string,
+    raw: Record<string, string>
+  },
+  body: string,
+  signature?: {
+    type: string,
+    dlocal_parameters: {
+      secret_key: string
+    }
+  } | {
+    type: string,
+    mastercard_parameters: {
+      consumer_key: string,
+      signing_key: string
+    }
+  } | {
+    type: string,
+    visa_parameters: {
+      shared_secret: string,
+      remove_resource_path_prefix?: string
+    }
+  },
+  variables?: {
+    name?: string,
+    value?: string
+  }[],
+  query?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The unique identifier for the forward request. |
+| `destination_response` | `object \| null` | No | The HTTP response received from the destination, if the forward request completed successfully. Sensitive PCI data will be removed from the response. |
+| `source` | `object \| null` | No | The metadata of the forwarded card credentials. |
+
+<AccordionGroup>
+<Accordion title="destination_response full type">
+
+```text
+{
+  status?: number | null,
+  headers?: Record<string, string[]> | null,
+  body?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: string | null,
+  bin?: string | null,
+  last4?: string | null,
+  fingerprint?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,178 @@
+---
+title: "Lark API: File Versions"
+sidebarTitle: "File Versions"
+description: "Lark API reference for File Versions: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fileVersions.create`
+
+Create document version. Scopes (any one): `drive:drive:version`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.fileVersions.create({ file_token: 'doxbcyvqZlSc9WlHvQMlSJwUrsb', name: 'new_name', obj_type: 'docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | document token, how to get the document Token can refer to: How to get the token of docs resources |
+| `name` | `string` | No | title. This parameter is required, please ignore the "No" displayed in the required column on the left. The maximum length is 1024 Unicode code points. Generally, one English or Chinese character corresponds to one code point, but some special symbols may correspond to multiple code points. For example, the family combo "👨‍👩‍👧" this emoji corresponds to 5 code points. |
+| `obj_type` | `docx \| sheet` | No | document version type. This parameter is required, please ignore the "No" displayed in the required column on the left. Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | title |
+| `version` | `string \| null` | No | version number |
+| `parent_token` | `string \| null` | No | parent document token,how to get the document Token can refer to: How to get the token of docs resources |
+| `owner_id` | `string \| null` | No | document version owner uid, user_id |
+| `creator_id` | `string \| null` | No | document version creator uid, user_id |
+| `create_time` | `string \| null` | No | document version create time |
+| `update_time` | `string \| null` | No | document version update time |
+| `status` | `string \| null` | No | document version stats Values: `0`: exist status; `1`: deleted status; `2`: trash status |
+| `obj_type` | `string \| null` | No | document version type Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+| `parent_type` | `string \| null` | No | parent document token Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+
+
+
+---
+
+## delete
+
+`fileVersions.delete`
+
+Delete document version. Scopes (any one): `drive:drive:version`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.fileVersions.delete({ obj_type: 'docx', file_token: 'doxbcyvqZlSc9WlHvQMlSJwUrsb', version_id: 'file_version' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `obj_type` | `docx \| sheet` | Yes | document version type Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | document token,how to get the document Token can refer to: How to get the token of docs resources |
+| `version_id` | `string` | Yes | document version number |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`fileVersions.get`
+
+Get document version. Scopes (any one): `drive:drive:version`, `drive:drive:version:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.fileVersions.get({ obj_type: 'docx', file_token: 'shtbcqqoXZJaKYrfN5IHQg4sVFZ', version_id: 'file_version' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `obj_type` | `docx \| sheet` | Yes | document version type Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | document token |
+| `version_id` | `string` | Yes | document version number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | title |
+| `version` | `string \| null` | No | version number |
+| `parent_token` | `string \| null` | No | parent document token,how to get the document Token can refer to: How to get the token of docs resources |
+| `owner_id` | `string \| null` | No | document version owner uid, user_id |
+| `creator_id` | `string \| null` | No | document version creator uid, user_id |
+| `create_time` | `string \| null` | No | document version create time |
+| `update_time` | `string \| null` | No | document version update time |
+| `status` | `string \| null` | No | document version stats Values: `0`: exist status; `1`: deleted status; `2`: trash status |
+| `obj_type` | `string \| null` | No | document version type Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+| `parent_type` | `string \| null` | No | parent document token Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+
+
+
+---
+
+## list
+
+`fileVersions.list`
+
+List document version. Get all versions of the document. Scopes (any one): `drive:drive:version`, `drive:drive:version:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.fileVersions.list({ page_size: 20, obj_type: 'docx', file_token: 'doxbcyvqZlSc9WlHvQMlSJwUrsb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `obj_type` | `docx \| sheet` | Yes | document type Values: `docx`: Upgraded Docs; `sheet`: Spreadsheet |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | parent document token, how to get the document Token can refer to: How to get the token of docs resources |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | document version list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  parent_token?: string | null,
+  owner_id?: string | null,
+  creator_id?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  status?: string | null,
+  obj_type?: string | null,
+  parent_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

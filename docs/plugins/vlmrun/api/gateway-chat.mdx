@@ -1,0 +1,190 @@
+---
+title: "VLM Run API: Gateway Chat"
+sidebarTitle: "Gateway Chat"
+description: "VLM Run API reference for Gateway Chat: 1 `vlmrun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gatewayChat.create`
+
+Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap. A request that times out may still be charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.gatewayChat.create({
+	model: 'qwen/qwen3.8-27b',
+	messages: [{ role: 'user', content: 'Summarize the top line of the receipt.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `temperature` | `number \| null` | No | — |
+| `max_tokens` | `number \| null` | No | — |
+| `top_p` | `number` | No | — |
+| `frequency_penalty` | `number` | No | — |
+| `presence_penalty` | `number` | No | — |
+| `stop` | `string \| string[] \| null` | No | — |
+| `stream` | `false` | No | This operation returns a JSON completion. Leave stream off. |
+| `n` | `number` | No | — |
+| `reasoning_effort` | `none \| minimal \| low \| medium \| high \| xhigh \| null` | No | — |
+| `chat_template_kwargs` | `object \| null` | No | — |
+| `llm` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `document_method` | `string \| null` | No | — |
+| `method_params` | `object \| null` | No | — |
+| `video_max_frames` | `number \| null` | No | — |
+| `video_fps` | `number \| null` | No | — |
+| `video_encoder` | `native \| null` | No | — |
+| `video_encoder_params` | `object \| null` | No | — |
+| `image_resolution` | `224x224 \| 336x336 \| 384x384 \| 448x448 \| 512x512 \| 768x768 \| null` | No | — |
+| `video_resolution` | `256x192 \| 320x240 \| 448x336 \| 512x384 \| 640x480 \| null` | No | — |
+| `document_dpi` | `number` | No | — |
+| `document_max_pages` | `number \| null` | No | — |
+| `document_pages` | `(number \| any[])[] \| null` | No | — |
+| `document_mode` | `page \| document \| null` | No | — |
+| `response_format` | `object \| null` | No | Requested serialization of the assistant reply. Mirrors the OpenAI ``response_format`` object so existing client code keeps working: - ``{"type": "text"}`` (the default) returns the reply verbatim. - ``{"type": "json_object"}`` returns the reply as a single valid JSON object string: structured results (detections, OCR regions, document pages) are emitted as parseable JSON under a top-level ``data`` key. - ``{"type": "json_schema"}`` **constrains generation** to the supplied schema, on the models that declare :attr:`ModelCapabilities.supports_json_schema` — the chat VLMs served by vLLM and the routed provider models. Anything else (the OCR and detection models, whose reply is an envelope this gateway builds rather than text the model is free to shape) rejects it with a 400 capability violation instead of accepting it and ignoring it. |
+| `precision` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant | tool,
+  content?: string | {
+    type: text | image_url | video_url | document_url | file_url | file,
+    text?: string | null,
+    image_url?: {
+      url: string,
+      detail?: auto | low | high
+    } | null,
+    video_url?: {
+      url: string
+    } | null,
+    document_url?: {
+      url: string
+    } | null,
+    file_url?: {
+      url: string
+    } | null,
+    file?: {
+      filename?: string | null,
+      file_data: string
+    } | null
+  }[] | null,
+  tool_calls?: {
+  }[] | null,
+  tool_call_id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chat_template_kwargs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="method_params full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="video_encoder_params full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type?: text | json_object | json_schema,
+  json_schema?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+| `service_tier` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null,
+    refusal?: string | null | null,
+    annotations?: any[] | null | null,
+    audio?: {
+    } | null | null,
+    function_call?: {
+    } | null | null,
+    reasoning?: string | null | null
+  } | null,
+  logprobs?: {
+  } | null | null,
+  finish_reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_tokens_details?: {
+    cached_tokens?: number | null
+  } | null | null,
+  completion_tokens_details?: {
+    reasoning_tokens?: number | null
+  } | null | null,
+  cost?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
