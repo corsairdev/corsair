@@ -1,0 +1,699 @@
+---
+title: "Procore API: People"
+sidebarTitle: "People"
+description: "Procore API reference for People: 12 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPersonToGroup
+
+`people.addPersonToGroup`
+
+Add Person to a Group. Grant a Person access to or to make them available to a new Group. Needs approval: it changes who can sign in or see what.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.addPersonToGroup({ company_id: 8, person_id: 31959, group_id: '3f447732-33ec-4b8e-a5d0-6462c12e18e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `group_id` | `string` | Yes | UUID reference to the Group being assigned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## addTagInstanceToPerson
+
+`people.addTagInstanceToPerson`
+
+Add Tag Instance to Person. Adds a Tag Instance to Person Takes `company_id`, `person_id`, `tag_id`; optional `expr_date`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.people.addTagInstanceToPerson({ company_id: 8, person_id: 31959, tag_id: '94186279-fa66-42c6-a2ca-f44dde84f584' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `tag_id` | `string` | Yes | UUID reference to the **Tag entity** in the LaborChart system. This identifies the Tag being assigned to the Person. **Tag ID vs Tag Instance ID** - `tag_id` references the **Tag entity** in your system. - `id` (Tag Instance ID) represents the specific **applied instance** of the tag. - This allows flexibility for multiple instances of the same tag to be applied to a single Person. - The Tag Instance ID (`id`) is used to remove applied tags when necessary. |
+| `expr_date` | `number \| null` | No | Expiration date for the tag in **milliseconds since epoch** (Unix timestamp). Required if the tag type mandates an expiration date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createPerson
+
+`people.createPerson`
+
+Create a Person. Creates a Person for a given company ID Takes `company_id`, `first_name`, `last_name`, `is_user`, `is_assignable`, `status`, `group_ids`; optional `email`, `permission_level_id`, `no_invite`, `password`, `notification_profile_id`. Needs approval: it changes who can see or do what (password, permission_level_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.createPerson({
+	company_id: 8,
+	first_name: 'John',
+	last_name: 'Doe',
+	is_user: true,
+	is_assignable: true,
+	status: 'active',
+	group_ids: ['550e8400-e29b-41d4-a716-446655440000', '4f7e9e5b-d4f5-4a73-8a97-4e6b72fb5c19'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `first_name` | `string` | Yes | First Name of the Person. |
+| `last_name` | `string` | Yes | Last Name of the Person. |
+| `is_user` | `boolean` | Yes | Determines if the Person can log into the app. |
+| `is_assignable` | `boolean` | Yes | Determines if the Person can be assigned to tasks. |
+| `status` | `active \| inactive` | Yes | The status of the Person. `active` means the person is visible in all pages, while `inactive` hides the person unless filtered. Inactive People do not count against billing plans. |
+| `group_ids` | `string[]` | Yes | Array of UUIDs representing the Groups this Person belongs to. Can be empty if the Person is an Admin. |
+| `email` | `string` | No | The email that the Person will log in with. Required if `is_user` is true. |
+| `permission_level_id` | `string` | No | UUID of the Permission Level assigned to the Person. |
+| `no_invite` | `boolean` | No | If `true`, the Person will be created with all user properties but will not receive an invite until triggered manually by an Admin. |
+| `password` | `string` | No | Password for logging in. If not provided, an email will be sent to the user to set their password. Must be at least 8 characters with one uppercase, one lowercase, and one number. |
+| `notification_profile_id` | `string` | No | UUID of the Notification Profile for the user. |
+| `phone` | `string` | No | The Person's phone number, including country and area code. Must be unique among all registered People. **Note:** Pass `null` or exclude the field if the Person should not have a phone number. |
+| `can_receive_sms` | `boolean` | No | Determines if the Person can receive SMS notifications. |
+| `can_receive_email` | `boolean` | No | Determines if the Person can receive email notifications. |
+| `can_receive_mobile` | `boolean` | No | Determines if the Person can receive mobile push notifications if they have the app installed. |
+| `address_1` | `string` | No | First part of the Person's address. |
+| `address_2` | `string \| null` | No | Second part of the Person's address (e.g., Apartment, Suite, Unit). |
+| `city_town` | `string` | No | The city or town where the Person is located. |
+| `state_province` | `string` | No | The state or province where the Person is located. |
+| `zipcode` | `string` | No | The postal/zip code of the Person. |
+| `country` | `string` | No | The country where the Person is located. |
+| `job_title_id` | `string` | No | UUID reference to a Job Title in the LaborChart System. |
+| `hourly_wage` | `number` | No | Hourly wage rate for the Person. Used for automatic spend tracking. |
+| `employee_number` | `string` | No | Internal employee identifier. |
+| `emergency_contact_name` | `string` | No | Name of the Person's emergency contact. |
+| `emergency_contact_number` | `string` | No | Phone number of the emergency contact. |
+| `emergency_contact_email` | `string` | No | Email address of the emergency contact. |
+| `emergency_contact_relation` | `string` | No | The relationship between the Person and their emergency contact. |
+| `dob` | `string` | No | Date of birth of the Person. Accepts ISO Date String, UTC Date String, or MS Numeric Epoch Time. |
+| `hired_date` | `string` | No | Date the Person was hired. Accepts ISO Date String, UTC Date String, or MS Numeric Epoch Time. |
+| `is_male` | `boolean` | No | Specifies if the Person identifies as male. |
+| `language` | `english` | No | Language preference. Currently only `english` is supported. |
+| `tag_instances` | `object[]` | No | List of tags applied to the Person. Tags can require expiration dates. |
+
+<AccordionGroup>
+<Accordion title="tag_instances full type">
+
+```text
+{
+  tag_id?: string,
+  expr_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deletePerson
+
+`people.deletePerson`
+
+Delete a Person. Deletes a Person for a given company and person ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.deletePerson({ company_id: 8, person_id: 31959 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteRevokePersonSLogin
+
+`people.deleteRevokePersonSLogin`
+
+Revoke a Person's login but leave them in as an assignable resource in the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.deleteRevokePersonSLogin({ company_id: 8, person_id: 31959 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## enablePersonToLogIn
+
+`people.enablePersonToLogIn`
+
+Enable a Person to log in after they have already been created. Needs approval: it changes who can see or do what (password, permission_level_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.enablePersonToLogIn({ company_id: 8, person_id: 31959, permission_level_id: '94186279-fa66-42c6-a2ca-f44dde84f584' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `permission_level_id` | `string` | Yes | UUID of the Permission Level that defines the user's access. |
+| `email` | `string` | No | The email the Person will use to log in. If the Person already has an email in LaborChart, this can be omitted. If no email is on record, this becomes required. |
+| `password` | `string` | No | The password the Person will use to log in. If omitted, the Person will receive an email from LaborChart instructing them to set up a password. If provided, no email will be sent. Passwords must meet complexity requirements: - At least 1 uppercase letter - At least 1 lowercase letter - At least 1 number - Minimum length of 8 characters |
+| `no_invite` | `boolean` | No | If `true`, the Person will be created with all user properties but will not receive an invitation to the platform. Admins can manually trigger an invitation from the user's profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPerson
+
+`people.getPerson`
+
+Get a Single Person. Returns single Person object. Takes `company_id`, `person_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.people.getPerson({ company_id: 8, person_id: 31959 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `is_user` | `boolean \| null` | No | — |
+| `is_assignable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| number \| null \| null` | No | — |
+| `phone` | `string \| number \| null \| null` | No | — |
+| `can_recieve_email` | `boolean \| null` | No | — |
+| `can_recieve_sms` | `boolean \| null` | No | — |
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+| `job_title_id` | `string \| number \| null \| null` | No | — |
+| `hourly_wage` | `number \| string \| null \| null` | No | — |
+| `employee_number` | `string \| number \| null \| null` | No | — |
+| `hired_date` | `string \| number \| null` | No | — |
+| `dob` | `string \| number \| null` | No | — |
+| `is_male` | `boolean \| null` | No | — |
+| `address_1` | `string \| number \| null` | No | — |
+| `address_2` | `string \| number \| null \| null` | No | — |
+| `city_town` | `string \| number \| null` | No | — |
+| `state_province` | `string \| number \| null` | No | — |
+| `zipcode` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `emergency_contact_name` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_number` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_email` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_relation` | `string \| number \| null \| null` | No | — |
+| `tag_instances` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tag_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  tag_id?: string | number | null,
+  expr_date?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBelongingToCompany
+
+`people.listBelongingToCompany`
+
+Get all People belonging to a Company. Returns array of Person objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.people.listBelongingToCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `first_name` | `string` | No | Filter results by the exact first name of the Person. |
+| `last_name` | `string` | No | Filter results by the exact last name of the Person. |
+| `email` | `string` | No | Filter results by the exact email address of the Person. |
+| `employee_number` | `string` | No | Filter results by the exact employee number of the Person. |
+| `custom_fields_integration_name` | `string` | No | Filter results by a **Custom Field's** `integration_name`. This allows searching based on custom-defined attributes in the system. Example usage: `/v2/companies/{company_id}/...?my_custom_field=northwest` |
+| `created_at` | `string` | No | Filters items based on their creation timestamp. Accepts an ISO 8601 date string. |
+| `created_before` | `string` | No | Filters items created on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `created_after` | `string` | No | Filters items created on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_at` | `string` | No | Filters items based on their last updated timestamp. Accepts an ISO 8601 date string. |
+| `updated_before` | `string` | No | Filters items updated on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_after` | `string` | No | Filters items updated on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  company_id?: string | number | null,
+  is_user?: boolean | null,
+  is_assignable?: boolean | null,
+  status?: string | null,
+  email?: string | number | null | null,
+  phone?: string | number | null | null,
+  can_recieve_email?: boolean | null,
+  can_recieve_sms?: boolean | null,
+  group_ids?: (string | number)[] | null,
+  job_title_id?: string | number | null | null,
+  hourly_wage?: number | string | null | null,
+  employee_number?: string | number | null | null,
+  hired_date?: string | number | null,
+  dob?: string | number | null,
+  is_male?: boolean | null,
+  address_1?: string | number | null,
+  address_2?: string | number | null | null,
+  city_town?: string | number | null,
+  state_province?: string | number | null,
+  zipcode?: string | number | null,
+  country?: string | number | null,
+  emergency_contact_name?: string | number | null | null,
+  emergency_contact_number?: string | number | null | null,
+  emergency_contact_email?: string | number | null | null,
+  emergency_contact_relation?: string | number | null | null,
+  tag_instances?: {
+    id?: string | number | null,
+    tag_id?: string | number | null,
+    expr_date?: string | number | null | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBelongingToGroup
+
+`people.listBelongingToGroup`
+
+Get all People belonging to a Group. Returns array of Person objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.people.listBelongingToGroup({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+| `first_name` | `string` | No | Filter results by the exact first name of the Person. |
+| `last_name` | `string` | No | Filter results by the exact last name of the Person. |
+| `email` | `string` | No | Filter results by the exact email address of the Person. |
+| `employee_number` | `string` | No | Filter results by the exact employee number of the Person. |
+| `custom_fields_integration_name` | `string` | No | Filter results by a **Custom Field's** `integration_name`. This allows searching based on custom-defined attributes in the system. Example usage: `/v2/companies/{company_id}/...?my_custom_field=northwest` |
+| `created_at` | `string` | No | Filters items based on their creation timestamp. Accepts an ISO 8601 date string. |
+| `created_before` | `string` | No | Filters items created on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `created_after` | `string` | No | Filters items created on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_at` | `string` | No | Filters items based on their last updated timestamp. Accepts an ISO 8601 date string. |
+| `updated_before` | `string` | No | Filters items updated on or before the specified date (inclusive). Accepts an ISO 8601 date string. |
+| `updated_after` | `string` | No | Filters items updated on or after the specified date (inclusive). Accepts an ISO 8601 date string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  company_id?: string | number | null,
+  is_user?: boolean | null,
+  is_assignable?: boolean | null,
+  status?: string | null,
+  email?: string | number | null | null,
+  phone?: string | number | null | null,
+  can_recieve_email?: boolean | null,
+  can_recieve_sms?: boolean | null,
+  group_ids?: (string | number)[] | null,
+  job_title_id?: string | number | null | null,
+  hourly_wage?: number | string | null | null,
+  employee_number?: string | number | null | null,
+  hired_date?: string | number | null,
+  dob?: string | number | null,
+  is_male?: boolean | null,
+  address_1?: string | number | null,
+  address_2?: string | number | null | null,
+  city_town?: string | number | null,
+  state_province?: string | number | null,
+  zipcode?: string | number | null,
+  country?: string | number | null,
+  emergency_contact_name?: string | number | null | null,
+  emergency_contact_number?: string | number | null | null,
+  emergency_contact_email?: string | number | null | null,
+  emergency_contact_relation?: string | number | null | null,
+  tag_instances?: {
+    id?: string | number | null,
+    tag_id?: string | number | null,
+    expr_date?: string | number | null | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePersonFromGroup
+
+`people.removePersonFromGroup`
+
+Remove a Person from a Group. Removes a person from a given group. Note that when removing the last group_id, the Group IDs can not be empty for an assignable resource or a non-admin person. Therefore, the removing the last group id from an assignable resource or a non-admin person is not allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.removePersonFromGroup({ company_id: 8, person_id: 31959, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## removeTagInstanceFromPerson
+
+`people.removeTagInstanceFromPerson`
+
+Remove Tag Instance from Person. Removes a Tag Instance from a Person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.removeTagInstanceFromPerson({ company_id: 8, person_id: 31959, tag_instance_id: 756660 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `tag_instance_id` | `number` | Yes | Unique identifier for the tag instance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updatePerson
+
+`people.updatePerson`
+
+Update a Person. Updates a Person for a given company and person ID. Needs approval: it changes who can see or do what (permission_level_id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.people.updatePerson({ company_id: 8, person_id: 31959, first_name: 'John' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `first_name` | `string` | No | First Name of the Person. |
+| `last_name` | `string` | No | Last Name of the Person. |
+| `is_assignable` | `boolean` | No | Determines if the Person can be assigned to tasks. |
+| `status` | `active \| inactive` | No | The status of the Person. `active` means the person is visible in all pages, while `inactive` hides the person unless filtered. Inactive People do not count against billing plans. |
+| `group_ids` | `string[]` | No | Array of UUIDs representing the Groups this Person belongs to. **Cannot be empty** for an assignable resource or a non-admin Person. |
+| `email` | `string` | No | The email that the Person will log in with. **Required if updating `is_user` to `true`**. Must be unique across the company. |
+| `permission_level_id` | `string` | No | UUID of the Permission Level assigned to the Person. **Required when setting `is_user: true`**. |
+| `notification_profile_id` | `string` | No | UUID of the Notification Profile for the user. |
+| `phone` | `string` | No | The Person's phone number, including country and area code. Must be **unique** among all registered People. |
+| `can_receive_sms` | `boolean` | No | Determines if the Person can receive SMS notifications. |
+| `can_receive_email` | `boolean` | No | Determines if the Person can receive email notifications. |
+| `can_receive_mobile` | `boolean` | No | Determines if the Person can receive mobile push notifications if they have the app installed. |
+| `address_1` | `string` | No | First part of the Person's address. |
+| `address_2` | `string \| null` | No | Second part of the Person's address (e.g., Apartment, Suite, Unit). |
+| `city_town` | `string` | No | The city or town where the Person is located. |
+| `state_province` | `string` | No | The state or province where the Person is located. |
+| `zipcode` | `string` | No | The postal/zip code of the Person. |
+| `country` | `string` | No | The country where the Person is located. |
+| `job_title_id` | `string` | No | UUID reference to a Job Title in the LaborChart System. |
+| `hourly_wage` | `number` | No | Hourly wage rate for the Person. Used for automatic spend tracking. |
+| `employee_number` | `string` | No | Internal employee identifier. |
+| `emergency_contact_name` | `string` | No | Name of the Person's emergency contact. |
+| `emergency_contact_number` | `string` | No | Phone number of the emergency contact. |
+| `emergency_contact_email` | `string` | No | Email address of the emergency contact. |
+| `emergency_contact_relation` | `string` | No | The relationship between the Person and their emergency contact. |
+| `dob` | `string` | No | Date of birth of the Person. Accepts ISO Date String, UTC Date String, or MS Numeric Epoch Time. |
+| `hired_date` | `string` | No | Date the Person was hired. Accepts ISO Date String, UTC Date String, or MS Numeric Epoch Time. |
+| `is_male` | `boolean` | No | Specifies if the Person identifies as male. |
+| `language` | `english` | No | Language preference. Currently only `english` is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `is_user` | `boolean \| null` | No | — |
+| `is_assignable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| number \| null \| null` | No | — |
+| `phone` | `string \| number \| null \| null` | No | — |
+| `can_recieve_email` | `boolean \| null` | No | — |
+| `can_recieve_sms` | `boolean \| null` | No | — |
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+| `job_title_id` | `string \| number \| null \| null` | No | — |
+| `hourly_wage` | `number \| string \| null \| null` | No | — |
+| `employee_number` | `string \| number \| null \| null` | No | — |
+| `hired_date` | `string \| number \| null` | No | — |
+| `dob` | `string \| number \| null` | No | — |
+| `is_male` | `boolean \| null` | No | — |
+| `address_1` | `string \| number \| null` | No | — |
+| `address_2` | `string \| number \| null \| null` | No | — |
+| `city_town` | `string \| number \| null` | No | — |
+| `state_province` | `string \| number \| null` | No | — |
+| `zipcode` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `emergency_contact_name` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_number` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_email` | `string \| number \| null \| null` | No | — |
+| `emergency_contact_relation` | `string \| number \| null \| null` | No | — |
+| `tag_instances` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tag_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  tag_id?: string | number | null,
+  expr_date?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

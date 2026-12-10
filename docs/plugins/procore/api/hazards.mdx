@@ -1,0 +1,316 @@
+---
+title: "Procore API: Hazards"
+sidebarTitle: "Hazards"
+description: "Procore API reference for Hazards: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`hazards.bulkUpdate`
+
+Bulk Update Hazards. Updates the active status for multiple hazards in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.hazards.bulkUpdate({
+	company_id: 8,
+	hazard: {
+		ids: [435],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `hazard` | `object` | Yes | Hazard identifiers and the active status to apply. |
+
+<AccordionGroup>
+<Accordion title="hazard full type">
+
+```text
+{
+  ids?: number[],
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | number | null,
+    name_key?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`hazards.create`
+
+Create Hazard. Creates a new custom hazard for the company. The name must be unique within the company. The operation is idempotent.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.hazards.create({
+	company_id: 8,
+	hazard: { name: 'Hazard A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `hazard` | `object` | Yes | Hazard attributes to create. |
+
+<AccordionGroup>
+<Accordion title="hazard full type">
+
+```text
+{
+  name: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`hazards.delete`
+
+Delete Hazard. Deletes a custom hazard. Procore-provided hazards cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.hazards.delete({ company_id: 8, id: 699983 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the hazard. Use the id from the List Hazards response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`hazards.get`
+
+Show Hazard. Returns a single hazard by its ID. Takes `company_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.hazards.get({ company_id: 8, id: 699983 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the hazard. Use the id from the List Hazards response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`hazards.list`
+
+List Hazards. Returns a paginated list of hazards for the specified company. By default, only active hazards are returned; pass all=true to include inactive ones. Hazards categorize the type of danger associated with an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.hazards.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Sort direction. Use the value to sort ascending, or prefix with a hyphen (e.g. -name) to sort descending. |
+| `all` | `boolean` | No | When true, returns both active and inactive hazards. When omitted or false, only active hazards are returned. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | number | null,
+    name_key?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`hazards.update`
+
+Update Hazard. Updates the specified hazard. Procore-provided hazard names cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.hazards.update({
+	company_id: 8,
+	id: 699983,
+	hazard: { name: 'Hazard A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the hazard. Use the id from the List Hazards response. |
+| `hazard` | `object` | Yes | Hazard attributes to update. |
+
+<AccordionGroup>
+<Accordion title="hazard full type">
+
+```text
+{
+  name?: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

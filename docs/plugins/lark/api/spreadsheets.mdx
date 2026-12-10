@@ -1,0 +1,271 @@
+---
+title: "Lark API: Spreadsheets"
+sidebarTitle: "Spreadsheets"
+description: "Lark API reference for Spreadsheets: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`spreadsheets.create`
+
+Create Spreadsheet. Use this API to create an online spreadsheet under the specified directory. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.spreadsheets.create({ title: 'title', folder_token: 'fldcnMsNb*****hIW9IjG1LVswg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Spreadsheet title |
+| `folder_token` | `string` | No | Folter token, see Overview to learn how to obtain it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet` | `object \| null` | No | Spreadsheet |
+
+<AccordionGroup>
+<Accordion title="spreadsheet full type">
+
+```text
+{
+  title?: string | null,
+  folder_token?: string | null,
+  url?: string | null,
+  spreadsheet_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImportResult
+
+`spreadsheets.getImportResult`
+
+Query Import Results. This API queries file import results. When no results are returned for a query after 30 minutes, this indicates an import failure. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.spreadsheets.getImportResult({ ticket: '6933093124755423251' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string` | Yes | Credential obtained during import |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | Credential obtained during import |
+| `url` | `string \| null` | No | Link of the imported document |
+| `warningCode` | `number \| null` | No | Status code of the imported document |
+
+
+
+---
+
+## getMetaInfo
+
+`spreadsheets.getMetaInfo`
+
+Obtain Spreadsheet Metadata. This API is used to obtain the spreadsheet meta data based on the spreadsheetToken. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.spreadsheets.getMetaInfo({ spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `extFields` | `string` | No | Additional returned fields, protected row and column information is returned when extFields = protectedRange |
+| `user_id_type` | `open_id \| union_id` | No | Returned user ID type, values: open_id,union_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | spreadsheet token |
+| `properties` | `object \| null` | No | spreadsheet properties |
+| `sheets` | `object[] \| null` | No | List of sheets for the spreadsheet |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  title?: string | null,
+  ownerUser?: number | null,
+  ownerUserID?: string | null,
+  sheetCount?: number | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sheets full type">
+
+```text
+{
+  sheetId?: string | null,
+  title?: string | null,
+  index?: number | null,
+  rowCount?: number | null,
+  columnCount?: number | null,
+  frozenRowCount?: number | null,
+  frozenColCount?: number | null,
+  merges?: {
+    startRowIndex?: number | null,
+    startColumnIndex?: number | null,
+    rowCount?: number | null,
+    columnCount?: number | null
+  }[] | null,
+  protectedRange?: {
+    dimension?: {
+      startIndex?: number | null,
+      endIndex?: number | null,
+      majorDimension?: string | null,
+      sheetId?: string | null
+    } | null,
+    protectId?: string | null,
+    lockInfo?: string | null,
+    sheetId?: string | null
+  }[] | null,
+  blockInfo?: {
+    blockToken?: string | null,
+    blockType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`spreadsheets.import`
+
+Import Spreadsheet. This API imports local spreadsheet to Drive. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.spreadsheets.import({
+	file: { base64: 'cmVnaW9uLHNhbGVzCkVNRUEsNDIwMApBUEFDLDM5MDAK', filename: 'q4-sales.csv', contentType: 'text/csv' },
+	name: 'test.csv',
+	folderToken: 'fldcncFpcEKOpsQhFpZD2VV6kXf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to import (xlsx or csv, at most 20 MB). |
+| `name` | `string` | Yes | The file name with the file extension, such as: "hello.csv" or "hello.xlsx". After the import, sheet titles remove the extensions, so that "hello.xlsx" becomes "hello". |
+| `folderToken` | `string` | No | The token of the folder to import to, imports to the root directory by default |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | Credentials with a one-to-one correspondence with import files, which are used to query file import progress. For details, see Query import result. |
+
+
+
+---
+
+## updateProperties
+
+`spreadsheets.updateProperties`
+
+Update Spreadsheet Properties. This API is used to update the properties of a spreadsheet, such as changing the spreadsheet title, based on the spreadsheetToken. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.spreadsheets.updateProperties({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	properties: { title: ' Title 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `properties` | `object` | Yes | spreadsheet properties |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | The token of the spreadsheet |
+| `title` | `string \| null` | No | spreadsheet title |
+
+
+
+---
+

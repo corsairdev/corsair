@@ -1,0 +1,1355 @@
+---
+title: "Procore API: Actual Production Quantities"
+sidebarTitle: "Actual Production Quantities"
+description: "Procore API reference for Actual Production Quantities: 9 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`actualProductionQuantities.bulkCreate`
+
+Bulk Create Actual Production Quantities. This endpoint bulk creates a batch of Actual Production Quantities (APQ). Procore marks this endpoint beta. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.bulkCreate({
+	project_id: 6778,
+	actual_production_quantities: [{ quantity: 100, cost_code_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `actual_production_quantities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actual_production_quantities full type">
+
+```text
+{
+  quantity: number,
+  description?: string,
+  wbs_code_id?: number,
+  cost_code_id: number,
+  crew_id?: number,
+  location_id?: number,
+  timesheet_id?: number,
+  date?: string,
+  sub_job_id?: number,
+  approval_status?: pending | approved | rejected | locked,
+  rejection_reason?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  image_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  installed_step_quantities?: {
+    step_id: number,
+    quantity?: number | null,
+    _destroy?: boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  earned_production_quantity_id?: number | string | null,
+  unit_of_measure?: string | number | null,
+  quantity?: number | string | null,
+  timesheet_id?: number | string | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  crew?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    employees?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    created_by?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  sub_job?: {
+    origin_id?: string | number | null,
+    origin_data?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  cost_code?: {
+    id?: number | string | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  approval_status?: string | null,
+  rejection_reason?: string | number | null | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDestroy
+
+`actualProductionQuantities.bulkDestroy`
+
+Bulk Destroy Actual Production Quantities. This endpoint bulk destroys a batch of Actual Production Quantities (APQ). Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.bulkDestroy({
+	project_id: 6778,
+	actual_production_quantity_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `actual_production_quantity_ids` | `number[]` | Yes | IDs of Actual Production Quantities to be destroyed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  earned_production_quantity_id?: number | string | null,
+  unit_of_measure?: string | number | null,
+  quantity?: number | string | null,
+  timesheet_id?: number | string | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  crew?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    employees?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    created_by?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  sub_job?: {
+    origin_id?: string | number | null,
+    origin_data?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  cost_code?: {
+    id?: number | string | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  approval_status?: string | null,
+  rejection_reason?: string | number | null | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdate
+
+`actualProductionQuantities.bulkUpdate`
+
+Bulk Update Actual Production Quantities. This endpoint bulk updates a batch of Actual Production Quantities (APQ). Procore marks this endpoint beta. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.bulkUpdate({
+	project_id: 6778,
+	actual_production_quantities: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `actual_production_quantities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actual_production_quantities full type">
+
+```text
+{
+  id: number,
+  description?: string,
+  quantity?: number,
+  date?: string,
+  crew_id?: number,
+  location_id?: number,
+  approval_status?: pending | approved | rejected | locked,
+  rejection_reason?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  image_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  installed_step_quantities?: {
+    step_id: number,
+    quantity?: number | null,
+    _destroy?: boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  earned_production_quantity_id?: number | string | null,
+  unit_of_measure?: string | number | null,
+  quantity?: number | string | null,
+  timesheet_id?: number | string | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  crew?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    employees?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    created_by?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  sub_job?: {
+    origin_id?: string | number | null,
+    origin_data?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  cost_code?: {
+    id?: number | string | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  approval_status?: string | null,
+  rejection_reason?: string | number | null | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`actualProductionQuantities.create`
+
+Create Actual Production Quantity. Create new Actual Production Quantity associated with the specified Project. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.create({
+	project_id: 6778,
+	actual_production_quantity: { quantity: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `actual_production_quantity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actual_production_quantity full type">
+
+```text
+{
+  quantity: number,
+  description?: string,
+  wbs_code_id?: number,
+  cost_code_id?: number,
+  crew_id?: number,
+  location_id?: number,
+  timesheet_id?: number,
+  sub_job_id?: number,
+  date?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  image_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  installed_step_quantities?: {
+    step_id: number,
+    quantity?: number | null,
+    _destroy?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `earned_production_quantity_id` | `number \| string \| null` | No | — |
+| `unit_of_measure` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `timesheet_id` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `crew` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="crew full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null,
+  employees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  origin_id?: string | number | null,
+  origin_data?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null,
+  attached_to_item_id?: string | number | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null,
+  thumbnail_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actualProductionQuantities.delete`
+
+Delete Actual Production Quantity. Project-level: takes the project id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.delete({ project_id: 6778, id: 597137 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Actual Production Quantity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `earned_production_quantity_id` | `number \| string \| null` | No | — |
+| `unit_of_measure` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `timesheet_id` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `crew` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="crew full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null,
+  employees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  origin_id?: string | number | null,
+  origin_data?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null,
+  attached_to_item_id?: string | number | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null,
+  thumbnail_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`actualProductionQuantities.get`
+
+Show Actual Production Quantity. Return Actual Production Quantity detailed information.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.get({ project_id: 6778, id: 597137 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Actual Production Quantity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `earned_production_quantity_id` | `number \| string \| null` | No | — |
+| `unit_of_measure` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `timesheet_id` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `crew` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="crew full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null,
+  employees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  origin_id?: string | number | null,
+  origin_data?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null,
+  attached_to_item_id?: string | number | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null,
+  thumbnail_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actualProductionQuantities.list`
+
+List all Actual Production Quantities. Return a list of all Actual Production Quantities for a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `per_page` | `number` | No | Elements per page |
+| `page` | `number` | No | Page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  unit_of_measure?: string,
+  updated_at?: string,
+  timesheet_id?: string,
+  crew_id?: string,
+  location_id?: number[],
+  date?: string,
+  id?: number[],
+  approval_status?: pending | approved | rejected | locked
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  earned_production_quantity_id?: number | string | null,
+  unit_of_measure?: string | number | null,
+  quantity?: number | string | null,
+  timesheet_id?: number | string | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  crew?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null,
+    employees?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    created_by?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  sub_job?: {
+    origin_id?: string | number | null,
+    origin_data?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  cost_code?: {
+    id?: number | string | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    updated_at?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  approval_status?: string | null,
+  rejection_reason?: string | number | null | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    can_be_viewed?: boolean | null,
+    viewable?: boolean | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`actualProductionQuantities.listIds`
+
+Returns a list of Actual Production Quantity Ids. Takes `project_id`; optional `per_page`, `page`, `filters`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.listIds({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `per_page` | `number` | No | Elements per page |
+| `page` | `number` | No | Page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  unit_of_measure?: string,
+  updated_at?: string,
+  timesheet_id?: string,
+  crew_id?: string,
+  location_id?: number[],
+  date?: string,
+  approval_status?: pending | approved | rejected | locked
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `(number \| string)[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+
+
+---
+
+## update
+
+`actualProductionQuantities.update`
+
+Update Actual Production Quantity associated with the specific Project. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actualProductionQuantities.update({
+	project_id: 6778,
+	id: 597137,
+	actual_production_quantity: { quantity: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the Actual Production Quantity. |
+| `actual_production_quantity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actual_production_quantity full type">
+
+```text
+{
+  description?: string,
+  quantity: number,
+  date?: string,
+  crew_id?: number,
+  location_id?: number,
+  approval_status?: pending | approved | rejected | locked,
+  rejection_reason?: string,
+  prostore_file_ids?: number[],
+  upload_ids?: string[],
+  image_ids?: number[],
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  installed_step_quantities?: {
+    step_id: number,
+    quantity?: number | null,
+    _destroy?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `earned_production_quantity_id` | `number \| string \| null` | No | — |
+| `unit_of_measure` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `timesheet_id` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `crew` | `object \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `approval_status` | `string \| null` | No | — |
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="crew full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null,
+  employees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  origin_id?: string | number | null,
+  origin_data?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null,
+  can_be_viewed?: boolean | null,
+  viewable?: boolean | null,
+  attached_to_item_id?: string | number | null | null,
+  attached_to_item_type?: string | number | null | null,
+  viewer_url?: string | number | null | null,
+  thumbnail_url?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

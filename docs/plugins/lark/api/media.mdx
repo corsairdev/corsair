@@ -1,0 +1,274 @@
+---
+title: "Lark API: Media"
+sidebarTitle: "Media"
+description: "Lark API reference for Media: 6 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`media.download`
+
+Download Media. This API is used to download materials. Materials refer to files in various production containers, for example, images in a document and files. You can download a material based on a specified range. Scopes (any one): `bitable:app`, `bitable:app:readonly`, `docs:doc`, `docs:doc:readonly` (or 8 more).
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.media.download({ file_token: 'boxcnrHpsg1QDqXAAAyachabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+| `extra` | `string` | No | Base with advanced permissions require additional extended information as URL query parameters for authentication during material downloads. For details, refer to the Types and the Extra parameter of upload points. Interfaces that do not correctly fill in this parameter will return an HTTP status code of 403. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getDownloadUrls
+
+`media.getDownloadUrls`
+
+Get Temporary Download URL of Media. Obtain the temporary download URL of a material based on a file_token. The URL is valid for 24 hours. The result is a temporary download link that works without signing in. Scopes (any one): `vc:material:readonly`, `vc:material`, `moments:moments:readonly`, `drive:drive:readonly` (or 8 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.media.getDownloadUrls({
+	file_tokens: ['boxcnrHpsg1QDqXAAAyachabcef'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_tokens` | `string[]` | Yes | List of file tokens |
+| `extra` | `string` | No | Extension information. This field is optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmp_download_urls` | `object[] \| null` | No | Temporary download list |
+
+<AccordionGroup>
+<Accordion title="tmp_download_urls full type">
+
+```text
+{
+  file_token?: string | null,
+  tmp_download_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`media.upload`
+
+Upload Media. Uploads a material file such as file, picture, and video to the specified cloud document. The material file will not be displayed in the user's Space, but only in the corresponding cloud document. Scopes (any one): `bitable:app`, `docs:doc`, `drive:drive`, `sheets:spreadsheet` (or 1 more).
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.media.upload({
+	file_name: 'quarterly-report.pdf',
+	parent_type: 'docx_file',
+	parent_node: 'doxcnXgNGAtaAraIRVeCfmabcef',
+	size: 15,
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | — |
+| `parent_type` | `doc_image \| docx_image \| sheet_image \| doc_file \| docx_file \| sheet_file \| vc_virtual_background \| bitable_image \| bitable_file \| moments \| ccm_import_open` | Yes | Values: `doc_image`; `docx_image`; `sheet_image`; `doc_file`; `docx_file`; `sheet_file`; `vc_virtual_background`; `bitable_image`; `bitable_file`; `moments`; `ccm_import_open` |
+| `parent_node` | `string` | Yes | — |
+| `size` | `number` | Yes | - Maximum value: `20971520` |
+| `checksum` | `string` | No | — |
+| `extra` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadFinish
+
+`media.uploadFinish`
+
+Multipart Upload Media (Finish). Completes an upload task. Scopes (any one): `bitable:app`, `docs:doc`, `drive:drive`, `sheets:spreadsheet` (or 1 more).
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.media.uploadFinish({ upload_id: '7111211691345512356', block_num: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `block_num` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadPart
+
+`media.uploadPart`
+
+Multipart Upload Media (Upload). Uploads blocks of a specified file. Scopes (any one): `bitable:app`, `docs:doc`, `drive:drive`, `sheets:spreadsheet` (or 1 more).
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.media.uploadPart({
+	upload_id: '7111211691345512356',
+	seq: 0,
+	size: 15,
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `seq` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `checksum` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## uploadPrepare
+
+`media.uploadPrepare`
+
+Multipart Upload Media (Prepare). Sends an initialization request to obtain an upload transaction ID and a split policy. The current policy is to split a file into 4 MB fixed-length blocks. Scopes (any one): `bitable:app`, `docs:doc`, `drive:drive`, `sheets:spreadsheet` (or 1 more).
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.media.uploadPrepare({
+	file_name: 'quarterly-report.pdf',
+	parent_type: 'doc_image',
+	parent_node: 'fldbcO1UuPz8VwnpPx5a92abcef',
+	size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | — |
+| `parent_type` | `doc_image \| sheet_image \| doc_file \| sheet_file \| vc_virtual_background \| bitable_image \| bitable_file \| moments \| ccm_import_open` | Yes | Values: `doc_image`; `sheet_image`; `doc_file`; `sheet_file`; `vc_virtual_background`; `bitable_image`; `bitable_file`; `moments`; `ccm_import_open` |
+| `parent_node` | `string` | Yes | — |
+| `size` | `number` | Yes | - Minimum value: `0` |
+| `extra` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string \| null` | No | — |
+| `block_size` | `number \| null` | No | — |
+| `block_num` | `number \| null` | No | — |
+
+
+
+---
+

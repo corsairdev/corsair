@@ -1,0 +1,2557 @@
+---
+title: "Snyk API: Groups, part 2 of 2"
+sidebarTitle: "Groups (2/2)"
+description: "Snyk API reference for Groups, part 2 of 2: 27 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `groups.sastRuleExtensions.create` to `groups.users.update`. Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sastRuleExtensions.create
+
+`groups.sastRuleExtensions.create`
+
+SAST Rule Extensions adapt Snyk Code analysis, making Snyk Code Rules more suitable for your code. You must associate SAST Rule Extensions with particular Snyk Code Rule Keys. Only published SAST Rule Extensions with assignment would be applied to Snyk Code scans. Needs approval: A sanitizer extension tells Snyk Code that data passing through the named function is safe, which hides findings in every scan it is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.create({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	data: {
+		type: 'rule_extensions',
+		attributes: {
+			kind: 'sast_sanitizer',
+			signature: { fully_qualified_name: 'com.acme.security.Sanitizer.clean' },
+			status: 'published',
+			configuration: {
+				type: 'flows_through',
+				rule_keys: ['javascript/Sqli'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    configuration: {
+      rule_keys: string[],
+      type: flows_through | if_true | if_false | any_usage
+    },
+    description?: string,
+    kind: sast_sanitizer,
+    signature: {
+      fully_qualified_name: string
+    },
+    status: published | draft
+  } | {
+    copy_from: string
+  },
+  type: rule_extensions
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      rule_keys?: string[] | null,
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      fully_qualified_name?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.delete
+
+`groups.sastRuleExtensions.delete`
+
+Delete the SAST Rule Extension for the requested SAST Rule Extension ID. Draft Rule Extensions can be deleted unconditionally. Published Rule Extensions can only be deleted if they have no assignments. All assignments must be removed before a published Rule Extension can be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.delete({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for SAST rule extension in request path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## sastRuleExtensions.get
+
+`groups.sastRuleExtensions.get`
+
+Get a SAST Rule Extension by SAST Rule Extension ID. Get the SAST Rule Extension for the requested SAST Rule Extension ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.get({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for SAST rule extension in request path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      rule_keys?: string[] | null,
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      fully_qualified_name?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.getTest
+
+`groups.sastRuleExtensions.getTest`
+
+Retrieve the SAST Rule Extension impact test status. Get the SAST Rule Extension test status for a requested Snyk Code project.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.getTest({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', test_id: '2e31dbe3-2f5f-432c-aab8-d7d51e1078cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `test_id` | `string` | Yes | Unique identifier for a test result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `result_ready` | `boolean \| null` | No | true when Snyk answered 303 See Other: the job is done and `location` points at the test results (groups.sastRuleExtensions.listTestResults). false while the job runs (poll again) or after it failed (see the job status). |
+| `location` | `string \| null` | No | The result URL Snyk sent in `Location` (only when `result_ready` is true). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    code?: string | null,
+    detail?: string | null,
+    id?: string | null,
+    links?: {
+      about?: string | {
+        href?: string | null,
+        meta?: {
+        } | null
+      } | null
+    } | null,
+    meta?: {
+    } | null,
+    source?: {
+      parameter?: string | null,
+      pointer?: string | null
+    } | null,
+    status?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.list
+
+`groups.sastRuleExtensions.list`
+
+Get a list of all the SAST Rule Extensions for the requested Group ID and its child Org(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.list({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      rule_keys?: string[] | null,
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      fully_qualified_name?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.listTestResults
+
+`groups.sastRuleExtensions.listTestResults`
+
+Get the test result of a Snyk Code project to understand the impact of the input SAST Rule Extension.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.listTestResults({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', test_id: '2e31dbe3-2f5f-432c-aab8-d7d51e1078cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `test_id` | `string` | Yes | Unique identifier for a test result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    added_findings?: {
+      changes?: {
+        file_path?: string | null,
+        location?: {
+          end_column?: number | null,
+          end_line?: number | null,
+          start_column?: number | null,
+          start_line?: number | null
+        } | null,
+        priority_score?: number | null,
+        rule_id?: string | null,
+        severity?: string | null
+      }[] | null,
+      count?: number | null
+    } | null,
+    fully_qualified_name?: string | null,
+    org_id?: string | null,
+    project_commit_sha?: string | null,
+    project_id?: string | null,
+    removed_findings?: {
+      changes?: {
+        file_path?: string | null,
+        location?: {
+          end_column?: number | null,
+          end_line?: number | null,
+          start_column?: number | null,
+          start_line?: number | null
+        } | null,
+        priority_score?: number | null,
+        rule_id?: string | null,
+        severity?: string | null
+      }[] | null,
+      count?: number | null
+    } | null,
+    rule_keys?: string[] | null,
+    total_count?: number | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.runTest
+
+`groups.sastRuleExtensions.runTest`
+
+Create a test on a Snyk Code project to understand the impact of the input SAST Rule Extension.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.runTest({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	data: {
+		type: 'tests',
+		attributes: {
+			project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+			org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+			fully_qualified_name: 'com.acme.security.Sanitizer.clean',
+			rule_keys: ['javascript/Sqli'],
+			type: 'flows_through_sanitizer',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    fully_qualified_name: string,
+    org_id: string,
+    project_id: string,
+    rule_keys: string[],
+    type: flows_through_sanitizer | if_true_sanitizer | if_false_sanitizer | any_usage_sanitizer
+  },
+  type: tests
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    code?: string | null,
+    detail?: string | null,
+    id?: string | null,
+    links?: {
+      about?: string | {
+        href?: string | null,
+        meta?: {
+        } | null
+      } | null
+    } | null,
+    meta?: {
+    } | null,
+    source?: {
+      parameter?: string | null,
+      pointer?: string | null
+    } | null,
+    status?: string | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sastRuleExtensions.update
+
+`groups.sastRuleExtensions.update`
+
+Update a SAST Rule Extension by SAST Rule Extension ID. Update the SAST Rule Extension for the requested SAST Rule Extension ID. Needs approval: Changes a sanitizer extension, which hides Snyk Code findings in every scan it is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.sastRuleExtensions.update({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea',
+	data: {
+		id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea',
+		type: 'rule_extensions',
+		attributes: {
+			configuration: {
+				rule_keys: ['javascript/Sqli'],
+				type: 'flows_through',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for SAST rule extension in request path |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    configuration?: {
+      rule_keys?: string[],
+      type?: flows_through | if_true | if_false | any_usage
+    },
+    description?: string,
+    signature?: {
+      fully_qualified_name: string
+    },
+    status?: published | draft
+  },
+  id: string,
+  type: rule_extensions
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      rule_keys?: string[] | null,
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      fully_qualified_name?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secretsRuleExtensions.create
+
+`groups.secretsRuleExtensions.create`
+
+Secrets Rule Extensions adapt Snyk Secrets analysis, making Snyk Secrets Rules more suitable for your code. Only published Secrets Rule Extensions with assignment would be applied to Snyk Secrets scans. Needs approval: A `suppression` extension hides matching secrets findings in every scan it is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.secretsRuleExtensions.create({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	data: {
+		type: 'rule_extensions',
+		attributes: {
+			kind: 'secrets_regex',
+			signature: { regex_pattern: 'acme_live_[A-Za-z0-9]{32}' },
+			status: 'published',
+			configuration: { type: 'addition' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    configuration: {
+      type: addition | suppression
+    },
+    description?: string,
+    kind: secrets_regex,
+    signature: {
+      regex_pattern: string
+    },
+    status: published | draft
+  } | {
+    copy_from: string
+  },
+  type: rule_extensions
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      regex_pattern?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secretsRuleExtensions.delete
+
+`groups.secretsRuleExtensions.delete`
+
+Delete the Secrets Rule Extension for the requested Rule Extension ID. Draft Rule Extensions can be deleted unconditionally. Published Rule Extensions can only be deleted if they have no assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.groups.secretsRuleExtensions.delete({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for a rule extension in request path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## secretsRuleExtensions.get
+
+`groups.secretsRuleExtensions.get`
+
+Get a Secrets Rule Extension by Rule Extension ID. Get the Secrets Rule Extension for the requested Rule Extension ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.secretsRuleExtensions.get({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for a rule extension in request path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      regex_pattern?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secretsRuleExtensions.list
+
+`groups.secretsRuleExtensions.list`
+
+Get a list of all Secrets Rule Extensions for the requested Group ID and its child Org(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.secretsRuleExtensions.list({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      regex_pattern?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secretsRuleExtensions.update
+
+`groups.secretsRuleExtensions.update`
+
+Update a Secrets Rule Extension by Rule Extension ID. Update the Secrets Rule Extension for the requested Rule Extension ID. Needs approval: Can make the extension a `suppression`, which hides matching secrets findings in every scan it is assigned to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.secretsRuleExtensions.update({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	rule_extension_id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea',
+	data: {
+		id: '4a994d3b-d15e-45c3-bf24-6a26a02ed9ea',
+		type: 'rule_extensions',
+		attributes: {
+			signature: { regex_pattern: 'acme_live_[A-Za-z0-9]{32}' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Unique identifier for group in request path |
+| `rule_extension_id` | `string` | Yes | Unique identifier for a rule extension in request path |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    description?: string,
+    signature?: {
+      regex_pattern: string
+    },
+    status?: published | draft
+  },
+  id: string,
+  type: rule_extensions
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    configuration?: {
+      type?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    description?: string | null,
+    kind?: string | null,
+    published_at?: string | null | null,
+    published_by?: string | null | null,
+    signature?: {
+      regex_pattern?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    updated_by?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.create
+
+`groups.serviceAccounts.create`
+
+Create a service account for a group. The service account can be used to access the Snyk API. Needs approval: Creates API access with a role and returns its API key, client secret or access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.create({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	data: {
+		type: 'service_account',
+		attributes: { name: 'ci-pipeline', role_id: '0262c7eb-1686-5928-a89d-68201f2322cd', auth_type: 'api_key' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that is creating and owns the service account |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    access_token_expires_at?: string,
+    access_token_ttl_seconds?: number,
+    auth_type: api_key | oauth_client_secret | oauth_private_key_jwt | access_token,
+    jwks_url?: string,
+    name: string,
+    role_id: string
+  },
+  type: service_account
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_token?: string | null,
+    access_token_expires_at?: string | null,
+    access_token_ttl_seconds?: number | null,
+    api_key?: string | null,
+    auth_type?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    created_at?: string | null,
+    jwks_url?: string | null,
+    level?: string | null,
+    name?: string | null,
+    role_id?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.delete
+
+`groups.serviceAccounts.delete`
+
+Delete a group service account. Permanently delete a group-level service account by its ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.delete({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', serviceaccount_id: '2bd212a4-0973-5ee8-a97f-5ed9a792d15d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that owns the service account. |
+| `serviceaccount_id` | `string` | Yes | The ID of the service account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## serviceAccounts.get
+
+`groups.serviceAccounts.get`
+
+Get a group service account. Get a group-level service account by its ID. Credential fields (api_key, client_secret, access_token) are removed from the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.get({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', serviceaccount_id: '2bd212a4-0973-5ee8-a97f-5ed9a792d15d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that owns the service account. |
+| `serviceaccount_id` | `string` | Yes | The ID of the service account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_token_expires_at?: string | null,
+    access_token_ttl_seconds?: number | null,
+    auth_type?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    jwks_url?: string | null,
+    level?: string | null,
+    name?: string | null,
+    role_id?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.list
+
+`groups.serviceAccounts.list`
+
+Get a list of group service accounts. Get all service accounts for a group. Credential fields (api_key, client_secret, access_token) are removed from the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.list({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that owns the service accounts. |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_token_expires_at?: string | null,
+    access_token_ttl_seconds?: number | null,
+    auth_type?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    jwks_url?: string | null,
+    level?: string | null,
+    name?: string | null,
+    role_id?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  access_tokens?: {
+    max_active_tokens?: number | null,
+    max_expiry_days?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.manageSecret
+
+`groups.serviceAccounts.manageSecret`
+
+Manage a group service account's client secret. Manage the client secret of a group service account by the service account ID. Needs approval: Creates, replaces or deletes the service account's client secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.manageSecret({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	serviceaccount_id: '2bd212a4-0973-5ee8-a97f-5ed9a792d15d',
+	data: {
+		attributes: { mode: 'replace' },
+		type: 'service_account',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that owns the service account. |
+| `serviceaccount_id` | `string` | Yes | The ID of the service account. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    mode: replace | create | delete,
+    secret?: string
+  },
+  type: service_account
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_token?: string | null,
+    access_token_expires_at?: string | null,
+    access_token_ttl_seconds?: number | null,
+    api_key?: string | null,
+    auth_type?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    created_at?: string | null,
+    jwks_url?: string | null,
+    level?: string | null,
+    name?: string | null,
+    role_id?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccounts.update
+
+`groups.serviceAccounts.update`
+
+Update a group service account. Update the name of a group's service account by its ID. Credential fields (api_key, client_secret, access_token) are removed from the answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.groups.serviceAccounts.update({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	serviceaccount_id: '2bd212a4-0973-5ee8-a97f-5ed9a792d15d',
+	data: {
+		type: 'service_account',
+		id: '2bd212a4-0973-5ee8-a97f-5ed9a792d15d',
+		attributes: { name: 'ci-pipeline-eu' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the Snyk Group that owns the service account. |
+| `serviceaccount_id` | `string` | Yes | The ID of the service account. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    name: string
+  },
+  id: string,
+  type: service_account
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_token_expires_at?: string | null,
+    access_token_ttl_seconds?: number | null,
+    auth_type?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    jwks_url?: string | null,
+    level?: string | null,
+    name?: string | null,
+    role_id?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    first?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    last?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    next?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    prev?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    related?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null,
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`groups.settings.get`
+
+Get the group's settings: whether users can request access to its organizations and how long sign-in sessions last.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.settings.get({ groupId: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group ID. The `API_KEY` must have admin access to this group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAccess` | `object \| null` | No | — |
+| `sessionLength` | `number \| null` | No | The new session length for the group in minutes. This must be an integer between 1 and 43200 (30 days). Setting this value to null will result in this group inheriting from the global default of 30 days. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`groups.settings.update`
+
+Update the group's settings: whether users can request access to its organizations (`requestAccess`) and the sign-in session length in minutes (`sessionLength`). Needs approval: Changes who can request access and how long sign-in sessions last for the whole group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.settings.update({
+	groupId: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	sessionLength: 50,
+	requestAccess: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group ID. The `API_KEY` must have admin access to this group. |
+| `requestAccess` | `object` | No | — |
+| `sessionLength` | `number \| null` | No | The new session length for the group in minutes. This must be an integer between 1 and 43200 (30 days). Setting this value to null will result in this group inheriting from the global default of 30 days. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAccess` | `object \| null` | No | — |
+| `sessionLength` | `number \| null` | No | The new session length for the group in minutes. This must be an integer between 1 and 43200 (30 days). Setting this value to null will result in this group inheriting from the global default of 30 days. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ssoConnections.deleteUser
+
+`groups.ssoConnections.deleteUser`
+
+Delete a user from a Group SSO connection (Early Access). Deletes a user from a Group SSO connection. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.groups.ssoConnections.deleteUser({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', sso_id: '921a70fe-22dd-5f14-b378-1aec98568e39', user_id: '8d50d267-2997-59bf-82af-d06a23f08cb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group |
+| `sso_id` | `string` | Yes | The ID of the SSO |
+| `user_id` | `string` | Yes | The ID of the User |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## ssoConnections.list
+
+`groups.ssoConnections.list`
+
+Get all SSO connections for a group (Early Access). Returns a list of SSO connections for a group. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.ssoConnections.list({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ssoConnections.listUsers
+
+`groups.ssoConnections.listUsers`
+
+Get all users using a given SSO connection (Early Access). Returns a list of users for a SSO connection. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.ssoConnections.listUsers({ group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f', sso_id: '921a70fe-22dd-5f14-b378-1aec98568e39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group |
+| `sso_id` | `string` | Yes | The ID of the SSO |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    active?: boolean | null,
+    email?: string | null,
+    membership?: {
+      created_at?: string | null,
+      strategy?: string | null
+    } | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags.delete
+
+`groups.tags.delete`
+
+Delete a tag (`key` and `value`) from the group. With `force: true` it is removed from every project that has it; without it, Snyk refuses a tag that is still in use. Needs approval: Deletes the tag; with `force` it is removed from every project first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.groups.tags.delete({
+	groupId: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	key: 'team',
+	value: 'payments',
+	force: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group ID. The `API_KEY` must have access admin to this group. |
+| `key` | `string` | No | Valid tag key. |
+| `value` | `string` | No | Valid tag value. |
+| `force` | `boolean` | No | force delete tag that has entities (default is `false`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | Valid tag key. |
+| `value` | `string \| null` | No | Valid tag value. |
+| `force` | `boolean \| null` | No | force delete tag that has entities (default is `false`). |
+
+
+
+---
+
+## tags.list
+
+`groups.tags.list`
+
+List the tags used on the group's projects, with `perPage` and `page` paging. `paging.next` and `paging.last` give the next and last page numbers; no `next` means this is the last page.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.groups.tags.list({ groupId: 'a060a49f-636e-480f-9e14-38e773b2a97f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The group ID. The `API_KEY` must have access admin to this group. |
+| `perPage` | `number` | No | The number of results to return (the default is 1000). |
+| `page` | `number` | No | The offset from which to start returning results from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Page numbers from the Link header Snyk sends: `next` and `prev` around this page, `first` and `last`. No `next` means this is the last page. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  first?: number | null,
+  prev?: number | null,
+  next?: number | null,
+  last?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.update
+
+`groups.users.update`
+
+Update a user's membership of the group. To remove a user's membership, provide 'null' as the membership parameter (see example). At present, only removing memberships is supported by this endpoint. To update a user's group membership, please use the UI or legacy API. (Beta: Snyk may change it without a new version.) Needs approval: Changes a user's membership role in the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.groups.users.update({
+	group_id: 'a060a49f-636e-480f-9e14-38e773b2a97f',
+	id: 'ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9',
+	data: {
+		attributes: { membership: null },
+		id: 'ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9',
+		type: 'user',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The id of the group |
+| `id` | `string` | Yes | The id of the user |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    membership: {
+      role?: string
+    } | null
+  },
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,1718 @@
+---
+title: "Fiber AI API: Account"
+sidebarTitle: "Account"
+description: "Fiber AI API reference for Account: 7 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buyCredits
+
+`account.buyCredits`
+
+Purchase additional credits for your organization. Saved-card purchases cost $20.00 per 1,000 credits on a subscription, or $30.00 per 1,000 credits on a pay-as-you-go plan. A one-time payment authorization charges the pay-as-you-go rate. This endpoint immediately charges real money. Confirm with a human operator before calling it from an agent. No credits charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.account.buyCredits({ creditsToBuy: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| null` | No | The subscription to add credits to. Required when the organization has more than one subscription, or when charging a saved payment method. Must be omitted when paying with a one-time payment authorization; sending both is rejected. |
+| `creditsToBuy` | `number` | Yes | Number of credits to purchase. One-time payment authorizations require at least 100 credits. Saved-card purchases require at least 1,000 credits. |
+| `sharedPaymentGrantedToken` | `string \| null` | No | A one-time payment authorization from your payment provider. When set, this purchase charges that authorization instead of a saved card. Each purchase needs a freshly minted authorization. |
+| `idempotencyKey` | `string \| null` | No | A unique key to safely retry a purchase. If a request fails or times out, resend with the same key to avoid being charged twice. When omitted, each call is a new purchase. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  message?: string | null,
+  creditsPurchased?: number | null,
+  centsSpent?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutoTopupSettings
+
+`account.getAutoTopupSettings`
+
+Get the organization's auto top-up configuration. When configured is false, no auto top-up settings exist yet. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.account.getAutoTopupSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  settings?: (
+    {
+      configured?: boolean | null,
+      subscriptionId?: string | null,
+      isEnabled?: boolean | null,
+      creditThreshold?: number | null,
+      creditsToBuy?: number | null,
+      maxPerDay?: number | null | null,
+      maxPerMonth?: number | null | null
+    } | {
+      configured?: boolean | null,
+      subscriptionId?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillingHistory
+
+`account.getBillingHistory`
+
+Returns your purchase history — top-ups, auto top-ups, and subscription billing cycles — newest first. Each entry reports whether the purchase succeeded: completed entries include the credits added, the amount paid where available, and the payment IDs so you can reconcile against your own billing records; failed entries include the amount they attempted to charge and the failure reason. Use the optional date range to bound long histories; ranges are capped at two years per call. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.account.getBillingHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string \| null` | No | Only include purchases recorded on or after this date (ISO 8601, e.g. '2026-01-31'). Omit to start from the earliest purchase. |
+| `endDate` | `string \| null` | No | Only include purchases recorded on or before this date (ISO 8601, e.g. '2026-01-31'). Omit to include purchases up to now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  entries?: (
+    {
+      success?: boolean | null,
+      purchasedAt?: string | null,
+      purchaseType?: string | null,
+      creditsAdded?: number | null,
+      pricePaidCents?: number | null | null,
+      paymentStatus?: string | null | null,
+      creditStatus?: string | null | null,
+      stripePaymentIntentId?: string | null | null,
+      stripeInvoiceId?: string | null | null,
+      stripeSubscriptionId?: string | null | null
+    } | {
+      success?: boolean | null,
+      purchasedAt?: string | null,
+      purchaseType?: string | null,
+      creditsAdded?: number | null,
+      attemptedPriceCents?: number | null,
+      pricePaidCents?: number | null,
+      failureReason?: string | null | null,
+      paymentStatus?: string | null,
+      creditStatus?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgCredits
+
+`account.getOrgCredits`
+
+Get credits for an organization. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.account.getOrgCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object[] \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  organizationId?: string | null,
+  subscriptionId?: string | null,
+  max?: number | null,
+  used?: number | null,
+  available?: number | null,
+  usagePeriodResetsOn?: string | null,
+  creditsPerOperation?: {
+    getCompanyFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getPersonFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getCompanyCountFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getJobPostingCountFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getPersonCountFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    previewPersonFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    previewCompanyFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getInvestorFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getInvestmentFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getJobPostingFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    textToCompanySearchParams?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    textToPersonSearchParams?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    textToSearchParams?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    liveEnrichCompany?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    liveEnrichPerson?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    liveEnrichPersonForContactReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    standardizeCompanySlug?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    standardizePersonSlug?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    workEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    basicWorkEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    personalEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    liteEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    litePhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    liteReverseEmailLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    instantEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    instantPhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    allEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    phoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    combinedReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    validateEmail?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    validatePhone?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    emailToLinkedinUrl?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    kitchenSinkPerson?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    kitchenSinkCompany?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    salesNavCompanyScrape?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    salesNavPersonScrape?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    salesNavPersonScrapeWithoutLiveFetch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    googleMapsScrape?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    geolocation?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    jobTitleRewrite?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    combinedEnrichment?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    domainLookupAgent?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    localBusinessResearchAgent?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubLookupAgent?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    localBusinessSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfileFromGithubUsername?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getEmailFromGithubUsername?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialMediaFinderAgent?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    bulkCompanyLogoLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    bulkProfilePicLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfilePosts?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiCompanyPosts?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiPostComments?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiPostReactions?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfileComments?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfileReactions?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfileLatestActivities?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getLiProfileLastActiveDate?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getProfileLatestLiPost?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getCompanyLatestLiPost?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    savedSearchCompany?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    savedSearchProspect?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    premiumWorkEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    premiumPersonalEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    premiumAllEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    premiumPhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    premiumCombinedReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    exhaustiveWorkEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    exhaustivePersonalEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    exhaustiveAllEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    exhaustivePhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    exhaustiveCombinedReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    intensiveWorkEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    intensivePersonalEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    intensiveAllEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    intensivePhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    intensiveCombinedReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    ultimateWorkEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    ultimatePersonalEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    ultimateAllEmailReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    ultimatePhoneReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    ultimateCombinedReveal?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getCompanyRevenue?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    multiSourceCompanySearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    multiSourcePersonSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    scoutingReportCompany?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    scoutingReportPerson?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    trackPersonsJobChanges?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    youtubeVideoTranscript?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    youtubeVideoDetails?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    youtubeVideoComments?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    youtubeSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    youtubeChannelDetails?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserDetails?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserPosts?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserFollowers?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserFollowing?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostDetails?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostReplies?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostQuotes?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostReposts?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostReactions?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserMentions?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialUserSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    socialPostSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    webpageScreenshot?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    webpageScrape?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    generateDepthChart?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    realEstateSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    flightSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    mosaicRow?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getEntityFromDb?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    trackEntity?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    trackEntitySilver?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    trackEntityGold?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    trackEntityPlatinum?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    blueCollarJobSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getCompanyLayoffs?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    reversePhoneLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    findCompanyLookalikes?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    findPersonLookalikes?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    hotelSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    hotelPropertyLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    searchYelp?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getYelpPage?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getYelpReviews?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getDepartmentSize?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    flightBookingPage?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    financialInstrumentLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    emailToLinkedinMiss?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    talentFlow?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    leadListFromDomain?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    fetchCompanyEmployee?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    getCompanyFromRankingList?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    flightDeals?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    bookingSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    bookingPropertyLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    googleMapsPlace?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    googleMapsReviews?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    placeSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    placePage?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    placeReviews?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    companyReviewSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    companyReviewPage?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    companyReviews?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    hemLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubRepoContributors?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubOrgContributors?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubUserProfile?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubUserRepoActivity?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubRepoSearch?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    githubRepoForkers?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null,
+    companySocialProfileLookup?: {
+      levels?: {
+        limit?: number | null | null,
+        centiCreditCost?: number | null
+      }[] | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRateLimits
+
+`account.getRateLimits`
+
+Returns the effective rate limits for all API endpoints for your organization. If your organization has custom rate limits on any endpoint, those are reflected here. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.account.getRateLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  rateLimits?: {
+    method?: string | null,
+    path?: string | null,
+    max?: number | null,
+    windowSeconds?: number | null | null,
+    isCustom?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageStats
+
+`account.getUsageStats`
+
+Returns your credit usage broken down into time buckets, in ascending order, with the credits charged, the credits refunded, and the number of API calls in each bucket. Split each bucket per API key with `groupBy`, or scope to one key with `apiKeyHash`. All timestamps and bucket boundaries are UTC. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.account.getUsageStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string \| null` | No | Only include usage recorded on or after this timestamp (ISO 8601, interpreted as UTC, e.g. '2026-01-31' or '2026-01-31T10:00:00Z'). Omit to start from the earliest recorded usage. |
+| `endDate` | `string \| null` | No | Only include usage recorded on or before this timestamp (ISO 8601, interpreted as UTC; a date-only value covers that whole UTC day). Omit to include usage up to now. |
+| `granularity` | `day \| hour \| minute \| week \| month \| all` | No | Size of each time bucket. Bucket boundaries are aligned to UTC: weeks start Monday, months on the 1st. 'all' skips bucketing and returns a single row covering the whole range. Defaults to "day". |
+| `groupBy` | `total \| apiKey` | No | Whether each bucket is one organization-wide row or split into one row per API key. When `apiKeyHash` is also set, rows are already scoped to that key, so `total` and `apiKey` produce the same rows. Defaults to "total". |
+| `apiKeyHash` | `string \| null` | No | Only include usage made with the API key whose SHA-256 hash equals this value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  rows?: {
+    bucketStart?: string | null | null,
+    apiKeyInfo?: {
+      hash?: string | null,
+      name?: string | null | null,
+      prefix?: string | null | null,
+      mode?: string | null | null
+    } | null | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    requestCount?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutoTopupSettings
+
+`account.updateAutoTopupSettings`
+
+Update the organization's auto top-up configuration. Enabling auto top-up will automatically charge your organization's saved payment method via Stripe when your credit balance falls below the configured threshold. AI agents should confirm with a human operator before enabling this feature. No credits charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.account.updateAutoTopupSettings({ subscriptionId: 'sub_1a2b3c4d', isEnabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The subscription to configure auto top-up for. An organization can have multiple subscriptions, each with its own auto top-up settings. |
+| `isEnabled` | `boolean` | Yes | Whether auto top-up is enabled |
+| `creditThreshold` | `number \| null` | No | Credit balance threshold below which auto top-up triggers. Required when isEnabled is true. |
+| `creditsToBuy` | `number \| null` | No | Number of credits to purchase when auto top-up triggers. Required when isEnabled is true. |
+| `maxPerDay` | `number \| null` | No | Maximum number of auto top-ups allowed in a rolling 24-hour window. Set to null to remove the daily limit. |
+| `maxPerMonth` | `number \| null` | No | Maximum number of auto top-ups allowed per calendar month (UTC). When reached, auto top-up pauses until the next calendar month. Set to null to remove the monthly limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  configured?: boolean | null,
+  subscriptionId?: string | null,
+  isEnabled?: boolean | null,
+  creditThreshold?: number | null,
+  creditsToBuy?: number | null,
+  maxPerDay?: number | null | null,
+  maxPerMonth?: number | null | null
+} | {
+  configured?: boolean | null,
+  subscriptionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,352 @@
+---
+title: "Keap API: Sales"
+sidebarTitle: "Sales"
+description: "Keap API reference for Sales: 4 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTransaction
+
+`sales.getTransaction`
+
+Fetches one payment transaction by its id: amount, currency, gateway, type and status. Keap marks this v1 route deprecated, but v2's transaction list can't filter by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.sales.getTransaction({ transactionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `number` | Yes | The transaction id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `gateway` | `string \| null` | No | — |
+| `paymentDate` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `string \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `contact_id` | `number \| null` | No | — |
+| `transaction_date` | `string \| null` | No | — |
+| `gateway_account_name` | `string \| null` | No | — |
+| `order_ids` | `string \| null` | No | — |
+| `collection_method` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  status?: string | null,
+  recurring?: boolean | null,
+  total?: number | null,
+  contact?: {
+    id?: number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    company_name?: string | null,
+    job_title?: string | null
+  } | null,
+  notes?: string | null,
+  terms?: string | null,
+  order_type?: string | null,
+  source_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  order_date?: string | null,
+  lead_affiliate_id?: number | null,
+  sales_affiliate_id?: number | null,
+  total_paid?: number | null,
+  total_due?: number | null,
+  shipping_information?: {
+    id?: number | null,
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    invoiceToCompany?: boolean | null
+  } | null,
+  refund_total?: number | null,
+  allow_payment?: boolean | null,
+  allow_paypal?: boolean | null,
+  order_items?: {
+    id?: number | null,
+    jobRecurringId?: number | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    notes?: string | null,
+    quantity?: number | null,
+    cost?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    specialId?: number | null,
+    specialAmount?: number | null,
+    specialPctOrAmt?: number | null,
+    product?: {
+      id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      description?: string | null,
+      shippable?: boolean | null,
+      taxable?: boolean | null
+    } | null,
+    subscriptionPlan?: {
+      id?: number | null,
+      cycle?: number | null,
+      frequency?: number | null,
+      active?: boolean | null,
+      prorate?: boolean | null,
+      subscription_plan_name?: string | null,
+      number_of_cycles?: number | null,
+      plan_price?: number | null,
+      subscription_plan_index?: number | null
+    } | null
+  }[] | null,
+  payment_plan?: {
+    auto_charge?: boolean | null,
+    credit_card_id?: number | null,
+    days_between_payments?: number | null,
+    initial_payment_amount?: number | null,
+    initial_payment_percent?: number | null,
+    initial_payment_date?: string | null,
+    number_of_payments?: number | null,
+    payment_gateway?: {
+      merchant_account_id?: number | null,
+      use_default?: boolean | null,
+      merchant_account_name?: string | null
+    } | null,
+    plan_start_date?: string | null,
+    payment_method_id?: string | null,
+    max_charge_attempts?: number | null,
+    days_between_retries?: number | null
+  } | null,
+  invoice_number?: number | null,
+  contact_id?: string | null,
+  product_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`sales.listPayments`
+
+Retrieves a list of payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.sales.listPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","&gt;","&gt;=","&lt;","&lt;=" - (List[String]) `ids` - (String) `amount` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `order_id` - (List[String]) `order_ids` - (String) `contact_id` - (String) `since_time` - (String) `until_time` - (String) `merchant_account_id` - (String) `merchant_account_type` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=id%3D%3D123` - `filter=ids%3D%3D1,10,4,24` - `filter=order_id%3D%3D123%3Bcontact_id%3D%3D567` - `filter=order_ids%3D%3D1,2,3` The plugin refuses a term on any other field. |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `id \| id asc \| id desc \| amount \| amount asc \| amount desc \| payment_time \| payment_time asc \| payment_time desc \| contact_id \| contact_id asc \| contact_id desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `amount` - `payment_time` - `contact_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  note?: string | null,
+  status?: string | null,
+  commissioned?: boolean | null,
+  synced?: boolean | null,
+  payment_time?: string | null,
+  refund_payment_id?: string | null,
+  contact_id?: string | null,
+  order_ids?: string[] | null,
+  update_time?: string | null,
+  external_transaction_id?: string | null,
+  merchant_account_id?: string | null,
+  merchant_account_type?: string | null,
+  payment_method?: {
+    contact_id?: string | null,
+    payment_method_id?: string | null,
+    credit_card_id?: string | null,
+    merchant_account_type?: string | null,
+    merchant_account_id?: string | null,
+    payment_method_type?: string | null,
+    created_time?: string | null,
+    card_info?: {
+      brand?: string | null,
+      fingerprint?: string | null,
+      card_type?: string | null,
+      last_four?: string | null,
+      expiration_year?: string | null,
+      expiration_month?: string | null
+    } | null,
+    status?: string | null,
+    status_message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`sales.listTransactions`
+
+Retrieves a list of sales transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.sales.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `amount` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `order_id` - (String) `contact_id` - (String) `since_time` - (String) `until_time` - (String) `merchant_account_id` - (String) `merchant_account_type` - (String) `status` - (String) `transaction_method` - (String) `is_successful` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=order_id%3D%3D123` - `filter=order_id%3D%3D123%3Bcontact_id%3D%3D567` The plugin refuses a term on any other field. |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `amount \| amount asc \| amount desc \| transaction_time \| transaction_time asc \| transaction_time desc \| contact_id \| contact_id asc \| contact_id desc` | No | Attribute and direction to order items. One of the following fields: - `amount` - `transaction_time` - `contact_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount?: number | null,
+  status?: string | null,
+  description?: string | null,
+  contact?: {
+    id?: string | null,
+    email?: string | null,
+    given_name?: string | null,
+    family_name?: string | null
+  } | null,
+  order_ids?: string[] | null,
+  contact_id?: string | null,
+  transaction_method?: string | null,
+  transaction_time?: string | null,
+  external_reference_id?: string | null,
+  external_response_code?: string | null,
+  error_details?: string | null,
+  payment_id?: string | null,
+  is_successful?: boolean | null,
+  merchant_account_id?: string | null,
+  merchant_account_type?: string | null,
+  payment_method?: {
+    contact_id?: string | null,
+    payment_method_id?: string | null,
+    credit_card_id?: string | null,
+    merchant_account_type?: string | null,
+    merchant_account_id?: string | null,
+    payment_method_type?: string | null,
+    created_time?: string | null,
+    card_info?: {
+      brand?: string | null,
+      fingerprint?: string | null,
+      card_type?: string | null,
+      last_four?: string | null,
+      expiration_year?: string | null,
+      expiration_month?: string | null
+    } | null,
+    status?: string | null,
+    status_message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefaultMerchant
+
+`sales.setDefaultMerchant`
+
+Sets the specified Merchant Account as the default Merchant Account. Sets which merchant account takes the app's card payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.sales.setDefaultMerchant({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+

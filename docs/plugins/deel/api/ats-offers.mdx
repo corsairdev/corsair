@@ -1,0 +1,104 @@
+---
+title: "Deel API: Ats Offers"
+sidebarTitle: "Ats Offers"
+description: "Deel API reference for Ats Offers: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsOffers.list`
+
+Returns all offers associated with the organization, including worker type and offer status, to support pre-onboarding and contract creation workflows. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsOffers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | No | Filter offers by a specific application ID |
+| `job_ids` | `string[]` | No | Filter offers by the job IDs of their applications. |
+| `offer_status` | `(CREATED \| WAITING_FOR_APPROVAL \| APPROVED \| NOT_APPROVED \| SENT \| EXPIRED \| ACCEPTED \| REJECTED)[]` | No | Filter offers by status. Offers still awaiting an outcome are SENT (with the candidate), WAITING_FOR_APPROVAL and APPROVED (internal), CREATED (not yet sent); terminal statuses are ACCEPTED, REJECTED and EXPIRED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of offers. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more items to fetch. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results |
+| `total_count` | `number \| null` | No | Total number of offers |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: {
+    id?: string | null,
+    body?: string | null,
+    subject?: string | null,
+    sender_name?: string | null,
+    recipient_cc?: string | null | null,
+    recipient_to?: string | null,
+    recipient_bcc?: string | null | null
+  } | null | null,
+  sent_at?: string | null | null,
+  job_title?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  replied_at?: string | null | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  application?: {
+    id?: string | null,
+    job?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    candidate?: {
+      id?: string | null,
+      last_name?: string | null,
+      first_name?: string | null
+    } | null | null
+  } | null,
+  worker_type?: string | null,
+  country_code?: string | null,
+  offer_status?: string | null,
+  attachment_id?: string | null | null,
+  custom_fields?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    description?: string | null | null
+  }[] | null,
+  approval_rule_id?: string | null | null,
+  additional_details?: string | null | null,
+  approval_request_id?: string | null | null,
+  compensation_amount?: number | null,
+  rejection_reason_id?: string | null | null,
+  compensation_currency?: string | null,
+  compensation_period_slug?: string | null,
+  offer_letter_template_id?: string | null | null,
+  application_interview_plan_stage_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,187 @@
+---
+title: "Pipedream API: Project Environment"
+sidebarTitle: "Project Environment"
+description: "Pipedream API reference for Project Environment: 4 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteWebhook
+
+`projectEnvironment.deleteWebhook`
+
+Remove the webhook configured for a project environment. Needs approval: Removes the project's default webhook URL: triggers without their own URL stop delivering events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.projectEnvironment.deleteWebhook({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## regenerateWebhookSigningKey
+
+`projectEnvironment.regenerateWebhookSigningKey`
+
+Regenerate the signing key for the project environment webhook. Needs approval: Replaces the project webhook's signing key and returns the new one; deliveries stop verifying with the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.projectEnvironment.regenerateWebhookSigningKey({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A webhook object including the signing key |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  signing_key?: string | null,
+  signing_key_set?: boolean | null,
+  active?: boolean | null,
+  delivery_backend?: string | null,
+  delivery_state?: {
+    state?: string | null,
+    since?: number | null,
+    last_error?: string | null,
+    consecutive_failures?: number | null,
+    sheds?: number | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveWebhook
+
+`projectEnvironment.retrieveWebhook`
+
+Retrieve the webhook configured for a project environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.projectEnvironment.retrieveWebhook({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A webhook object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  signing_key_set?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhook
+
+`projectEnvironment.updateWebhook`
+
+Create or update the webhook URL for a project environment. Creating a webhook returns `signing_key`; updating an existing webhook does not. Needs approval: Changes where the project's trigger events go (for every trigger without its own URL), and returns the signing key when it creates the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.projectEnvironment.updateWebhook({ project_id: 'proj_BgsRyvp', url: 'https://events.acme.com/pipedream' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `url` | `string` | Yes | The webhook URL to set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A webhook object that may include the signing key. The signing key is returned when a webhook is created, but omitted when an existing webhook is updated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  signing_key?: string | null,
+  signing_key_set?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,91 @@
+---
+title: "Snyk API: Licenses"
+sidebarTitle: "Licenses"
+description: "Snyk API reference for Licenses: 1 `snyk.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`licenses.list`
+
+List the open source licenses found in an organization's projects, with the dependencies and projects that use each.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.licenses.list({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	filters: {
+		languages: ['node', 'ruby', 'java', 'cpp'],
+		projects: [],
+		dependencies: [],
+		licenses: [],
+		severity: ['none', 'high', 'medium', 'low'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to list projects for. |
+| `sortBy` | `(license \| dependencies \| projects \| severity) & any` | No | The field to sort results by. |
+| `order` | `(asc \| desc) & any` | No | The direction to sort results by. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  languages?: string[],
+  projects?: string[],
+  dependencies?: string[],
+  licenses?: string[],
+  severity?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of licenses |
+| `total` | `number \| null` | No | The number of results returned |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  severity?: string & any | null,
+  instructions?: string | null,
+  dependencies?: {
+    id?: string | null,
+    name?: string | null,
+    version?: string | null,
+    packageManager?: string | null
+  }[] | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

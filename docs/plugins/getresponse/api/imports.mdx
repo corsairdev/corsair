@@ -1,0 +1,249 @@
+---
+title: "GetResponse API: Imports"
+sidebarTitle: "Imports"
+description: "GetResponse API reference for Imports: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`imports.create`
+
+This endpoint lets you schedule a contact import. That way, you can add and update your contacts using a single API call. Since API imports are asynchronous, you should check periodically for updates while your original API request is being processed. To keep track of your import status, use GET import (provide the importId from the response), or subscribe to an import finished webhook. Please note, that this endpoint has specific rate limits - for details please refer to Create Import Limits. For more information on imports, check our API Docs or Help Center Uploads a file of people's contact data and adds or updates them in bulk (people's data, X37).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.imports.create({
+	campaignId: '3Va2e',
+	contacts: [['jane.smith@contoso.com']],
+	fieldMapping: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The ID of the destination campaign (list) |
+| `fieldMapping` | `string[]` | Yes | Mapping definition for such contact properties as email address, name, or custom fields. It's the equivalent of column headers in a CSV file used to import contacts in a GetResponse account. The `email` value is required. For custom fields, provide only custom fields name in the mapping. Include their values in the corresponding field in the contact array. To import open tracking consent, include `consent:open_tracking`. The corresponding contact value must be `1` (consent given), `0` (consent not given), or an empty string (do not set the consent). |
+| `contacts` | `string[][]` | Yes | Container for a contact definition. Include the values defined in the `fieldMapping` array |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | The import ID |
+| `campaign` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | The import statistics |
+| `errorStatistics` | `object \| null` | No | The detailed import error statistics |
+| `createdOn` | `string \| null` | No | — |
+| `finishedOn` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  uploaded?: number | null,
+  invalid?: number | null,
+  updated?: number | null,
+  addedToList?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errorStatistics full type">
+
+```text
+{
+  syntaxErrors?: number | null,
+  alreadyInQueue?: number | null,
+  invalidDomains?: number | null,
+  blacklist?: number | null,
+  policyFailures?: number | null,
+  mismatchedCriteria?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`imports.get`
+
+Get import details by ID. Takes `importId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.imports.get({ importId: 'o6gE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `importId` | `string` | Yes | The import ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | The import ID |
+| `campaign` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | The import statistics |
+| `errorStatistics` | `object \| null` | No | The detailed import error statistics |
+| `createdOn` | `string \| null` | No | — |
+| `finishedOn` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  uploaded?: number | null,
+  invalid?: number | null,
+  updated?: number | null,
+  addedToList?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errorStatistics full type">
+
+```text
+{
+  syntaxErrors?: number | null,
+  alreadyInQueue?: number | null,
+  invalidDomains?: number | null,
+  blacklist?: number | null,
+  policyFailures?: number | null,
+  mismatchedCriteria?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`imports.list`
+
+Get a list of imports. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[campaignId]`, `query[createdOn][from]`, `query[createdOn][to]`, `sort[createdOn]`, `sort[finishedOn]`, `sort[campaignName]` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.imports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[campaignId]` | `string` | No | Search imports by campaignId |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `sort[finishedOn]` | `ASC \| DESC` | No | — |
+| `sort[campaignName]` | `ASC \| DESC` | No | — |
+| `sort[uploadedContacts]` | `ASC \| DESC` | No | — |
+| `sort[updatedContacts]` | `ASC \| DESC` | No | — |
+| `sort[addedContacts]` | `ASC \| DESC` | No | — |
+| `sort[invalidContacts]` | `ASC \| DESC` | No | — |
+| `sort[status]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  importId?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  status?: string | null,
+  statistics?: {
+    uploaded?: number | null,
+    invalid?: number | null,
+    updated?: number | null,
+    addedToList?: number | null
+  } | null,
+  errorStatistics?: {
+    syntaxErrors?: number | null,
+    alreadyInQueue?: number | null,
+    invalidDomains?: number | null,
+    blacklist?: number | null,
+    policyFailures?: number | null,
+    mismatchedCriteria?: number | null
+  } | null,
+  createdOn?: string | null,
+  finishedOn?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
