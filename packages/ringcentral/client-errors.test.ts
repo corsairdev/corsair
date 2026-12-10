@@ -1,7 +1,7 @@
 // Error bodies follow RingCentral's "Errors" guide (developers.ringcentral.com/guide/basics/errors):
 // `errorCode` + `message`, an `errors` list, and the code tables' messages with their
-// `${...}` placeholders filled in. Retry waits follow the same guide's "Exponential backoff"
-// section and the Retry-After RingCentral sends with its CMN-301 rate limits.
+// `${...}` placeholders filled in. Retry waits follow the "Rate limits" guide
+// (developers.ringcentral.com/guide/basics/rate-limits): Retry-After, else the penalty interval.
 import { ApiError } from 'corsair/http';
 import {
 	RINGCENTRAL_API_BASE,
@@ -153,15 +153,15 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 		expect(RINGCENTRAL_RATE_LIMIT_CONFIG.maxRetries).toBe(0);
 	});
 
-	it("waits the Retry-After, else the guide's 2 seconds doubling, three times at most", () => {
-		expect(ringCentralRetryWaitMs(limited(60_000), 1)).toBe(60_000);
-		expect(ringCentralRetryWaitMs(limited(), 1)).toBe(2000);
-		expect(ringCentralRetryWaitMs(limited(), 2)).toBe(4000);
-		expect(ringCentralRetryWaitMs(limited(), 3)).toBe(8000);
+	it('waits the Retry-After, else the 60-second penalty interval, three times at most', () => {
+		expect(ringCentralRetryWaitMs(limited(30_000), 1)).toBe(30_000);
+		expect(ringCentralRetryWaitMs(limited(), 1)).toBe(60_000);
+		expect(ringCentralRetryWaitMs(limited(), 2)).toBe(60_000);
+		expect(ringCentralRetryWaitMs(limited(), 3)).toBe(60_000);
 		expect(ringCentralRetryWaitMs(limited(), 4)).toBeUndefined();
 	});
 
-	it("fails at once past the guide's 60-second maximum interval", () => {
+	it('fails at once when Retry-After is past 60 seconds', () => {
 		expect(ringCentralRetryWaitMs(limited(60_001), 1)).toBeUndefined();
 		expect(ringCentralRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});

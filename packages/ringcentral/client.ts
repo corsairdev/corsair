@@ -119,19 +119,20 @@ function configFor(base: string, key: string) {
 /**
  * Core sleeps any `Retry-After` in full, however long, so it sends each
  * request once (`maxRetries: 0`) and `makeRingCentralRequest` retries a 429
- * itself, as RingCentral's "Errors" guide asks: after `Retry-After` (seconds;
- * RingCentral's penalty for the CMN-301 rate limits is 60 seconds) or, with no
- * header, with exponential backoff from the guide's 2-second first interval
- * (2, 4 and 8 seconds), three times at most. A wait past the guide's
- * 60-second maximum interval fails at once, so that 429 reaches the caller
- * with its `retryAfter`. Other statuses (5xx too) are not retried: a write
- * such as an SMS or fax may already have gone out.
+ * itself, as RingCentral's "Rate limits" guide asks: after `Retry-After`
+ * (seconds), or with no header after the group's penalty interval, since "the
+ * original request should be retried in 30 seconds or later" and "every new
+ * request during the penalty interval restarts the penalty" (60 seconds by
+ * default). Three retries at most; a `Retry-After` past 60 seconds fails at
+ * once, so that 429 reaches the caller with its `retryAfter`. Other statuses
+ * are not retried here: a write such as an SMS or fax may already have gone
+ * out (core's SERVER_ERROR handler retries reads on 5xx).
  */
 export const RINGCENTRAL_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
-	initialRetryDelay: 2000,
-	backoffMultiplier: 2,
+	initialRetryDelay: 60_000,
+	backoffMultiplier: 1,
 	headerNames: {
 		retryAfter: 'retry-after',
 		remaining: 'x-rate-limit-remaining',
@@ -145,6 +146,9 @@ export const RINGCENTRAL_MAX_RETRIES = 3;
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const RINGCENTRAL_MAX_RETRY_WAIT_MS = 60_000;
 
+/** RingCentral's default penalty interval, waited when a 429 has no `Retry-After`. */
+export const RINGCENTRAL_PENALTY_MS = 60_000;
+
 /**
  * The wait before retrying a failed call, or undefined when it must not be
  * retried: not a 429, out of retries, a wait past a minute.
@@ -155,7 +159,7 @@ export function ringCentralRetryWaitMs(
 ): number | undefined {
 	if (error.status !== 429 || attempt > RINGCENTRAL_MAX_RETRIES)
 		return undefined;
-	const wait = error.retryAfter ?? 2000 * 2 ** (attempt - 1);
+	const wait = error.retryAfter ?? RINGCENTRAL_PENALTY_MS;
 	return wait > RINGCENTRAL_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
