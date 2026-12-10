@@ -1717,9 +1717,20 @@ export type CometApiOperationInputs = {
 	};
 	'klingTasks.get': {
 		/** Resource type. One of: `images`, `videos`, `audio`. */
-		action: string;
+		action: 'images' | 'videos' | 'audio';
 		/** Sub-action matching the resource type. For `images`: `generations`, `kolors-virtual-try-on`. For `videos`: `text2video`, `image2video`, `motion-control`, `lip-sync`, `effects`, `multi-image2video`, `multi-elements`. For `audio`: `text-to-audio`, `video-to-audio`. */
-		action2: string;
+		action2:
+			| 'generations'
+			| 'kolors-virtual-try-on'
+			| 'text2video'
+			| 'image2video'
+			| 'motion-control'
+			| 'lip-sync'
+			| 'effects'
+			| 'multi-image2video'
+			| 'multi-elements'
+			| 'text-to-audio'
+			| 'video-to-audio';
 		/** Task ID */
 		task_id: string;
 	};

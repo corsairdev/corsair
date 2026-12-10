@@ -258,14 +258,10 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 }
 
 /**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
+ * Query values: lists repeat the key, maps go out as `name[key]=value`.
  */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -317,7 +313,7 @@ export function createCometApiOperation<Id extends CometApiOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] = queryValue(value);
 					break;
 			}
 		}

@@ -585,14 +585,8 @@ export const cometapiOutputSchemas = lazyRecord(getCometApiOutputSchema);
 /**
  * - `path`, `query`, `header`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type CometApiFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type CometApiFieldLocation = 'path' | 'query' | 'header' | 'body';
 
 export type CometApiInputField = {
 	name: string;
@@ -601,8 +595,6 @@ export type CometApiInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value. */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly CometApiInputField[]>();
@@ -630,9 +622,6 @@ export function cometapiInputFields(id: string): readonly CometApiInputField[] {
 					: name,
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
 				: {}),
 		};
 	});

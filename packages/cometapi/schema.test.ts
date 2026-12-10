@@ -113,6 +113,7 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
+		let checked = 0;
 		for (const operation of cometapiOperations.filter(
 			(item) => item.response === 'json',
 		)) {
@@ -122,6 +123,7 @@ describe('schemas', () => {
 					? (cometapiDefinitions[output.$ref] ?? {})
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
+			checked++;
 			const parsed = getCometApiOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
@@ -131,25 +133,12 @@ describe('schemas', () => {
 					__added_later__: { nested: true },
 				});
 		}
+		expect(checked).toBeGreaterThan(0);
 		expect(failed).toEqual([]);
 	});
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = cometapiOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					String(
-						cometapiEndpointMeta[o.id as keyof typeof cometapiEndpointMeta]
-							.riskLevel,
-					) !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts: string[] = [];

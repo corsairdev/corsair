@@ -552,3 +552,24 @@ it('preserves the selected FLUX model in the complete provider error', async () 
 		`CometApi 400: ${message} (model_not_found)`,
 	);
 });
+
+it('preserves the multipart model and output format in the complete error', async () => {
+	const message =
+		'model whisper-1 does not support response_format srt for this token';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ error: { message } }, { status: 400 }),
+		);
+	await expect(
+		api().transcriptions.create({
+			file: {
+				base64: 'SUQz',
+				filename: 'sample.mp3',
+				contentType: 'audio/mpeg',
+			},
+			model: 'whisper-1',
+			response_format: 'srt',
+		}),
+	).rejects.toHaveProperty('message', `CometApi 400: ${message}`);
+});
