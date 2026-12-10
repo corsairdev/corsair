@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, downloadPublicFile } from 'corsair/http';
 import { createClearoutOperation } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { ClearoutContext } from './index';
@@ -249,7 +249,14 @@ it.each([
 ])(
 	'requests a %s download using the documented POST body',
 	async (kind, url) => {
-		const data = { url: 'https://downloads.example.com/clearout-export.csv' };
+		const data = {
+			url: 'https://downloads.example.com/clearout-export.csv?X-Amz-Signature=fake',
+		};
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			url: data.url,
+			bytes: Buffer.from('a,b'),
+			contentType: 'text/csv',
+		});
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementationOnce(
@@ -263,7 +270,11 @@ it.each([
 		const lists = kind === 'finder' ? api.finderLists : api.verificationLists;
 		await expect(
 			lists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
-		).resolves.toMatchObject({ data });
+		).resolves.toMatchObject({ byteLength: 3, contentType: 'text/csv' });
+		expect(downloadPublicFile).toHaveBeenCalledWith(data.url, {
+			maxBytes: 16777216,
+			timeoutMs: 60000,
+		});
 	},
 );
 
@@ -468,16 +479,14 @@ it('refuses a nested list filter typo before sending it', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('removes provider signature query parameters from export results', async () => {
+it('strips signed query parameters from URLs embedded in other results', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			status: 'success',
 			data: { url: 'https://example.test/results.csv?X-Amz-Signature=fake' },
 		}),
 	);
-	await expect(
-		api.finderLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
-	).resolves.toMatchObject({
+	await expect(api.account.getCredits({})).resolves.toMatchObject({
 		data: { url: 'https://example.test/results.csv' },
 	});
 });

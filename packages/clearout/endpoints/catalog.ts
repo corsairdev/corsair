@@ -200,7 +200,7 @@ export const clearoutEndpointMeta = {
 	'finderLists.download': {
 		riskLevel: 'destructive',
 		description:
-			'Read the completed contact export URL with signed query parameters removed.',
+			'Download a completed contact export as a file up to 16 MiB. Corsair uses the private URL without exposing it.',
 	},
 	'finderLists.getStatus': {
 		riskLevel: 'read',
@@ -245,7 +245,7 @@ export const clearoutEndpointMeta = {
 	'verificationLists.download': {
 		riskLevel: 'destructive',
 		description:
-			'Read the completed verification export URL with signed query parameters removed. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
+			'Download the completed verification export as a file up to 16 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
 	},
 	'verificationLists.getStatus': {
 		riskLevel: 'read',

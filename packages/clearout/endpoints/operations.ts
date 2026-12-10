@@ -146,6 +146,7 @@ export function createClearoutOperation<Id extends ClearoutOperationId>(
 			body,
 			input: values,
 			echoInput: errorEchoInput(values, operation.input),
+			download: operation.response === 'file',
 		});
 		const parsed = getClearoutOutputSchema(id).safeParse(output);
 		if (!parsed.success) {

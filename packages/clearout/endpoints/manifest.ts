@@ -13,7 +13,7 @@ const OperationSchema = z.strictObject({
 	tag: z.string(),
 	summary: z.string(),
 	request: z.enum(['none', 'json', 'multipart']),
-	response: z.enum(['json']),
+	response: z.enum(['json', 'file']),
 	input: OpenApiSchemaDocument,
 	output: OpenApiSchemaDocument.optional(),
 });

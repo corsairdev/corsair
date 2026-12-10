@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	ClearoutOpenApiSchema,
@@ -456,6 +457,7 @@ export function getClearoutInputSchema(
 }
 
 function buildOutputSchema(operation: ClearoutOperationDefinition): z.ZodType {
+	if (operation.response === 'file') return FileOutputSchema;
 	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 

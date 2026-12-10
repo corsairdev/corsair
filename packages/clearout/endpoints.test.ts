@@ -1,3 +1,4 @@
+import { downloadPublicFile } from 'corsair/http';
 import { createClearoutOperation } from './endpoints';
 import type { ClearoutOperationId } from './endpoints/operation-types';
 import { CLEAROUT_OPERATION_IDS } from './endpoints/operation-types';
@@ -47,11 +48,30 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 			}
 			return Response.json(fixture.response);
 		});
-	await expect(
-		createClearoutOperation(fixture.id as ClearoutOperationId)(
-			ctx,
-			fixture.args as never,
-		),
-	).resolves.toEqual(fixture.response);
+	const run = createClearoutOperation(fixture.id as ClearoutOperationId);
+	if (
+		fixture.id === 'finderLists.download' ||
+		fixture.id === 'verificationLists.download'
+	) {
+		const url =
+			'https://download.example.test/result.csv?X-Amz-Signature=synthetic';
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			url,
+			bytes: Buffer.from('a,b'),
+			contentType: 'text/csv',
+		});
+		await expect(run(ctx, fixture.args as never)).resolves.toMatchObject({
+			contentType: 'text/csv',
+			byteLength: 3,
+		});
+		expect(downloadPublicFile).toHaveBeenCalledWith(url, {
+			maxBytes: 16777216,
+			timeoutMs: 60000,
+		});
+	} else {
+		await expect(run(ctx, fixture.args as never)).resolves.toEqual(
+			fixture.response,
+		);
+	}
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 });

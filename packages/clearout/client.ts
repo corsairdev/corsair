@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const MAX_RETRY_WAIT_MS = 60_000;
@@ -90,6 +90,7 @@ type ClearoutRequest = {
 	body: Record<string, unknown> | FormData | undefined;
 	input: Record<string, unknown>;
 	echoInput: Record<string, unknown>;
+	download: boolean;
 };
 
 export function clearoutOrigin(value: string | undefined): string {
@@ -128,6 +129,27 @@ function readServiceError(data: unknown) {
 		(typeof nested.code === 'string' && /^\d+$/.test(nested.code))
 		? Number(nested.code)
 		: undefined;
+}
+
+const MAX_EXPORT_BYTES = 16 * 1024 * 1024;
+
+async function downloadExport(value: unknown) {
+	const url = typeof value === 'string' ? URL.parse(value) : null;
+	if (!url || url.protocol !== 'https:')
+		throw new Error('Clearout returned no HTTPS export link');
+	// The shared downloader checks DNS and redirects and does not send API credentials.
+	const file = await downloadPublicFile(url.href, {
+		maxBytes: MAX_EXPORT_BYTES,
+		timeoutMs: 60_000,
+	}).catch(() => {
+		throw new Error(
+			'Clearout could not download the export within the 16 MiB file limit',
+		);
+	});
+	return toFileOutput(file.bytes, file.contentType, {
+		filename: file.filename,
+		maxBytes: MAX_EXPORT_BYTES,
+	});
 }
 
 export async function sendClearout(
@@ -193,7 +215,9 @@ export async function sendClearout(
 				data.status === 'failure');
 		if (response.ok && !accountedFailure) {
 			if (data === undefined) throw new Error('Clearout returned invalid JSON');
-			return sanitizeClearoutLinks(data);
+			return request.download
+				? downloadExport(asErrorRecord(asErrorRecord(data).data).url)
+				: sanitizeClearoutLinks(data);
 		}
 		const status = response.ok ? (code === 1030 ? 429 : 400) : response.status;
 		const { message, reasons } = providerError(data, key, request.echoInput);

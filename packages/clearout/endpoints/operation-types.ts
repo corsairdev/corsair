@@ -1,3 +1,5 @@
+import type { FileOutput } from 'corsair/http';
+
 // Generated from Clearout's OpenAPI spec (https://docs.clearout.io/developers/api,
 // fetched 2026-12-09); clearout-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
