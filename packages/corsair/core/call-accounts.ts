@@ -11,7 +11,12 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 // is refused, so it reads every account (Corsair Cloud asks each in turn) and
 // keeps the shape a saved script expects, default or not.
 
-type CallScope = { accounts: Map<string, string>; useDefault: boolean };
+// Per database (by its Kysely instance): a call from one Corsair into another
+// with its own database must not reuse an account id the other one holds.
+type CallScope = {
+	accounts: WeakMap<object, Map<string, string>>;
+	useDefault: boolean;
+};
 
 const callAccounts = new AsyncLocalStorage<CallScope>();
 
@@ -41,21 +46,29 @@ const keyOf = (tenantId: string, integrationName: string) =>
 
 /** The account this call already resolved for the tenant's plugin, if any. */
 export function callAccount(
+	db: object,
 	tenantId: string,
 	integrationName: string,
 ): string | undefined {
 	return callAccounts
 		.getStore()
-		?.accounts.get(keyOf(tenantId, integrationName));
+		?.accounts.get(db)
+		?.get(keyOf(tenantId, integrationName));
 }
 
 /** Remembers the account this call resolved; outside a call it does nothing. */
 export function rememberCallAccount(
+	db: object,
 	tenantId: string,
 	integrationName: string,
 	accountId: string,
 ): void {
-	callAccounts
-		.getStore()
-		?.accounts.set(keyOf(tenantId, integrationName), accountId);
+	const scope = callAccounts.getStore();
+	if (!scope) return;
+	let byKey = scope.accounts.get(db);
+	if (!byKey) {
+		byKey = new Map();
+		scope.accounts.set(db, byKey);
+	}
+	byKey.set(keyOf(tenantId, integrationName), accountId);
 }

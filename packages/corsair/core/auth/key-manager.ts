@@ -409,7 +409,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				// No account named: within one call, the account this call already
 				// resolved (call-accounts.ts), so its key and its data match.
 				const sameCall = !scope.ref
-					? callAccount(tenantId, integrationName)
+					? callAccount(database.db, tenantId, integrationName)
 					: undefined;
 				if (!account && sameCall) {
 					account = await database.db
@@ -440,7 +440,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						});
 					}
 					if (account && !scope.ref)
-						rememberCallAccount(tenantId, integrationName, account.id);
+						rememberCallAccount(
+							database.db,
+							tenantId,
+							integrationName,
+							account.id,
+						);
 					if (account && scope.ref) {
 						pinnedAccountId = account.id;
 						binding.ref ??= (account as { ref?: string }).ref ?? scope.ref;

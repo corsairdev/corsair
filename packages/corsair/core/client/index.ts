@@ -351,7 +351,7 @@ function createAccountIdResolver(
 		// No account named: within one call, the account this call already
 		// resolved (call-accounts.ts), so its key and its data match.
 		if (account && !account.ref) {
-			const sameCall = callAccount(tenantId, integrationName);
+			const sameCall = callAccount(database.db, tenantId, integrationName);
 			if (sameCall) return sameCall;
 		}
 		const asked = account?.ref ? (binding.ref ?? account.ref) : undefined;
@@ -369,7 +369,7 @@ function createAccountIdResolver(
 
 		// An unbound scope re-resolves each call so a later second account is seen.
 		if (account && !account.ref) {
-			rememberCallAccount(tenantId, integrationName, accountId);
+			rememberCallAccount(database.db, tenantId, integrationName, accountId);
 			return accountId;
 		}
 		// The key manager may have bound first while this lookup was in flight:
