@@ -17,6 +17,7 @@ import {
 	getSnykInputSchema,
 	getSnykOutputSchema,
 	getSnykResponseBodySchema,
+	listedValuesSent,
 	maskedIssuePath,
 	snykInputFields,
 	snykOperationFor,
@@ -338,6 +339,7 @@ export function createSnykOperation<Id extends SnykOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			kept: listedValuesSent(operation.input, parsedInput.data),
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};

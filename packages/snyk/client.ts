@@ -83,6 +83,11 @@ export type SnykRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	/**
+	 * Strings the call sent from a closed list (enum values): the error scrub
+	 * keeps them, so the provider's reason still names them.
+	 */
+	kept?: string[];
 };
 
 /**
@@ -282,6 +287,7 @@ export async function makeSnykRequest(
 					credential.key,
 					base,
 					options.sensitive,
+					options.kept,
 				);
 			}
 			throw error;
@@ -325,13 +331,16 @@ export function withoutRequestData(
 	key?: string,
 	base: string = SNYK_API_BASE,
 	sensitive: readonly string[] = [],
+	kept: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request).filter(
+			(sent) => sent.text === key || !kept.includes(sent.text),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonBody(error.body)), sent);
 	const message = snykErrorMessage(

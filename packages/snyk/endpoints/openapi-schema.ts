@@ -750,6 +750,51 @@ export function customerMapKeys(
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 
+/**
+ * The strings a call sent where the input schema only allows listed values
+ * (`enum`, `const`), so the error scrub keeps them: they are the provider's
+ * own words, and its reason often quotes them ("must be one of ..."). A
+ * string also sent in a free-text field is left out, so it is still scrubbed.
+ */
+// `unknown` is necessary because the walk covers raw JSON Schema documents and validated input.
+export function listedValuesSent(schema: unknown, value: unknown): string[] {
+	const listed = new Set<string>();
+	const free = new Set<string>();
+	const visit = (node: unknown, inner: unknown, depth: number) => {
+		if (depth > 10 || inner === null || inner === undefined) return;
+		const options = alternatives(node);
+		if (typeof inner === 'string') {
+			const closed = options.some(
+				(option) =>
+					(Array.isArray(option.enum) && option.enum.includes(inner)) ||
+					option.const === inner,
+			);
+			(closed ? listed : free).add(inner);
+			return;
+		}
+		if (Array.isArray(inner)) {
+			const items = options.find((option) => option.items !== undefined)?.items;
+			for (const item of inner) visit(items, item, depth + 1);
+			return;
+		}
+		if (typeof inner !== 'object') return;
+		for (const [key, field] of Object.entries(inner)) {
+			const declared = options.find(
+				(option) => isRecord(option.properties) && key in option.properties,
+			);
+			visit(
+				declared && isRecord(declared.properties)
+					? declared.properties[key]
+					: undefined,
+				field,
+				depth + 1,
+			);
+		}
+	};
+	visit(schema, value, 0);
+	return [...listed].filter((text) => !free.has(text));
+}
+
 /** The schemas a value may match: the schema itself, or each union member. */
 // `unknown` is necessary because the walk covers raw JSON Schema documents.
 function alternatives(value: unknown, depth = 0): OpenApiDocument[] {

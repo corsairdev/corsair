@@ -217,6 +217,33 @@ describe('Snyk REST (JSON:API, pinned version)', () => {
 		expect(JSON.stringify(error)).not.toContain(KEY);
 	});
 
+	it('keeps a listed value the call sent in the reason, and scrubs free text (Y49)', async () => {
+		// Snyk documents the error shape (Error: status, detail, source.parameter)
+		// but not this text: the detail quotes the `sort` value (an enum) and the
+		// `name` filter (free text) the call sent.
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(400, {
+				jsonapi: { version: '1.0' },
+				errors: [
+					{
+						status: '400',
+						detail: 'Collections named payments-ledger cannot be sorted by issues',
+						source: { parameter: 'sort' },
+					},
+				],
+			}),
+		);
+		const error = await createSnykOperation('collections.list')(ctx(), {
+			org_id: ORG,
+			sort: 'issues',
+			name: 'payments-ledger',
+		}).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		const message = (error as ApiError).message;
+		expect(message).toContain('cannot be sorted by issues');
+		expect(message).not.toContain('payments-ledger');
+	});
+
 	it("keeps a JSON:API error's code (the spec's Error example fields)", () => {
 		expect(
 			snykErrorMessage(404, 'Not Found', {
