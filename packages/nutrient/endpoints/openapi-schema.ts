@@ -160,7 +160,12 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			return undefined;
 		}
 		// A string or number member (allOf used to attach a description to a $ref).
-		if (part.type !== 'object' && !isRecord(part.properties)) return undefined;
+		if (
+			part.type !== 'object' &&
+			!isRecord(part.properties) &&
+			!Array.isArray(part.required)
+		)
+			return undefined;
 		if (isRecord(part.properties)) {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither
@@ -252,7 +257,53 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
-		const merged = mergeAllOf(value.allOf);
+		const members = value.allOf;
+		// Distribute a union across the shared properties before closing the
+		// branch objects. Otherwise each strict member rejects its siblings.
+		if (strict) {
+			const index = members.findIndex((member) => {
+				const part = resolve(member);
+				return (
+					isRecord(part) &&
+					(Array.isArray(part.oneOf) || Array.isArray(part.anyOf))
+				);
+			});
+			if (index !== -1) {
+				const part = resolve(members[index]);
+				if (isRecord(part)) {
+					const { oneOf, anyOf, ...base } = part;
+					const alternatives = Array.isArray(oneOf) ? oneOf : anyOf;
+					if (Array.isArray(alternatives)) {
+						const common =
+							base.type === 'object' ||
+							isRecord(base.properties) ||
+							Array.isArray(base.required);
+						const schema = unionOf(
+							alternatives.map((branch) =>
+								schemaFromOpenApi(
+									{
+										...value,
+										allOf: [
+											...members.slice(0, index),
+											...(common ? [{ type: 'object', ...base }] : []),
+											branch,
+											...members.slice(index + 1),
+										],
+									},
+									mode,
+									cache,
+								),
+							),
+						);
+						return withDescription(
+							nullable ? schema.nullable() : schema,
+							value,
+						);
+					}
+				}
+			}
+		}
+		const merged = mergeAllOf(members);
 		const schema = merged
 			? schemaFromOpenApi(
 					{

@@ -1,6 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import type { NutrientOperationId } from './index';
-import { getNutrientOutputSchema, nutrient } from './index';
+import {
+	getNutrientInputSchema,
+	getNutrientOutputSchema,
+	nutrient,
+} from './index';
 import publishedExamples from './response-examples.json';
 
 const api = () =>
@@ -233,4 +237,56 @@ it('rejects undeclared configuration keys before submitting a processor update',
 	};
 	await expect(api().processors.rename(input)).rejects.toThrow('Invalid input');
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('validates composed classify, extract, and redaction inputs without dropping variant fields', () => {
+	const labels = [{ label: 'invoice' }, { label: 'purchase order' }];
+	const classify = getNutrientInputSchema('extraction.classify');
+	expect(classify.safeParse({ file, instructions: { labels } }).success).toBe(
+		true,
+	);
+	expect(
+		classify.safeParse({ instructions: { url: remotePdf, labels } }).success,
+	).toBe(true);
+	const extract = getNutrientInputSchema('extraction.extract');
+	expect(
+		extract.safeParse({
+			instructions: { url: remotePdf, schema: extractionSchema },
+		}).success,
+	).toBe(true);
+	expect(
+		extract.safeParse({ file, instructions: { schema: extractionSchema } })
+			.success,
+	).toBe(true);
+	const build = getNutrientInputSchema('builds.start');
+	const common = { output: { type: 'pdf' } };
+	const part = {
+		file: remotePdf,
+		actions: [
+			{
+				type: 'createRedactions',
+				strategy: 'text',
+				strategyOptions: { text: 'Account number' },
+			},
+		],
+	};
+	expect(build.safeParse({ ...common, parts: [part] }).success).toBe(true);
+});
+
+it('downloads an HTML build only when the job expects HTML', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const html = () =>
+		new Response('<!doctype html><html><body>Sample PDF text</body></html>', {
+			headers: { 'content-type': 'text/html; charset=utf-8' },
+		});
+	fetch.mockResolvedValueOnce(html()).mockResolvedValueOnce(html());
+	expect(
+		await api().builds.download({ jobId, jobToken, expectHtml: true }),
+	).toMatchObject({
+		contentType: 'text/html',
+	});
+	expect(String(fetch.mock.calls[0]?.[0])).not.toContain('expectHtml');
+	await expect(api().builds.download({ jobId, jobToken })).rejects.toThrow(
+		'answered without a file',
+	);
 });

@@ -2500,6 +2500,8 @@ export type NutrientOperationInputs = {
 		output?: NutrientBuildOutputInput;
 	};
 	'builds.download': {
+		/** Enable for a Build job submitted with output.type set to html. */
+		expectHtml?: boolean;
 		/** The async job ID. */
 		jobId: string;
 		/** The signed access token returned when the async job was admitted. Values are prefixed with `jat_`. */

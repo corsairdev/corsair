@@ -153,6 +153,17 @@ export async function makeNutrientRequest(
 	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(base, ctx.key, options.timeoutMs);
+	const safeHeaders = new Headers();
+	for (const [name, value] of Object.entries({
+		...config.HEADERS,
+		...options.headers,
+	})) {
+		try {
+			safeHeaders.set(name, value);
+		} catch {
+			throw new Error(`Invalid Nutrient request header: ${name}`);
+		}
+	}
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -386,11 +397,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -477,8 +499,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
 			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
+				if (typeof entry === 'string') {
+					visit(entry, depth + 1, secret);
+					if (/^\s*[\[{]/.test(entry)) {
+						try {
+							visit(JSON.parse(entry), depth + 1, secret);
+						} catch {
+							// An ordinary text form part need not parse as JSON.
+						}
+					}
+				} else if (typeof File !== 'undefined' && entry instanceof File) {
 					visit(entry.name, depth + 1, secret);
 				}
 			});
@@ -494,6 +524,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	visit(request.headers, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -531,9 +562,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || field === 'type'
-					? child
-					: scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

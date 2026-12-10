@@ -205,9 +205,14 @@ export function isUsableFile(
 	operation: NutrientOperationDefinition,
 	bytes: Uint8Array,
 	contentType: string | null | undefined,
+	expectHtml = false,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
+	if (operation.id === 'builds.download') {
+		if (expectHtml) return bytes.byteLength > 0 && type === 'text/html';
+	} else if ((operation.fileTypes ?? []).includes('text/html')) {
+		return bytes.byteLength > 0 && type === 'text/html';
+	}
 	if (type.includes('html')) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
@@ -289,6 +294,8 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const expectHtml = id === 'builds.download' && valid.expectHtml === true;
+		if (id === 'builds.download') valid.expectHtml = undefined;
 		const fields = nutrientInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -363,7 +370,9 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 			const binary = await makeNutrientRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('Nutrient returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+			if (
+				!isUsableFile(operation, binary.bytes, binary.contentType, expectHtml)
+			) {
 				throw new Error(`Nutrient ${id} answered without a file`);
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {

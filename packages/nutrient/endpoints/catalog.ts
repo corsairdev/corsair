@@ -284,12 +284,12 @@ export const nutrientEndpointMeta = {
 			'Add text or image watermarks to all pages of a PDF document. Processing uses billed account credits.',
 	},
 	'processors.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a processor with an initial version 1. Supply the frozen configuration as a `config` map; a non-empty config is validated and size-bounded at write time (invalid → `422`). Set `publish: true` to publish version 1 immediately — publishing validates the config even when empty, so a published version is always runnable — after which it can be referenced by the endpoint that matches its `kind`.',
 	},
 	'processors.createVersion': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Save a processor version. While the processor's head (highest) version is an unpublished draft, saving rewrites that draft in place and returns the same version number (as a `200`); once the head is published, saving mints the current highest number plus one (a `201`). Supply the `config` map exactly as for processor creation, and set `publish: true` to publish the saved version immediately.",
 	},
