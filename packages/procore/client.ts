@@ -727,7 +727,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if ((value.length >= 3 || secret) && !found.has(value)) {
+			if (
+				value.length > 0 &&
+				(value.length >= 3 || secret) &&
+				!found.has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -736,7 +740,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// (page sizes, limits) only five digits or more, or under a secret-looking key.
 		if (
 			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
+			(secret ||
+				(sentBody && Math.abs(value) >= 100) ||
+				Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
@@ -822,6 +828,7 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

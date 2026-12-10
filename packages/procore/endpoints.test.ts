@@ -278,6 +278,7 @@ describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = procoreOperations.find(
 			(o) =>
+				o.method === 'GET' &&
 				o.response === 'json' &&
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',

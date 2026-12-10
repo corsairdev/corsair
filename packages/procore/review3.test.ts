@@ -144,3 +144,106 @@ describe('echo scrub addendum (Y49)', () => {
 		);
 	});
 });
+
+describe('scrub exemptions wherever a value is sent (Y81)', () => {
+	it('keeps an enum PATH value and a small body number in the reason', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response(
+					JSON.stringify({
+						error: {
+							code: 'UNPROCESSABLE_ENTITY',
+							message: 'Cannot move 12 defects to READY_FOR_REVIEW from CLOSED',
+						},
+					}),
+					{ status: 422, headers: { 'content-type': 'application/json' } },
+				),
+		);
+		const error = await failure(
+			createProcoreOperation('defects.bulkTransitionToNewStatus')(context(), {
+				company_id: '8',
+				project_id: '6778',
+				new_status: 'READY_FOR_REVIEW',
+				ids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+			} as never),
+		);
+		expect(error.message).toBe(
+			'Procore 422: Cannot move 12 defects to READY_FOR_REVIEW from CLOSED (UNPROCESSABLE_ENTITY)',
+		);
+	});
+});
+
+describe('empty strings never reach the scrub (Y91)', () => {
+	function answer422() {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response(JSON.stringify({ errors: { name: ["can't be blank"] } }), {
+					status: 422,
+					headers: { 'content-type': 'application/json' },
+				}),
+		);
+	}
+
+	it("keeps the vendor's message with '' under a normal field", async () => {
+		answer422();
+		const error = await failure(
+			createProcoreOperation('hooks.createForCompany')(context(), {
+				company_id: '8',
+				payload_version: 'v4.0',
+				namespace: '',
+				destination_url: 'https://webhooks.acme.com/events',
+			}),
+		);
+		expect(error.message).toBe("Procore 422: name: can't be blank");
+	});
+
+	it("keeps the vendor's message with '' under a secret-named field (`number`)", async () => {
+		answer422();
+		const error = await failure(
+			createProcoreOperation('rfis.create')(context(), {
+				project_id: 6778,
+				rfi: {
+					subject: 'Wall Color',
+					question: { body: 'What color should the kitchen wall be?' },
+					rfi_manager_id: 1,
+					number: '',
+				},
+			}),
+		);
+		expect(error.message).toBe("Procore 422: name: can't be blank");
+	});
+});
+
+describe('a landed write is never thrown (Y90)', () => {
+	it('returns an undocumented answer of a 2xx write as it came', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response('<html>accepted</html>', {
+					status: 200,
+					headers: { 'content-type': 'text/html' },
+				}),
+		);
+		const result = await createProcoreOperation('rfis.create')(context(), {
+			project_id: 6778,
+			rfi: {
+				subject: 'Wall Color',
+				question: { body: 'What color should the kitchen wall be?' },
+				rfi_manager_id: 1,
+			},
+		});
+		expect(result).toBeDefined();
+	});
+
+	it('still throws for a read whose answer is not the documented shape', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response('<html>login</html>', {
+					status: 200,
+					headers: { 'content-type': 'text/html' },
+				}),
+		);
+		await expect(
+			createProcoreOperation('me.get')(context(), {}),
+		).rejects.toThrow('answered with an HTML page');
+	});
+});

@@ -481,6 +481,9 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
+		// A write Procore answered with a 2xx has landed: an unexpected answer is
+		// returned as it came instead of thrown, so the agent doesn't repeat it (Y90).
+		const landed = operation.method !== 'GET';
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		// A body came back on a route that may answer without one.
@@ -501,16 +504,24 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeProcoreRequest(ctx, request),
-			);
-			if (answer !== EMPTY) {
+			const raw = await makeProcoreRequest(ctx, request);
+			// `unknown` because the body is untrusted until it is decoded.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				answer = isBinaryResponse(raw)
+					? new TextDecoder().decode(raw.bytes).slice(0, 2000)
+					: raw;
+			}
+			if (answer !== EMPTY && !landed) {
 				throw new Error(
 					`Procore ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
+			response =
+				answer === EMPTY ? { success: true } : { success: true, body: answer };
 		} else if (procorePagesWithHeaders(operation)) {
 			// The page's totals come back in headers: the answer carries them next
 			// to the documented body (developers.procore.com/documentation/pagination).
@@ -529,14 +540,25 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			let result = await makeProcoreRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Procore answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+			if (
+				typeof result === 'string' &&
+				/^\s*<(!doctype|html)/i.test(result) &&
+				!landed
+			) {
 				throw new Error(`Procore ${id} answered with an HTML page, not JSON`);
 			}
 			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
+				try {
+					result = decodeMaybeEmpty(id, result);
+				} catch (error) {
+					if (!landed) throw error;
+				}
 			}
 			if (result === undefined) {
-				throw new Error(`Procore ${id} answered without a valid JSON body`);
+				if (!landed) {
+					throw new Error(`Procore ${id} answered without a valid JSON body`);
+				}
+				result = EMPTY;
 			}
 			bodyOnly = operation.emptyOk === true && result !== EMPTY;
 			response = result === EMPTY ? { success: true } : result;
@@ -553,6 +575,16 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			procoreEmptyAsNull(outputSchema, response),
 		);
 		if (!parsedOutput.success) {
+			if (landed) {
+				await logEventFromContext(
+					ctx,
+					'procore.operation',
+					{ operationId: id, unexpectedAnswer: true },
+					'completed',
+				);
+				// The write landed: hand back Procore's answer as it came (Y90).
+				return response as ProcoreOperationOutputs[Id];
+			}
 			throw new Error(
 				`Procore ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
