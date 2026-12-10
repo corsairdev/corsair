@@ -1,0 +1,520 @@
+---
+title: "RingCentral webhooks"
+sidebarTitle: "Webhooks"
+description: "RingCentral incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The RingCentral plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/ringcentral/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `extensions`
+  - `changed` (`extensions.changed`)
+- `messages`
+  - `instant` (`messages.instant`)
+  - `storeChanged` (`messages.storeChanged`)
+- `notifications`
+  - `other` (`notifications.other`)
+- `presence`
+  - `changed` (`presence.changed`)
+- `subscriptions`
+  - `validation` (`subscriptions.validation`)
+- `telephony`
+  - `sessionChanged` (`telephony.sessionChanged`)
+- `voicemail`
+  - `received` (`voicemail.received`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Extensions
+
+### Changed
+
+`extensions.changed`
+
+Users or other extensions were created, changed or deleted (`/restapi/v1.0/account/~/extension`), or one extension changed (`/restapi/v1.0/account/~/extension/~`). Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  extensionId?: string,
+  eventType?: string,
+  hints?: string[],
+  ownerId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        extensions: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Instant
+
+`messages.instant`
+
+An SMS arrived (event filter `/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS`). The body is the message: sender, recipients, text in `subject`, conversation. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  to?: {
+    phoneNumber?: string,
+    extensionNumber?: string,
+    extensionId?: string,
+    name?: string
+  }[],
+  from?: {
+    phoneNumber?: string,
+    extensionNumber?: string,
+    extensionId?: string,
+    name?: string
+  },
+  type?: string,
+  creationTime?: string,
+  lastModifiedTime?: string,
+  readStatus?: string,
+  priority?: string,
+  attachments?: Record<string, any>[],
+  direction?: string,
+  availability?: string,
+  subject?: string,
+  messageStatus?: string,
+  conversationId?: string,
+  conversation?: Record<string, any>,
+  ownerId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        messages: {
+            instant: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Store Changed
+
+`messages.storeChanged`
+
+Messages were added, changed or deleted in the message store (`/restapi/v1.0/account/~/extension/~/message-store`, optionally `?type=Fax` and the like). The body lists the changes by type with the new message ids; read them with `messages.get`. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  extensionId?: string,
+  lastUpdated?: string,
+  changes?: {
+    type?: string,
+    newCount?: number,
+    updatedCount?: number,
+    newMessageIds?: number[]
+  }[],
+  ownerId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        messages: {
+            storeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Notifications
+
+### Other
+
+`notifications.other`
+
+Any other RingCentral notification, such as team messaging posts and chats (`/team-messaging/v1/posts`), webinar events or the subscription renewal reminder. `event` names the filter and `body` is the event as RingCentral sent it. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        notifications: {
+            other: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Presence
+
+### Changed
+
+`presence.changed`
+
+A user's presence changed (`/restapi/v1.0/account/~/extension/~/presence`, optionally `?detailedTelephonyState=true`, or the account-wide `/restapi/v1.0/account/~/presence`): available, busy, do not disturb, on a call. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  extensionId?: string,
+  telephonyStatus?: string,
+  presenceStatus?: string,
+  userStatus?: string,
+  dndStatus?: string,
+  meetingStatus?: string,
+  activeCalls?: Record<string, any>[],
+  sequence?: number,
+  ownerId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        presence: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Validation
+
+`subscriptions.validation`
+
+RingCentral checks the webhook address while a subscription is created: the plugin answers with the `Validation-Token` header it was sent (within 3 seconds, as RingCentral requires).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validated` | `boolean` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        subscriptions: {
+            validation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Telephony
+
+### Session Changed
+
+`telephony.sessionChanged`
+
+A call changed state (`/restapi/v1.0/account/~/telephony/sessions` or `/restapi/v1.0/account/~/extension/~/telephony/sessions`): set up, ringing, answered, on hold, disconnected. The body is the session with its parties. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sequence?: number,
+  sessionId?: string,
+  telephonySessionId?: string,
+  serverId?: string,
+  eventTime?: string,
+  origin?: Record<string, any>,
+  parties?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        telephony: {
+            sessionChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Voicemail
+
+### Received
+
+`voicemail.received`
+
+A voicemail arrived (`/restapi/v1.0/account/~/extension/~/voicemail`). The body is the message with its audio attachment; download it with `messages.downloadAttachment`. Every notification is checked against the `Verification-Token` header (the subscription's `verificationToken`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string` | No | — |
+| `subscriptionId` | `string` | Yes | — |
+| `ownerId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  to?: {
+    phoneNumber?: string,
+    extensionNumber?: string,
+    extensionId?: string,
+    name?: string
+  }[],
+  from?: {
+    phoneNumber?: string,
+    extensionNumber?: string,
+    extensionId?: string,
+    name?: string
+  },
+  type?: string,
+  creationTime?: string,
+  lastModifiedTime?: string,
+  readStatus?: string,
+  priority?: string,
+  attachments?: Record<string, any>[],
+  direction?: string,
+  availability?: string,
+  subject?: string,
+  messageStatus?: string,
+  vmTranscriptionStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+ringcentral({
+    webhookHooks: {
+        voicemail: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
