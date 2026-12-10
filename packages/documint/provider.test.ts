@@ -196,17 +196,15 @@ it('gets a selected template and deletes it using the collection’s literal rou
 });
 
 it('scrubs merge values under names that also appear in API schemas or queries', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					code: 'INVALID_DATA',
-					message: 'Rejected sample-customer, sample-sort and sample-select',
-				},
-				{ status: 400 },
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'INVALID_DATA',
+				message: 'Rejected sample-customer, sample-sort and sample-select',
+			},
+			{ status: 400 },
+		),
+	);
 	await expect(
 		accountApi().documents.create({
 			id: templateId,
