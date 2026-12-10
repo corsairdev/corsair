@@ -253,3 +253,33 @@ it.each([
 		});
 	},
 );
+
+it.each([
+	[
+		'an identifier',
+		() => api.phones.resolve({ number: ' ', code: 'US' } as never),
+	],
+	[
+		'a person name',
+		() =>
+			api.phones.findByName({
+				fullName: ' ',
+				companyName: 'Acme',
+			} as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				code: 3,
+				message: 'Invalid value: "" (empty) - add a value, then retry.',
+			}),
+		);
+		await expect(call()).rejects.toMatchObject({
+			message:
+				'Datagma HTTP 400: Invalid value: "" (empty) - add a value, then retry. (code 3 INVALID_ARGUMENT)',
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);

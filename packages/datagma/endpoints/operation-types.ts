@@ -852,7 +852,7 @@ export type DatagmaOperationInputs = {
 		fullName?: string;
 		/** Domain name or Company name */
 		company?: string;
-		/** Linkedin Company Slug URL. If you do not have the domain, we will extract it for you. (Can be inputed on this format https://www.linkedin.com/company/10625816 or on this format https://www.linkedin.com/company/livestorm/ or on this format https://www.linkedin.com/sales/company/10625816) */
+		/** Linkedin Company Slug URL. If you do not have the domain, Datagma extracts it. (Can be inputed on this format https://www.linkedin.com/company/10625816 or on this format https://www.linkedin.com/company/livestorm/ or on this format https://www.linkedin.com/sales/company/10625816) */
 		linkedInSlug?: string;
 	};
 	'emails.resolve': {
@@ -868,7 +868,7 @@ export type DatagmaOperationInputs = {
 		fullName?: string;
 		/** The last known company for this person */
 		companyName: string;
-		/** If you think that more than one person may have the same name in this company, please do not hesitate to give us the last known job title, so that our AI can choose the right person. */
+		/** If you think that more than one person may have the same name in this company, please do not hesitate to provide the last known job title so Datagma can choose the right person. */
 		jobTitle?: string;
 	};
 	'people.search': {
@@ -890,9 +890,9 @@ export type DatagmaOperationInputs = {
 		email?: string;
 		/** Can be a Social Media Url. You can't use Sales Navigator URL. You can use the same time, Username & email address to improve the found rate. If you do not have the social URL or the email, please use the Full Enrich endpoint. */
 		username?: string;
-		/** Minimum match. We suggest to let 1. You can lower the value if you want more results, but less accurate. */
+		/** Minimum match. Datagma recommends 1. You can lower the value if you want more results, but less accurate. */
 		minimumMatch?: number;
-		/** We can verify if the mobile number is linked to aWhatsApp account */
+		/** Datagma can check whether the mobile number is linked to WhatsApp account */
 		whatsapp_check?: boolean;
 	};
 	'phones.resolve': {
@@ -904,7 +904,7 @@ export type DatagmaOperationInputs = {
 	'profiles.enrich': {
 		/** Required identifier. For name-based lookups, provide the company here. */
 		data: string;
-		/** When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can submit us a keyword (like a part of the address, the name of the founder, or the industry), and our AI will pick the most probable company. */
+		/** When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can provide a keyword (like a part of the address, the name of the founder, or the industry), and Datagma picks the most probable company. */
 		companyKeyword?: string;
 		/** Allow you to have accurate results. Indicate to Datagma crawler exactly where to search to reduce the risk of giving a namesake. */
 		countryCode?: string;
