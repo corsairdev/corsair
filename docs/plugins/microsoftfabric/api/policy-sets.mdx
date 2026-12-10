@@ -1,0 +1,1783 @@
+---
+title: "Microsoft Fabric API: Policy Sets"
+sidebarTitle: "Policy Sets"
+description: "Microsoft Fabric API reference for Policy Sets: 16 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`policySets.activate`
+
+Activates the policy set on the specified scope (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.activate({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '5b218778-e7a5-4d73-8187-f10824047715',
+	scopeType: 'Capacity',
+	capacityId: '13a5df42-7a1d-49e5-8e06-9af9f5b76c55',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `allowReplace` | `boolean` | No | When true, allow to replace existing active PolicySet. Default: false. |
+| `scopeType` | `Capacity` | Yes | Which kind: Capacity. |
+| `capacityId` | `string` | Yes | The capacity ID on which to activate the policy set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`policySets.create`
+
+Creates a policy set in the specified workspace (preview). To create policySet with definition, refer to Policy Set definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.policySets.create({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	displayName: 'PolicySet 1',
+	description: 'A PolicySet description.',
+	creationPayload: {
+		scope: { type: 'Tenant' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The policy set display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The policy set description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the policy set is created with the workspace as its folder. |
+| `creationPayload` | `object` | No | Policy set item payload. |
+| `definition` | `object` | No | Policy set public definition object. Refer to this article for more details on the structure of the policy set definition. |
+
+<AccordionGroup>
+<Accordion title="creationPayload full type">
+
+```text
+{
+  scope: {
+    type: Tenant | Capacity,
+    id?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  format: Beta,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    scope?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPolicyRule
+
+`policySets.createPolicyRule`
+
+Creates a policy rule in the specified policy set (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.createPolicyRule({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	displayName: 'Policy Name',
+	description: 'A Policy description.',
+	policy: 'ItemCreation',
+	conditions: [{
+		type: 'Dynamic',
+		targetProperty: 'workspace.id',
+		predicate: {
+			operator: 'AnyOf',
+			values: ['9763b213-de8c-484f-8e41-e1c9de4c8429'],
+		},
+	}],
+	effects: [{ type: 'Allow' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `displayName` | `string` | Yes | The policy rule display name. |
+| `description` | `string` | No | The policy rule description. |
+| `policy` | `ItemCreation \| WorkspaceSettingsEditing` | Yes | Policy. Additional types may be added over time. ItemCreation: ItemCreation policy. Refer to this article for more details; WorkspaceSettingsEditing: WorkspaceSettingsEditing policy. Refer to this article for more details. |
+| `conditions` | `object[]` | Yes | The policy rule conditions. |
+| `effects` | `object[]` | Yes | The list of effects to apply when all conditions are met. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type: (Static | Dynamic)& Static,
+    value: boolean
+  } | {
+    type: (Static | Dynamic)& Dynamic,
+    targetProperty: string,
+    predicate: {
+      operator: (AnyOf | NoneOf)& AnyOf,
+      values: string[]
+    } | {
+      operator: (AnyOf | NoneOf)& NoneOf,
+      values: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="effects full type">
+
+```text
+{
+  type: Allow & Allow
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  policy?: string | null,
+  conditions?: (
+    {
+      type?: string & string | null,
+      value?: boolean | null
+    } | {
+      type?: string & string | null,
+      targetProperty?: string | null,
+      predicate?: {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | null
+    }
+  )[] | null,
+  createdDateTime?: string | null,
+  lastModifiedDateTime?: string | null,
+  modifiedByUser?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  effects?: {
+    type?: string & string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`policySets.deactivate`
+
+Deactivates the policy set from the specified scope (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.deactivate({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', policySetId: '5b218778-e7a5-4d73-8187-f10824047715', scopeType: 'Capacity' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `scopeType` | `Tenant \| Capacity` | Yes | Policy scope type. Additional types may be added over time. Tenant: Tenant policy scope; Capacity: Capacity policy scope. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`policySets.delete`
+
+Deletes the specified policy set (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', policySetId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePolicyRule
+
+`policySets.deletePolicyRule`
+
+Deletes the specified policy rule from the specified policy set (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.deletePolicyRule({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', policySetId: '5b218778-e7a5-4d73-8187-f10824047715', policyRuleId: '00013c9d-062a-4f92-8eda-cef8503426bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `policyRuleId` | `string` | Yes | The policy rule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`policySets.get`
+
+Returns properties of the specified policy set (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    scope?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActiveForCapacity
+
+`policySets.getActiveForCapacity`
+
+Returns the active policy set on the specified capacity (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.getActiveForCapacity({ capacityId: '3df10001-6271-4182-ad99-2676205dfeae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  workspaceId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`policySets.getDefinition`
+
+Returns the specified policy set public definition (preview). When you get a PolicySet's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', policySetId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', format: 'Beta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `format` | `Beta` | No | The format of the policy set public definition. Supported format: `Beta`. Additional `format` types may be added over time. Beta: The beta format for the PolicySet public definition, provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPolicyRule
+
+`policySets.getPolicyRule`
+
+Returns a single policy rule from the specified policy set (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.getPolicyRule({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', policyRuleId: '00013c9d-062a-4f92-8eda-cef8503426bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `policyRuleId` | `string` | Yes | The policy rule ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  policy?: string | null,
+  conditions?: (
+    {
+      type?: string & string | null,
+      value?: boolean | null
+    } | {
+      type?: string & string | null,
+      targetProperty?: string | null,
+      predicate?: {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | null
+    }
+  )[] | null,
+  createdDateTime?: string | null,
+  lastModifiedDateTime?: string | null,
+  modifiedByUser?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  effects?: {
+    type?: string & string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`policySets.list`
+
+Returns a list of policy sets from the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists policy sets in a folder and its nested folders, or just a folder only. True - All policy sets in the folder and its nested folders are listed, False - Only policy sets in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter policy sets based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      scope?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      status?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPolicyRules
+
+`policySets.listPolicyRules`
+
+Returns a list of policy rules from the specified policy set (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.policySets.listPolicyRules({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    policy?: string | null,
+    conditions?: (
+      {
+        type?: string & string | null,
+        value?: boolean | null
+      } | {
+        type?: string & string | null,
+        targetProperty?: string | null,
+        predicate?: {
+          operator?: string & string | null,
+          values?: string[] | null
+        } | {
+          operator?: string & string | null,
+          values?: string[] | null
+        } | null
+      }
+    )[] | null,
+    createdDateTime?: string | null,
+    lastModifiedDateTime?: string | null,
+    modifiedByUser?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    effects?: {
+      type?: string & string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replacePolicyRulesByPolicy
+
+`policySets.replacePolicyRulesByPolicy`
+
+Replaces the policy rules for the specified policy in the specified policy set (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.replacePolicyRulesByPolicy({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	policy: 'ItemCreation',
+	policyRules: [{
+		displayName: 'Item creation rule 1',
+		description: 'Allow item creation under specified conditions.',
+		conditions: [{
+			type: 'Dynamic',
+			targetProperty: 'workspace.id',
+			predicate: {
+				operator: 'AnyOf',
+				values: ['9763b213-de8c-484f-8e41-e1c9de4c8429'],
+			},
+		}],
+		effects: [{ type: 'Allow' }],
+	}, {
+		displayName: 'Item creation rule 2',
+		description: 'Allow item creation for principals in a specific group.',
+		conditions: [{
+			type: 'Dynamic',
+			targetProperty: 'principal.groups.id',
+			predicate: {
+				operator: 'AnyOf',
+				values: ['9763b213-de8c-484f-8e41-e1c9de4c8429'],
+			},
+		}],
+		effects: [{ type: 'Allow' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `policy` | `ItemCreation \| WorkspaceSettingsEditing` | Yes | Policy. Additional types may be added over time. ItemCreation: ItemCreation policy. Refer to this article for more details; WorkspaceSettingsEditing: WorkspaceSettingsEditing policy. Refer to this article for more details. |
+| `policyRules` | `object[]` | Yes | A list of policy rules for the specified policy. |
+
+<AccordionGroup>
+<Accordion title="policyRules full type">
+
+```text
+{
+  displayName: string,
+  description?: string,
+  conditions: (
+    {
+      type: (Static | Dynamic)& Static,
+      value: boolean
+    } | {
+      type: (Static | Dynamic)& Dynamic,
+      targetProperty: string,
+      predicate: {
+        operator: (AnyOf | NoneOf)& AnyOf,
+        values: string[]
+      } | {
+        operator: (AnyOf | NoneOf)& NoneOf,
+        values: string[]
+      }
+    }
+  )[],
+  effects: {
+    type: Allow & Allow
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    policy?: string | null,
+    conditions?: (
+      {
+        type?: string & string | null,
+        value?: boolean | null
+      } | {
+        type?: string & string | null,
+        targetProperty?: string | null,
+        predicate?: {
+          operator?: string & string | null,
+          values?: string[] | null
+        } | {
+          operator?: string & string | null,
+          values?: string[] | null
+        } | null
+      }
+    )[] | null,
+    createdDateTime?: string | null,
+    lastModifiedDateTime?: string | null,
+    modifiedByUser?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    effects?: {
+      type?: string & string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`policySets.update`
+
+Updates the properties of the specified policy set (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.policySets.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'PolicySet\'s New name',
+	description: 'PolicySet\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `displayName` | `string` | No | The policy set display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The policy set description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    scope?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`policySets.updateDefinition`
+
+Overrides the definition for the specified policy set (preview). Updating the PolicySet's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'policySet.json', payload: 'eyJwcm9wZXJ0aWVzIjp7InNjb3BlIjp7InR5cGUiOiJDYXBhY2l0eSJ9fSwicG9saWN5UnVsZXMiOltdfQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+		format: 'Beta',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Policy set public definition object. Refer to this article for more details on the structure of the policy set definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format: Beta,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePolicyRule
+
+`policySets.updatePolicyRule`
+
+Updates the properties of the specified policy rule (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.policySets.updatePolicyRule({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	policySetId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	policyRuleId: '00013c9d-062a-4f92-8eda-cef8503426bc',
+	displayName: 'Policy Name updated',
+	description: 'A Policy description updated.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `policySetId` | `string` | Yes | The policy set ID. |
+| `policyRuleId` | `string` | Yes | The policy rule ID. |
+| `displayName` | `string` | No | The policy rule display name. |
+| `description` | `string` | No | The policy rule description. |
+| `conditions` | `object[]` | No | The policy rule conditions. Updating the conditions will overwrite all existing conditions of the policy rule. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type: (Static | Dynamic)& Static,
+    value: boolean
+  } | {
+    type: (Static | Dynamic)& Dynamic,
+    targetProperty: string,
+    predicate: {
+      operator: (AnyOf | NoneOf)& AnyOf,
+      values: string[]
+    } | {
+      operator: (AnyOf | NoneOf)& NoneOf,
+      values: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  policy?: string | null,
+  conditions?: (
+    {
+      type?: string & string | null,
+      value?: boolean | null
+    } | {
+      type?: string & string | null,
+      targetProperty?: string | null,
+      predicate?: {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | {
+        operator?: string & string | null,
+        values?: string[] | null
+      } | null
+    }
+  )[] | null,
+  createdDateTime?: string | null,
+  lastModifiedDateTime?: string | null,
+  modifiedByUser?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  effects?: {
+    type?: string & string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

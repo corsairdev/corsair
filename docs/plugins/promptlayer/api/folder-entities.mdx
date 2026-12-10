@@ -1,0 +1,181 @@
+---
+title: "PromptLayer API: Folder Entities"
+sidebarTitle: "Folder Entities"
+description: "PromptLayer API reference for Folder Entities: 3 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`folderEntities.deleteMany`
+
+Deletes one or more entities from the workspace. Supports deleting folders, prompts, snippets, workflows, datasets, evaluations, AB tests, and input variable sets. Use `cascade=true` to recursively delete all contents of a folder. Without cascade, deleting a non-empty folder returns an error. Entities are soft-deleted where applicable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.folderEntities.deleteMany({
+	entities: [{ id: 1, type: 'FOLDER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[]` | Yes | List of entities to delete. |
+| `cascade` | `boolean` | No | When true, recursively deletes all contents of any folders in the entities list. When false, attempting to delete a non-empty folder returns an error. |
+| `workspace_id` | `number` | No | The ID of the workspace. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id: number,
+  type: FOLDER | PROMPT | SNIPPET | WORKFLOW | DATASET | REPORT | AB_TEST | INPUT_VARIABLE_SET
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moved_count` | `number \| null` | No | The number of entities affected by the operation. |
+
+
+
+---
+
+## list
+
+`folderEntities.list`
+
+Lists entities within a folder or at the workspace root. Returns folders, prompts, snippets, workflows, datasets, evaluations, AB tests, and input variable sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.folderEntities.list({ workspace_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | No | The ID of the workspace to list entities from. |
+| `folder_id` | `number` | No | The ID of the folder to list entities from. If not provided, lists entities at the workspace root level. |
+| `filter_type` | `FOLDER \| PROMPT \| SNIPPET \| WORKFLOW \| DATASET \| REPORT \| AB_TEST \| INPUT_VARIABLE_SET \| (FOLDER \| PROMPT \| SNIPPET \| WORKFLOW \| DATASET \| REPORT \| AB_TEST \| INPUT_VARIABLE_SET)[]` | No | Filter entities by type. Can be a single type or a list of types. If not provided, all entity types are returned. |
+| `search_query` | `string` | No | Search entities by name (case-insensitive partial match). |
+| `flatten` | `boolean` | No | When true, returns all entities recursively within the folder hierarchy instead of only direct children. |
+| `include_metadata` | `boolean` | No | When true, includes type-specific metadata for each entity (e.g., prompt type, latest version number). |
+| `created_by_email` | `string` | No | Filter by the creator's email address. |
+| `created_after` | `string` | No | Filter resources created at or after this timestamp. |
+| `created_before` | `string` | No | Filter resources created at or before this timestamp. |
+| `updated_after` | `string` | No | Filter resources updated at or after this timestamp. |
+| `updated_before` | `string` | No | Filter resources updated at or before this timestamp. |
+| `external_source` | `string` | No | External ID source to filter by. Must be provided with external_id. |
+| `external_id` | `string` | No | External ID value to filter by. Must be provided with external_source. |
+| `sort_by` | `created_at \| updated_at \| name \| id` | No | Sort field. |
+| `sort_order` | `asc \| desc` | No | Sort direction. |
+| `tags` | `string \| string[]` | No | Filter entities by tags. Applies to entity types that support tags. |
+| `semantic_search` | `boolean` | No | Use semantic search instead of text matching. Requires search_query. |
+| `semantic_search_top_k` | `number` | No | Maximum number of semantic search results to consider. |
+| `semantic_search_threshold` | `number` | No | Maximum semantic search distance threshold. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | List of entities matching the query. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  folder_id?: number | null | null,
+  path?: string[] | null,
+  metadata?: {
+    type?: string | null | null,
+    latest_version_number?: number | null | null
+  } | {
+    latest_version_number?: number | null | null
+  } | {
+    isDraft?: boolean | null,
+    latest_version_number?: number | null | null
+  } | {
+  } | null | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`folderEntities.move`
+
+Moves one or more entities into a target folder, or to the workspace root if no folder_id is provided. Supports moving folders, prompts, snippets, workflows, datasets, evaluations, AB tests, and input variable sets. Requires appropriate edit permissions for each entity type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.folderEntities.move({
+	entities: [{ id: 1, type: 'FOLDER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[]` | Yes | List of entities to move. |
+| `folder_id` | `number \| null` | No | The ID of the destination folder. If null or not provided, entities are moved to the workspace root. |
+| `workspace_id` | `number` | No | The ID of the workspace. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id: number,
+  type: FOLDER | PROMPT | SNIPPET | WORKFLOW | DATASET | REPORT | AB_TEST | INPUT_VARIABLE_SET
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moved_count` | `number \| null` | No | The number of entities affected by the operation. |
+
+
+
+---
+

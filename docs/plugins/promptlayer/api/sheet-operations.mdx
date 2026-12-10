@@ -1,0 +1,242 @@
+---
+title: "PromptLayer API: Sheet Operations"
+sidebarTitle: "Sheet Operations"
+description: "PromptLayer API reference for Sheet Operations: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sheetOperations.cancel`
+
+Cancel an active Table sheet recalculation operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetOperations.cancel({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452', operation_id: 'd9428888-122b-11e1-b85c-61cd3cbb3210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `operation_id` | `string` | Yes | Operation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `execution_ids` | `string[] \| null` | No | — |
+| `cancelled_cell_count` | `number \| null` | No | — |
+| `not_started_reset_count` | `number \| null` | No | — |
+| `running_invalidated_count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`sheetOperations.create`
+
+Queue a recalculation operation for selected columns, rows, and cell statuses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetOperations.create({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `operation` | `recalculate` | No | — |
+| `column_ids` | `string[] \| null` | No | Columns to recalculate. Text columns cannot be recalculated. |
+| `row_ids` | `number[] \| null` | No | Zero-based row indices to recalculate. If omitted, matching cells across all rows are considered. |
+| `statuses` | `(STALE \| QUEUED \| DISPATCHED \| RUNNING \| COMPLETED \| FAILED)[] \| null` | No | Cell statuses to include. Defaults to stale cells. Pass an empty array to include all statuses. |
+| `confirmation_token` | `string \| null` | No | Confirmation token returned when the operation exceeds the confirmation threshold. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  operation?: string | null,
+  operation_id?: string | null,
+  execution_id?: string | null,
+  execution_ids?: string[] | null,
+  cell_count?: number | null,
+  version?: number | null,
+  status_url?: string | null,
+  virtual_cell_count?: number | null,
+  cells?: {
+    id?: string | null,
+    sheet_id?: string | null,
+    execution_id?: string | null | null,
+    column_id?: string | null,
+    row_index?: number | null,
+    last_computed_version?: number | null | null,
+    status?: string | null,
+    display_value?: string | null | null,
+    input_hash?: string | null | null,
+    value?: any | null | null,
+    updated_at?: string | null | null
+  }[] | null
+} | {
+  success?: boolean | null,
+  cell_count?: number | null,
+  virtual_cell_count?: number | null,
+  cells?: {
+    id?: string | null,
+    sheet_id?: string | null,
+    execution_id?: string | null | null,
+    column_id?: string | null,
+    row_index?: number | null,
+    last_computed_version?: number | null | null,
+    status?: string | null,
+    display_value?: string | null | null,
+    input_hash?: string | null | null,
+    value?: any | null | null,
+    updated_at?: string | null | null
+  }[] | null
+} | {
+  success?: boolean | null,
+  requires_confirmation?: boolean | null,
+  confirmation_token?: string | null,
+  affected_cell_count?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sheetOperations.get`
+
+Poll a Table sheet recalculation operation by operation ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetOperations.get({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452', operation_id: 'd9428888-122b-11e1-b85c-61cd3cbb3210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `operation_id` | `string` | Yes | Operation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  operation_id?: string | null,
+  operation?: string | null,
+  status?: string | null,
+  status_counts?: Record<string, number> | null,
+  cell_count?: number | null,
+  completed_count?: number | null,
+  failed_count?: number | null,
+  pending_count?: number | null,
+  status_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sheetOperations.list`
+
+List active recalculation operations and cell status counts for a Table sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetOperations.list({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `sheet_id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `total_cells` | `number \| null` | No | — |
+| `status_counts` | `Record<string, number> \| null` | No | — |
+| `pending_count` | `number \| null` | No | — |
+| `active_operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="active_operations full type">
+
+```text
+{
+  operation_id?: string | null,
+  operation?: string | null,
+  status?: string | null,
+  status_counts?: Record<string, number> | null,
+  cell_count?: number | null,
+  completed_count?: number | null,
+  failed_count?: number | null,
+  pending_count?: number | null,
+  status_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

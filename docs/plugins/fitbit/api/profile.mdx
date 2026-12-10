@@ -1,0 +1,113 @@
+---
+title: "Fitbit API: Profile"
+sidebarTitle: "Profile"
+description: "Fitbit API reference for Profile: 2 `fitbit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fitbit API reference](/plugins/fitbit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`profile.get`
+
+Returns the user's profile: age, membership start date and walking and running stride lengths (configured and automatic).
+
+**Risk:** `read`
+
+```ts
+await corsair.fitbit.api.profile.get({ user: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membershipStartDate` | `object \| null` | No | Represents a whole or partial calendar date, such as a birthday. The time of day and time zone are either specified elsewhere or are insignificant. The date is relative to the Gregorian Calendar. This can represent one of the following: * A full date, with non-zero year, month, and day values. * A month and day, with a zero year (for example, an anniversary). * A year on its own, with a zero month and a zero day. * A year and month, with a zero day (for example, a credit card expiration date). Related types: * google.type.TimeOfDay * google.type.DateTime * google.protobuf.Timestamp |
+| `userConfiguredRunningStrideLengthMm` | `number \| null` | No | Optional. The user's user configured running stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `autoRunningStrideLengthMm` | `number \| null` | No | Output only. The automatically calculated running stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `age` | `number \| null` | No | Optional. The age in years based on the user's birth date. Updates to this field are currently not supported. |
+| `name` | `string \| null` | No | Identifier. The resource name of this Profile resource. Format: `users/{user}/profile` Example: `users/1234567890/profile` or `users/me/profile` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `userConfiguredWalkingStrideLengthMm` | `number \| null` | No | Optional. The user's user configured walking stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `autoWalkingStrideLengthMm` | `number \| null` | No | Output only. The automatically calculated walking stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+
+<AccordionGroup>
+<Accordion title="membershipStartDate full type">
+
+```text
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profile.update`
+
+Updates the user's configured walking or running stride length. Name the fields in `updateMask` (`userConfiguredWalkingStrideLengthMm`); `age` can't be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.fitbit.api.profile.update({ user: 'me', updateMask: 'userConfiguredWalkingStrideLengthMm', userConfiguredWalkingStrideLengthMm: 720 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+| `updateMask` | `string` | No | Optional. The list of fields to be updated. |
+| `userConfiguredRunningStrideLengthMm` | `number` | No | Optional. The user's user configured running stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `age` | `number` | No | Optional. The age in years based on the user's birth date. Updates to this field are currently not supported. |
+| `name` | `string` | No | Identifier. The resource name of this Profile resource. Format: `users/{user}/profile` Example: `users/1234567890/profile` or `users/me/profile` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `userConfiguredWalkingStrideLengthMm` | `number` | No | Optional. The user's user configured walking stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membershipStartDate` | `object \| null` | No | Represents a whole or partial calendar date, such as a birthday. The time of day and time zone are either specified elsewhere or are insignificant. The date is relative to the Gregorian Calendar. This can represent one of the following: * A full date, with non-zero year, month, and day values. * A month and day, with a zero year (for example, an anniversary). * A year on its own, with a zero month and a zero day. * A year and month, with a zero day (for example, a credit card expiration date). Related types: * google.type.TimeOfDay * google.type.DateTime * google.protobuf.Timestamp |
+| `userConfiguredRunningStrideLengthMm` | `number \| null` | No | Optional. The user's user configured running stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `autoRunningStrideLengthMm` | `number \| null` | No | Output only. The automatically calculated running stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `age` | `number \| null` | No | Optional. The age in years based on the user's birth date. Updates to this field are currently not supported. |
+| `name` | `string \| null` | No | Identifier. The resource name of this Profile resource. Format: `users/{user}/profile` Example: `users/1234567890/profile` or `users/me/profile` The &#123;user&#125; ID is a system-generated Google Health API user ID, a string of 1-63 characters consisting of lowercase and uppercase letters, numbers, and hyphens. The literal `me` can also be used to refer to the authenticated user. This field is read-only. |
+| `userConfiguredWalkingStrideLengthMm` | `number \| null` | No | Optional. The user's user configured walking stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+| `autoWalkingStrideLengthMm` | `number \| null` | No | Output only. The automatically calculated walking stride length, in millimeters. The user must consent to the following access scope to access this field: - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly` |
+
+<AccordionGroup>
+<Accordion title="membershipStartDate full type">
+
+```text
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1661 @@
+---
+title: "Clearout API reference"
+sidebarTitle: "API"
+description: "API reference for the Clearout plugin in Corsair: every `clearout.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Retrieve the total remaining credit balance along with a categorized breakdown (subscription, pay-as-you-go, and bonus credits) for both individual and organization accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response status |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_remaining_credits?: number | null,
+  plan_remaining_credits?: {
+    pay_as_you_go?: number | null,
+    subscription?: number | null,
+    reccuring_credits?: number | null
+  } | null,
+  low_credit_balance_min_threshold?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLimits
+
+`account.getLimits`
+
+Retrieve the account's active rate limits (Requests Per Minute) and parallel processing constraints for both real-time and bulk verification services.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.account.getLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response status |
+| `data` | `object \| null` | No | Account service limits and concurrency restrictions |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_verify?: {
+    api_rate_limit?: {
+      total?: string | null,
+      remaining?: string | null,
+      next_limit_reset?: string | null
+    } | null,
+    bulk_concurrency_limit?: {
+      total?: string | null,
+      remaining?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPlans
+
+`account.getPlans`
+
+Retrieve details about the account's active subscription plan and any associated add-ons, including pricing and upcoming billing renewal cycles
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.account.getPlans({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response status |
+| `data` | `object \| null` | No | User's current plan and addons information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_plan?: {
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    charge?: string | null,
+    next_credit_allocation?: string | null,
+    next_charge_renewal?: string | null
+  } | null,
+  addons?: {
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    charge?: string | null,
+    next_charge_renewal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Companies
+
+### lookupByDomain
+
+`companies.lookupByDomain`
+
+Look up company leads by domain. Clearout does not publish a fixed price for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.companies.lookupByDomain({ name: 'apple.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Domain name to lookup |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response Object status |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  lead?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    profile_picture?: string | null,
+    linkedin_url?: string | null,
+    addresses?: {
+      full_address?: string | null,
+      country?: string | null,
+      country_code?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### suggestDomains
+
+`companies.suggestDomains`
+
+Find company domains, logos and confidence scores by name. This lookup is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.companies.suggestDomains({ query: 'Apple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A company name or domain or even the website URL |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Domains
+
+### lookupMx
+
+`domains.lookupMx`
+
+Convenience API to find and return the MX records for domain in higher priority order
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.domains.lookupMx({ domain: 'gmail.com', timeout: 90000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Find MX records for domain |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds. Defaults to 90000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: string | null,
+  mx_records?: {
+    exchange?: string | null,
+    priority?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupWhois
+
+`domains.lookupWhois`
+
+Convenience API to find and return the Whois record for domain in JSON format
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.domains.lookupWhois({ domain: 'gmail.com', timeout: 90000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Find Whois record for domain |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds. Defaults to 90000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Email Finder
+
+### find
+
+`emailFinder.find`
+
+Instantly discover email address of any person giving their name and domain or company name. A non-role match costs up to 4 credits. A role-based match costs 2 credits. With queue enabled, a 524 error may include body.additional_info.queue_id. Pass that ID as qid to emailFinder.getQueuedResult.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailFinder.find({
+	name: 'Example Contact',
+	domain: 'apple.com',
+	timeout: 30000,
+	queue: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the person (eg:- Mr. Tony Stark or Robert Downey Jr.) |
+| `domain` | `string` | Yes | Domain or Company name (eg:- marvel.com or Marvel Entertainment Company) |
+| `timeout` | `number` | No | Request wait time (in milliseconds). Defaults to 30000. |
+| `queue` | `boolean` | No | Flag to indicate whether email discovery can be performed in background even after the request timed out, this will help to retrieve result later using queue id or downloaded from Clearout App -&gt; My Activities. Setting 'false' will stop the email discovery immediately when timeout occured. Defaults to true. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    emails?: {
+      email_address?: string | null,
+      role?: string | null,
+      business?: string | null
+    }[] | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    domain?: string | null,
+    confidence_score?: number | null,
+    total?: number | null,
+    company?: {
+      name?: string | null
+    } | null,
+    found_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQueuedResult
+
+`emailFinder.getQueuedResult`
+
+To know the email finder request status in queue
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailFinder.getQueuedResult({ qid: '61008c4597947d45700f4bb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `qid` | `string` | Yes | Queue ID received as part of the instant email finder response object |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    emails?: {
+      email_address?: string | null,
+      role?: string | null,
+      business?: string | null
+    }[] | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    domain?: string | null,
+    confidence_score?: number | null,
+    total?: number | null,
+    company?: {
+      name?: string | null
+    } | null,
+    found_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Email Verifier
+
+### checkBusiness
+
+`emailVerifier.checkBusiness`
+
+Check whether the address belongs to a business account. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkBusiness({ email: 'valid@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    business_account?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### checkCatchAll
+
+`emailVerifier.checkCatchAll`
+
+Check whether the domain accepts mail for any local address. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkCatchAll({ email: 'catch_all@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    catchall?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### checkDisposable
+
+`emailVerifier.checkDisposable`
+
+Check whether the address uses a temporary email service. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkDisposable({ email: 'disposable@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    disposable?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### checkFree
+
+`emailVerifier.checkFree`
+
+Check whether the address uses a free email provider. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkFree({ email: 'free@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    free_account?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### checkGibberish
+
+`emailVerifier.checkGibberish`
+
+Check whether the address appears to contain gibberish. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkGibberish({ email: 'gibberish@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    gibberish?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### checkRole
+
+`emailVerifier.checkRole`
+
+Check whether the address belongs to a role or group. Clearout does not publish a fixed price for this check.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.checkRole({ email: 'role@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    role_account?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### verify
+
+`emailVerifier.verify`
+
+Verify one email. A definitive Highest Accuracy result costs 1 credit. When the account defaults to Deep Verify and has an email_verifier.instant.completed webhook, Clearout can charge its Deep Verify rate. Deep Verify can return 524 while the check continues and deliver its result to the webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.emailVerifier.verify({ email: 'valid@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 180,000 milliseconds. Defaults to 130000. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    email_address?: string | null,
+    safe_to_send?: string | null,
+    status?: string | null,
+    verified_on?: string | null,
+    time_taken?: number | null,
+    sub_status?: {
+      code?: number | null,
+      desc?: string | null
+    } | null,
+    detail_info?: {
+      mx_record?: string | null,
+      smtp_provider?: string | null,
+      account?: string | null,
+      domain?: string | null
+    } | null,
+    disposable?: string | null,
+    free?: string | null,
+    role?: string | null,
+    gibberish?: string | null,
+    suggested_email_address?: string | null,
+    profile?: string | null,
+    bounce_type?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Finder Lists
+
+### cancel
+
+`finderLists.cancel`
+
+Cancel running bulk finder list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clearout.api.finderLists.cancel({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    name?: string | null,
+    type?: string | null,
+    created_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`finderLists.delete`
+
+Remove your bulk finder contact list
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clearout.api.finderLists.delete({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied. Defaults to false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    created_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`finderLists.download`
+
+Download a completed contact export as a file up to 25 MiB. Corsair uses the private URL without exposing it.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.finderLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`finderLists.getStatus`
+
+To know the overall progress status of the bulk finder request
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.finderLists.getStatus({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    progress_status?: string | null,
+    percentile?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`finderLists.list`
+
+The Get Email Finder List endpoint allows you to retrieve your email finder bulk lists. It supports filtering results and utilizes cursor-based pagination for navigating through large sets of data
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.finderLists.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | Number of records to fetch (max 100) |
+| `start_after` | `string \| null` | No | Cursor for pagination. - Pass null for first request - Use `page_info.last_cursor` from previous response for next page |
+| `filter` | `object` | No | Filters to refine the email finder list results. If `filter` is omitted, lists created in the last 30 days (`ps_last_30_days_including_today`) are returned. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  date_range: ps_today | ps_yesterday | ps_last_24_hours | ps_this_week_mon_today | ps_last_7_days_including_today | ps_last_week_mon_sun | ps_this_month | ps_last_30_days,
+  processed?: non_processed | processed | in_progress | cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  action_inprogress?: {
+    action?: string | null | null,
+    status?: string | null | null
+  } | null,
+  last_processed_on?: string | null | null,
+  created_on?: string | null,
+  email_finder_result?: {
+    total?: number | null,
+    duplicate?: {
+      value?: number | null,
+      percentage?: number | null
+    } | null,
+    found?: {
+      found?: number | null,
+      percentage?: number | null
+    } | null,
+    billable?: number | null,
+    business?: {
+      value?: number | null,
+      percentage?: number | null
+    } | null,
+    role?: {
+      value?: number | null,
+      percentage?: number | null
+    } | null,
+    confidence_score?: {
+      average?: number | null
+    } | null,
+    confidence_level?: string | null,
+    time_taken?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  limit?: number | null,
+  has_more?: boolean | null,
+  last_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`finderLists.start`
+
+Upload a CSV queue of up to 100 contacts for email discovery. Up to 4 credits per match and 400 credits total. Clearout sends its bulk completion email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clearout.api.finderLists.start({ csv: 'Name,Domain\nExample Contact,example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload. Defaults to false. |
+| `csv` | `string` | Yes | UTF-8 CSV text with one header row and at most 100 contact rows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leads
+
+### lookupByEmail
+
+`leads.lookupByEmail`
+
+Retrieve lead information from an email address. Up to 4 credits per email and 2 credits per phone result.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.leads.lookupByEmail({ email_address: 'valid@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | Email address to lookup |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response Object status |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_address?: string | null,
+  lead?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    contructed_title?: string | null,
+    profile_picture?: string | null,
+    linkedin_url?: string | null,
+    title?: string | null,
+    company_name?: string | null,
+    company_domain?: string | null,
+    addresses?: {
+      full_address?: string | null,
+      state?: string | null,
+      city?: string | null,
+      country?: string | null,
+      country_code?: string | null
+    }[] | null,
+    total_experience_in_months?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupByProfile
+
+`leads.lookupByProfile`
+
+Retrieve lead information from a LinkedIn profile URL. Up to 4 credits per email and 2 credits per phone result.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.leads.lookupByProfile({ url: 'https://www.linkedin.com/in/williamhgates/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | LinkedIn profile URL to lookup |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response Object status |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    contructed_title?: string | null,
+    profile_picture?: string | null,
+    linkedin_url?: string | null,
+    title?: string | null,
+    company_name?: string | null,
+    company_domain?: string | null,
+    addresses?: {
+      full_address?: string | null,
+      state?: string | null,
+      city?: string | null,
+      country?: string | null,
+      country_code?: string | null
+    }[] | null,
+    total_experience_in_months?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Names
+
+### validate
+
+`names.validate`
+
+Instantly verify the legitimacy of a person's name to ensure clean data at the point of capture. A definitive name result costs 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.names.validate({ name: 'Example Contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The full name or name string to validate. |
+| `settings` | `object` | No | Optional validation settings. |
+| `timeout` | `number` | No | Request timeout in milliseconds. Defaults to 8000. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  gibberish_threshold: off | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Response Object status |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input_name?: string | null,
+  status?: string | null,
+  profanity?: boolean | null,
+  gibberish?: boolean | null,
+  time_taken?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Verification Lists
+
+### cancel
+
+`verificationLists.cancel`
+
+Cancel running bulk verify contact list. Results of the emails verified up to the point of cancellation are saved, the remaining emails are marked as unknown.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clearout.api.verificationLists.cancel({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    name?: string | null,
+    type?: string | null,
+    created_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`verificationLists.delete`
+
+Bulk verify result removal
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clearout.api.verificationLists.delete({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied. Defaults to false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    name?: string | null,
+    source?: string | null,
+    created_on?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`verificationLists.download`
+
+Download the completed verification export as a file up to 25 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`verificationLists.getStatus`
+
+To know the overall progress status of bulk verify request. For a Deep Verify list, `progress_status` changes to `deep_verify_in_progress` once the standard verification pass is done, while the risky emails are being deep verified. `percentile` stays at or near 100 during this phase, so wait for `progress_status` to be `completed` before downloading the result. A Deep Verify list rejected after upload is reported here with error code 3025 or 3024.
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.verificationLists.getStatus({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Pass the value of bulk verify list_id property from response object |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    progress_status?: string | null,
+    percentile?: number | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+} | {
+  status?: string | null,
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`verificationLists.list`
+
+The Get Email Verifier List endpoint allows you to retrieve your Email Verifier bulk lists. It supports filtering results and utilizes cursor-based pagination for navigating through large sets of data
+
+**Risk:** `read`
+
+```ts
+await corsair.clearout.api.verificationLists.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to fetch (max 100). Defaults to 10. |
+| `start_after` | `string \| null` | No | Cursor for pagination. - Pass null for first request - Use `page_info.last_cursor` from previous response |
+| `filter` | `object` | No | Filters to refine the email verifier list results. If `filter` is omitted, lists created in the last 30 days (`ps_last_30_days_including_today`) are returned. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  date_range: ps_today | ps_yesterday | ps_last_24_hours | ps_this_week_mon_today | ps_last_7_days_including_today | ps_last_week_mon_sun | ps_this_month | ps_last_30_days,
+  verified?: non_verified | verified | in_progress | cancelled,
+  type?: upload | leads | mailchimp | active_campaign | moosend | sendgrid | automizy | hubspot | mailerlite | clevertap | apollo | lemlist | go_high_level | kit | zoho | skylead
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  action_inprogress?: {
+    action?: string | null | null,
+    status?: string | null | null
+  } | null,
+  last_verified_on?: string | null | null,
+  last_cancelled_on?: string | null | null,
+  result_expires_on?: string | null | null,
+  last_exported_on?: string | null | null,
+  non_verified_list_expires_on?: string | null | null,
+  last_analysed_on?: string | null | null,
+  created_on?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  limit?: number | null,
+  has_more?: boolean | null,
+  last_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`verificationLists.start`
+
+Upload a CSV queue of up to 100 addresses for standard verification. Up to 1 credit per definitive result and 100 credits total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clearout.api.verificationLists.start({ csv: 'Email\nvalid@example.com', optimize: 'highest_accuracy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `optimize` | `highest_accuracy \| fastest_turnaround` | No | Choose highest_accuracy or fastest_turnaround. Clearout defaults to highest_accuracy. |
+| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload. Defaults to false. |
+| `csv` | `string` | Yes | UTF-8 CSV text with one header row and at most 100 contact rows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

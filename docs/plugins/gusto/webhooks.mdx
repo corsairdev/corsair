@@ -1,0 +1,911 @@
+---
+title: "Gusto webhooks"
+sidebarTitle: "Webhooks"
+description: "Gusto incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Gusto plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/gusto/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bankAccounts`
+  - `event` (`bankAccounts.event`)
+- `companies`
+  - `event` (`companies.event`)
+- `companyBenefits`
+  - `event` (`companyBenefits.event`)
+- `compensations`
+  - `event` (`compensations.event`)
+- `contractorPayments`
+  - `event` (`contractorPayments.event`)
+- `contractors`
+  - `event` (`contractors.event`)
+- `employeeBenefits`
+  - `event` (`employeeBenefits.event`)
+- `employeeHomeAddresses`
+  - `event` (`employeeHomeAddresses.event`)
+- `employees`
+  - `event` (`employees.event`)
+- `employeeWorkAddresses`
+  - `event` (`employeeWorkAddresses.event`)
+- `externalPayrolls`
+  - `event` (`externalPayrolls.event`)
+- `fastAchConfigs`
+  - `event` (`fastAchConfigs.event`)
+- `forms`
+  - `event` (`forms.event`)
+- `locations`
+  - `event` (`locations.event`)
+- `payrolls`
+  - `event` (`payrolls.event`)
+- `paySchedules`
+  - `event` (`paySchedules.event`)
+- `signatories`
+  - `event` (`signatories.event`)
+- `subscriptions`
+  - `verification` (`subscriptions.verification`)
+- `timeSheetBatches`
+  - `event` (`timeSheetBatches.event`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Bank Accounts
+
+### Event
+
+`bankAccounts.event`
+
+A Gusto BankAccount event: `company.bank_account.created`, `company.bank_account.ready_for_verification`, `company.bank_account.updated`, `company.bank_account.deleted`, `contractor.bank_account.created`, `contractor.bank_account.updated`, `contractor.bank_account.deleted`, `employee.bank_account.created`, `employee.bank_account.updated`, `employee.bank_account.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        bankAccounts: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Companies
+
+### Event
+
+`companies.event`
+
+A Gusto Company event: `company.updated`, `company.provisioned`, `company.deprovisioned`, `company.partner_authorized`, `company.migrated`, `company.approved`, `company.needs_approval`, `company.not_approved`, `company.onboarded`, `company.suspended`, `company.suspended_effective`, `company.unsuspended`, `company.payroll_transfer_completed`, `company.marked_as_high_risk_business`, `company.marked_as_marijuana_business`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        companies: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Company Benefits
+
+### Event
+
+`companyBenefits.event`
+
+A Gusto CompanyBenefit event: `company_benefit.created`, `company_benefit.updated`, `company_benefit.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        companyBenefits: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Compensations
+
+### Event
+
+`compensations.event`
+
+A Gusto EmployeeJobCompensation event: `employee_job_compensation.created`, `employee_job_compensation.updated`, `employee_job_compensation.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        compensations: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contractor Payments
+
+### Event
+
+`contractorPayments.event`
+
+A Gusto ContractorPayment event: `contractor_payment.created`, `contractor_payment.cancelled`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        contractorPayments: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contractors
+
+### Event
+
+`contractors.event`
+
+A Gusto Contractor event: `contractor.created`, `contractor.updated`, `contractor.onboarded`, `contractor.deactivated`, `contractor.deactivation_effective`, `contractor.deactivation_cancelled`, `contractor.reactivated`, `contractor.reactivation_effective`, `contractor.reactivation_cancelled`, `contractor.deleted`, `contractor.marked_for_self_onboarding`, `contractor.self_onboarding_completed`, `contractor.payment_method_type_updated`, `contractor.payment_method.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        contractors: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Employee Benefits
+
+### Event
+
+`employeeBenefits.event`
+
+A Gusto EmployeeBenefit event: `employee_benefit.created`, `employee_benefit.updated`, `employee_benefit.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        employeeBenefits: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Employee Home Addresses
+
+### Event
+
+`employeeHomeAddresses.event`
+
+A Gusto EmployeeHomeAddress event: `employee.home_address.created`, `employee.home_address.updated`, `employee.home_address.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        employeeHomeAddresses: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Employees
+
+### Event
+
+`employees.event`
+
+A Gusto Employee event: `employee.created`, `employee.updated`, `employee.onboarded`, `employee.marked_for_self_onboarding`, `employee.self_onboarding_completed`, `employee.terminated`, `employee.termination_effective`, `employee.termination_cancelled`, `employee.rehired`, `employee.rehire_effective`, `employee.rehire_cancelled`, `employee.deleted`, `employee.payment_method_type_updated`, `employee.payment_method.deleted`, `employee.invited_to_partner_portal`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        employees: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Employee Work Addresses
+
+### Event
+
+`employeeWorkAddresses.event`
+
+A Gusto EmployeeWorkAddress event: `employee.work_address.created`, `employee.work_address.updated`, `employee.work_address.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        employeeWorkAddresses: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## External Payrolls
+
+### Event
+
+`externalPayrolls.event`
+
+A Gusto ExternalPayroll event: `external_payroll.created`, `external_payroll.updated`, `external_payroll.deleted`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        externalPayrolls: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Fast Ach Configs
+
+### Event
+
+`fastAchConfigs.event`
+
+A Gusto FastAchConfig event: `fast_ach_config.deactivated`, `fast_ach_config.activated`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        fastAchConfigs: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Forms
+
+### Event
+
+`forms.event`
+
+A Gusto Form event: `company.form.created`, `company.form.updated`, `company.form.signed`, `contractor.form.created`, `contractor.form.updated`, `contractor.form.signed`, `employee.form.created`, `employee.form.updated`, `employee.form.signed`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        forms: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Locations
+
+### Event
+
+`locations.event`
+
+A Gusto Location event: `location.created`, `location.updated`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        locations: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payrolls
+
+### Event
+
+`payrolls.event`
+
+A Gusto Payroll event: `payroll.created`, `payroll.updated`, `payroll.deleted`, `payroll.calculated`, `payroll.submitted`, `payroll.processed`, `payroll.processing_failed`, `payroll.paid`, `payroll.reversed`, `payroll.partially_reversed`, `payroll.cancelled`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        payrolls: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pay Schedules
+
+### Event
+
+`paySchedules.event`
+
+A Gusto PaySchedule event: `pay_schedule.created`, `pay_schedule.updated`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        paySchedules: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Signatories
+
+### Event
+
+`signatories.event`
+
+A Gusto Signatory event: `signatory.created`, `signatory.updated`, `signatory.deleted`, `signatory.marked_for_invite`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        signatories: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Verification
+
+`subscriptions.verification`
+
+Gusto sent the verification request of a new webhook subscription. Its token goes only to the onVerificationToken option.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionUuid` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        subscriptions: {
+            verification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Time Sheet Batches
+
+### Event
+
+`timeSheetBatches.event`
+
+A Gusto TimeSheetsBatch event: `time_sheets_batch.processing`, `time_sheets_batch.completed`. The body holds ids only (resource_uuid is the company).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `event_type` | `string` | Yes | — |
+| `resource_type` | `string` | No | — |
+| `resource_id` | `number` | No | — |
+| `resource_uuid` | `string` | No | — |
+| `entity_type` | `string` | No | — |
+| `entity_id` | `number` | No | — |
+| `entity_uuid` | `string` | No | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gusto({
+    webhookHooks: {
+        timeSheetBatches: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
