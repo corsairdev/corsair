@@ -111,7 +111,10 @@ describe('every operation', () => {
 	it.each(
 		vlmrunOperations
 			.filter(
-				({ id }) => id !== 'files.download' && id !== 'gatewayFiles.download',
+				({ id }) =>
+					id !== 'files.download' &&
+					id !== 'gatewayFiles.download' &&
+					id !== 'chats.downloadMedia',
 			)
 			.map((o) => [o.id, o] as const),
 	)('%s sends its documented method, route and auth', async (id, operation) => {

@@ -33,6 +33,7 @@ export const vlmrunEndpointsNested = {
 	},
 	chats: {
 		list: op('chats.list'),
+		downloadMedia: op('chats.downloadMedia'),
 		listMessages: op('chats.listMessages'),
 	},
 	decisions: {
@@ -130,6 +131,7 @@ export const vlmrunEndpointSchemas = {
 	'artifacts.list': vlmrunSchemaEntry('artifacts.list'),
 	'audio.generate': vlmrunSchemaEntry('audio.generate'),
 	'chats.list': vlmrunSchemaEntry('chats.list'),
+	'chats.downloadMedia': vlmrunSchemaEntry('chats.downloadMedia'),
 	'chats.listMessages': vlmrunSchemaEntry('chats.listMessages'),
 	'decisions.create': vlmrunSchemaEntry('decisions.create'),
 	'decisions.listModels': vlmrunSchemaEntry('decisions.listModels'),
@@ -236,10 +238,15 @@ export const vlmrunEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all chat threads for a user.',
 	},
+	'chats.downloadMedia': {
+		riskLevel: 'read',
+		description:
+			'Download a linked attachment by session ID and zero-based message and content indexes. Signed links stay inside the SDK. Downloads are limited to 25 MiB.',
+	},
 	'chats.listMessages': {
 		riskLevel: 'read',
 		description:
-			'List a session’s messages. A private chat you do not own requires its session token. Media download credentials are omitted.',
+			'List a session’s messages. A private chat you do not own requires its session token. Use chats.downloadMedia for linked attachments and files.download for file IDs.',
 	},
 	'decisions.create': {
 		riskLevel: 'destructive',

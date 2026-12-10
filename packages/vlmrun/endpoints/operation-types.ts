@@ -28,6 +28,7 @@ export const VLMRUN_OPERATION_IDS = [
 	'artifacts.list',
 	'audio.generate',
 	'chats.list',
+	'chats.downloadMedia',
 	'chats.listMessages',
 	'decisions.create',
 	'decisions.listModels',
@@ -1297,6 +1298,12 @@ export type VlmRunOperationInputs = {
 		/** Maximum number of items to return */
 		limit?: number;
 	};
+	'chats.downloadMedia': {
+		session_id: string;
+		session_token?: string;
+		message_index: number;
+		content_index: number;
+	};
 	'chats.listMessages': {
 		session_id: string;
 		session_token?: string;
@@ -1793,6 +1800,7 @@ export type VlmRunOperationOutputs = {
 	'artifacts.list': Record<string, VlmRunJsonValue>;
 	'audio.generate': VlmRunJsonValue;
 	'chats.list': Array<VlmRunChatThread>;
+	'chats.downloadMedia': FileOutput;
 	'chats.listMessages': VlmRunChatHistory;
 	'decisions.create': VlmRunGatewaySystemOneResponse;
 	'decisions.listModels': VlmRunGatewayListModelsResponse;

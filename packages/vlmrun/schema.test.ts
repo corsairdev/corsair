@@ -12,7 +12,7 @@ import {
 import { VLMRUN_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = vlmrunOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 55;
+const OPERATION_COUNT = 56;
 
 describe('vlmrun-manifest.json', () => {
 	it('matches the manifest schema', () => {

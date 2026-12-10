@@ -82,3 +82,56 @@ it('preserves a forbidden signed-file failure and rejects a missing URL', async 
 	);
 	expect(download).toHaveBeenCalledTimes(1);
 });
+
+it('downloads a signed relative attachment from a private chat without exposing its media token', async () => {
+	const signedUrl =
+		'https://api.vlm.run/media/report.png?media_token=mock-media-token';
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			media_token: 'mock-media-token',
+			messages: [
+				{
+					role: 'user',
+					content: [
+						{ type: 'text', text: 'Read this report.' },
+						{
+							type: 'image_url',
+							image_url: {
+								url: '/media/report.png?media_token=mock-media-token',
+							},
+						},
+					],
+				},
+			],
+		}),
+	);
+	download.mockResolvedValueOnce({
+		bytes: Uint8Array.of(1, 2, 3),
+		contentType: 'image/png',
+		filename: 'report.png',
+		url: signedUrl,
+	});
+	await expect(
+		api().chats.downloadMedia({
+			session_id: 'chat_a1b2c3',
+			session_token: 'mock-session-token',
+			message_index: 0,
+			content_index: 1,
+		}),
+	).resolves.toEqual({
+		contentBase64: 'AQID',
+		byteLength: 3,
+		contentType: 'image/png',
+		filename: 'report.png',
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.vlm.run/v1/chat/messages?session_id=chat_a1b2c3',
+		expect.objectContaining({ method: 'GET' }),
+	);
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('x-session-token'),
+	).toBe('mock-session-token');
+	expect(download).toHaveBeenCalledWith(signedUrl, {
+		maxBytes: 25 * 1024 * 1024,
+	});
+});

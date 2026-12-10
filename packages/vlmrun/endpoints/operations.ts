@@ -6,7 +6,11 @@ import {
 	toFileOutput,
 } from 'corsair/http';
 import type { VlmRunRequest } from '../client';
-import { makeVlmRunRequest, VLMRUN_UPLOAD_MAX_BYTES } from '../client';
+import {
+	makeVlmRunRequest,
+	VLMRUN_API_BASE,
+	VLMRUN_UPLOAD_MAX_BYTES,
+} from '../client';
 import type { VlmRunContext } from '../index';
 import type { VlmRunOperationDefinition } from './manifest';
 import {
@@ -306,6 +310,67 @@ function omitSignedLinks(id: VlmRunOperationId, result: unknown): unknown {
 	return Array.isArray(result) ? result.map(remove) : remove(result);
 }
 
+function getChatMediaUrl(
+	history: unknown,
+	messageIndex: number,
+	contentIndex: number,
+): string | undefined {
+	if (
+		!history ||
+		typeof history !== 'object' ||
+		!('messages' in history) ||
+		!Array.isArray(history.messages)
+	)
+		return;
+	const message: unknown = history.messages[messageIndex];
+	if (
+		!message ||
+		typeof message !== 'object' ||
+		!('content' in message) ||
+		!Array.isArray(message.content)
+	)
+		return;
+	const part: unknown = message.content[contentIndex];
+	if (!part || typeof part !== 'object') return;
+	const media = part as Record<string, unknown>;
+	const type = media.type;
+	if (
+		type !== 'image_url' &&
+		type !== 'video_url' &&
+		type !== 'audio_url' &&
+		type !== 'file_url'
+	)
+		return;
+	const attachment = media[type];
+	const url =
+		attachment && typeof attachment === 'object' && 'url' in attachment
+			? attachment.url
+			: attachment;
+	if (typeof url !== 'string' || !url) return;
+	try {
+		return new URL(url, VLMRUN_API_BASE).toString();
+	} catch {
+		return undefined;
+	}
+}
+
+async function downloadSignedMedia(url: unknown) {
+	if (typeof url !== 'string' || !url.startsWith('https://')) {
+		throw new Error('VLM Run did not return a signed HTTPS URL for this file');
+	}
+	const file = await downloadPublicFile(url, {
+		maxBytes: MAX_FILE_DOWNLOAD_BYTES,
+	}).catch((error: unknown) => {
+		const message =
+			error instanceof Error ? error.message : 'Could not download the file';
+		throw new Error(message.replace(/https?:\/\/[^\s"'<>]+/g, '[REDACTED]'));
+	});
+	return toFileOutput(file.bytes, file.contentType, {
+		filename: file.filename,
+		maxBytes: MAX_FILE_DOWNLOAD_BYTES,
+	});
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -384,33 +449,22 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		}
 
 		let response: unknown;
-		if (id === 'files.download' || id === 'gatewayFiles.download') {
+		if (id === 'chats.downloadMedia') {
+			const history = await makeVlmRunRequest(ctx, request);
+			const url = getChatMediaUrl(
+				history,
+				Number(valid.message_index),
+				Number(valid.content_index),
+			);
+			response = await downloadSignedMedia(url);
+		} else if (id === 'files.download' || id === 'gatewayFiles.download') {
 			const metadata = await makeVlmRunRequest(ctx, request);
 			const field = id === 'files.download' ? 'public_url' : 'url';
 			const url =
 				metadata && typeof metadata === 'object'
 					? (metadata as Record<string, unknown>)[field]
 					: undefined;
-			if (typeof url !== 'string' || !url.startsWith('https://')) {
-				throw new Error(
-					'VLM Run did not return a signed HTTPS URL for this file',
-				);
-			}
-			const file = await downloadPublicFile(url, {
-				maxBytes: MAX_FILE_DOWNLOAD_BYTES,
-			}).catch((error: unknown) => {
-				const message =
-					error instanceof Error
-						? error.message
-						: 'Could not download the file';
-				throw new Error(
-					message.replace(/https?:\/\/[^\s"'<>]+/g, '[REDACTED]'),
-				);
-			});
-			response = toFileOutput(file.bytes, file.contentType, {
-				filename: file.filename,
-				maxBytes: MAX_FILE_DOWNLOAD_BYTES,
-			});
+			response = await downloadSignedMedia(url);
 		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeVlmRunRequest(ctx, request);
