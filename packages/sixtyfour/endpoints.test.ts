@@ -286,7 +286,7 @@ it('fetches an export file server-side without returning its download URL', asyn
 	expect(fetchMock).toHaveBeenCalledTimes(4);
 });
 
-it('downloads a workflow result with a private URL and no file ID', async () => {
+it('downloads a failed workflow result with a private URL and no file ID', async () => {
 	const job_id = 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21';
 	const result = [
 		{
@@ -301,7 +301,12 @@ it('downloads a workflow result with a private URL and no file ID', async () => 
 	fetchMock
 		.mockImplementationOnce(async (url, init) => {
 			assertRequest(url, init, 'GET', `/v1/jobs/${job_id}`);
-			return Response.json({ job_id, status: 'succeeded', result });
+			return Response.json({
+				job_id,
+				operation: 'workflows.run',
+				status: 'failed',
+				result,
+			});
 		})
 		.mockImplementationOnce(async (url, init) => {
 			assertRequest(url, init, 'GET', '/storage/download/SECOND');
@@ -471,4 +476,83 @@ it('starts a saved workflow with capped inline rows and the vendor poll default'
 			idempotencyKey: 'workflow-run-1',
 		}),
 	).resolves.toMatchObject({ job_id: 'job_test' });
+});
+
+it('preserves the documented Atlas error code and support ID', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: 'Insufficient API credits',
+				code: 'payment_required',
+				correlation_id: 'enrich_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21',
+				feedback:
+					'Problem with this response? POST /feedback with comment and operation; include correlation_id in your comment.',
+			},
+			{ status: 402 },
+		),
+	);
+	await expect(
+		api.atlas.startInvestigation({
+			lead_info: { name: 'Jane Doe', company: 'Acme' },
+		}),
+	).rejects.toMatchObject({
+		message:
+			'Sixtyfour HTTP 402: Insufficient API credits (payment_required) [request enrich_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21]',
+		body: {
+			error_code: 'payment_required',
+			request_id: 'enrich_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21',
+		},
+	});
+});
+
+it('keeps engine guidance while masking the submitted lead name', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: 'Engine scout cannot run task org_chart for Jane Doe.',
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(
+		api.atlas.startInvestigation({
+			engine: 'scout',
+			task: 'org_chart',
+			lead_info: { name: 'Jane Doe' },
+		}),
+	).rejects.toThrow('Engine scout cannot run task org_chart for [REDACTED].');
+});
+
+it('masks customer row values with control-like column names', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: 'Profile is invalid for Confidential customer project Oriole.',
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		api.monitors.addMonitorRows({
+			monitor_id: 'monitor_test',
+			key_columns: ['company'],
+			rows: [{ company: 'Acme', page: 'Confidential customer project Oriole' }],
+		}),
+	).rejects.toThrow('Profile is invalid for [REDACTED].');
+});
+
+it('reports the bulk cap and accepted input fields before fetch', async () => {
+	const people = Array.from({ length: 26 }, () => ({ name: 'Example Person' }));
+	await expect(
+		api.contacts.find({ people, find: ['work_email'] }),
+	).rejects.toThrow(/people: Too (?:big|long).*25/);
+	const input = {
+		person: { name: 'Example Person' },
+		find: ['work_email'] as ['work_email'],
+		wrongKey: true,
+	};
+	await expect(api.contacts.find(input)).rejects.toThrow(
+		/this operation takes .*people/,
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
 });

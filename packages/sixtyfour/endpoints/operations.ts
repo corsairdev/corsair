@@ -159,7 +159,7 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 					: undefined,
 			fileFromMetadata: id === 'files.download',
 			currentReport: id === 'atlas.getCurrentReportPdf',
-			read: operation.retryOnServerError ?? false,
+			retryOnServerError: operation.retryOnServerError ?? false,
 		});
 		const result = getSixtyfourOutputSchema(id).safeParse(output);
 		if (!result.success) {

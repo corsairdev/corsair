@@ -10,8 +10,6 @@ function encodings(value: string) {
 
 const identifier =
 	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token|^lat$|^lng$|^latitude$|^longitude$)/i;
-const controls =
-	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|default_field|path|field|_source|countries|countryCode|country)$/i;
 
 /** Scrub only credentials, sent identifiers and free text from provider errors. */
 export function redactProviderText(
@@ -26,7 +24,6 @@ export function redactProviderText(
 	function visit(value: unknown, field: string, depth = 0) {
 		if (depth > 256) return;
 		if (typeof value === 'string') {
-			if (controls.test(field)) return;
 			if (
 				(value.length < 3 || /^\d{1,4}$/.test(value)) &&
 				!identifier.test(field)

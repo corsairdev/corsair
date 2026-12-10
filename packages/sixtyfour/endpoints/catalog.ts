@@ -509,7 +509,7 @@ export const sixtyfourEndpointMeta = {
 	'jobs.downloadResult': {
 		riskLevel: 'read',
 		description:
-			'Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID.',
+			'Download one file up to 16 MiB from a completed export, bulk intelligence job, or workflow. Failed workflow runs can also have result files. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID.',
 	},
 	'jobs.getJob': {
 		riskLevel: 'read',

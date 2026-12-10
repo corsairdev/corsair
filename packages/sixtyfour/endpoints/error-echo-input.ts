@@ -37,6 +37,9 @@ export function inputFieldsAt(
 	];
 }
 
+const controls =
+	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|default_field|path|field|_source|countries|countryCode|country)$/i;
+
 /** Use the request schema to keep protocol values out of the echo scrub. */
 export function errorEchoInput(
 	input: Record<string, unknown>,
@@ -63,17 +66,25 @@ export function errorEchoInput(
 			);
 		if (typeof value !== 'object' || value === null) return value;
 		return Object.fromEntries(
-			Object.entries(value).map(([field, item]) => [
-				field,
-				visit(
-					item,
-					nodes.map(
-						(node) =>
-							record(node.properties)[field] ?? node.additionalProperties,
-					),
-					depth + 1,
-				),
-			]),
+			Object.entries(value).flatMap(([field, item]) => {
+				const declared = nodes.map((node) => record(node.properties)[field]);
+				// Only declared protocol fields can be exempt. User-defined row keys can
+				// use the same names and still contain customer data.
+				if (controls.test(field) && declared.some((node) => node !== undefined))
+					return [];
+				return [
+					[
+						field,
+						visit(
+							item,
+							nodes.map(
+								(node, index) => declared[index] ?? node.additionalProperties,
+							),
+							depth + 1,
+						),
+					],
+				];
+			}),
 		);
 	}
 

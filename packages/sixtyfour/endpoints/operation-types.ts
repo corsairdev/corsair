@@ -1973,9 +1973,9 @@ export type SixtyfourOperationInputs = {
 	};
 	'contacts.find': {
 		idempotencyKey?: string | null;
-		/** One person to look up. Use instead of people or input_file_id. */
+		/** One person to look up. Use instead of people. */
 		person?: Record<string, SixtyfourJsonValue> | null;
-		/** People to look up, up to 25 records. Use instead of person or input_file_id. */
+		/** People to look up, up to 25 records. Use instead of person. */
 		people?: Array<Record<string, SixtyfourJsonValue>> | null;
 		/** Contact types to find: work_email, personal_email or phone. Choose 1 to 3 unique values. */
 		find: Array<'work_email' | 'personal_email' | 'phone'>;
@@ -2105,9 +2105,9 @@ export type SixtyfourOperationInputs = {
 		field_confidence?: boolean | null;
 		/** Name of the backing workflow for non-private runs. Defaults to "Bulk Intelligence". */
 		workflow_name?: string | null;
-		/** One company to research. Use instead of companies or input_file_id. */
+		/** One company to research. Use instead of companies. */
 		company?: Record<string, SixtyfourJsonValue> | null;
-		/** Companies to research, up to 25 records. Use instead of company or input_file_id. */
+		/** Companies to research, up to 25 records. Use instead of company. */
 		companies?: Array<Record<string, SixtyfourJsonValue>> | null;
 	};
 	'intelligence.researchPeople': {
@@ -2124,9 +2124,9 @@ export type SixtyfourOperationInputs = {
 		field_confidence?: boolean | null;
 		/** Name of the backing workflow for non-private runs. Defaults to "Bulk Intelligence". */
 		workflow_name?: string | null;
-		/** One person to research. Use instead of people or input_file_id. */
+		/** One person to research. Use instead of people. */
 		person?: Record<string, SixtyfourJsonValue> | null;
-		/** People to research, up to 25 records. Use instead of person or input_file_id. */
+		/** People to research, up to 25 records. Use instead of person. */
 		people?: Array<Record<string, SixtyfourJsonValue>> | null;
 		/** If true, the run is visible only to you, or to the API key creator. Only with person, and only on teams that allow private runs. */
 		private?: boolean;
@@ -2258,7 +2258,7 @@ export type SixtyfourOperationInputs = {
 		is_active?: boolean;
 		/** Create an Atlas monitor from an investigation_id or a query for a new investigation. No preparation call is needed. fields is optional; omit it for written updates. */
 		atlas?: SixtyfourAtlasMonitorSourceInput | null;
-		/** The rows to watch, one object per company or person. Use instead of `input_file_id` or `source`. */
+		/** The rows to watch, one object per company or person.  */
 		rows?: Array<Record<string, SixtyfourJsonValue>>;
 	};
 	'monitors.downloadSnapshot': {

@@ -56,7 +56,7 @@ pnpm add @corsair-dev/sixtyfour
 | `intelligence.researchPeople` | `sixtyfour.api.intelligence.researchPeople` | `destructive` | Start a paid person research job. At most 25 rows. Pricing is 0.3, 1, 20 or 40 credits per row by tier, up to 1,000 credits per request. |
 | `intelligence.verifyBusiness` | `sixtyfour.api.intelligence.verifyBusiness` | `destructive` | Verify the supplied facts against public sources. An Agentic KYB check costs 50 credits per record. |
 | `jobs.cancelJob` | `sixtyfour.api.jobs.cancelJob` | `destructive` | Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged. |
-| `jobs.downloadResult` | `sixtyfour.api.jobs.downloadResult` | `read` | Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID. |
+| `jobs.downloadResult` | `sixtyfour.api.jobs.downloadResult` | `read` | Download one file up to 16 MiB from a completed export, bulk intelligence job, or workflow. Failed workflow runs can also have result files. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID. |
 | `jobs.getJob` | `sixtyfour.api.jobs.getJob` | `read` | Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running. When the job succeeds, use jobs.downloadResult for a result file. |
 | `jobs.listJobItems` | `sixtyfour.api.jobs.listJobItems` | `read` | Lists the results for each input record. |
 | `jobs.listJobs` | `sixtyfour.api.jobs.listJobs` | `read` | Lists Jobs you can access, from newest to oldest. |

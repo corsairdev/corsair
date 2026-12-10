@@ -165,7 +165,7 @@ type Request = {
 	jobResultIndex?: number;
 	filename?: string;
 	currentReport?: boolean;
-	read: boolean;
+	retryOnServerError: boolean;
 };
 
 function downloadFromMetadata(key: string, metadata: Record<string, unknown>) {
@@ -204,7 +204,7 @@ function downloadFromMetadata(key: string, metadata: Record<string, unknown>) {
 		},
 		file: true,
 		filename,
-		read: true,
+		retryOnServerError: true,
 	});
 }
 
@@ -229,7 +229,8 @@ export async function sendSixtyfour(
 		body = JSON.stringify(request.body);
 	}
 	const retrySafely =
-		request.read || Boolean(headers.get('Idempotency-Key')?.trim());
+		request.retryOnServerError ||
+		Boolean(headers.get('Idempotency-Key')?.trim());
 
 	let retryWaitRemaining = 60_000;
 
@@ -282,10 +283,11 @@ export async function sendSixtyfour(
 		}
 		if (response.ok && request.jobResultIndex !== undefined) {
 			const job = asErrorRecord(data);
-			if (job.status !== 'succeeded' && job.status !== 'failed')
-				throw new Error(
-					'Sixtyfour job must succeed before downloading a result file',
-				);
+			if (
+				job.status !== 'succeeded' &&
+				!(job.status === 'failed' && job.operation === 'workflows.run')
+			)
+				throw new Error('Sixtyfour job has no completed file results');
 			const index = request.jobResultIndex;
 			const result = asErrorRecord(
 				Array.isArray(job.result)
@@ -319,7 +321,7 @@ export async function sendSixtyfour(
 				input: { file_id: fileId },
 				file: false,
 				fileFromMetadata: true,
-				read: true,
+				retryOnServerError: true,
 			});
 		}
 		if (response.ok) {
@@ -354,7 +356,7 @@ export async function sendSixtyfour(
 				statusText: '',
 				body: error,
 			},
-			`Sixtyfour HTTP ${response.status}${error.detail ? `: ${error.detail}` : ''}${error.error_code ? ` (${error.error_code})` : ''}`,
+			`Sixtyfour HTTP ${response.status}${error.detail ? `: ${error.detail}` : ''}${error.error_code ? ` (${error.error_code})` : ''}${error.request_id ? ` [request ${error.request_id}]` : ''}`,
 			{ retryAfter },
 		);
 	}
