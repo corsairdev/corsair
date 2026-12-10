@@ -50,6 +50,15 @@ export const GARMIN_OPERATION_IDS = [
  */
 export type GarminNoData = { noData: true; status?: number; reason?: string };
 
+/** A documented answer, or no data; the answer's fields read as undefined on the no-data side. */
+export type GarminOrNoData<T> = T extends readonly unknown[]
+	? T | GarminNoData
+	:
+			| T
+			| (GarminNoData & {
+					[K in Exclude<keyof T, keyof GarminNoData>]?: undefined;
+			  });
+
 export type GarminOperationId = (typeof GARMIN_OPERATION_IDS)[number];
 
 /** Privacy settings controlling who can access the activity */
@@ -3622,40 +3631,38 @@ export type GarminOperationInputs = {
 };
 
 export type GarminOperationOutputs = {
-	'activityTypes.list': Array<GarminSimpleActivityTypeDTO> | GarminNoData;
-	'activities.get': GarminActivitySummaryDTO | GarminNoData;
-	'activities.listWorkouts': Array<GarminActivityWorkoutDTO> | GarminNoData;
-	'activities.search': Array<GarminSummarizedActivityDTO> | GarminNoData;
-	'heartRateZones.get': Array<GarminHeartRateZonesDTO> | GarminNoData;
+	'activityTypes.list': GarminOrNoData<Array<GarminSimpleActivityTypeDTO>>;
+	'activities.get': GarminOrNoData<GarminActivitySummaryDTO>;
+	'activities.listWorkouts': GarminOrNoData<Array<GarminActivityWorkoutDTO>>;
+	'activities.search': GarminOrNoData<Array<GarminSummarizedActivityDTO>>;
+	'heartRateZones.get': GarminOrNoData<Array<GarminHeartRateZonesDTO>>;
 	'activities.download': FileOutput;
-	'fitnessAge.get': Array<GarminFitnessAgeDTO> | GarminNoData;
-	'weightGoals.list': GarminUserGoalsRangeDTO | GarminNoData;
-	'hrv.get': GarminHrvChartDTO | GarminNoData;
-	'hrv.listDaily': GarminHrvDailySummaryDTO | GarminNoData;
-	'vo2Max.listDaily': Array<GarminMaxMetDTO> | GarminNoData;
-	'nutrition.getDailyLog': GarminDailyNutritionSummaryDTO | GarminNoData;
-	'menstrualCycle.getSummary': GarminMenstrualCycleSummaryDTO | GarminNoData;
-	'menstrualCycle.getDay': GarminDetailedMenstrualCycleDayDTO | GarminNoData;
-	'sleep.getDaily': GarminDailySleepDTO | GarminNoData;
-	'sleep.listDailySummaries': Array<GarminDailySleepDTO> | GarminNoData;
-	'userSettings.get': GarminUserSettingsDTO | GarminNoData;
-	'hydration.listDaily': Array<GarminUserDailyHydrationDTO> | GarminNoData;
-	'steps.listDaily': Array<GarminStepsDailyStatDTO> | GarminNoData;
-	'stress.listDaily':
-		| Array<GarminMultiValueWellnessChartItemDTO>
-		| GarminNoData;
-	'dailySummaries.get': GarminUserDailySummaryDto | GarminNoData;
-	'dailySummaries.list':
-		| GarminApiDocumentListUserDailySummaryV2DTO
-		| GarminNoData;
-	'weight.listEntries': Array<GarminDateWeightDTO> | GarminNoData;
-	'weight.listSummaries': GarminWeightRangeDTO | GarminNoData;
-	'bodyBattery.listDaily':
-		| Array<GarminBodyBatteryDailyReportDTO>
-		| GarminNoData;
-	'spo2.getDaily': GarminDailySpO2AndAcclimationDTO | GarminNoData;
-	'heartRate.getDaily': GarminDailyHeartRateDTO | GarminNoData;
-	'wellnessActivities.list':
-		| Array<GarminWellnessActivitySummaryDTO>
-		| GarminNoData;
+	'fitnessAge.get': GarminOrNoData<Array<GarminFitnessAgeDTO>>;
+	'weightGoals.list': GarminOrNoData<GarminUserGoalsRangeDTO>;
+	'hrv.get': GarminOrNoData<GarminHrvChartDTO>;
+	'hrv.listDaily': GarminOrNoData<GarminHrvDailySummaryDTO>;
+	'vo2Max.listDaily': GarminOrNoData<Array<GarminMaxMetDTO>>;
+	'nutrition.getDailyLog': GarminOrNoData<GarminDailyNutritionSummaryDTO>;
+	'menstrualCycle.getSummary': GarminOrNoData<GarminMenstrualCycleSummaryDTO>;
+	'menstrualCycle.getDay': GarminOrNoData<GarminDetailedMenstrualCycleDayDTO>;
+	'sleep.getDaily': GarminOrNoData<GarminDailySleepDTO>;
+	'sleep.listDailySummaries': GarminOrNoData<Array<GarminDailySleepDTO>>;
+	'userSettings.get': GarminOrNoData<GarminUserSettingsDTO>;
+	'hydration.listDaily': GarminOrNoData<Array<GarminUserDailyHydrationDTO>>;
+	'steps.listDaily': GarminOrNoData<Array<GarminStepsDailyStatDTO>>;
+	'stress.listDaily': GarminOrNoData<
+		Array<GarminMultiValueWellnessChartItemDTO>
+	>;
+	'dailySummaries.get': GarminOrNoData<GarminUserDailySummaryDto>;
+	'dailySummaries.list': GarminOrNoData<GarminApiDocumentListUserDailySummaryV2DTO>;
+	'weight.listEntries': GarminOrNoData<Array<GarminDateWeightDTO>>;
+	'weight.listSummaries': GarminOrNoData<GarminWeightRangeDTO>;
+	'bodyBattery.listDaily': GarminOrNoData<
+		Array<GarminBodyBatteryDailyReportDTO>
+	>;
+	'spo2.getDaily': GarminOrNoData<GarminDailySpO2AndAcclimationDTO>;
+	'heartRate.getDaily': GarminOrNoData<GarminDailyHeartRateDTO>;
+	'wellnessActivities.list': GarminOrNoData<
+		Array<GarminWellnessActivitySummaryDTO>
+	>;
 };
