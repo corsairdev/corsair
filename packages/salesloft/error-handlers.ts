@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { salesloftEndpointMeta } from './endpoints/catalog';
-import { salesloftOperations } from './endpoints/manifest';
 
 // Salesloft errors keep their reason (`error`, or the field errors of a 422) and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,23 +12,21 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	salesloftOperations
-		.filter(
-			(operation) =>
-				salesloftEndpointMeta[
-					operation.id as keyof typeof salesloftEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+/**
+ * POST routes a 5xx may retry (BATCH-Y Y61, Y67): lookups sent as POST that start no job and
+ * change nothing (`meetingSettings.list`, `emailTemplates.findMissingTags`). Set apart from the
+ * risk levels on purpose: every other POST, PUT or DELETE runs once.
+ */
+const RETRY_SAFE_POSTS: ReadonlySet<string> = new Set([
+	'POST /meetings/settings/searches',
+	'POST /email_missing_tags',
+]);
 
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
 	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return RETRY_SAFE_POSTS.has(`${method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {

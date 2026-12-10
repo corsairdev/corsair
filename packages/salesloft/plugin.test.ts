@@ -1,8 +1,6 @@
-import assert from 'node:assert/strict';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { SALESLOFT_OAUTH_AUTH_URL, SALESLOFT_OAUTH_TOKEN_URL } from './client';
-import { salesloftEndpointMeta } from './endpoints/catalog';
 import { salesloftOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { salesloft } from './index';
@@ -266,20 +264,30 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
+	it('retries a 5xx only for GETs and the two POST lookups (Y61, Y67)', async () => {
+		const retry = { maxRetries: 2, retryStrategy: 'exponential_backoff' };
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
-		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = salesloftOperations.find(
+		).resolves.toEqual(retry);
+		for (const path of ['/meetings/settings/searches', '/email_missing_tags']) {
+			await expect(
+				errorHandlers.SERVER_ERROR.handler(apiError(503, 'POST', path)),
+			).resolves.toEqual(retry);
+		}
+		// Every other POST, PUT or DELETE runs once, whatever its risk level.
+		const once = salesloftOperations.filter(
 			(o) =>
-				salesloftEndpointMeta[o.id as keyof typeof salesloftEndpointMeta]
-					.riskLevel === 'destructive',
+				o.method !== 'GET' &&
+				o.path !== '/meetings/settings/searches' &&
+				o.path !== '/email_missing_tags',
 		);
-		assert.ok(write);
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, write.method, write.path),
-			),
-		).resolves.toEqual({ maxRetries: 0 });
+		expect(once.length).toBeGreaterThan(80);
+		for (const operation of once) {
+			await expect(
+				errorHandlers.SERVER_ERROR.handler(
+					apiError(503, operation.method, operation.path),
+				),
+			).resolves.toEqual({ maxRetries: 0 });
+		}
 	});
 });
