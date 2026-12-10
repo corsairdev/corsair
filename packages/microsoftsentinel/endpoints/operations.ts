@@ -18,6 +18,7 @@ import {
 	maskedIssuePath,
 	microsoftsentinelInputFields,
 	microsoftsentinelOperationFor,
+	microsoftsentinelVariantFields,
 	withoutReadOnly,
 } from './openapi-schema';
 import type {
@@ -41,7 +42,54 @@ type Issue = {
 	keys?: readonly string[];
 	/** zod 4 puts the reason a map key was refused here (`invalid_key`). */
 	issues?: readonly { message?: string }[];
+	/** zod 4 puts each branch's issues of a failed union here (`invalid_union`). */
+	errors?: readonly (readonly Issue[])[];
 };
+
+/**
+ * The branch of a failed union the caller meant: the one whose tag (`kind`,
+ * `type`) matched, so its issues are about the fields, else the one with the
+ * fewest issues.
+ */
+function chosenBranch(
+	branches: readonly (readonly Issue[])[],
+): readonly Issue[] {
+	const tagged = branches.filter(
+		(branch) =>
+			!branch.some(
+				(issue) => issue.code === 'invalid_value' && issue.path.length === 1,
+			),
+	);
+	const pool = tagged.length > 0 ? tagged : branches;
+	return pool.reduce((best, branch) =>
+		branch.length < best.length ? branch : best,
+	);
+}
+
+/**
+ * zod reports a failed union as one `invalid_union` issue ("Invalid input");
+ * its chosen branch's issues, with their full paths, say what is wrong (Y47).
+ */
+function openUnions(issues: readonly Issue[], depth = 0): Issue[] {
+	const found: Issue[] = [];
+	for (const issue of issues) {
+		if (
+			issue.code === 'invalid_union' &&
+			issue.errors &&
+			issue.errors.length > 0 &&
+			depth < 8
+		) {
+			const branch = chosenBranch(issue.errors).map((inner) => ({
+				...inner,
+				path: [...issue.path, ...inner.path],
+			}));
+			found.push(...openUnions(branch, depth + 1));
+		} else {
+			found.push(issue);
+		}
+	}
+	return found;
+}
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
@@ -54,7 +102,7 @@ export function describeIssues(
 	mode: 'input' | 'output',
 	limit: number,
 ): string {
-	return issues
+	return openUnions(issues)
 		.slice(0, limit)
 		.map((issue) => {
 			const where =
@@ -253,6 +301,8 @@ export async function runMicrosoftSentinelOperation<
 	let nextLink: string | undefined;
 	// `unknown` because each body field keeps its validated type.
 	const jsonBody: Record<string, unknown> = {};
+	// The kind the body names: its own fields say which are server-set (Y102).
+	const variantFields = microsoftsentinelVariantFields(operation, valid);
 	for (const field of microsoftsentinelInputFields(id)) {
 		let value = valid[field.name];
 		if ((value === undefined || value === null) && field.account) {
@@ -265,9 +315,11 @@ export async function runMicrosoftSentinelOperation<
 		}
 		if (value === undefined || value === null) continue;
 		// `unknown` because the manifest's JSON Schema nodes are free-form.
-		const property: unknown = (
+		let property: unknown = (
 			operation.input.properties as Record<string, unknown> | undefined
 		)?.[field.name];
+		if (variantFields && field.name in variantFields)
+			property = variantFields[field.name];
 		// A server-set field carried back from a read is not sent.
 		if (isRecordValue(property) && property.readOnly === true) continue;
 		if (field.in === 'body' || field.in === 'wholeBody') {
@@ -382,16 +434,28 @@ function answerOf(
 		}
 		return { success: true };
 	}
-	if (isEmptyAnswer(binary)) {
-		throw new Error(`Sentinel ${id} answered without a JSON body`);
-	}
+	// An empty 2xx is success, on a read too: nothing to parse, nothing failed (Y105).
+	if (isEmptyAnswer(binary)) return { success: true, status: answer.status };
 	if (type.includes('html')) {
 		throw new Error(`Sentinel ${id} answered with an HTML page, not JSON`);
 	}
 	const json = jsonOf(id, binary.bytes);
 	hooks.onJson?.(json);
+	// A 202 whose body is the answer (a job or report reference) also says when to poll.
+	if (
+		answer.status === 202 &&
+		answer.retryAfterSeconds !== undefined &&
+		isRecordValue(json)
+	) {
+		json.retryAfterSeconds ??= answer.retryAfterSeconds;
+	}
+	// A long-running create (201 with `Azure-AsyncOperation`) keeps working in
+	// the background: the answer says where to follow it (Y85a).
+	if (answer.asyncOperation && isRecordValue(json)) {
+		json.asyncOperation ??= answer.asyncOperation;
+	}
 	// Credentials and signed links never reach the caller (Y27, Y20, Y84).
-	return redactMicrosoftSentinelOutput(json);
+	return redactMicrosoftSentinelOutput(json, operation.output);
 }
 
 /** A write's 2xx answer that is not the documented shape: done, with the raw answer (Y90). */

@@ -4824,7 +4824,7 @@ export type MicrosoftSentinelWatchlistProperties = {
 	rawContent?: string | null;
 	/** The search key is used to optimize query performance when using watchlists for joins with other data. For example, enable a column with IP addresses to be the designated SearchKey field, then use this field as the key field when joining to other event data by IP address. */
 	itemsSearchKey?: string | null;
-	/** The content type of the raw content. Example : text/csv or text/tsv */
+	/** The content type of `rawContent`: `text/csv` or `text/tsv`. */
 	contentType?: string | null;
 	/** The status of the Watchlist upload : New, InProgress or Complete. **Note** : When a Watchlist upload status is InProgress, the Watchlist cannot be deleted */
 	uploadStatus?: string | null;

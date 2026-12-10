@@ -21,20 +21,23 @@ const OperationSchema = z
 	.object({
 		id: z.string().regex(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/),
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
-		path: z.string().regex(/^\/[A-Za-z0-9_/{}.$-]*$/),
+		path: z.string().regex(/^\/[A-Za-z0-9_/{}.:$-]*$/),
 		tag: z.string(),
 		summary: z.string(),
 		/** `json`: a JSON body. `raw`: one field sent as the body (a file or text). `none`: no body. */
 		request: z.enum(['json', 'none']),
-		/**
-		 * `json`: a JSON body. `file`: bytes returned as a Files output (a
-		 * hand-written step). `empty`: a 2xx with no body.
-		 */
+		/** `json`: a JSON body. `file`: bytes returned as a Files output. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'file', 'empty']),
 		/** Query values the route always sends (`beta=true`). */
 		fixedQuery: z.record(z.string(), z.string()).optional(),
-		/** The route may answer 202 and finish in the background; `Location` is the status URL. */
-		accepted: z.literal('location').optional(),
+		/**
+		 * The route may answer 202 and finish in the background: `operation`
+		 * returns the `x-ms-operation-id` to poll, `location` the resource the
+		 * `Location` header names (a job instance).
+		 */
+		accepted: z.enum(['operation', 'location']).optional(),
+		/** The 202 also says how long to wait before polling (`Retry-After`). */
+		acceptedRetryAfter: z.boolean().optional(),
 		/** Run by a hand-written step (endpoints/hand.ts), which calls this operation itself. */
 		hand: z.boolean().optional(),
 		input: OpenApiSchemaDocument,

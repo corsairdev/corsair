@@ -999,7 +999,7 @@ describe('errors', () => {
 		expect(JSON.stringify(error.request)).not.toContain(TOKEN);
 	});
 
-	it('scrubs free text the call sent, keeps enum values, numbers and the api-version (Y49)', async () => {
+	it('scrubs free text the call sent, keeps column names, enum values, numbers and the api-version (Y49)', async () => {
 		respond([
 			[
 				400,
@@ -1007,7 +1007,7 @@ describe('errors', () => {
 					error: {
 						code: 'BadRequest',
 						message:
-							"Watchlist 'Executive travel' with provider 'Corporate HR' is invalid: itemsSearchKey 'Hostname' is not a column of the CSV (api-version 2025-09-01, max 1000 rows)",
+							"Watchlist 'Executive travel' with provider 'Corporate HR' is invalid: itemsSearchKey 'Hostname' is not a column of the text/csv content (api-version 2025-09-01, max 1000 rows; row 'Alex,lt-0042')",
 					},
 				},
 			],
@@ -1025,7 +1025,7 @@ describe('errors', () => {
 			},
 		}).catch((caught: unknown) => caught)) as ApiError;
 		expect(error.message).toBe(
-			"Sentinel 400: BadRequest Watchlist '[REDACTED]' with provider '[REDACTED]' is invalid: itemsSearchKey '[REDACTED]' is not a column of the CSV (api-version 2025-09-01, max 1000 rows)",
+			"Sentinel 400: BadRequest Watchlist '[REDACTED]' with provider '[REDACTED]' is invalid: itemsSearchKey 'Hostname' is not a column of the text/csv content (api-version 2025-09-01, max 1000 rows; row '[REDACTED]')",
 		);
 		expect(error.request.body).toBe('[REDACTED]');
 	});
@@ -1204,5 +1204,463 @@ describe('errors', () => {
 		expect(error.message).toBe(
 			"Sentinel 400: BadRequest Data connector '[REDACTED]' needs a client secret",
 		);
+	});
+});
+
+describe('credentials outside auth, and labels (Y101)', () => {
+	it("masks an Oracle connector's private key, which no key word names", async () => {
+		const pem =
+			'-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----';
+		respond([
+			[
+				200,
+				{
+					id: `${WORKSPACE_PATH}/dataConnectors/Oracle`,
+					name: 'Oracle',
+					type: 'Microsoft.SecurityInsights/dataConnectors',
+					kind: 'RestApiPoller',
+					properties: {
+						connectorDefinitionName: 'OracleCloudInfrastructureLogsConnector',
+						auth: {
+							type: 'Oracle',
+							userId: 'ocid1.user.oc1..aaaaaaaa',
+							pemFile: pem,
+							publicFingerprint:
+								'20:3b:97:13:55:1c:5b:0d:d3:37:d8:50:4e:c5:3a:34',
+							tenantId: 'ocid1.tenancy.oc1..aaaaaaaa',
+						},
+						dcrConfig: {
+							streamName: 'Custom-OCI_Logs',
+							dataCollectionEndpoint: 'https://dce.example',
+							dataCollectionRuleImmutableId: 'dcr-1',
+						},
+						request: {
+							apiEndpoint:
+								'https://cell1.streaming.us-ashburn-1.oci.oraclecloud.com',
+							httpMethod: 'GET',
+						},
+					},
+				},
+			],
+		]);
+		const connector = (await run('dataConnectors.get', {
+			dataConnectorId: 'Oracle',
+		})) as { properties: { auth: Record<string, unknown> } };
+		expect(connector.properties.auth).toEqual({
+			type: 'Oracle',
+			userId: 'ocid1.user.oc1..aaaaaaaa',
+			pemFile: '[REDACTED]',
+			publicFingerprint: '20:3b:97:13:55:1c:5b:0d:d3:37:d8:50:4e:c5:3a:34',
+			tenantId: 'ocid1.tenancy.oc1..aaaaaaaa',
+		});
+		expect(JSON.stringify(connector)).not.toContain('PRIVATE KEY');
+	});
+
+	it("masks Authorization in a connector's request headers, signed query values and signed URL parameters", async () => {
+		respond([
+			[
+				200,
+				{
+					id: `${WORKSPACE_PATH}/dataConnectors/Feed`,
+					name: 'Feed',
+					type: 'Microsoft.SecurityInsights/dataConnectors',
+					kind: 'RestApiPoller',
+					properties: {
+						connectorDefinitionName: 'FeedDefinition',
+						auth: { type: 'None' },
+						dcrConfig: {
+							streamName: 'Feed',
+							dataCollectionEndpoint: 'https://dce.example',
+							dataCollectionRuleImmutableId: 'dcr-1',
+						},
+						request: {
+							apiEndpoint:
+								'https://feed.contoso.com/api/events?code=Xk29fQpL7mZ0aWv3&format=json&sig=c2lnbmF0dXJlLXZhbHVl',
+							httpMethod: 'GET',
+							headers: {
+								Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.e30.c2ln',
+								Accept: 'application/json',
+							},
+							queryParameters: {
+								code: 'Xk29fQpL7mZ0aWv3',
+								perPage: 100,
+								sig: 'c2ln',
+							},
+						},
+					},
+				},
+			],
+		]);
+		const connector = (await run('dataConnectors.get', {
+			dataConnectorId: 'Feed',
+		})) as { properties: { request: Record<string, unknown> } };
+		expect(connector.properties.request).toEqual({
+			apiEndpoint:
+				'https://feed.contoso.com/api/events?code=[REDACTED]&format=json&sig=[REDACTED]',
+			httpMethod: 'GET',
+			headers: { Authorization: '[REDACTED]', Accept: 'application/json' },
+			queryParameters: { code: '[REDACTED]', perPage: 100, sig: '[REDACTED]' },
+		});
+	});
+
+	it('masks a preview TAXII connector password and an API polling connector header, and still reads them', async () => {
+		respond([
+			[
+				200,
+				{
+					value: [
+						{
+							id: `${WORKSPACE_PATH}/dataConnectors/taxii`,
+							name: 'taxii',
+							type: 'Microsoft.SecurityInsights/dataConnectors',
+							kind: 'ThreatIntelligenceTaxii',
+							properties: {
+								workspaceId:
+									'/subscriptions/x/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace',
+								friendlyName: 'Partner feed',
+								taxiiServer: 'https://limo.anomali.com/api/v1/taxii2/feeds',
+								collectionId: '135',
+								userName: 'guest',
+								password: 'guest-password-91f2',
+								pollingFrequency: 'OnceAMinute',
+							},
+						},
+						{
+							id: `${WORKSPACE_PATH}/dataConnectors/polling`,
+							name: 'polling',
+							type: 'Microsoft.SecurityInsights/dataConnectors',
+							kind: 'APIPolling',
+							properties: {
+								connectorUiConfig: { title: 'Poller' },
+								pollingConfig: {
+									auth: { authType: 'APIKey' },
+									request: {
+										apiEndpoint: 'https://api.example.com/v1/logs',
+										httpMethod: 'Get',
+										headers: {
+											'X-Api-Key': 'k3y-value-7781',
+											Accept: 'application/json',
+										},
+									},
+								},
+							},
+						},
+					],
+				},
+			],
+		]);
+		const list = (await run('dataConnectors.list', {})) as {
+			value: Array<{ properties: Record<string, unknown> }>;
+		};
+		expect(list.value[0]?.properties.password).toBe('[REDACTED]');
+		expect(list.value[0]?.properties.userName).toBe('guest');
+		expect(
+			(
+				list.value[1]?.properties.pollingConfig as {
+					request: { headers: unknown };
+				}
+			).request.headers,
+		).toEqual({ 'X-Api-Key': '[REDACTED]', Accept: 'application/json' });
+		expect(JSON.stringify(list)).not.toMatch(/guest-password|k3y-value/);
+	});
+
+	it("keeps a process's elevation token type, which is a listed value, not a secret", async () => {
+		respond([
+			[
+				200,
+				{
+					id: `${WORKSPACE_PATH}/entities/e1d3d618-e11f-478b-98e3-bb381539a8e1`,
+					name: 'e1d3d618-e11f-478b-98e3-bb381539a8e1',
+					type: 'Microsoft.SecurityInsights/entities',
+					kind: 'Process',
+					properties: {
+						friendlyName: 'powershell.exe',
+						processId: '4232',
+						commandLine: 'powershell.exe -nop',
+						elevationToken: 'Full',
+					},
+				},
+			],
+		]);
+		const entity = (await run('entities.get', {
+			entityId: 'e1d3d618-e11f-478b-98e3-bb381539a8e1',
+		})) as { properties: Record<string, unknown> };
+		expect(entity.properties.elevationToken).toBe('Full');
+	});
+});
+
+describe('reasons keep what the agent needs to fix the call (Y49, Y106)', () => {
+	it("keeps a rule's durations and column names in ARM's reason", async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: 'BadRequest',
+						message:
+							"Rule 'Impossible travel by Contoso' is invalid: query frequency 'PT5H' must not exceed query period 'PT1H'; entity mapping column 'UserPrincipalName' is not in the query results",
+					},
+				},
+			],
+		]);
+		const error = (await run('alertRules.createOrUpdate', {
+			ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			kind: 'Scheduled',
+			properties: {
+				displayName: 'Impossible travel by Contoso',
+				enabled: true,
+				query: 'SigninLogs | where ResultType == 0',
+				queryFrequency: 'PT5H',
+				queryPeriod: 'PT1H',
+				severity: 'High',
+				suppressionDuration: 'PT1H',
+				suppressionEnabled: false,
+				triggerOperator: 'GreaterThan',
+				triggerThreshold: 0,
+				entityMappings: [
+					{
+						entityType: 'Account',
+						fieldMappings: [
+							{ identifier: 'FullName', columnName: 'UserPrincipalName' },
+						],
+					},
+				],
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Sentinel 400: BadRequest Rule '[REDACTED]' is invalid: query frequency 'PT5H' must not exceed query period 'PT1H'; entity mapping column 'UserPrincipalName' is not in the query results",
+		);
+	});
+
+	it('leaves the reason whole when a sent value has no letter or digit (Y106)', async () => {
+		const message =
+			"Incident title ' - ' is invalid - owner '   ' unknown, provider incident id ', ,' (Contoso SOC, tier 2 - 3)";
+		respond([[400, { error: { code: 'BadRequest', message } }]]);
+		const error = (await run('incidents.createOrUpdate', {
+			incidentId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			properties: {
+				title: ' - ',
+				severity: 'High',
+				status: 'New',
+				owner: { assignedTo: '   ' },
+				providerIncidentId: ', ,',
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(`Sentinel 400: BadRequest ${message}`);
+	});
+
+	it("names the failing field of the rule kind that was sent, not 'Invalid input' (Y47, Y102)", async () => {
+		respond([]);
+		const missing = (await run('alertRules.createOrUpdate', {
+			ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			kind: 'Scheduled',
+			properties: {
+				enabled: true,
+				suppressionDuration: 'PT1H',
+				suppressionEnabled: false,
+				query: 'SigninLogs',
+			},
+		}).catch((caught: unknown) => caught)) as Error;
+		expect(missing.message).toBe(
+			'Invalid input for microsoftsentinel alertRules.createOrUpdate: properties.displayName: Invalid input: expected string, received undefined',
+		);
+		// A Fusion rule takes no query: the kind that was sent decides, not any kind.
+		const wrongKind = (await run('alertRules.createOrUpdate', {
+			ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			kind: 'Fusion',
+			properties: {
+				alertRuleTemplateName: 'f71aba3d-28fb-450b-b192-4e76a83015c8',
+				enabled: true,
+				query: 'SigninLogs',
+			},
+		}).catch((caught: unknown) => caught)) as Error;
+		expect(wrongKind.message).toBe(
+			'Invalid input for microsoftsentinel alertRules.createOrUpdate: properties: 1 unknown field for kind Fusion',
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it("sends a Scheduled rule's display name and severity, which only a Fusion rule's server sets (Y102)", async () => {
+		respond([
+			[
+				200,
+				{ name: 'r', kind: 'Scheduled', properties: { displayName: 'Rule' } },
+			],
+		]);
+		await run('alertRules.createOrUpdate', {
+			ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			kind: 'Scheduled',
+			properties: {
+				displayName: 'Impossible travel',
+				enabled: true,
+				query: 'SigninLogs',
+				queryFrequency: 'PT1H',
+				queryPeriod: 'PT1H',
+				severity: 'High',
+				suppressionDuration: 'PT1H',
+				suppressionEnabled: false,
+				triggerOperator: 'GreaterThan',
+				triggerThreshold: 0,
+			},
+		});
+		expect(jsonBody()).toEqual({
+			kind: 'Scheduled',
+			properties: {
+				displayName: 'Impossible travel',
+				enabled: true,
+				query: 'SigninLogs',
+				queryFrequency: 'PT1H',
+				queryPeriod: 'PT1H',
+				severity: 'High',
+				suppressionDuration: 'PT1H',
+				suppressionEnabled: false,
+				triggerOperator: 'GreaterThan',
+				triggerThreshold: 0,
+			},
+		});
+	});
+
+	it("checks the spec's formats before anything is sent (Y103)", async () => {
+		respond([]);
+		await expect(
+			run('incidents.list', { subscriptionId: 'contoso-prod' }),
+		).rejects.toThrow('subscriptionId: Expected a UUID');
+		await expect(
+			run('alertRules.triggerRun', {
+				ruleId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+				properties: { executionTimeUtc: 'yesterday' },
+			}),
+		).rejects.toThrow('properties.executionTimeUtc: Expected a date and time');
+		expect(sent).toHaveLength(0);
+	});
+});
+
+describe('long-running answers and empty answers (Y85a, Y105)', () => {
+	it("returns a watchlist create's Azure-AsyncOperation URL with its provisioning state", async () => {
+		const status = `${ARM}/subscriptions/${SUBSCRIPTION}/providers/Microsoft.SecurityInsights/locations/eastus/operationStatuses/9a1b?api-version=2025-09-01`;
+		respond([
+			[
+				201,
+				{
+					id: `${WORKSPACE_PATH}/watchlists/highValueAssets`,
+					name: 'highValueAssets',
+					type: 'Microsoft.SecurityInsights/Watchlists',
+					properties: {
+						displayName: 'High Value Assets',
+						provider: 'Microsoft',
+						source: 'watchlist.csv',
+						itemsSearchKey: 'Hostname',
+						provisioningState: 'InProgress',
+					},
+				},
+				{ 'azure-asyncoperation': status },
+			],
+		]);
+		const watchlist = (await run('watchlists.createOrUpdate', {
+			watchlistAlias: 'highValueAssets',
+			properties: {
+				displayName: 'High Value Assets',
+				provider: 'Microsoft',
+				source: 'watchlist.csv',
+				itemsSearchKey: 'Hostname',
+				contentType: 'text/csv',
+				numberOfLinesToSkip: 0,
+				rawContent: 'Hostname,IP\nhost1,10.0.0.1',
+			},
+		})) as Record<string, unknown>;
+		expect(watchlist.asyncOperation).toBe(status);
+		expect(
+			(watchlist.properties as Record<string, unknown>).provisioningState,
+		).toBe('InProgress');
+	});
+
+	it('returns the Azure-AsyncOperation URL of a 202 that names no Location', async () => {
+		const status = `${ARM}/subscriptions/${SUBSCRIPTION}/providers/Microsoft.SecurityInsights/locations/eastus/operationStatuses/7c2d?api-version=2025-09-01`;
+		respond([[202, undefined, { 'azure-asyncoperation': status }]]);
+		await expect(
+			run('watchlists.delete', { watchlistAlias: 'highValueAssets' }),
+		).resolves.toEqual({ status: 'Running', location: status });
+	});
+
+	it('reports an empty 2xx as success, on a read and on a write', async () => {
+		respond([[200, undefined]]);
+		await expect(
+			run('incidents.get', {
+				incidentId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+			}),
+		).resolves.toEqual({ success: true, status: 200 });
+		respond([[201, undefined]]);
+		await expect(
+			run('incidentComments.createOrUpdate', {
+				incidentId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+				incidentCommentId: '4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014',
+				properties: { message: 'Checked.' },
+			}),
+		).resolves.toEqual({ success: true, status: 201 });
+	});
+});
+
+describe('a token ARM refuses (Y63)', () => {
+	it('drops the cached token after a 401, and gives core a refresh that mints a new one', async () => {
+		const plugin = microsoftsentinel();
+		const build = keyBuilderOf(plugin);
+		const values = {
+			...WORKSPACE,
+			api_key: CLIENT_SECRET,
+			client_id: CLIENT_ID,
+			directory_id: DIRECTORY,
+		};
+		const ctx: Record<string, unknown> = stored(values, 'harbor');
+		respond([
+			[
+				200,
+				{
+					access_token: 'first-token-aaaa',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+			[
+				401,
+				{
+					error: {
+						code: 'InvalidAuthenticationToken',
+						message: 'The access token is invalid.',
+					},
+				},
+			],
+			[
+				200,
+				{
+					access_token: 'second-token-bbbb',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+			[
+				200,
+				{
+					access_token: 'third-token-cccc',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+		]);
+		const first = await build(ctx, 'endpoint');
+		expect(first).toBe('first-token-aaaa');
+		await expect(
+			run('incidents.list', {}, {
+				...context(),
+				key: first,
+			} as MicrosoftSentinelContext),
+		).rejects.toThrow('Sentinel 401');
+		// The refused token is gone: the next call signs in again.
+		await expect(build(ctx, 'endpoint')).resolves.toBe('second-token-bbbb');
+		// Core's one-time refresh after a 401 on a read mints a new token too.
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('third-token-cccc');
+		expect(
+			sent.filter((call) => call.url.includes('login.microsoftonline.com')),
+		).toHaveLength(3);
 	});
 });

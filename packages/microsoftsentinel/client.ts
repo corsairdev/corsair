@@ -1,6 +1,18 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
 import { ApiError } from 'corsair/http';
+import { forgetMicrosoftSentinelToken } from './auth';
+import {
+	isLabelKey,
+	isScrubbable,
+	isSecretKey,
+	REDACTED,
+	redactAll,
+	redactCredentials,
+} from './credentials';
+import { microsoftsentinelDefinitions } from './endpoints/manifest';
+
+export { isSecretKey } from './credentials';
 
 /**
  * The Microsoft Sentinel REST API (learn.microsoft.com/rest/api/securityinsights)
@@ -89,8 +101,10 @@ export type MicrosoftSentinelAnswer = {
 	status: number;
 	/** The 2xx body as bytes (empty for most 202s and every 204). */
 	body: BinaryResponse;
-	/** `Location`: the status URL a 202 points at. */
+	/** `Location`, else `Azure-AsyncOperation`: the status URL a 202 points at. */
 	location?: string;
+	/** `Azure-AsyncOperation`: where a long-running create (a 201) reports its progress. */
+	asyncOperation?: string;
 	/** `Retry-After` in seconds: how long a 202 asks to wait before polling. */
 	retryAfterSeconds?: number;
 };
@@ -280,7 +294,11 @@ export async function makeMicrosoftSentinelRequest(
 		});
 		if (response.ok) {
 			const retry = retryAfterSeconds(response.headers.get('retry-after'));
-			const location = response.headers.get('location') ?? undefined;
+			const asyncOperation =
+				response.headers.get('azure-asyncoperation') ?? undefined;
+			// ARM's long-running routes name the status URL in either header.
+			const location =
+				response.headers.get('location') ?? asyncOperation ?? undefined;
 			return {
 				status: response.status,
 				body: {
@@ -288,9 +306,13 @@ export async function makeMicrosoftSentinelRequest(
 					contentType: response.headers.get('content-type'),
 				},
 				...(location ? { location } : {}),
+				...(asyncOperation ? { asyncOperation } : {}),
 				...(retry !== undefined ? { retryAfterSeconds: retry } : {}),
 			};
 		}
+		// A token ARM refuses (revoked by continuous access evaluation, a deleted
+		// secret) is dropped, so the next call signs in again (Y63).
+		if (response.status === 401) forgetMicrosoftSentinelToken(ctx.key);
 		const text = await response.text().catch(() => '');
 		// `unknown` because the error body is untrusted provider JSON or text.
 		let errorBody: unknown = text;
@@ -328,67 +350,44 @@ function pickApiVersion(query: Record<string, unknown> | undefined) {
 	return typeof version === 'string' ? { 'api-version': version } : {};
 }
 
-const REDACTED = '[REDACTED]';
-
-/** Maps of headers or query parameters inside a connector's `auth`: they can hold keys. */
+/** Maps of headers or query parameters inside a connector's `auth`: wholly secret there. */
 const AUTH_MAP = /^(?:.*Headers|headers|.*QueryParameters|queryParameters)$/;
 
 /**
- * What a Sentinel answer never hands the caller (Y20, Y27): connector
- * credentials (`apiKey`, `password`, `clientSecret`, `authorizationCode`, and
- * header or query maps under `auth`), a source control's access `token` and
- * OAuth `code`, its `webhookUrl` (whoever has it can trigger deployments), and
- * the signed storage links of file imports (`fileContentUri`, which the plugin
+ * What a Sentinel answer never hands the caller (Y20, Y27, Y101): every
+ * credential the shared rules find (`credentials.ts`: secret key names such
+ * as `apiKey`, `password`, `clientSecret`, `pemFile`; fields the spec
+ * describes as one; `Authorization` and other credential entries of any
+ * headers map, a connector's `request.headers` included; `sig`, `code` and
+ * `token` entries of query maps and URLs), header or query maps under a
+ * connector's `auth` whole, a source control's access `token` and OAuth
+ * `code`, its `webhookUrl` (whoever has it can trigger deployments), and the
+ * signed storage links of file imports (`fileContentUri`, which the plugin
  * uses itself: fileImports.create uploads through it and
  * fileImports.downloadErrorFile downloads through it). A secret keeps its key
  * with `[REDACTED]`, so the answer still matches its schema; a link is left
- * out.
+ * out. A field whose values the spec lists (`elevationToken`: `Full`) is not
+ * a secret.
  */
 // `unknown` because the answer is untrusted JSON until its schema parses it.
-export function redactMicrosoftSentinelOutput(value: unknown): unknown {
-	const walk = (
-		node: unknown,
-		depth: number,
-		auth: boolean,
-		parent: string,
-	): unknown => {
-		if (depth > 64) return node;
-		if (Array.isArray(node))
-			return node.map((item) => walk(item, depth + 1, auth, parent));
-		if (typeof node !== 'object' || node === null) return node;
-		// `unknown` because each field keeps its own type.
-		const result: Record<string, unknown> = {};
-		for (const [key, inner] of Object.entries(node)) {
-			if (key === 'fileContentUri') continue;
+export function redactMicrosoftSentinelOutput(
+	value: unknown,
+	schema?: unknown,
+): unknown {
+	return redactCredentials(value, schema, {
+		definitions: (name) => microsoftsentinelDefinitions[name],
+		drop: (key) => key === 'fileContentUri',
+		secret: (key, parent, path) => {
 			const lower = key.toLowerCase();
-			const secret =
-				isSecretKey(key) ||
+			return (
 				lower === 'webhookurl' ||
-				(parent === 'repositoryaccess' &&
+				(parent.toLowerCase() === 'repositoryaccess' &&
 					(lower === 'code' || lower === 'token')) ||
-				(auth && AUTH_MAP.test(key));
-			if (secret && inner !== null && inner !== undefined) {
-				result[key] = redactAll(inner);
-				continue;
-			}
-			result[key] = walk(inner, depth + 1, auth || lower === 'auth', lower);
-		}
-		return result;
-	};
-	return walk(value, 0, false, '');
-}
-
-/** Every string in a secret value becomes `[REDACTED]`; its shape and flags stay. */
-// `unknown` because a secret can be a string or a map of them.
-function redactAll(value: unknown): unknown {
-	if (typeof value === 'string') return REDACTED;
-	if (Array.isArray(value)) return value.map(redactAll);
-	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, inner]) => [key, redactAll(inner)]),
-		);
-	}
-	return value;
+				(path.some((part) => part.toLowerCase() === 'auth') &&
+					AUTH_MAP.test(key))
+			);
+		},
+	});
 }
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
@@ -540,106 +539,22 @@ export function microsoftSentinelErrorMessage(
 const WHOLE_WORD_BELOW = 6;
 /** Values this short are never scrubbed (Y49 addendum: not secrets, and the reason needs them). */
 const MIN_SCRUB_LENGTH = 3;
-/** Key words that name a secret on their own (`password`, `clientSecret`, `accessToken`). */
-const SECRET_WORDS = new Set([
-	'password',
-	'passwd',
-	'passphrase',
-	'passcode',
-	'secret',
-	'secrets',
-	'token',
-	'credential',
-	'credentials',
-	'signature',
-	'sas',
-	'otp',
-	'pin',
-]);
-/** Words before `key` that make it a secret (`apiKey`, `accountKey`), unlike `partitionKey`. */
-const SECRET_KEY_OWNERS = new Set([
-	'api',
-	'access',
-	'account',
-	'shared',
-	'private',
-	'storage',
-	'subscription',
-	'master',
-	'primary',
-	'secondary',
-]);
-/**
- * A last word that names a label of a secret, not the secret
- * (`credentialType`, `tokenExpiry`, `webhookSecretUpdateTime`, `tokenEndpoint`).
- */
-const LABEL_WORDS = new Set([
-	'type',
-	'kind',
-	'name',
-	'id',
-	'enabled',
-	'expiry',
-	'expires',
-	'expiration',
-	'count',
-	'length',
-	'format',
-	'version',
-	'time',
-	'date',
-	'endpoint',
-	'prepend',
-	'types',
-	'encryption',
-	'reference',
-]);
-/** Words before `code` that make it a secret (`authorizationCode`), unlike `countryCode`. */
-const CODE_OWNERS = new Set([
-	'authorization',
-	'auth',
-	'oauth',
-	'verification',
-	'access',
-]);
-/** Words that make a `token` a pagination cursor, not a credential (`continuationToken`). */
-const CURSOR_WORDS = new Set(['continuation', 'next', 'page', 'skip', 'max']);
-
-function keyWords(key: string): string[] {
-	return key
-		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-		.toLowerCase()
-		.split(/[^a-z0-9]+/)
-		.filter(Boolean);
-}
-
-/** A key that labels a secret (type, name, expiry): its value is never scrubbed as a secret. */
-function isLabelKey(key: string): boolean {
-	const words = keyWords(key);
-	return words.length > 1 && LABEL_WORDS.has(words[words.length - 1] ?? '');
-}
-
-/**
- * Whether a key's value is a secret, matched on whole key words (Y78):
- * `clientSecret`, `access_token`, `apiKey`, `connectionString` are; `max_tokens`,
- * `continuationToken`, `partitionKey`, `keyword`, `credentialType` are not.
- */
-export function isSecretKey(key: string): boolean {
-	const words = keyWords(key);
-	if (words.length === 0 || isLabelKey(key)) return false;
-	if (words.some((word) => CURSOR_WORDS.has(word))) return false;
-	if (words.some((word) => SECRET_WORDS.has(word))) return true;
-	const last = words.length - 1;
-	if (words[last] === 'key' && SECRET_KEY_OWNERS.has(words[last - 1] ?? ''))
-		return true;
-	if (words[last] === 'apikey' || words[last] === 'accesskey') return true;
-	if (words[last] === 'code' && CODE_OWNERS.has(words[last - 1] ?? ''))
-		return true;
-	return words.includes('connection') && words[last] === 'string';
-}
-
 type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Inputs whose values are column names of a query or a watchlist: Sentinel's
+ * reasons name them ("column 'UserPrincipalName' is not in the query
+ * results"), and the agent needs them to fix the KQL. `customDetails` maps a
+ * detail to a column, so its values are columns too.
+ */
+const COLUMN_KEYS = new Set([
+	'itemsSearchKey',
+	'columnName',
+	'alertSeverityColumnName',
+	'alertTacticsColumnName',
+	'customDetails',
+	'groupByCustomDetails',
+]);
 
 /**
  * The strings the call sent (JSON body and query values), longest first. Keys
@@ -648,18 +563,23 @@ type SentString = { text: string; wholeWord: boolean };
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
+	const add = (value: string, secret: boolean) => {
+		// Never a value without a letter or digit, which would match all over
+		// the reason (Y91, Y106), nor a duration (`PT5H`): no secret, and the
+		// reason needs it.
+		if (
+			isScrubbable(value) &&
+			(secret || value.length >= MIN_SCRUB_LENGTH) &&
+			!found.has(value)
+		) {
+			found.set(value, value.length < WHOLE_WORD_BELOW);
+		}
+	};
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			// Never an empty string: it would match everywhere (Y91).
-			if (
-				value.length > 0 &&
-				(secret || value.length >= MIN_SCRUB_LENGTH) &&
-				!found.has(value)
-			) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
-			}
+			add(value, secret);
 			return;
 		}
 		if (Array.isArray(value)) {
@@ -668,12 +588,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
+				const isSecret = !isLabelKey(key) && (secret || isSecretKey(key));
+				// Column names are what a rule or watchlist reason is about (Y49).
+				if (!isSecret && COLUMN_KEYS.has(key)) continue;
+				// A watchlist's CSV: its header line names columns, the rows are data.
+				if (!isSecret && key === 'rawContent' && typeof inner === 'string') {
+					for (const line of inner.split(/\r?\n/).slice(1)) add(line, false);
+					continue;
+				}
 				// A secret container (`credentials`) hides what it holds, except its labels.
-				visit(
-					inner,
-					depth + 1,
-					!isLabelKey(key) && (secret || isSecretKey(key)),
-				);
+				visit(inner, depth + 1, isSecret);
 			}
 		}
 	};
@@ -721,7 +645,7 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches everywhere and never advances the search (Y91).
-		if (!item.text) continue;
+		if (!isScrubbable(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

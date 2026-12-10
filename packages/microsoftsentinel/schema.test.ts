@@ -266,3 +266,74 @@ describe('input schemas', () => {
 		expect(parsed.success).toBe(false);
 	});
 });
+
+describe('review 6: flags and wording', () => {
+	it('flags the deletes of analyst work and detections as irreversible (X76)', () => {
+		const flagged = Object.entries(microsoftsentinelEndpointMeta)
+			.filter(([, meta]) => (meta as { irreversible?: boolean }).irreversible)
+			.map(([id]) => id)
+			.sort();
+		expect(flagged).toEqual([
+			'alertRules.delete',
+			'automationRules.delete',
+			'bookmarks.delete',
+			'entityQueries.delete',
+			'huntComments.delete',
+			'hunts.delete',
+			'incidentComments.delete',
+			'incidentTasks.delete',
+			'incidents.delete',
+			'threatIndicators.delete',
+			'watchlistItems.delete',
+			'watchlists.delete',
+		]);
+	});
+
+	it('says what each operation does in plain words (Y25)', () => {
+		const description = (id: string) =>
+			(microsoftsentinelEndpointMeta[id as Id] as { description: string })
+				.description;
+		expect(description('huntComments.createOrUpdate')).toMatch(
+			/^Creates or updates a hunt comment/,
+		);
+		expect(description('entityQueryTemplates.get')).toMatch(
+			/^Gets an entity query template/,
+		);
+		expect(description('alertRules.triggerRun')).toMatch(
+			/^Triggers an analytics rule run/,
+		);
+		for (const id of ids) {
+			const text = description(id);
+			expect([id, /\bbyt\b|\bwe should\b/i.test(text)]).toEqual([id, false]);
+			const takesExpand = microsoftsentinelInputFields(id).some(
+				(field) => field.name === 'expand',
+			);
+			if (!takesExpand) {
+				expect([id, text.includes('Expandable properties')]).toEqual([
+					id,
+					false,
+				]);
+			}
+		}
+		expect(description('watchlists.createOrUpdate')).toContain(
+			'poll watchlists.get until `provisioningState` is `Succeeded`',
+		);
+		expect(description('alertRules.createOrUpdate')).toContain('`NRT`');
+	});
+
+	it('takes the two watchlist content types the spec names in prose (Y17)', () => {
+		const schema = getMicrosoftSentinelInputSchema('watchlists.createOrUpdate');
+		const watchlist = (contentType: string) => ({
+			watchlistAlias: 'highValueAssets',
+			properties: {
+				displayName: 'High Value Assets',
+				provider: 'Microsoft',
+				source: 'watchlist.csv',
+				itemsSearchKey: 'Hostname',
+				contentType,
+			},
+		});
+		expect(schema.safeParse(watchlist('text/tsv')).success).toBe(true);
+		expect(schema.safeParse(watchlist('application/json')).success).toBe(false);
+	});
+});

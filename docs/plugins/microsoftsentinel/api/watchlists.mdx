@@ -12,12 +12,15 @@ Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), 
 
 `watchlists.createOrUpdate`
 
-Create or update a Watchlist and its Watchlist Items (bulk creation, e.g. through text/csv content type). To create a Watchlist and its Items, we should call this endpoint with rawContent and contentType properties. Replaces the watchlist; analytics rules often read watchlists as allow lists, so a change can silence a detection.
+Create or update a Watchlist and its Watchlist Items (bulk creation, e.g. through text/csv content type). To create a watchlist with its items, send `rawContent` and `contentType`. Replaces the watchlist; analytics rules often read watchlists as allow lists, so a change can silence a detection. A create with `rawContent` loads its items in the background: the answer carries `asyncOperation` (the `Azure-AsyncOperation` status URL) and `properties.provisioningState`; poll watchlists.get until `provisioningState` is `Succeeded` before reading the items.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.microsoftsentinel.api.watchlists.createOrUpdate({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	watchlistAlias: 'highValueAsset',
 	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
 	properties: {
@@ -81,7 +84,7 @@ await corsair.microsoftsentinel.api.watchlists.createOrUpdate({
   numberOfLinesToSkip?: number,
   rawContent?: string,
   itemsSearchKey: string,
-  contentType?: string,
+  contentType?: text/csv | text/tsv,
   uploadStatus?: string,
   provisioningState?: any
 }
@@ -144,6 +147,9 @@ await corsair.microsoftsentinel.api.watchlists.createOrUpdate({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -159,12 +165,17 @@ await corsair.microsoftsentinel.api.watchlists.createOrUpdate({
 
 `watchlists.delete`
 
-Delete a watchlist. A large watchlist is deleted in the background: the answer is then `{status: "Running", location}`, and watchlists.get answers 404 once it is gone.
+Delete a watchlist. A large watchlist is deleted in the background: the answer is then `{status: "Running", location}` (the `Location` or `Azure-AsyncOperation` URL), and watchlists.get answers 404 once it is gone.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftsentinel.api.watchlists.delete({ watchlistAlias: 'highValueAsset' });
+await corsair.microsoftsentinel.api.watchlists.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	watchlistAlias: 'highValueAsset',
+});
 ```
 
 **Input**
@@ -189,7 +200,8 @@ await corsair.microsoftsentinel.api.watchlists.delete({ watchlistAlias: 'highVal
   location?: string,
   retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -212,7 +224,12 @@ Get a watchlist, without its watchlist items.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.watchlists.get({ watchlistAlias: 'highValueAsset' });
+await corsair.microsoftsentinel.api.watchlists.get({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	watchlistAlias: 'highValueAsset',
+});
 ```
 
 **Input**
@@ -226,108 +243,10 @@ await corsair.microsoftsentinel.api.watchlists.get({ watchlistAlias: 'highValueA
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `properties` | `object \| null` | No | Describes watchlist properties |
-| `etag` | `string \| null` | No | Etag of the azure resource |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
-
-```text
-{
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  watchlistId?: string | null,
-  displayName?: string | null,
-  provider?: string | null,
-  source?: string | null,
-  sourceType?: string | null,
-  created?: string | null,
-  updated?: string | null,
-  createdBy?: {
-    email?: string | null,
-    name?: string | null,
-    objectId?: string | null
-  } | null,
-  updatedBy?: {
-    email?: string | null,
-    name?: string | null,
-    objectId?: string | null
-  } | null,
-  description?: string | null,
-  watchlistType?: string | null,
-  watchlistAlias?: string | null,
-  isDeleted?: boolean | null,
-  labels?: string[] | null,
-  defaultDuration?: string | null,
-  tenantId?: string | null,
-  numberOfLinesToSkip?: number | null,
-  rawContent?: string | null,
-  itemsSearchKey?: string | null,
-  contentType?: string | null,
-  uploadStatus?: string | null,
-  provisioningState?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`watchlists.list`
-
-Get all watchlists, without watchlist items.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftsentinel.api.watchlists.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
-| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
-| `workspaceName` | `string` | No | The name of the monitor workspace. |
-| `skipToken` | `string` | No | Skiptoken is only used if a previous operation returned a partial result. If a previous response contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies a starting point to use for subsequent calls. Optional. |
-| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | The Watchlist items on this page |
-| `nextLink` | `string \| null` | No | The link to the next page of items |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -375,11 +294,102 @@ await corsair.microsoftsentinel.api.watchlists.list({});
     provisioningState?: string | null
   } | null,
   etag?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`watchlists.list`
+
+Get all watchlists, without watchlist items.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.watchlists.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `skipToken` | `string` | No | Skiptoken is only used if a previous operation returned a partial result. If a previous response contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies a starting point to use for subsequent calls. Optional. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    properties?: {
+      watchlistId?: string | null,
+      displayName?: string | null,
+      provider?: string | null,
+      source?: string | null,
+      sourceType?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null,
+        objectId?: string | null
+      } | null,
+      updatedBy?: {
+        email?: string | null,
+        name?: string | null,
+        objectId?: string | null
+      } | null,
+      description?: string | null,
+      watchlistType?: string | null,
+      watchlistAlias?: string | null,
+      isDeleted?: boolean | null,
+      labels?: string[] | null,
+      defaultDuration?: string | null,
+      tenantId?: string | null,
+      numberOfLinesToSkip?: number | null,
+      rawContent?: string | null,
+      itemsSearchKey?: string | null,
+      contentType?: string | null,
+      uploadStatus?: string | null,
+      provisioningState?: string | null
+    } | null,
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

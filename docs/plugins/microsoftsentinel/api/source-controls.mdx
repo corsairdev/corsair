@@ -18,6 +18,9 @@ Creates a source control. Connects a repository with its access token and deploy
 
 ```ts
 await corsair.microsoftsentinel.api.sourceControls.create({
+	subscriptionId: 'b28fbe4a-0bb1-4593-960b-061c8655a550',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a',
 	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
 	properties: {
@@ -188,6 +191,9 @@ await corsair.microsoftsentinel.api.sourceControls.create({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -209,6 +215,9 @@ Delete a source control.
 
 ```ts
 await corsair.microsoftsentinel.api.sourceControls.delete({
+	subscriptionId: 'b28fbe4a-0bb1-4593-960b-061c8655a550',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a',
 	properties: {
 		repositoryAccess: {
@@ -269,6 +278,9 @@ await corsair.microsoftsentinel.api.sourceControls.delete({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -284,12 +296,17 @@ await corsair.microsoftsentinel.api.sourceControls.delete({
 
 `sourceControls.get`
 
-Gets a source control byt its identifier.
+Gets a source control by its identifier.
 
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.sourceControls.get({ sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a' });
+await corsair.microsoftsentinel.api.sourceControls.get({
+	subscriptionId: 'b28fbe4a-0bb1-4593-960b-061c8655a550',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a',
+});
 ```
 
 **Input**
@@ -303,140 +320,10 @@ await corsair.microsoftsentinel.api.sourceControls.get({ sourceControlId: '789e0
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `properties` | `object \| null` | No | Describes source control properties |
-| `etag` | `string \| null` | No | Etag of the azure resource |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
-
-```text
-{
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  id?: string | null,
-  version?: string | null,
-  displayName?: string | null,
-  description?: string | null,
-  repoType?: string | null,
-  contentTypes?: string[] | null,
-  repository?: {
-    url?: string | null,
-    branch?: string | null,
-    displayUrl?: string | null,
-    deploymentLogsUrl?: string | null
-  } | null,
-  servicePrincipal?: {
-    id?: string | null,
-    tenantId?: string | null,
-    appId?: string | null,
-    credentialsExpireOn?: string | null
-  } | null,
-  workloadIdentityFederation?: {
-    id?: string | null,
-    tenantId?: string | null,
-    appId?: string | null,
-    subject?: string | null,
-    issuer?: string | null
-  } | null,
-  repositoryAccess?: {
-    kind?: string | null,
-    code?: string | null,
-    state?: string | null,
-    clientId?: string | null,
-    token?: string | null,
-    installationId?: string | null
-  } | null,
-  repositoryResourceInfo?: {
-    webhook?: {
-      webhookId?: string | null,
-      webhookUrl?: string | null,
-      webhookSecretUpdateTime?: string | null,
-      rotateWebhookSecret?: boolean | null
-    } | null,
-    gitHubResourceInfo?: {
-      appInstallationId?: string | null
-    } | null,
-    azureDevOpsResourceInfo?: {
-      pipelineId?: string | null,
-      serviceConnectionId?: string | null
-    } | null
-  } | null,
-  lastDeploymentInfo?: {
-    deploymentFetchStatus?: string | null,
-    deployment?: {
-      deploymentId?: string | null,
-      deploymentState?: string | null,
-      deploymentResult?: string | null,
-      deploymentTime?: string | null,
-      deploymentLogsUrl?: string | null
-    } | null,
-    message?: string | null
-  } | null,
-  pullRequest?: {
-    url?: string | null,
-    state?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`sourceControls.list`
-
-Gets all source controls, without source control items.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftsentinel.api.sourceControls.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
-| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
-| `workspaceName` | `string` | No | The name of the monitor workspace. |
-| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | The SourceControl items on this page |
-| `nextLink` | `string \| null` | No | The link to the next page of items |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -517,11 +404,134 @@ await corsair.microsoftsentinel.api.sourceControls.list({});
     } | null
   } | null,
   etag?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`sourceControls.list`
+
+Gets all source controls, without source control items.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.list({ subscriptionId: 'b28fbe4a-0bb1-4593-960b-061c8655a550', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    properties?: {
+      id?: string | null,
+      version?: string | null,
+      displayName?: string | null,
+      description?: string | null,
+      repoType?: string | null,
+      contentTypes?: string[] | null,
+      repository?: {
+        url?: string | null,
+        branch?: string | null,
+        displayUrl?: string | null,
+        deploymentLogsUrl?: string | null
+      } | null,
+      servicePrincipal?: {
+        id?: string | null,
+        tenantId?: string | null,
+        appId?: string | null,
+        credentialsExpireOn?: string | null
+      } | null,
+      workloadIdentityFederation?: {
+        id?: string | null,
+        tenantId?: string | null,
+        appId?: string | null,
+        subject?: string | null,
+        issuer?: string | null
+      } | null,
+      repositoryAccess?: {
+        kind?: string | null,
+        code?: string | null,
+        state?: string | null,
+        clientId?: string | null,
+        token?: string | null,
+        installationId?: string | null
+      } | null,
+      repositoryResourceInfo?: {
+        webhook?: {
+          webhookId?: string | null,
+          webhookUrl?: string | null,
+          webhookSecretUpdateTime?: string | null,
+          rotateWebhookSecret?: boolean | null
+        } | null,
+        gitHubResourceInfo?: {
+          appInstallationId?: string | null
+        } | null,
+        azureDevOpsResourceInfo?: {
+          pipelineId?: string | null,
+          serviceConnectionId?: string | null
+        } | null
+      } | null,
+      lastDeploymentInfo?: {
+        deploymentFetchStatus?: string | null,
+        deployment?: {
+          deploymentId?: string | null,
+          deploymentState?: string | null,
+          deploymentResult?: string | null,
+          deploymentTime?: string | null,
+          deploymentLogsUrl?: string | null
+        } | null,
+        message?: string | null
+      } | null,
+      pullRequest?: {
+        url?: string | null,
+        state?: string | null
+      } | null
+    } | null,
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -536,6 +546,9 @@ Gets a list of repositories metadata.
 
 ```ts
 await corsair.microsoftsentinel.api.sourceControls.listRepositories({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
 	properties: {
 		repositoryAccess: {
@@ -593,6 +606,9 @@ await corsair.microsoftsentinel.api.sourceControls.listRepositories({
     branches?: string[] | null
   }[] | null,
   nextLink?: string | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

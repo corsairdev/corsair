@@ -17,7 +17,12 @@ Gets an installed packages by its id.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.contentPackages.get({ packageId: 'str.azure-sentinel-solution-str' });
+await corsair.microsoftsentinel.api.contentPackages.get({
+	subscriptionId: 'd0cfeab2-9ae0-4464-9919-dccaee2e48f0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	packageId: 'str.azure-sentinel-solution-str',
+});
 ```
 
 **Input**
@@ -31,94 +36,87 @@ await corsair.microsoftsentinel.api.contentPackages.get({ packageId: 'str.azure-
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `properties` | `object \| null` | No | Describes package properties |
-| `etag` | `string \| null` | No | Etag of the azure resource |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  contentId?: string | null,
-  contentProductId?: string | null,
-  contentKind?: string | null,
-  contentSchemaVersion?: string | null,
-  isNew?: string | null,
-  isPreview?: string | null,
-  isFeatured?: string | null,
-  isDeprecated?: string | null,
-  version?: string | null,
-  displayName?: string | null,
-  description?: string | null,
-  publisherDisplayName?: string | null,
-  source?: {
-    kind?: string | null,
-    name?: string | null,
-    sourceId?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
   } | null,
-  author?: {
-    name?: string | null,
-    email?: string | null,
-    link?: string | null
-  } | null,
-  support?: {
-    tier?: string | null,
-    name?: string | null,
-    email?: string | null,
-    link?: string | null
-  } | null,
-  dependencies?: {
+  properties?: {
     contentId?: string | null,
-    kind?: string | null,
+    contentProductId?: string | null,
+    contentKind?: string | null,
+    contentSchemaVersion?: string | null,
+    isNew?: string | null,
+    isPreview?: string | null,
+    isFeatured?: string | null,
+    isDeprecated?: string | null,
     version?: string | null,
-    name?: string | null,
-    operator?: string | null,
-    criteria?: {
+    displayName?: string | null,
+    description?: string | null,
+    publisherDisplayName?: string | null,
+    source?: {
+      kind?: string | null,
+      name?: string | null,
+      sourceId?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    support?: {
+      tier?: string | null,
+      name?: string | null,
+      email?: string | null,
+      link?: string | null
+    } | null,
+    dependencies?: {
       contentId?: string | null,
       kind?: string | null,
       version?: string | null,
       name?: string | null,
       operator?: string | null,
-      criteria?: (recursive)[] | null
-    }[] | null
+      criteria?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: (recursive)[] | null
+      }[] | null
+    } | null,
+    providers?: string[] | null,
+    firstPublishDate?: string | null,
+    lastPublishDate?: string | null,
+    categories?: {
+      domains?: string[] | null,
+      verticals?: string[] | null
+    } | null,
+    threatAnalysisTactics?: string[] | null,
+    threatAnalysisTechniques?: string[] | null,
+    icon?: string | null
   } | null,
-  providers?: string[] | null,
-  firstPublishDate?: string | null,
-  lastPublishDate?: string | null,
-  categories?: {
-    domains?: string[] | null,
-    verticals?: string[] | null
-  } | null,
-  threatAnalysisTactics?: string[] | null,
-  threatAnalysisTechniques?: string[] | null,
-  icon?: string | null
-} | null
+  etag?: string | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -133,6 +131,9 @@ Install a package to the workspace. Installs a solution package with its rules, 
 
 ```ts
 await corsair.microsoftsentinel.api.contentPackages.install({
+	subscriptionId: 'd0cfeab2-9ae0-4464-9919-dccaee2e48f0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	packageId: 'str.azure-sentinel-solution-str',
 	properties: {
 		contentId: 'str.azure-sentinel-solution-str',
@@ -302,6 +303,9 @@ await corsair.microsoftsentinel.api.contentPackages.install({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -322,7 +326,7 @@ Gets all installed packages.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.contentPackages.list({});
+await corsair.microsoftsentinel.api.contentPackages.list({ subscriptionId: 'd0cfeab2-9ae0-4464-9919-dccaee2e48f0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
 ```
 
 **Input**
@@ -343,90 +347,90 @@ await corsair.microsoftsentinel.api.contentPackages.list({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | The PackageModel items on this page |
-| `nextLink` | `string \| null` | No | The link to the next page of items |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  systemData?: {
-    createdBy?: string | null,
-    createdByType?: string | null,
-    createdAt?: string | null,
-    lastModifiedBy?: string | null,
-    lastModifiedByType?: string | null,
-    lastModifiedAt?: string | null
-  } | null,
-  properties?: {
-    contentId?: string | null,
-    contentProductId?: string | null,
-    contentKind?: string | null,
-    contentSchemaVersion?: string | null,
-    isNew?: string | null,
-    isPreview?: string | null,
-    isFeatured?: string | null,
-    isDeprecated?: string | null,
-    version?: string | null,
-    displayName?: string | null,
-    description?: string | null,
-    publisherDisplayName?: string | null,
-    source?: {
-      kind?: string | null,
-      name?: string | null,
-      sourceId?: string | null
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
     } | null,
-    author?: {
-      name?: string | null,
-      email?: string | null,
-      link?: string | null
-    } | null,
-    support?: {
-      tier?: string | null,
-      name?: string | null,
-      email?: string | null,
-      link?: string | null
-    } | null,
-    dependencies?: {
+    properties?: {
       contentId?: string | null,
-      kind?: string | null,
+      contentProductId?: string | null,
+      contentKind?: string | null,
+      contentSchemaVersion?: string | null,
+      isNew?: string | null,
+      isPreview?: string | null,
+      isFeatured?: string | null,
+      isDeprecated?: string | null,
       version?: string | null,
-      name?: string | null,
-      operator?: string | null,
-      criteria?: {
+      displayName?: string | null,
+      description?: string | null,
+      publisherDisplayName?: string | null,
+      source?: {
+        kind?: string | null,
+        name?: string | null,
+        sourceId?: string | null
+      } | null,
+      author?: {
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      support?: {
+        tier?: string | null,
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      dependencies?: {
         contentId?: string | null,
         kind?: string | null,
         version?: string | null,
         name?: string | null,
         operator?: string | null,
-        criteria?: (recursive)[] | null
-      }[] | null
+        criteria?: {
+          contentId?: string | null,
+          kind?: string | null,
+          version?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          criteria?: (recursive)[] | null
+        }[] | null
+      } | null,
+      providers?: string[] | null,
+      firstPublishDate?: string | null,
+      lastPublishDate?: string | null,
+      categories?: {
+        domains?: string[] | null,
+        verticals?: string[] | null
+      } | null,
+      threatAnalysisTactics?: string[] | null,
+      threatAnalysisTechniques?: string[] | null,
+      icon?: string | null
     } | null,
-    providers?: string[] | null,
-    firstPublishDate?: string | null,
-    lastPublishDate?: string | null,
-    categories?: {
-      domains?: string[] | null,
-      verticals?: string[] | null
-    } | null,
-    threatAnalysisTactics?: string[] | null,
-    threatAnalysisTechniques?: string[] | null,
-    icon?: string | null
-  } | null,
-  etag?: string | null
-}[] | null
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -440,7 +444,12 @@ Uninstall a package from the workspace. Removes a solution package.
 **Risk:** `destructive`
 
 ```ts
-await corsair.microsoftsentinel.api.contentPackages.uninstall({ packageId: 'str.azure-sentinel-solution-str' });
+await corsair.microsoftsentinel.api.contentPackages.uninstall({
+	subscriptionId: 'd0cfeab2-9ae0-4464-9919-dccaee2e48f0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	packageId: 'str.azure-sentinel-solution-str',
+});
 ```
 
 **Input**
@@ -461,7 +470,8 @@ await corsair.microsoftsentinel.api.contentPackages.uninstall({ packageId: 'str.
 
 ```text
 {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

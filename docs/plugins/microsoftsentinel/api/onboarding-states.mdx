@@ -18,6 +18,9 @@ Create Sentinel onboarding state. Turns on Microsoft Sentinel for the workspace 
 
 ```ts
 await corsair.microsoftsentinel.api.onboardingStates.create({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	sentinelOnboardingStateName: 'default',
 	properties: { customerManagedKey: false },
 });
@@ -75,6 +78,9 @@ await corsair.microsoftsentinel.api.onboardingStates.create({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -95,7 +101,12 @@ Delete Sentinel onboarding state.
 **Risk:** `destructive`
 
 ```ts
-await corsair.microsoftsentinel.api.onboardingStates.delete({ sentinelOnboardingStateName: 'default' });
+await corsair.microsoftsentinel.api.onboardingStates.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	sentinelOnboardingStateName: 'default',
+});
 ```
 
 **Input**
@@ -116,7 +127,8 @@ await corsair.microsoftsentinel.api.onboardingStates.delete({ sentinelOnboarding
 
 ```text
 {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -139,7 +151,12 @@ Get Sentinel onboarding state.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.onboardingStates.get({ sentinelOnboardingStateName: 'default' });
+await corsair.microsoftsentinel.api.onboardingStates.get({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	sentinelOnboardingStateName: 'default',
+});
 ```
 
 **Input**
@@ -153,76 +170,10 @@ await corsair.microsoftsentinel.api.onboardingStates.get({ sentinelOnboardingSta
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `properties` | `object \| null` | No | The Sentinel onboarding state properties |
-| `etag` | `string \| null` | No | Etag of the azure resource |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
-
-```text
-{
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  customerManagedKey?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`onboardingStates.list`
-
-Gets all Sentinel onboarding states.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftsentinel.api.onboardingStates.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
-| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
-| `workspaceName` | `string` | No | The name of the workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | Array of Sentinel onboarding states |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -241,11 +192,70 @@ await corsair.microsoftsentinel.api.onboardingStates.list({});
     customerManagedKey?: boolean | null
   } | null,
   etag?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`onboardingStates.list`
+
+Gets all Sentinel onboarding states.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.onboardingStates.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    properties?: {
+      customerManagedKey?: boolean | null
+    } | null,
+    etag?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

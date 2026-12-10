@@ -18,6 +18,9 @@ Append tags to a threat intelligence indicator.
 
 ```ts
 await corsair.microsoftsentinel.api.threatIndicators.appendTags({
+	subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	name: 'd9cd6f0b-96b9-3984-17cd-a779d1e15a93',
 	threatIntelligenceTags: ['tag1', 'tag2'],
 });
@@ -42,7 +45,8 @@ await corsair.microsoftsentinel.api.threatIndicators.appendTags({
 
 ```text
 {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -232,6 +236,9 @@ await corsair.microsoftsentinel.api.threatIndicators.createNew({
     extensions?: Record<string, any> | null
   } | null,
   etag?: string | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -425,6 +432,9 @@ await corsair.microsoftsentinel.api.threatIndicators.createOrUpdate({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -442,10 +452,15 @@ await corsair.microsoftsentinel.api.threatIndicators.createOrUpdate({
 
 Delete a threat intelligence indicator.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftsentinel.api.threatIndicators.delete({ name: 'd9cd6f0b-96b9-3984-17cd-a779d1e15a93' });
+await corsair.microsoftsentinel.api.threatIndicators.delete({
+	subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	name: 'd9cd6f0b-96b9-3984-17cd-a779d1e15a93',
+});
 ```
 
 **Input**
@@ -466,7 +481,8 @@ await corsair.microsoftsentinel.api.threatIndicators.delete({ name: 'd9cd6f0b-96
 
 ```text
 {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -489,7 +505,12 @@ View a threat intelligence indicator by name.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.threatIndicators.get({ name: 'e16ef847-962e-d7b6-9c8b-a33e4bd30e47' });
+await corsair.microsoftsentinel.api.threatIndicators.get({
+	subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	name: 'e16ef847-962e-d7b6-9c8b-a33e4bd30e47',
+});
 ```
 
 **Input**
@@ -503,131 +524,10 @@ await corsair.microsoftsentinel.api.threatIndicators.get({ name: 'e16ef847-962e-
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `kind` | `string \| null` | No | — |
-| `properties` | `object \| null` | No | Describes threat intelligence entity properties |
-| `etag` | `string \| null` | No | Etag of the indicator. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
-
-```text
-{
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  additionalData?: Record<string, any> | null,
-  friendlyName?: string | null,
-  threatIntelligenceTags?: string[] | null,
-  lastUpdatedTimeUtc?: string | null,
-  source?: string | null,
-  displayName?: string | null,
-  description?: string | null,
-  indicatorTypes?: string[] | null,
-  pattern?: string | null,
-  patternType?: string | null,
-  patternVersion?: string | null,
-  killChainPhases?: {
-    killChainName?: string | null,
-    phaseName?: string | null
-  }[] | null,
-  parsedPattern?: {
-    patternTypeKey?: string | null,
-    patternTypeValues?: {
-      valueType?: string | null,
-      value?: string | null
-    }[] | null
-  }[] | null,
-  externalId?: string | null,
-  createdByRef?: string | null,
-  defanged?: boolean | null,
-  externalLastUpdatedTimeUtc?: string | null,
-  externalReferences?: {
-    description?: string | null,
-    externalId?: string | null,
-    sourceName?: string | null,
-    url?: string | null,
-    hashes?: Record<string, string> | null
-  }[] | null,
-  granularMarkings?: {
-    language?: string | null,
-    markingRef?: number | null,
-    selectors?: string[] | null
-  }[] | null,
-  labels?: string[] | null,
-  revoked?: boolean | null,
-  confidence?: number | null,
-  objectMarkingRefs?: string[] | null,
-  language?: string | null,
-  threatTypes?: string[] | null,
-  validFrom?: string | null,
-  validUntil?: string | null,
-  created?: string | null,
-  modified?: string | null,
-  extensions?: Record<string, any> | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`threatIndicators.list`
-
-Get all threat intelligence indicators.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftsentinel.api.threatIndicators.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
-| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
-| `workspaceName` | `string` | No | The name of the monitor workspace. |
-| `filter` | `string` | No | Filters the results, based on a Boolean condition. Optional. |
-| `top` | `number` | No | Returns only the first n results. Optional. |
-| `skipToken` | `string` | No | Skiptoken is only used if a previous operation returned a partial result. If a previous response contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies a starting point to use for subsequent calls. Optional. |
-| `orderBy` | `string` | No | Sorts the results. Optional. |
-| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | The ThreatIntelligenceInformation items on this page |
-| `nextLink` | `string \| null` | No | The link to the next page of items |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -695,11 +595,125 @@ await corsair.microsoftsentinel.api.threatIndicators.list({});
     extensions?: Record<string, any> | null
   } | null,
   etag?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`threatIndicators.list`
+
+Get all threat intelligence indicators.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.threatIndicators.list({ subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `filter` | `string` | No | Filters the results, based on a Boolean condition. Optional. |
+| `top` | `number` | No | Returns only the first n results. Optional. |
+| `skipToken` | `string` | No | Skiptoken is only used if a previous operation returned a partial result. If a previous response contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies a starting point to use for subsequent calls. Optional. |
+| `orderBy` | `string` | No | Sorts the results. Optional. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      additionalData?: Record<string, any> | null,
+      friendlyName?: string | null,
+      threatIntelligenceTags?: string[] | null,
+      lastUpdatedTimeUtc?: string | null,
+      source?: string | null,
+      displayName?: string | null,
+      description?: string | null,
+      indicatorTypes?: string[] | null,
+      pattern?: string | null,
+      patternType?: string | null,
+      patternVersion?: string | null,
+      killChainPhases?: {
+        killChainName?: string | null,
+        phaseName?: string | null
+      }[] | null,
+      parsedPattern?: {
+        patternTypeKey?: string | null,
+        patternTypeValues?: {
+          valueType?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      externalId?: string | null,
+      createdByRef?: string | null,
+      defanged?: boolean | null,
+      externalLastUpdatedTimeUtc?: string | null,
+      externalReferences?: {
+        description?: string | null,
+        externalId?: string | null,
+        sourceName?: string | null,
+        url?: string | null,
+        hashes?: Record<string, string> | null
+      }[] | null,
+      granularMarkings?: {
+        language?: string | null,
+        markingRef?: number | null,
+        selectors?: string[] | null
+      }[] | null,
+      labels?: string[] | null,
+      revoked?: boolean | null,
+      confidence?: number | null,
+      objectMarkingRefs?: string[] | null,
+      language?: string | null,
+      threatTypes?: string[] | null,
+      validFrom?: string | null,
+      validUntil?: string | null,
+      created?: string | null,
+      modified?: string | null,
+      extensions?: Record<string, any> | null
+    } | null,
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -713,7 +727,7 @@ Get threat intelligence indicators metrics (Indicators counts by Type, Threat Ty
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.threatIndicators.listMetrics({});
+await corsair.microsoftsentinel.api.threatIndicators.listMetrics({ subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
 ```
 
 **Input**
@@ -726,37 +740,37 @@ await corsair.microsoftsentinel.api.threatIndicators.listMetrics({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | Array of threat intelligence metric fields (type/threat type/source). |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  properties?: {
-    lastUpdatedTimeUtc?: string | null,
-    threatTypeMetrics?: {
-      metricName?: string | null,
-      metricValue?: number | null
-    }[] | null,
-    patternTypeMetrics?: {
-      metricName?: string | null,
-      metricValue?: number | null
-    }[] | null,
-    sourceMetrics?: {
-      metricName?: string | null,
-      metricValue?: number | null
-    }[] | null
-  } | null
-}[] | null
+  value?: {
+    properties?: {
+      lastUpdatedTimeUtc?: string | null,
+      threatTypeMetrics?: {
+        metricName?: string | null,
+        metricValue?: number | null
+      }[] | null,
+      patternTypeMetrics?: {
+        metricName?: string | null,
+        metricValue?: number | null
+      }[] | null,
+      sourceMetrics?: {
+        metricName?: string | null,
+        metricValue?: number | null
+      }[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -771,6 +785,9 @@ Query threat intelligence indicators as per filtering criteria.
 
 ```ts
 await corsair.microsoftsentinel.api.threatIndicators.query({
+	subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	pageSize: 100,
 	minConfidence: 25,
 	maxConfidence: 80,
@@ -893,6 +910,9 @@ await corsair.microsoftsentinel.api.threatIndicators.query({
   nextLink?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -914,6 +934,9 @@ Replace tags added to a threat intelligence indicator. Replaces all of the indic
 
 ```ts
 await corsair.microsoftsentinel.api.threatIndicators.replaceTags({
+	subscriptionId: 'bd794837-4d29-4647-9105-6339bfdb4e6a',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	name: 'd9cd6f0b-96b9-3984-17cd-a779d1e15a93',
 	body: {
 		etag: '"0000262c-0000-0800-0000-5e9767060000"',
@@ -1075,6 +1098,9 @@ await corsair.microsoftsentinel.api.threatIndicators.replaceTags({
     extensions?: Record<string, any> | null
   } | null,
   etag?: string | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

@@ -310,10 +310,11 @@ export const microsoftsentinelEndpointMeta = {
 	'alertRules.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			'Creates or updates the alert rule. Changing a rule can turn off or narrow a detection.',
+			"Creates or updates the alert rule. Changing a rule can turn off or narrow a detection. Takes the stable rule kinds: `Scheduled`, `MicrosoftSecurityIncidentCreation` and `Fusion`. The preview-only kinds (`NRT`, `MLBehaviorAnalytics`, `ThreatIntelligence`) can't be created or updated through this plugin yet; alertRules.get and alertRules.list read them.",
 	},
 	'alertRules.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete the alert rule.',
 	},
 	'alertRules.get': {
@@ -327,7 +328,7 @@ export const microsoftsentinelEndpointMeta = {
 	'alertRules.triggerRun': {
 		riskLevel: 'destructive',
 		description:
-			'triggers analytics rule run (preview). Runs the rule now; incidents it creates trigger automation. The run starts in the background: the answer is `{status: \"Running\", location}`, and alertRuleRuns.list shows the run and its result.',
+			'Triggers an analytics rule run (preview). Runs the rule now; incidents it creates trigger automation. The run starts in the background: the answer is `{status: \"Running\", location}`, and alertRuleRuns.list shows the run and its result.',
 	},
 	'automationRules.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -336,6 +337,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'automationRules.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete the automation rule.',
 	},
 	'automationRules.get': {
@@ -376,6 +378,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'bookmarks.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete the bookmark.',
 	},
 	'bookmarks.expand': {
@@ -415,7 +418,7 @@ export const microsoftsentinelEndpointMeta = {
 	'contentTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Gets a template byt its identifier. Expandable properties: - properties/mainTemplate - properties/dependantTemplates.',
+			'Gets a template by its identifier. Gets a template by its identifier.',
 	},
 	'contentTemplates.install': {
 		riskLevel: 'destructive',
@@ -456,7 +459,7 @@ export const microsoftsentinelEndpointMeta = {
 	'dataConnectors.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			'Creates or updates the data connector. Changes what data the workspace ingests and can carry connector credentials.',
+			"Creates or updates the data connector. Changes what data the workspace ingests and can carry connector credentials. Takes the stable connector kinds (`AzureActiveDirectory`, `AzureSecurityCenter`, `MicrosoftCloudAppSecurity`, `ThreatIntelligence`, `Office365`, `AmazonWebServicesCloudTrail`, `AzureAdvancedThreatProtection`, `MicrosoftDefenderAdvancedThreatProtection`, `MicrosoftThreatIntelligence`, `PremiumMicrosoftDefenderForThreatIntelligence`, `RestApiPoller`). The preview-only kinds (`ThreatIntelligenceTaxii`, `APIPolling`, `GCP`, `AmazonWebServicesS3`, `Dynamics365`, `OfficeATP` and others) can't be created through this plugin yet; dataConnectors.get and dataConnectors.list read them.",
 	},
 	'dataConnectors.delete': {
 		riskLevel: 'destructive',
@@ -518,6 +521,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'entityQueries.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete the entity query (preview).',
 	},
 	'entityQueries.get': {
@@ -530,7 +534,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'entityQueryTemplates.get': {
 		riskLevel: 'read',
-		description: 'Gets an entity query (preview).',
+		description: 'Gets an entity query template (preview).',
 	},
 	'entityQueryTemplates.list': {
 		riskLevel: 'read',
@@ -569,10 +573,11 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'huntComments.createOrUpdate': {
 		riskLevel: 'write',
-		description: 'Creates or updates a hunt relation (preview).',
+		description: 'Creates or updates a hunt comment (preview).',
 	},
 	'huntComments.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete a hunt comment (preview).',
 	},
 	'huntComments.get': {
@@ -605,6 +610,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'hunts.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete a hunt (preview).',
 	},
 	'hunts.get': {
@@ -621,6 +627,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'incidentComments.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Deletes a comment for a given incident.',
 	},
 	'incidentComments.get': {
@@ -653,6 +660,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'incidentTasks.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete the incident task.',
 	},
 	'incidentTasks.get': {
@@ -670,6 +678,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'incidents.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Deletes a given incident.',
 	},
 	'incidents.get': {
@@ -775,7 +784,7 @@ export const microsoftsentinelEndpointMeta = {
 	'productPackages.list': {
 		riskLevel: 'read',
 		description:
-			'Gets all packages from the catalog. Expandable properties: - properties/installed - properties/packagedContent.',
+			'Gets all packages from the catalog. Gets all packages from the catalog.',
 	},
 	'productTemplates.get': {
 		riskLevel: 'read',
@@ -830,7 +839,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'sourceControls.get': {
 		riskLevel: 'read',
-		description: 'Gets a source control byt its identifier.',
+		description: 'Gets a source control by its identifier.',
 	},
 	'sourceControls.list': {
 		riskLevel: 'read',
@@ -855,6 +864,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'threatIndicators.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete a threat intelligence indicator.',
 	},
 	'threatIndicators.get': {
@@ -896,6 +906,7 @@ export const microsoftsentinelEndpointMeta = {
 	},
 	'watchlistItems.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete a watchlist item.',
 	},
 	'watchlistItems.get': {
@@ -909,12 +920,13 @@ export const microsoftsentinelEndpointMeta = {
 	'watchlists.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			'Create or update a Watchlist and its Watchlist Items (bulk creation, e.g. through text/csv content type). To create a Watchlist and its Items, we should call this endpoint with rawContent and contentType properties. Replaces the watchlist; analytics rules often read watchlists as allow lists, so a change can silence a detection.',
+			'Create or update a Watchlist and its Watchlist Items (bulk creation, e.g. through text/csv content type). To create a watchlist with its items, send `rawContent` and `contentType`. Replaces the watchlist; analytics rules often read watchlists as allow lists, so a change can silence a detection. A create with `rawContent` loads its items in the background: the answer carries `asyncOperation` (the `Azure-AsyncOperation` status URL) and `properties.provisioningState`; poll watchlists.get until `provisioningState` is `Succeeded` before reading the items.',
 	},
 	'watchlists.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Delete a watchlist. A large watchlist is deleted in the background: the answer is then `{status: \"Running\", location}`, and watchlists.get answers 404 once it is gone.',
+			'Delete a watchlist. A large watchlist is deleted in the background: the answer is then `{status: \"Running\", location}` (the `Location` or `Azure-AsyncOperation` URL), and watchlists.get answers 404 once it is gone.',
 	},
 	'watchlists.get': {
 		riskLevel: 'read',

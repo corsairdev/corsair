@@ -18,6 +18,9 @@ Create a Metadata.
 
 ```ts
 await corsair.microsoftsentinel.api.metadata.create({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	metadataName: 'metadataName',
 	properties: {
 		contentId: 'c00ee137-7475-47c8-9cce-ec6f0f1bedd0',
@@ -204,6 +207,9 @@ await corsair.microsoftsentinel.api.metadata.create({
   etag?: string | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -224,7 +230,12 @@ Delete a Metadata.
 **Risk:** `destructive`
 
 ```ts
-await corsair.microsoftsentinel.api.metadata.delete({ metadataName: 'metadataName' });
+await corsair.microsoftsentinel.api.metadata.delete({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+});
 ```
 
 **Input**
@@ -245,7 +256,8 @@ await corsair.microsoftsentinel.api.metadata.delete({ metadataName: 'metadataNam
 
 ```text
 {
-  success: true
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -268,7 +280,12 @@ Get a Metadata.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftsentinel.api.metadata.get({ metadataName: 'metadataName' });
+await corsair.microsoftsentinel.api.metadata.get({
+	subscriptionId: '2e1dc338-d04d-4443-b721-037eff4fdcac',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
+	metadataName: 'metadataName',
+});
 ```
 
 **Input**
@@ -282,130 +299,10 @@ await corsair.microsoftsentinel.api.metadata.get({ metadataName: 'metadataName' 
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
-| `name` | `string \| null` | No | The name of the resource |
-| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
-| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
-| `properties` | `object \| null` | No | Metadata property bag. |
-| `etag` | `string \| null` | No | Etag of the azure resource |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="systemData full type">
-
-```text
-{
-  createdBy?: string | null,
-  createdByType?: string | null,
-  createdAt?: string | null,
-  lastModifiedBy?: string | null,
-  lastModifiedByType?: string | null,
-  lastModifiedAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  contentId?: string | null,
-  parentId?: string | null,
-  version?: string | null,
-  kind?: string | null,
-  source?: {
-    kind?: string | null,
-    name?: string | null,
-    sourceId?: string | null
-  } | null,
-  author?: {
-    name?: string | null,
-    email?: string | null,
-    link?: string | null
-  } | null,
-  support?: {
-    tier?: string | null,
-    name?: string | null,
-    email?: string | null,
-    link?: string | null
-  } | null,
-  dependencies?: {
-    contentId?: string | null,
-    kind?: string | null,
-    version?: string | null,
-    name?: string | null,
-    operator?: string | null,
-    criteria?: {
-      contentId?: string | null,
-      kind?: string | null,
-      version?: string | null,
-      name?: string | null,
-      operator?: string | null,
-      criteria?: (recursive)[] | null
-    }[] | null
-  } | null,
-  categories?: {
-    domains?: string[] | null,
-    verticals?: string[] | null
-  } | null,
-  providers?: string[] | null,
-  firstPublishDate?: string | null,
-  lastPublishDate?: string | null,
-  customVersion?: string | null,
-  contentSchemaVersion?: string | null,
-  icon?: string | null,
-  threatAnalysisTactics?: string[] | null,
-  threatAnalysisTechniques?: string[] | null,
-  previewImages?: string[] | null,
-  previewImagesDark?: string[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`metadata.list`
-
-List of all metadata.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftsentinel.api.metadata.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
-| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
-| `workspaceName` | `string` | No | The name of the monitor workspace. |
-| `filter` | `string` | No | Filters the results, based on a Boolean condition. Optional. |
-| `orderBy` | `string` | No | Sorts the results. Optional. |
-| `top` | `number` | No | Returns only the first n results. Optional. |
-| `skip` | `number` | No | Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results if there are any left. |
-| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `value` | `object[] \| null` | No | The MetadataModel items on this page |
-| `nextLink` | `string \| null` | No | The link to the next page of items |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -472,11 +369,124 @@ await corsair.microsoftsentinel.api.metadata.list({});
     previewImagesDark?: string[] | null
   } | null,
   etag?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`metadata.list`
+
+List of all metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.metadata.list({ subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0', resourceGroupName: 'myRg', workspaceName: 'myWorkspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `filter` | `string` | No | Filters the results, based on a Boolean condition. Optional. |
+| `orderBy` | `string` | No | Sorts the results. Optional. |
+| `top` | `number` | No | Returns only the first n results. Optional. |
+| `skip` | `number` | No | Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results if there are any left. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    properties?: {
+      contentId?: string | null,
+      parentId?: string | null,
+      version?: string | null,
+      kind?: string | null,
+      source?: {
+        kind?: string | null,
+        name?: string | null,
+        sourceId?: string | null
+      } | null,
+      author?: {
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      support?: {
+        tier?: string | null,
+        name?: string | null,
+        email?: string | null,
+        link?: string | null
+      } | null,
+      dependencies?: {
+        contentId?: string | null,
+        kind?: string | null,
+        version?: string | null,
+        name?: string | null,
+        operator?: string | null,
+        criteria?: {
+          contentId?: string | null,
+          kind?: string | null,
+          version?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          criteria?: (recursive)[] | null
+        }[] | null
+      } | null,
+      categories?: {
+        domains?: string[] | null,
+        verticals?: string[] | null
+      } | null,
+      providers?: string[] | null,
+      firstPublishDate?: string | null,
+      lastPublishDate?: string | null,
+      customVersion?: string | null,
+      contentSchemaVersion?: string | null,
+      icon?: string | null,
+      threatAnalysisTactics?: string[] | null,
+      threatAnalysisTechniques?: string[] | null,
+      previewImages?: string[] | null,
+      previewImagesDark?: string[] | null
+    } | null,
+    etag?: string | null
+  }[] | null,
+  nextLink?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -491,6 +501,9 @@ Update an existing Metadata.
 
 ```ts
 await corsair.microsoftsentinel.api.metadata.update({
+	subscriptionId: 'd0cfe6b2-9ac0-4464-9919-dccaee2e48c0',
+	resourceGroupName: 'myRg',
+	workspaceName: 'myWorkspace',
 	metadataName: 'metadataName',
 	properties: {
 		author: { name: 'User Name', email: 'email@microsoft.com' },
@@ -644,6 +657,9 @@ await corsair.microsoftsentinel.api.metadata.update({
     previewImagesDark?: string[] | null
   } | null,
   etag?: string | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
