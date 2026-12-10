@@ -118,6 +118,11 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 					'results' in output
 						? output
 						: undefined;
+				if (semantic && !Array.isArray(envelope?.results)) {
+					throw new Error(
+						'Invalid Coresignal semantic search response: expected results array',
+					);
+				}
 				output = {
 					items: semantic ? envelope?.results : output,
 					...(envelope && 'metadata' in envelope

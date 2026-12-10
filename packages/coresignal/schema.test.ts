@@ -171,3 +171,26 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('accepts valid post publication dates and requires a reasoning session UUID', () => {
+	const posts = getCoresignalInputSchema('employeePosts.searchByFilters');
+	expect(posts.safeParse({ date_published_gte: 'yesterday' }).success).toBe(
+		false,
+	);
+	expect(
+		posts.safeParse({
+			date_published_gte: '2026-12-09',
+			date_published_lte: null,
+		}).success,
+	).toBe(true);
+	const reasoning = getCoresignalInputSchema(
+		'agenticSearch.searchWithClarification',
+	);
+	expect(reasoning.safeParse({ prompt: 'Find CTOs' }).success).toBe(false);
+	expect(
+		reasoning.safeParse({
+			prompt: 'Find CTOs',
+			session_id: '2bf83608-98f4-400b-8724-ec96c5b4141b',
+		}).success,
+	).toBe(true);
+});

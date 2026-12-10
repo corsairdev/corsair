@@ -345,6 +345,7 @@ it(
 		const body = {
 			prompt: 'Find software engineers in New York with Kubernetes experience.',
 			return_data: true,
+			session_id: '2bf83608-98f4-400b-8724-ec96c5b4141b',
 		};
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
@@ -481,4 +482,51 @@ it('returns a larger gzip inline to a standalone client', async () => {
 		byteLength: bytes.length,
 		contentBase64: bytes.toString('base64'),
 	});
+});
+
+it.each([{}, { results: null }])(
+	'rejects a malformed semantic success response (%j)',
+	async (body) => {
+		const query = {
+			match_phrase: { active_experience_title: 'Software Engineer' },
+		};
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('Unexpected fetch in a build-only test'))
+			.mockResolvedValueOnce(Response.json(body));
+		await expect(
+			api.employees.searchSemantically({ query, threshold: 0.9 }),
+		).rejects.toThrow(/expected results array/);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('returns attempt details without the private destination URL', async () => {
+	const row = {
+		id: 'attempt-1',
+		webhook_id: 'webhook-42',
+		subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
+		attempt: 2,
+		company_id: 42,
+		change_type: 'update',
+		changed_fields: ['name'],
+		sent_at: '2026-12-09T20:00:00Z',
+		result: 'timeout',
+		http_status: 504,
+		successful: false,
+		duration_ms: 8000,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected fetch in a build-only test'))
+		.mockResolvedValueOnce(
+			Response.json({
+				data: [{ ...row, url: 'https://hooks.example.test/private' }],
+				next_cursor: null,
+				has_more: false,
+			}),
+		);
+	await expect(
+		api.subscriptions.listAttempts({ successful: false }),
+	).resolves.toMatchObject({ data: [row] });
 });

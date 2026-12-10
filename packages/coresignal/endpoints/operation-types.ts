@@ -84,7 +84,7 @@ export type CoresignalOperationInputs = {
 		entity?: 'employee' | 'company' | 'job' | 'auto';
 		return_data?: boolean;
 		threshold?: number;
-		session_id?: string;
+		session_id: string;
 		allow_clarification?: boolean;
 	};
 	'bulkRequests.download': {
@@ -978,7 +978,10 @@ export type CoresignalOperationOutputs = {
 	'agenticSearch.search': {
 		entity?: string | null;
 		query?: Record<string, CoresignalJsonValue> | null;
+		reason?: string | null;
+		allow_clarification?: boolean | null;
 		data?: Array<{
+			id?: number | null;
 			creditsRemaining?: number | null;
 			creditsCharged?: number | null;
 		}> | null;
@@ -990,7 +993,10 @@ export type CoresignalOperationOutputs = {
 	'agenticSearch.searchAdvanced': {
 		entity?: string | null;
 		query?: Record<string, CoresignalJsonValue> | null;
+		reason?: string | null;
+		allow_clarification?: boolean | null;
 		data?: Array<{
+			id?: number | null;
 			creditsRemaining?: number | null;
 			creditsCharged?: number | null;
 		}> | null;
@@ -1002,7 +1008,10 @@ export type CoresignalOperationOutputs = {
 	'agenticSearch.searchWithClarification': {
 		entity?: string | null;
 		query?: Record<string, CoresignalJsonValue> | null;
+		reason?: string | null;
+		allow_clarification?: boolean | null;
 		data?: Array<{
+			id?: number | null;
 			creditsRemaining?: number | null;
 			creditsCharged?: number | null;
 		}> | null;
@@ -1290,6 +1299,19 @@ export type CoresignalOperationOutputs = {
 	};
 	'subscriptions.listAttempts': {
 		data?: Array<{
+			id?: string | null;
+			webhook_id?: string | null;
+			subscription_id?: string | null;
+			attempt?: number | null;
+			member_id?: number | null;
+			company_id?: number | null;
+			change_type?: string | null;
+			changed_fields?: Array<string> | null;
+			sent_at?: string | null;
+			result?: string | null;
+			http_status?: number | null;
+			successful?: boolean | null;
+			duration_ms?: number | null;
 			creditsRemaining?: number | null;
 			creditsCharged?: number | null;
 		}> | null;

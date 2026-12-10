@@ -166,7 +166,7 @@ export const coresignalEndpointMeta = {
 	'agenticSearch.searchWithClarification': {
 		riskLevel: 'read',
 		description:
-			'Build an Elasticsearch query from a natural-language prompt. A successful request costs 100 credits. Set return_data to also return up to 20 matches. The reasoning endpoint allows 10 requests per hour. Use the returned session_id to continue a clarification.',
+			'Build an Elasticsearch query from a natural-language prompt. Creating a query costs 100 credits. Clarification turns are free. Generate a UUID v4 session_id for the first request and reuse it for any follow-up. Set return_data to return up to 20 matches. This endpoint allows 10 requests per hour.',
 	},
 	'bulkRequests.download': {
 		riskLevel: 'destructive',
