@@ -12,7 +12,7 @@ import {
 import { HTMLCSSTOIMAGE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = htmlcsstoimageOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 59;
+const OPERATION_COUNT = 61;
 
 describe('htmlcsstoimage-manifest.json', () => {
 	it('matches the manifest schema', () => {

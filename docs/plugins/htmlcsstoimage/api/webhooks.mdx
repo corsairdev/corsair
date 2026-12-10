@@ -12,7 +12,7 @@ Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), whic
 
 `webhooks.create`
 
-Creates a webhook that receives the selected organization events. Subscribing to an event requires read access to its resource, for example templates:read for template events. A signing secret is generated for every webhook and returned as signing_secret in this response, even when signing is disabled. Store it securely to verify signed deliveries; updates, reads, lists, and MCP responses never return it. Creating an enabled webhook queues a webhook_test delivery, identified by test_event_id in the response. Secret parameter values are never returned.
+Create a webhook and choose its events and destination. Reveal the per-webhook signing secret in the dashboard and save it as a tenant webhook signature. The plugin omits it from the response.
 
 **Risk:** `destructive`
 
@@ -104,7 +104,7 @@ Deletes the webhook. Deliveries that have not been sent yet are not sent. Repeat
 **Risk:** `destructive`
 
 ```ts
-await corsair.htmlcsstoimage.api.webhooks.delete({ id: 'wh_01a135fb21fa70279b8270acc0e1fd16' });
+await corsair.htmlcsstoimage.api.webhooks.delete({ id: 'example_webhook_id' });
 ```
 
 **Input**
@@ -134,7 +134,7 @@ Secret parameter values and the signing secret are never returned.
 **Risk:** `read`
 
 ```ts
-await corsair.htmlcsstoimage.api.webhooks.get({ id: 'wh_01a135fb21fa70279b8270acc0e1fd16' });
+await corsair.htmlcsstoimage.api.webhooks.get({ id: 'example_webhook_id' });
 ```
 
 **Input**
@@ -678,7 +678,7 @@ Queues a webhook_test delivery to an enabled webhook, signed and with its parame
 **Risk:** `destructive`
 
 ```ts
-await corsair.htmlcsstoimage.api.webhooks.sendTest({ id: 'wh_01a135fb21fa70279b8270acc0e1fd16' });
+await corsair.htmlcsstoimage.api.webhooks.sendTest({ id: 'example_webhook_id' });
 ```
 
 **Input**
@@ -719,9 +719,8 @@ await corsair.htmlcsstoimage.api.webhooks.update({
 		key: 'Authorization',
 		secret: true,
 		retain_value: true,
-		value: 'receiver-token-placeholder',
 	}],
-	id: 'wh_01a135fb21fa70279b8270acc0e1fd16',
+	id: 'example_webhook_id',
 });
 ```
 

@@ -174,11 +174,14 @@ export async function makeHtmlCssToImageRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		if (options.metered)
+		if (options.metered && options.responseType !== 'binary') {
 			return await requestWithCredits(config, requestOptions);
-		if (options.publicRender) {
+		}
+		if (options.publicRender || options.metered) {
 			return await request<unknown>(
-				{ ...config, HEADERS: { Accept: '*/*' } },
+				options.publicRender
+					? { ...config, HEADERS: { Accept: '*/*' } }
+					: config,
 				requestOptions,
 				{
 					rateLimitConfig: {
@@ -580,7 +583,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const inputFields = recordOf(operation?.input.properties) ?? {};
 	const wireFields = Object.fromEntries(
 		Object.entries(inputFields).map(([key, value]) => [
-			recordOf(value)?.['x-corsair-name'] ?? key,
+			recordOf(value)?.['x-corsair-header'] ??
+				recordOf(value)?.['x-corsair-name'] ??
+				key,
 			value,
 		]),
 	);
@@ -660,6 +665,21 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(item, items, depth + 1, secret, callerMap);
 			return;
 		}
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			// Multipart text and uploaded filenames can be echoed. Do not read file bytes.
+			value.forEach((entry, key) => {
+				const child = nodes.flatMap((node) =>
+					schemaVariants(recordOf(node.properties)?.[key]),
+				);
+				visit(
+					typeof entry === 'string' ? entry : entry.name,
+					child,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+				);
+			});
+			return;
+		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		const fields = recordOf(value);
 		if (!fields) return;
@@ -714,6 +734,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		visit(request.body, root, 0, false);
 	}
 	visit(request.formData, root, 0, false);
+	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
 	visit(request.path, root, 0, true);
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));

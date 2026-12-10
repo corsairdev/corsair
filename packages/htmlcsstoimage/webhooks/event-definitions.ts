@@ -29,7 +29,13 @@ export const eventDefinitions = {
 			height: z.number().int().nullish(),
 			file_size_bytes: z.number().int().nullish(),
 			location: z.string(),
-			location_details: z.looseObject({}).nullish(),
+			location_details: z
+				.looseObject({
+					bucket: z.string().optional(),
+					path: z.string().optional(),
+					storage_destination_id: z.string().optional(),
+				})
+				.nullish(),
 		}),
 		'A rendered base file was saved.',
 	),
@@ -46,7 +52,13 @@ export const eventDefinitions = {
 			duration_ms: z.number().int().nullish(),
 			file_size_bytes: z.number().int().nullish(),
 			location: z.string(),
-			location_details: z.looseObject({}).nullish(),
+			location_details: z
+				.looseObject({
+					bucket: z.string().optional(),
+					path: z.string().optional(),
+					storage_destination_id: z.string().optional(),
+				})
+				.nullish(),
 		}),
 		'A finished recording was saved.',
 	),

@@ -54,7 +54,9 @@ export const HTMLCSSTOIMAGE_OPERATION_IDS = [
 	'recordings.deleteBatch',
 	'recordings.get',
 	'recordings.list',
+	'recordings.renderFormat',
 	'recordings.status',
+	'recordings.store',
 	'storage.create',
 	'storage.delete',
 	'storage.get',
@@ -3412,6 +3414,8 @@ export type HtmlCssToImageOperationInputs = {
 		page_token?: string;
 		count?: number | string;
 	};
+	'recordings.renderFormat': { id: string; format: 'mp4' | 'webm' | 'gif' };
+	'recordings.store': { id: string };
 	'recordings.status': {
 		id: string;
 	};
@@ -3708,6 +3712,8 @@ export type HtmlCssToImageOperationOutputs = {
 	};
 	'recordings.get': HtmlCssToImageRecordingBase;
 	'recordings.list': HtmlCssToImageRecordingPageResult;
+	'recordings.renderFormat': FileOutput;
+	'recordings.store': { success: true };
 	'recordings.status': HtmlCssToImageRecordingStatusResponse;
 	'storage.create': HtmlCssToImageStorageDestination;
 	'storage.delete': {

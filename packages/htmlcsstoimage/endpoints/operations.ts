@@ -172,10 +172,11 @@ const EXTENSIONS: Record<string, string> = {
 	'image/png': 'png',
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
-	'image/gif': 'gif',
 	'image/avif': 'avif',
 	'image/svg+xml': 'svg',
 	'video/mp4': 'mp4',
+	'video/webm': 'webm',
+	'image/gif': 'gif',
 };
 
 /**
@@ -265,6 +266,8 @@ export function queryValue(value: unknown, join?: string): unknown {
 }
 
 const creditOperations = new Set<HtmlCssToImageOperationId>([
+	'recordings.store',
+	'recordings.renderFormat',
 	'images.create',
 	'images.createBatch',
 	'images.createTemplateBatch',

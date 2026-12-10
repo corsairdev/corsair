@@ -30,9 +30,15 @@ import {
 	protectHtmlCssToImageHooks,
 } from './webhooks';
 
+function basicKey(value: string): string {
+	return value.includes(':')
+		? Buffer.from(value, 'utf8').toString('base64')
+		: value;
+}
+
 export type HtmlCssToImagePluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Base64-encode the dashboard API ID and API key as apiId:apiKey. */
+	/** Use the dashboard API ID and key as apiId:apiKey, or supply that pair in base64. */
 	key?: string;
 	/** Default tenant’s Standard Webhooks signing secret from the webhook settings. */
 	webhookSecret?: string;
@@ -150,12 +156,14 @@ export function htmlcsstoimage<const T extends HtmlCssToImagePluginOptions>(
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ?? ''
 				);
 			}
-			if (ctx.tenantId === 'default' && options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) {
+				return basicKey(options.key);
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('htmlcsstoimage', 'api_key');
-			return storedKey;
+			return basicKey(storedKey);
 		},
 	} satisfies InternalHtmlCssToImagePlugin;
 }

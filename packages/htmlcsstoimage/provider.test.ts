@@ -13,14 +13,6 @@ const api = () =>
 const image = examples['images.create'][0]!;
 const recording = examples['recordings.create'][0]!;
 
-function mockFetch() {
-	return jest
-		.spyOn(globalThis, 'fetch')
-		.mockRejectedValue(
-			new Error('Unexpected HTML/CSS to Image request in a mocked test'),
-		);
-}
-
 afterEach(() => jest.restoreAllMocks());
 
 it.each(
@@ -32,7 +24,7 @@ it.each(
 );
 
 it('creates an image with Basic auth and returns the provider’s credit counters', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(image, {
 			headers: {
 				'x-renders-consumed': '2',
@@ -62,9 +54,11 @@ it('creates an image with Basic auth and returns the provider’s credit counter
 });
 
 it('sends templated variations and their nested variables as JSON', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(
-		Response.json(examples['images.createTemplateBatch'][0]),
-	);
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(examples['images.createTemplateBatch'][0]),
+		);
 	const input: HtmlCssToImageEndpointInputs['images.createTemplateBatch'] = {
 		default_options: {
 			template_id: 't-product-card',
@@ -84,7 +78,9 @@ it('sends templated variations and their nested variables as JSON', async () => 
 });
 
 it('sends recording duration and actions in the documented JSON body', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(Response.json(recording));
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(recording));
 	const input = {
 		url: 'https://example.com/',
 		viewport_width: 1280,
@@ -101,9 +97,9 @@ it('sends recording duration and actions in the documented JSON body', async () 
 
 it('supports a pending HTTP 202 poll and removes media links', async () => {
 	const status = examples['recordings.status'][0]!;
-	const fetch = mockFetch().mockResolvedValueOnce(
-		Response.json(status, { status: 202 }),
-	);
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(status, { status: 202 }));
 	const result = await api().recordings.status({ id: status.id });
 	expect(fetch.mock.calls[0]?.[0]).toBe(
 		`https://hcti.io/v1/recordings/${status.id}/status`,
@@ -116,12 +112,16 @@ it.each(['upload', 'replace'] as const)(
 	'sends an asset %s as binary multipart',
 	async (kind) => {
 		const id = 'asset_01a135fb21fa70279b8270acc0e1fd16';
-		const fetch = mockFetch().mockResolvedValueOnce(
-			Response.json({ id, asset_path: 'brand/logo.svg' }),
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				id,
+				asset_path: 'brand/logo.svg',
+				private_url: 'https://assets.hcti.io/brand/logo.svg',
+			}),
 		);
 		const file = {
 			filename: 'logo.svg',
-			mimeType: 'image/svg+xml',
+			contentType: 'image/svg+xml',
 			base64: 'PHN2Zy8+',
 		};
 		const result =
@@ -143,11 +143,12 @@ it.each(['upload', 'replace'] as const)(
 		if (!(blob instanceof Blob)) throw new Error('Expected asset bytes');
 		expect(await blob.text()).toBe('<svg/>');
 		expect(result.id).toBe(id);
+		expect(result.private_url).toBe('https://assets.hcti.io/brand/logo.svg');
 	},
 );
 
 it('caps bulk inputs and rejects unknown nested setting names before fetch', async () => {
-	const fetch = mockFetch();
+	const fetch = jest.spyOn(globalThis, 'fetch');
 	await expect(
 		api().images.createBatch({
 			variations: Array.from({ length: 11 }, () => ({
@@ -165,7 +166,7 @@ it('caps bulk inputs and rejects unknown nested setting names before fetch', asy
 });
 
 it('returns the plan quota error without retrying creation', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(
 			{
 				error: 'Plan limit exceeded',
@@ -188,9 +189,9 @@ it('returns the plan quota error without retrying creation', async () => {
 });
 
 it('uses shared image settings for a partial batch variation', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(
-		Response.json(examples['images.createBatch'][0]),
-	);
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(examples['images.createBatch'][0]));
 	const input = {
 		default_options: { html: '<p>Card</p>' },
 		variations: [{ css: 'p { color: red }' }],
@@ -205,7 +206,9 @@ it('uses shared image settings for a partial batch variation', async () => {
 });
 
 it('keeps shared audio options and rejects recording audio with two sources', async () => {
-	const fetch = mockFetch().mockResolvedValueOnce(Response.json(recording));
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(recording));
 	const audio = { asset_id: 'sound', url: null, delay_ms: 250 };
 	const input = { html: '<p>Recording</p>', duration_ms: 1000, audio };
 	await api().recordings.create(input);
@@ -242,7 +245,7 @@ it('validates only the matching recursive action and bounds its nesting', () => 
 });
 
 it('does not replay a destructive public render after a server error', async () => {
-	const fetch = mockFetch().mockResolvedValue(
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		Response.json(
 			{
 				error: 'Unavailable',
@@ -255,4 +258,97 @@ it('does not replay a destructive public render after a server error', async () 
 		status: 503,
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('masks stored Open Graph custom header changes in webhook event history', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			event_id: 'example_event_id',
+			type: 'og_config_updated',
+			schema_version: 1,
+			occurred_at: '2026-10-29T14:00:00Z',
+			source: { channel: 'api' },
+			data: {
+				entity: { id: 'example_og_config_id', type: 'og_config' },
+				changes: {
+					'headers.X-Site-Token': {
+						kind: 'value',
+						previous_value: 'mock-old-token',
+						new_value: 'mock-new-token',
+					},
+					name: {
+						kind: 'value',
+						previous_value: 'Old Name',
+						new_value: 'New Name',
+					},
+				},
+			},
+			destinations: [],
+		}),
+	);
+	const result = await api().webhooks.getEvent({ id: 'example_event_id' });
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://hcti.io/v1/webhooks/events/example_event_id',
+	);
+	expect(result).toHaveProperty('data.changes.name.new_value', 'New Name');
+	expect(JSON.stringify(result)).not.toMatch(/mock-(old|new)-token/);
+});
+
+it('retains validation paths and the reference ID from feedback errors', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				success: false,
+				error: 'Invalid feedback.',
+				validationErrors: [
+					{
+						path: '$.variations[1].duration_ms',
+						message: 'Duration exceeds the allowed range.',
+					},
+				],
+				referenceId: 'example_reference_id',
+				message: 'Invalid feedback.',
+				statusCode: 400,
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(api().images.create({ html: '<p>Example</p>' })).rejects.toThrow(
+		'Invalid feedback. $.variations[1].duration_ms: Duration exceeds the allowed range. reference ID example_reference_id',
+	);
+});
+
+it('starts a deferred recording through the documented store route', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	const id = '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b';
+	await expect(api().recordings.store({ id })).resolves.toEqual({
+		success: true,
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		`https://hcti.io/v1/recording/${id}/store`,
+		expect.objectContaining({ method: 'PUT' }),
+	);
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe(`Basic ${key}`);
+});
+
+it('downloads a recording by the documented unauthenticated media URL', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(new Uint8Array([1, 2, 3]), {
+			headers: { 'content-type': 'video/mp4' },
+		}),
+	);
+	const id = '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b';
+	await expect(
+		api().recordings.renderFormat({ id, format: 'mp4' }),
+	).resolves.toMatchObject({ contentType: 'video/mp4', byteLength: 3 });
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		`https://hcti.io/v1/recording/${id}.mp4`,
+	);
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).has('authorization'),
+	).toBe(false);
 });

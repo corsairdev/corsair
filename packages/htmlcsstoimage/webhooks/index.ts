@@ -6,6 +6,7 @@ import type {
 } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import type { z } from 'zod';
+import { sanitizeEventPayload } from '../endpoints/sanitize';
 import type {
 	HtmlCssToImageContext,
 	InternalHtmlCssToImagePlugin,
@@ -105,7 +106,10 @@ function defineWebhook<Name extends EventName>(
 					error: 'Invalid HTML/CSS to Image event payload',
 				};
 			}
-			return { success: true, data: parsed.data as Payload<Name> };
+			return {
+				success: true,
+				data: sanitizeEventPayload(parsed.data) as Payload<Name>,
+			};
 		},
 	};
 }

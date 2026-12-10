@@ -143,3 +143,74 @@ it('accepts a signed default-storage image with null location details', async ()
 		response: { success: true },
 	});
 });
+
+it('masks Open Graph header values for two signing secrets on the same tenant', async () => {
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			htmlcsstoimage({
+				webhookSecret: `${secretFor('first')} ${secretFor('second')}`,
+				webhookHooks: {
+					ogConfigCreated: { after },
+					ogConfigUpdated: { after },
+				},
+			}),
+		],
+	});
+	const entity = { type: 'og_config', id: 'example_og_config_id' };
+	const created = JSON.stringify({
+		...envelope('og_config_created'),
+		data: {
+			entity,
+			properties: {
+				name: 'Landing pages',
+				headers: { 'X-Site-Token': 'mock-created-token' },
+			},
+		},
+	});
+	const updated = JSON.stringify({
+		...envelope('og_config_updated'),
+		data: {
+			entity,
+			changes: {
+				'headers.X-Site-Token': {
+					kind: 'value',
+					previous_value: 'mock-old-token',
+					new_value: 'mock-updated-token',
+				},
+			},
+		},
+	});
+	const signed = await processWebhook(
+		client,
+		headers('first', created),
+		created,
+	);
+	expect(signed?.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: { data: { properties: { name: 'Landing pages' } } },
+	});
+	const retry = await processWebhook(
+		client,
+		headers('second', updated),
+		updated,
+	);
+	expect(retry?.response).toMatchObject({ success: true });
+	expect(after.mock.calls[1]?.[1]).toMatchObject({
+		success: true,
+		data: { data: { changes: {} } },
+	});
+	const hub = await processWebhook(client, {}, updated, undefined, {
+		plugin: 'htmlcsstoimage',
+		hubVerified: true,
+	});
+	expect(hub?.response).toMatchObject({ success: true });
+	expect(after.mock.calls[2]?.[1]).toMatchObject({
+		success: true,
+		data: { data: { changes: {} } },
+	});
+	expect(JSON.stringify(after.mock.calls.map((call) => call[1]))).not.toMatch(
+		/mock-(created|old|updated)-token/,
+	);
+});

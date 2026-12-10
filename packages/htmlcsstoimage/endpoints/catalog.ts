@@ -61,7 +61,9 @@ export const htmlcsstoimageEndpointsNested = {
 		deleteBatch: op('recordings.deleteBatch'),
 		get: op('recordings.get'),
 		list: op('recordings.list'),
+		renderFormat: op('recordings.renderFormat'),
 		status: op('recordings.status'),
+		store: op('recordings.store'),
 	},
 	storage: {
 		create: op('storage.create'),
@@ -134,7 +136,11 @@ export const htmlcsstoimageEndpointSchemas = {
 	'recordings.deleteBatch': htmlcsstoimageSchemaEntry('recordings.deleteBatch'),
 	'recordings.get': htmlcsstoimageSchemaEntry('recordings.get'),
 	'recordings.list': htmlcsstoimageSchemaEntry('recordings.list'),
+	'recordings.renderFormat': htmlcsstoimageSchemaEntry(
+		'recordings.renderFormat',
+	),
 	'recordings.status': htmlcsstoimageSchemaEntry('recordings.status'),
+	'recordings.store': htmlcsstoimageSchemaEntry('recordings.store'),
 	'storage.create': htmlcsstoimageSchemaEntry('storage.create'),
 	'storage.delete': htmlcsstoimageSchemaEntry('storage.delete'),
 	'storage.get': htmlcsstoimageSchemaEntry('storage.get'),
@@ -204,7 +210,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'assets.update': {
 		riskLevel: 'destructive',
 		description:
-			'Send JSON with name or asset_public to update metadata. Send multipart/form-data with file to replace the bytes at the same ID and path. Multipart also accepts name and asset_public.',
+			'Update the metadata for an uploaded asset. Use assets.replace to upload new bytes.',
 	},
 	'assets.upload': {
 		riskLevel: 'destructive',
@@ -224,7 +230,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'images.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an image from HTML and CSS, a page URL or saved template values. The request consumes image credits, including extra credits for rendering delays and jumbo output.',
+			'Create an image from HTML and CSS, a page URL or saved template values. The request consumes image credits, including extra credits for rendering delays and jumbo output. A worst-case jumbo render with delay uses up to 104 image credits.',
 	},
 	'images.createBatch': {
 		riskLevel: 'destructive',
@@ -257,22 +263,22 @@ export const htmlcsstoimageEndpointMeta = {
 	'images.render': {
 		riskLevel: 'destructive',
 		description:
-			'Render and download an image as bytes. Rendering can publish a lazily generated asset and consumes credits when first rendered.',
+			'Render and download an image as bytes. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits.',
 	},
 	'images.renderFormat': {
 		riskLevel: 'destructive',
 		description:
-			'Render and download an image in the requested file format. Rendering can publish a lazily generated asset and consumes credits when first rendered.',
+			'Render and download an image in the requested file format. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits.',
 	},
 	'images.store': {
 		riskLevel: 'destructive',
 		description:
-			'Force a lazy image to render and store its bytes. This action can consume image credits.',
+			'Force a lazy image to render and store its bytes. This action can consume image credits. A worst-case jumbo render with delay uses up to 104 image credits.',
 	},
 	'images.storeFormat': {
 		riskLevel: 'destructive',
 		description:
-			'Force a lazy image to render, transform to the requested format and store its bytes. This action can consume image credits.',
+			'Force a lazy image to render, transform to the requested format and store its bytes. This action can consume image credits. A worst-case jumbo render with delay uses up to 104 image credits.',
 	},
 	'openGraph.create': {
 		riskLevel: 'destructive',
@@ -336,7 +342,8 @@ export const htmlcsstoimageEndpointMeta = {
 	},
 	'recordings.delete': {
 		riskLevel: 'destructive',
-		description: 'Permanently delete a recording and purge its CDN copies.',
+		description:
+			'Delete a recording. Existing copies at your storage destination remain. Deleting does not refund credits.',
 	},
 	'recordings.deleteBatch': {
 		riskLevel: 'destructive',
@@ -352,6 +359,16 @@ export const htmlcsstoimageEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List recordings and their statuses using the page token returned by the preceding request.',
+	},
+	'recordings.renderFormat': {
+		riskLevel: 'destructive',
+		description:
+			'Request a recording as MP4, WebM or GIF. A deferred recording starts when the file is first requested and can spend credits.',
+	},
+	'recordings.store': {
+		riskLevel: 'destructive',
+		description:
+			'Store a recording at its configured destination. This starts a deferred recording and can spend recording credits. Poll recordings.status for completion.',
 	},
 	'recordings.status': {
 		riskLevel: 'read',
@@ -393,7 +410,7 @@ export const htmlcsstoimageEndpointMeta = {
 			'Save reusable HTML and CSS with Handlebars variables for rendering images later.',
 	},
 	'templates.createVersion': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save a new version of an existing HTML and CSS template.',
 	},
 	'templates.delete': {
@@ -417,7 +434,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a webhook that receives the selected organization events. Subscribing to an event requires read access to its resource, for example templates:read for template events. A signing secret is generated for every webhook and returned as signing_secret in this response, even when signing is disabled. Store it securely to verify signed deliveries; updates, reads, lists, and MCP responses never return it. Creating an enabled webhook queues a webhook_test delivery, identified by test_event_id in the response. Secret parameter values are never returned.',
+			'Create a webhook and choose its events and destination. Reveal the per-webhook signing secret in the dashboard and save it as a tenant webhook signature. The plugin omits it from the response.',
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',

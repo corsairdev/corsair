@@ -5,10 +5,8 @@ const secrets = new Set([
 	'headers',
 	'password',
 	'secret_access_key',
-	'access_key_id',
 	'api_key',
 	'signing_secret',
-	'private_url',
 	'signed_url',
 	'download_url',
 ]);
@@ -19,49 +17,62 @@ const mediaReads = new Set<HtmlCssToImageOperationId>([
 	'recordings.list',
 	'recordings.status',
 ]);
+const mediaLinks = new Set(['url', 'recording_url', 'status_url', 'media_url']);
 
-/** Strip credentials and delivery addresses before a response reaches hooks or callers. */
+function scrub(
+	input: unknown,
+	remove: (name: string, path: string[], child: unknown) => boolean,
+	path: string[] = [],
+): unknown {
+	if (Array.isArray(input))
+		return input.map((item) => scrub(item, remove, path));
+	if (!input || typeof input !== 'object') return input;
+	return Object.fromEntries(
+		Object.entries(input).flatMap(([key, child]) => {
+			const name = key
+				.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
+				.toLowerCase();
+			if (secrets.has(name) || remove(name, path, child)) return [];
+			return [[key, scrub(child, remove, [...path, name])]];
+		}),
+	);
+}
+
+/** Event updates encode secret changes as dotted property names. */
+export function sanitizeEventPayload(value: unknown): unknown {
+	return scrub(
+		value,
+		(name, path) =>
+			path.at(-1) === 'changes' &&
+			(name.startsWith('headers.') || secrets.has(name.split('.', 1)[0] ?? '')),
+	);
+}
+
+/** Remove credentials and media links from their documented response positions. */
 export function sanitizeHtmlCssToImageResponse(
 	id: HtmlCssToImageOperationId,
 	value: unknown,
 ): unknown {
-	const hideMedia = mediaReads.has(id);
-	const hideWebhookDestination =
-		id === 'webhooks.get' ||
-		id === 'webhooks.list' ||
-		id === 'webhooks.getEvent';
-	const hideProxyDestination = id === 'proxies.get' || id === 'proxies.list';
-	return scrub(value);
-
-	function scrub(input: unknown): unknown {
-		if (Array.isArray(input)) return input.map(scrub);
-		if (!input || typeof input !== 'object') return input;
-		return Object.fromEntries(
-			Object.entries(input).flatMap(([key, child]) => {
-				const name = key
-					.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
-					.toLowerCase();
-				if (secrets.has(name)) return [];
-				if (
-					(hideMedia || hideProxyDestination || hideWebhookDestination) &&
-					name === 'url'
-				)
-					return [];
-				if (
-					hideMedia &&
-					(name === 'recording_url' ||
-						name === 'status_url' ||
-						name === 'media_url')
-				)
-					return [];
-				// Webhook history retains custom request parameters and destination URLs.
-				if (
-					hideWebhookDestination &&
-					(name === 'parameters' || name.endsWith('_url'))
-				)
-					return [];
-				return [[key, scrub(child)]];
-			}),
-		);
+	if (id === 'webhooks.getEvent') {
+		return sanitizeEventPayload(value);
 	}
+	const hideWebhookUrl =
+		id.startsWith('webhooks.') && id !== 'webhooks.sendTest';
+	return scrub(value, (name, path, child) => {
+		if (mediaReads.has(id) && mediaLinks.has(name)) {
+			if (path.length === 1 && ['images', 'recordings'].includes(path[0] ?? ''))
+				return true;
+			// A recording detail uses url for the source webpage, and recording_url for the output.
+			if (path.length === 0 && name !== 'url') return true;
+			if (
+				path.length === 0 &&
+				name === 'url' &&
+				id === 'images.get' &&
+				typeof child === 'string'
+			) {
+				return /^https:\/\/hcti[.]io\/v1\/image\//i.test(child);
+			}
+		}
+		return hideWebhookUrl && name === 'url';
+	});
 }

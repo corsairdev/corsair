@@ -6,8 +6,8 @@ domain: htmlcsstoimage.com
 category: design
 description: "Render images, PDFs and recordings from HTML or URLs, and manage templates, assets and webhooks."
 recommendedAuth: api_key
-overviewNote: |
-  HTML/CSS to Image generates images, PDFs and recordings using image credits. Each bulk render is limited to ten items. Generated media follows the provider’s default URL access and retention settings. Signed webhooks can run through a self-hosted processWebhook receiver.
+overviewNote: Supply the dashboard API ID and key as apiId:apiKey (or base64 of that pair). Reveal each webhook signing secret in the dashboard, then store the tenant’s signing secrets separated by spaces. |
+  HTML/CSS to Image generates images, PDFs and recordings using image credits. This plugin caps each bulk render at ten items. Generated media follows the provider’s default URL access and retention settings. Signed webhooks can run through a self-hosted processWebhook receiver.
 examples:
   read:
     path: usage.get
@@ -22,23 +22,23 @@ apiNotes:
   recordings.createBatch: Each requested recording can use the shared default actions or supply its own action array. See https://docs.htmlcsstoimage.com/parameters/actions/ for the supported action types.
 apiExamples:
   apiKeys.delete:
-    args: {"id": "key_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_key_id"}
   apiKeys.get:
-    args: {"id": "key_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_key_id"}
   apiKeys.list:
     args: {}
   apiKeys.update:
-    args: {"name": "Production renderer", "description": "Image generation for the website", "disabled": false, "all_future_permissions": false, "permissions": ["images:create", "images:store", "usage:read"], "id": "key_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"name": "Production renderer", "description": "Image generation for the website", "disabled": false, "all_future_permissions": false, "permissions": ["images:create", "images:store", "usage:read"], "id": "example_key_id"}
   assets.delete:
-    args: {"id": "asset_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "YOUR_ASSET_ID"}
   assets.get:
-    args: {"id": "asset_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "YOUR_ASSET_ID"}
   assets.list:
     args: {"path_prefix": "brand/", "media_type": "IMAGE"}
   assets.replace:
-    args: {"file": {"filename": "logo.svg", "mimeType": "image/svg+xml", "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="}, "id": "asset_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"file": {"filename": "logo.svg", "mimeType": "image/svg+xml", "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="}, "id": "YOUR_ASSET_ID"}
   assets.update:
-    args: {"asset_public": false, "id": "asset_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"asset_public": false, "id": "YOUR_ASSET_ID"}
   assets.upload:
     args: {"asset_path": "brand/logo.svg", "file": {"filename": "logo.svg", "mimeType": "image/svg+xml", "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="}}
   assets.usage:
@@ -70,23 +70,23 @@ apiExamples:
   openGraph.create:
     args: {"config_type": "html_css", "name": "Website screenshots", "base_url": "https://example.com", "disabled": false, "optimization_mode": "post_process", "extract_values": false, "default_options": {"viewport_width": 1200, "viewport_height": 630, "device_scale": 1}}
   openGraph.delete:
-    args: {"id": "og_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_og_config_id"}
   openGraph.get:
-    args: {"id": "og_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_og_config_id"}
   openGraph.list:
     args: {}
   openGraph.update:
-    args: {"config_type": "templated", "name": "Blog social cards", "base_url": "https://example.com", "template_id": "your-template-id", "headers": {"X-Site-Token": "your-site-token"}, "additional_header_origins": ["https://www.example.com"], "template_values_mapping": [{"template_key": "headline", "fallback": "titles"}, {"template_key": "summary", "fallback": "descriptions"}], "id": "og_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"config_type": "templated", "name": "Blog social cards", "base_url": "https://example.com", "template_id": "your-template-id", "headers": {"X-Site-Token": "your-site-token"}, "additional_header_origins": ["https://www.example.com"], "template_values_mapping": [{"template_key": "headline", "fallback": "titles"}, {"template_key": "summary", "fallback": "descriptions"}], "id": "example_og_config_id"}
   proxies.create:
     args: {"name": "Screenshot proxy", "url": "https://proxy.example.com", "port": 8443, "disabled": false, "bypass_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"]}
   proxies.delete:
-    args: {"id": "px_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_proxy_id"}
   proxies.get:
-    args: {"id": "px_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_proxy_id"}
   proxies.list:
     args: {}
   proxies.update:
-    args: {"name": "Screenshot proxy", "url": "https://proxy.example.com", "port": 8443, "disabled": false, "bypass_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"], "id": "px_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"name": "Screenshot proxy", "url": "https://proxy.example.com", "port": 8443, "disabled": false, "bypass_hosts": ["fonts.googleapis.com", "fonts.gstatic.com"], "id": "example_proxy_id"}
   recordings.create:
     args: {"url": "https://example.com/", "viewport_width": 1280, "viewport_height": 720, "duration_ms": 10000, "actions": [{"type": "simple_scroll"}], "output": {"format": "mp4"}}
   recordings.createBatch:
@@ -99,20 +99,24 @@ apiExamples:
     args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
   recordings.list:
     args: {}
+  recordings.renderFormat:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b", "format": "mp4"}
+  recordings.store:
+    args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
   recordings.status:
     args: {"id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"}
   storage.create:
     args: {"name": "Production images", "disabled": false, "hcti_storage_disabled": false, "connection_info": {"provider": "aws_s3", "bucket": "your-image-bucket", "key_prefix": "renders/", "region": "us-east-1", "role_arn": "arn:aws:iam::123456789012:role/HctiImageStorage"}}
   storage.delete:
-    args: {"id": "sd_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_storage_id"}
   storage.get:
-    args: {"id": "sd_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_storage_id"}
   storage.getAwsExternalId:
     args: {}
   storage.list:
     args: {}
   storage.update:
-    args: {"name": "Production images", "disabled": false, "hcti_storage_disabled": false, "connection_info": {"provider": "cloudflare_r2", "bucket": "your-image-bucket", "key_prefix": "renders/", "cloudflare_account_id": "0123456789abcdef0123456789abcdef", "access_key_id": "your-existing-access-key-id", "retain_secret_access_key": true}, "id": "sd_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"name": "Production images", "disabled": false, "hcti_storage_disabled": false, "connection_info": {"provider": "cloudflare_r2", "bucket": "your-image-bucket", "key_prefix": "renders/", "cloudflare_account_id": "0123456789abcdef0123456789abcdef", "access_key_id": "your-existing-access-key-id", "retain_secret_access_key": true}, "id": "example_storage_id"}
   templates.create:
     args: {"html": "<h1>{{title}}</h1>"}
   templates.createVersion:
@@ -128,14 +132,14 @@ apiExamples:
   webhooks.create:
     args: {"name": "Image publishing", "url": "https://hooks.example.com/hcti", "disabled": true, "events": ["image_stored", "image_deleted"], "signing_enabled": true, "parameters": [{"location": "header", "key": "Authorization", "secret": true, "value": "receiver-token-placeholder"}, {"location": "query_parameter", "key": "environment", "value": "production"}]}
   webhooks.delete:
-    args: {"id": "wh_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_webhook_id"}
   webhooks.get:
-    args: {"id": "wh_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_webhook_id"}
   webhooks.getEvent:
     args: {"id": "example_event_id"}
   webhooks.list:
     args: {}
   webhooks.sendTest:
-    args: {"id": "wh_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"id": "example_webhook_id"}
   webhooks.update:
-    args: {"name": "Image publishing", "url": "https://hooks.example.com/hcti", "disabled": false, "events": ["image_stored"], "signing_enabled": true, "parameters": [{"location": "header", "key": "Authorization", "secret": true, "retain_value": true, "value": "receiver-token-placeholder"}], "id": "wh_01a135fb21fa70279b8270acc0e1fd16"}
+    args: {"name": "Image publishing", "url": "https://hooks.example.com/hcti", "disabled": false, "events": ["image_stored"], "signing_enabled": true, "parameters": [{"location": "header", "key": "Authorization", "secret": true, "retain_value": true}], "id": "example_webhook_id"}
