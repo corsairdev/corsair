@@ -696,10 +696,11 @@ const ISO_CODE_KEY =
 
 /**
  * Y101: what a selector value looks like: field names, comma-separated, each
- * with an optional sort direction (`Lines,Details`, `name desc`).
+ * with an optional sort direction (`Lines,Details`, `name desc`, `dueDate:asc`,
+ * `-createdAt`).
  */
 const SELECTOR_VALUE =
-	/^\$?[A-Za-z_][\w$.]*(?:\s+(?:asc|desc))?(?:\s*,\s*\$?[A-Za-z_][\w$.]*(?:\s+(?:asc|desc))?)*$/i;
+	/^[-+]?\$?[A-Za-z_][\w$.]*(?:[\s:]+(?:asc|desc))?(?:\s*,\s*[-+]?\$?[A-Za-z_][\w$.]*(?:[\s:]+(?:asc|desc))?)*$/i;
 
 /** Input fields whose values are field names or sort orders the vendor quotes back. */
 const FIELD_NAME_KEY =

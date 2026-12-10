@@ -272,6 +272,9 @@ describe('selector values and deep links (Y101)', () => {
 		expect(plainSentValues(schema, { include: 'Lines,Details' })).toEqual([
 			'Lines,Details',
 		]);
+		expect(
+			plainSentValues(schema, { include: '-createdAt,dueDate:asc' }),
+		).toEqual(['-createdAt,dueDate:asc']);
 		expect(plainSentValues(schema, { include: 'Dana Rivera' })).toEqual([]);
 	});
 
