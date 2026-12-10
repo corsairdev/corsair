@@ -1,0 +1,143 @@
+---
+title: "AWeber plugin"
+sidebarTitle: "Overview"
+description: "Manage AWeber lists, subscribers, broadcasts, campaigns, custom fields, segments, landing pages and sign-up forms through API 1.0 (56 operations)."
+---
+
+Use **AWeber** through Corsair: one client, typed API calls, and incoming webhooks.
+
+AWeber uses OAuth 2 only. Register an app in your AWeber developer account (labs.aweber.com), store its client id and secret on the integration and connect each AWeber account with `oauth_2`: the sign-in link asks for `account.read`, `list.read`, `list.write`, `subscriber.read`, `subscriber.write`, `email.read`, `email.write` and `landing-page.read`. Access tokens last about 2 hours; core refreshes them, and each refresh replaces the previous token. Broadcast create and schedule also need the app's "Manage All Email Communications" permission.
+
+Every call names the account (`accountId`, from accounts.list) and most name a list (`listId`, from lists.list). A collection returns one page as `{ entries, start, total_size, next_collection_link, prev_collection_link }`: pass `start` (zero-based) and `size` (up to 100). The finds (lists.find, subscribers.find, subscribers.findInAccount, campaigns.find) return `total_size_link` instead of a total; their count operations return the total. AWeber allows 120 calls a minute per customer account and answers a call over the limit with 403 "Rate Limit Error" (not 429); the plugin waits and retries that one.
+
+Webhooks: AWeber sends subscriber.added, subscriber.subscribed and subscriber.unsubscribed in batches to one `subscribers.events` webhook. Put the app's Verification Key (base64, from the AWeber developer account; several separated by spaces while one replaces another) in the integration's `webhook_secret`, or `webhookSecret` for the default tenant. Each delivery is checked against `AWeber-Signature` (HMAC-SHA256 over the `Date` header and the body) and the app's client id, and routed to the tenant whose `account_uuid` matches its `account`; the plugin stores that UUID after sign-in.
+
+**What you get:**
+
+- 56 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/aweber better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/aweber better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/aweber better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/aweber better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { aweber } from '@corsair-dev/aweber';
+
+export const corsair = createCorsair({
+	plugins: [
+		aweber(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your AWeber OAuth app.
+
+```ts
+aweber()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'aweber',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a subscriber by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.aweber.api.subscribers.find({ accountId: 123, listId: 456, email: 'jane.smith@contoso.com' });
+```
+
+
+**Add a custom field**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.aweber.api.customFields.create({ accountId: 123, listId: 456, name: 'Favorite color' });
+```
+
+
+See the full list on the [API](/plugins/aweber/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/aweber/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/aweber/api">
+    Every `aweber.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/aweber/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

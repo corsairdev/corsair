@@ -1,0 +1,210 @@
+---
+title: "AWeber API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "AWeber API reference for Custom Fields: 5 `aweber.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Add a new custom field to the specified account and list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aweber.api.customFields.create({ accountId: 123, listId: 456, name: 'Favorite color' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `name` | `string` | Yes | The name of the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | The new custom field's API URL, from AWeber's `Location` header. |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete a custom field entry. Removes the custom field and its value from every subscriber on the list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aweber.api.customFields.delete({ accountId: 123, listId: 456, customFieldId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `customFieldId` | `number` | Yes | The custom field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AWeber accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Retrieve the information for the specified custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.customFields.get({ accountId: 123, listId: 456, customFieldId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `customFieldId` | `number` | Yes | The custom field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `http_etag` | `string \| null` | No | The ETag HTTP header |
+| `id` | `number \| null` | No | The unique ID for the custom field |
+| `is_subscriber_updateable` | `boolean \| null` | No | Whether the subscriber is allowed to update the custom field |
+| `name` | `string \| null` | No | The name of the custom field |
+| `resource_type_link` | `string \| null` | No | The link to the custom field type |
+| `self_link` | `string \| null` | No | The link to the event resource |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Get a paginated collection of custom fields under the specified account and list. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.customFields.list({ accountId: 123, listId: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of custom field entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  http_etag?: string | null,
+  id?: number | null,
+  is_subscriber_updateable?: boolean | null,
+  name?: string | null,
+  resource_type_link?: string | null,
+  self_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update the information for the specified custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.aweber.api.customFields.update({
+	accountId: 123,
+	listId: 456,
+	customFieldId: 1234,
+	name: 'Favourite color',
+	is_subscriber_updateable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `customFieldId` | `number` | Yes | The custom field ID |
+| `name` | `string` | No | The name of the custom field |
+| `is_subscriber_updateable` | `boolean` | No | Whether the subscriber is allowed to update the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `http_etag` | `string \| null` | No | The ETag HTTP header |
+| `id` | `number \| null` | No | The unique ID for the custom field |
+| `is_subscriber_updateable` | `boolean \| null` | No | Whether the subscriber is allowed to update the custom field |
+| `name` | `string \| null` | No | The name of the custom field |
+| `resource_type_link` | `string \| null` | No | The link to the custom field type |
+| `self_link` | `string \| null` | No | The link to the event resource |
+
+
+
+---
+

@@ -1,0 +1,682 @@
+// Literal requests and responses from AWeber's API reference
+// (api.aweber.com/swagger.yaml, changelog 1.4.1) and guide: URLs, methods,
+// bodies and the documented error bodies, word for word except the example
+// email and link domains (contoso.com). The reference prints one whole 2xx
+// example (a beta route this plugin leaves out), so the response bodies below
+// are its documented field examples, assembled per schema.
+import { createAWeberOperation, getAWeberInputSchema } from './endpoints';
+import type { AWeberContext } from './index';
+
+const KEY = 'aweber-test-token-7c2f';
+
+type Sent = { url: URL; method: string; headers: Headers; body: unknown };
+let sent: Sent[] = [];
+
+function context(): AWeberContext {
+	return {
+		key: KEY,
+		options: {},
+		db: {},
+		$getAccountId: async () => '',
+	} as unknown as AWeberContext;
+}
+
+/** Answers each call with the next reply (the last one repeats). */
+function respond(
+	...replies: Array<[number, unknown, Record<string, string>?]>
+) {
+	let call = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: new URL(String(request?.url ?? input)),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			headers: new Headers(init?.headers ?? request?.headers),
+			body: init?.body,
+		});
+		const [status, body, headers = {}] = replies[
+			Math.min(call++, replies.length - 1)
+		] ?? [204, undefined];
+		return body === undefined
+			? new Response(null, { status, headers })
+			: new Response(JSON.stringify(body), {
+					status,
+					headers: { 'content-type': 'application/json', ...headers },
+				});
+	});
+}
+
+beforeEach(() => {
+	sent = [];
+});
+
+const op = createAWeberOperation;
+const BASE = 'https://api.aweber.com/1.0';
+
+// Field examples from the reference's Account, List, Subscriber and Broadcast schemas.
+const ACCOUNT = {
+	analytics_src: '//analytics.aweber.com/js/awt_analytics.js?id=123',
+	company: 'Example Company 1',
+	id: 123,
+	integrations_collection_link: `${BASE}/accounts/123/integrations`,
+	lists_collection_link: `${BASE}/accounts/123/lists`,
+	resource_type_link: `${BASE}/#account`,
+	self_link: `${BASE}/accounts/123`,
+	uuid: 'b619e767-9de6-43b7-a914-9a8d77a08ee5',
+};
+const SUBSCRIBER = {
+	ad_tracking: 'ebook',
+	area_code: 555,
+	city: 'Chalfont',
+	country: 'United States',
+	custom_fields: { apple: 'fuji', pear: 'bosc' },
+	dma_code: 504,
+	email: 'user@contoso.com',
+	id: 789,
+	ip_address: '204.194.222.28',
+	last_followup_sent_at: '2015-12-17T14:06:26.861089-05:00',
+	latitude: 37.751,
+	longitude: -97.822,
+	misc_notes: 'ebook',
+	name: 'John Doe',
+	postal_code: '99999-9999',
+	region: 'PA',
+	self_link: `${BASE}/accounts/123/lists/456/subscribers/789`,
+	status: 'subscribed',
+	subscribed_at: '2015-10-13T16:19:20-04:00',
+	subscription_url: 'https://forms.aweber.com/form/16/123456789.htm',
+	tags: ['slow', 'fast', 'lightspeed'],
+	verified_at: '2015-10-13T16:19:53',
+};
+const BROADCAST = {
+	body_html: '<html><h1>Title</h1><body>Message body.</body></html>',
+	body_text: 'This is the content of my message',
+	broadcast_id: 12345,
+	created_at: '2015-10-23T16:19:20',
+	include_lists: [`${BASE}/accounts/123/lists/456`],
+	exclude_lists: [],
+	self_link: `${BASE}/accounts/123/lists/456/broadcasts/3456789`,
+	status: 'draft',
+	subject: 'Weekly Recipes',
+	uuid: '123e4567-e89b-12d3-a456-426614174000',
+};
+
+// The reference's error bodies (components/responses) and its "API Errors" sample.
+const errorBody = (message: string, type?: string, anchor = 'badrequest') => ({
+	error: {
+		...(type ? { type } : {}),
+		message,
+		documentation_url: `https://api.aweber.com#${anchor}`,
+	},
+});
+const RATE_LIMIT = errorBody('Rate Limit Error', 'ForbiddenError', 'forbidden');
+const WS_SIZE = errorBody(
+	'Maximum for "ws.size" parameter is 100.',
+	'BadRequestError',
+);
+
+describe('reads', () => {
+	it('lists the accounts with the bearer token', async () => {
+		respond([200, { entries: [ACCOUNT], start: 0, total_size: 1 }]);
+		const accounts = await op('accounts.list')(context(), {});
+		expect(accounts.entries?.[0]?.uuid).toBe(
+			'b619e767-9de6-43b7-a914-9a8d77a08ee5',
+		);
+		expect(sent[0]?.url.href).toBe(`${BASE}/accounts`);
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+	});
+
+	it("finds subscribers with ws.op=find, JSON-encoded tag and custom field filters and AWeber's paging names", async () => {
+		respond([
+			200,
+			{
+				entries: [SUBSCRIBER],
+				start: 0,
+				total_size_link: `${BASE}/accounts/123/lists/456/subscribers?ws.op=find&ws.show=total_size&tags=%5B%22slow%22%5D`,
+			},
+		]);
+		const found = await op('subscribers.find')(context(), {
+			accountId: 123,
+			listId: 456,
+			tags: ['slow', 'fast'],
+			tags_not_in: ['lightspeed'],
+			custom_fields: { apple: 'fuji' },
+			status: 'subscribed',
+			start: 0,
+			size: 50,
+		});
+		expect(found.entries?.[0]?.email).toBe('user@contoso.com');
+		const url = sent[0]?.url as URL;
+		expect(url.pathname).toBe('/1.0/accounts/123/lists/456/subscribers');
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			'ws.op': 'find',
+			tags: '["slow","fast"]',
+			tags_not_in: '["lightspeed"]',
+			custom_fields: '{"apple":"fuji"}',
+			status: 'subscribed',
+			'ws.start': '0',
+			'ws.size': '50',
+		});
+	});
+
+	it('counts matching subscribers with ws.show=total_size, a bare number', async () => {
+		respond([200, 250]);
+		await expect(
+			op('subscribers.count')(context(), {
+				accountId: 123,
+				listId: 456,
+				tags: ['slow'],
+			}),
+		).resolves.toBe(250);
+		expect(Object.fromEntries(sent[0]?.url.searchParams ?? [])).toEqual({
+			'ws.op': 'find',
+			'ws.show': 'total_size',
+			tags: '["slow"]',
+		});
+	});
+
+	it('finds subscribers across lists on the account with ws.op=findSubscribers', async () => {
+		respond([200, { entries: [SUBSCRIBER], start: 0 }]);
+		await op('subscribers.findInAccount')(context(), {
+			accountId: 123,
+			email: 'user@contoso.com',
+		});
+		expect(sent[0]?.url.pathname).toBe('/1.0/accounts/123');
+		expect(Object.fromEntries(sent[0]?.url.searchParams ?? [])).toEqual({
+			'ws.op': 'findSubscribers',
+			email: 'user@contoso.com',
+		});
+	});
+
+	it('names a campaign by its type letter and id, and broadcast stats under b<id>', async () => {
+		respond([200, { id: 789, campaign_type: 'b', subject: 'Weekly Recipes' }]);
+		await op('campaigns.get')(context(), {
+			accountId: 123,
+			listId: 456,
+			campaignType: 'b',
+			campaignId: 789,
+		});
+		expect(sent[0]?.url.pathname).toBe(
+			'/1.0/accounts/123/lists/456/campaigns/b789',
+		);
+		respond([200, { entries: [], start: 0 }]);
+		await op('broadcasts.listStats')(context(), {
+			accountId: 123,
+			listId: 456,
+			campaignId: 789,
+		});
+		expect(sent[1]?.url.pathname).toBe(
+			'/1.0/accounts/123/lists/456/campaigns/b789/stats',
+		);
+	});
+});
+
+describe('writes', () => {
+	it('creates a broadcast as a URL-encoded form, lists as a JSON array (the reference: "JSON encoded list")', async () => {
+		respond([200, BROADCAST]);
+		const broadcast = await op('broadcasts.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			subject: 'Weekly Recipes',
+			body_html: '<html><h1>Title</h1><body>Message body.</body></html>',
+			body_text: 'This is the content of my message',
+			include_lists: [`${BASE}/accounts/123/lists/456`],
+			click_tracking_enabled: true,
+		});
+		expect(broadcast.self_link).toBe(
+			`${BASE}/accounts/123/lists/456/broadcasts/3456789`,
+		);
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.href).toBe(`${BASE}/accounts/123/lists/456/broadcasts`);
+		expect(sent[0]?.headers.get('content-type')).toBe(
+			'application/x-www-form-urlencoded',
+		);
+		expect(
+			Object.fromEntries(new URLSearchParams(String(sent[0]?.body))),
+		).toEqual({
+			subject: 'Weekly Recipes',
+			body_html: '<html><h1>Title</h1><body>Message body.</body></html>',
+			body_text: 'This is the content of my message',
+			include_lists: `["${BASE}/accounts/123/lists/456"]`,
+			click_tracking_enabled: 'true',
+		});
+	});
+
+	it('schedules a broadcast with scheduled_for in a form body', async () => {
+		respond([
+			200,
+			{ self_link: `${BASE}/accounts/123/lists/456/broadcasts/3456789` },
+		]);
+		await op('broadcasts.schedule')(context(), {
+			accountId: 123,
+			listId: 456,
+			broadcastId: 3456789,
+			scheduled_for: '2017-11-15T10:46:07-05:00',
+		});
+		expect(sent[0]?.url.pathname).toBe(
+			'/1.0/accounts/123/lists/456/broadcasts/3456789/schedule',
+		);
+		expect(String(sent[0]?.body)).toBe(
+			'scheduled_for=2017-11-15T10%3A46%3A07-05%3A00',
+		);
+	});
+
+	it('creates a custom field with ws.op=create in the JSON body and returns the Location AWeber answers with', async () => {
+		respond([
+			201,
+			undefined,
+			{ Location: `${BASE}/accounts/123/lists/456/custom_fields/7` },
+		]);
+		await expect(
+			op('customFields.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				name: 'Favorite color',
+			}),
+		).resolves.toEqual({
+			location: `${BASE}/accounts/123/lists/456/custom_fields/7`,
+		});
+		expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			'ws.op': 'create',
+			name: 'Favorite color',
+		});
+	});
+
+	it("adds a subscriber with the reference's example body; 201 + Location", async () => {
+		respond([
+			201,
+			undefined,
+			{ Location: `${BASE}/accounts/123/lists/456/subscribers/789` },
+		]);
+		const example = {
+			ad_tracking: 'ebook',
+			custom_fields: { apple: 'fuji', pear: 'bosc' },
+			email: 'user@contoso.com',
+			ip_address: '204.194.222.28',
+			name: 'John Doe',
+			tags: ['slow', 'fast', 'lightspeed'],
+			update_existing: 'true',
+		};
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				...example,
+			} as never),
+		).resolves.toEqual({
+			location: `${BASE}/accounts/123/lists/456/subscribers/789`,
+		});
+		expect(sent[0]?.url.pathname).toBe(
+			'/1.0/accounts/123/lists/456/subscribers',
+		);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual(example);
+	});
+
+	it('moves a subscriber with ws.op=move and the target list link', async () => {
+		respond([
+			201,
+			undefined,
+			{ Location: `${BASE}/accounts/123/lists/457/subscribers/790` },
+		]);
+		await expect(
+			op('subscribers.move')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriberId: 789,
+				list_link: `${BASE}/accounts/123/lists/457`,
+				enforce_custom_field_mapping: true,
+			}),
+		).resolves.toEqual({
+			location: `${BASE}/accounts/123/lists/457/subscribers/790`,
+		});
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.pathname).toBe(
+			'/1.0/accounts/123/lists/456/subscribers/789',
+		);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			'ws.op': 'move',
+			list_link: `${BASE}/accounts/123/lists/457`,
+			enforce_custom_field_mapping: true,
+		});
+	});
+
+	it('records a purchase: 202 + Location', async () => {
+		respond([
+			202,
+			undefined,
+			{ Location: `${BASE}/accounts/123/lists/456/subscribers/789` },
+		]);
+		await expect(
+			op('purchases.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				currency: 'USD',
+				email: 'user@contoso.com',
+				event_note: '123456789',
+				event_time: '2015-07-31T11:36:34-04:00',
+				ip_address: '204.194.222.28',
+				product_name: 'Teddy Bear',
+				url: 'https://contoso.com/teddy-bear',
+				value: 1,
+				vendor: 'Example',
+			}),
+		).resolves.toEqual({
+			location: `${BASE}/accounts/123/lists/456/subscribers/789`,
+		});
+		expect(sent[0]?.url.pathname).toBe('/1.0/accounts/123/lists/456/purchases');
+	});
+
+	it("updates a subscriber with PATCH and reads AWeber's 209 answer", async () => {
+		respond([209, { ...SUBSCRIBER, misc_notes: 'Open House 2015' }]);
+		const updated = await op('subscribers.update')(context(), {
+			accountId: 123,
+			listId: 456,
+			subscriberId: 789,
+			misc_notes: 'Open House 2015',
+			tags: { add: ['fast', 'lightspeed'], remove: ['slow'] },
+		});
+		expect(updated.misc_notes).toBe('Open House 2015');
+		expect(sent[0]?.method).toBe('PATCH');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			misc_notes: 'Open House 2015',
+			tags: { add: ['fast', 'lightspeed'], remove: ['slow'] },
+		});
+	});
+
+	it('deletes a subscriber by email with subscriber_email in the query', async () => {
+		respond([200, undefined]);
+		await expect(
+			op('subscribers.deleteByEmail')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriber_email: 'user@contoso.com',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(sent[0]?.method).toBe('DELETE');
+		expect(sent[0]?.url.search).toBe('?subscriber_email=user%40contoso.com');
+	});
+});
+
+describe('input checks', () => {
+	it('refuses an unknown key at the top level and inside a nested object (Y36), before any call', async () => {
+		respond([201, undefined]);
+		await expect(
+			op('customFields.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				name: 'Favorite color',
+				colour: 'red',
+			} as never),
+		).rejects.toThrow(
+			/input: 1 unknown field; this operation takes accountId, listId, name/,
+		);
+		await expect(
+			op('subscribers.update')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriberId: 789,
+				tags: { add: ['fast'], drop: ['slow'] },
+			} as never),
+		).rejects.toThrow(/tags: 1 unknown field/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it("keeps zod's reason for a value outside the documented list, never the value (Y47)", async () => {
+		respond([200, { entries: [] }]);
+		const failure = op('broadcasts.list')(context(), {
+			accountId: 123,
+			listId: 456,
+			status: 'archived',
+		} as never);
+		await expect(failure).rejects.toThrow(
+			/^Invalid input for aweber broadcasts\.list: status: Invalid option: expected one of "draft"\|"scheduled"\|"sent"$/,
+		);
+		await expect(failure).rejects.not.toThrow(/archived/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it("parses each request example in the reference with the operation's input schema", () => {
+		const path = { accountId: 123, listId: 456 };
+		const examples: Array<[string, Record<string, unknown>]> = [
+			['customFields.create', { name: 'Favorite color' }],
+			[
+				'customFields.update',
+				{
+					customFieldId: 7,
+					name: 'Favorite color',
+					is_subscriber_updateable: true,
+				},
+			],
+			[
+				'subscribers.create',
+				{
+					ad_tracking: 'ebook',
+					custom_fields: { apple: 'fuji', pear: 'bosc' },
+					email: 'user@contoso.com',
+					ip_address: '204.194.222.28',
+					name: 'John Doe',
+					tags: ['slow', 'fast', 'lightspeed'],
+					update_existing: 'true',
+				},
+			],
+			[
+				'subscribers.updateByEmail',
+				{
+					subscriber_email: 'user@contoso.com',
+					ad_tracking: 'ebook',
+					custom_fields: { apple: 'fuji', pear: 'bosc' },
+					misc_notes: 'Open House 2015',
+					name: 'John Doe',
+					tags: { add: ['fast', 'lightspeed'], remove: ['slow'] },
+				},
+			],
+			[
+				'subscribers.update',
+				{
+					subscriberId: 789,
+					ad_tracking: 'ebook',
+					custom_fields: { apple: 'fuji', pear: 'bosc' },
+					misc_notes: 'Open House 2015',
+					name: 'John Doe',
+					tags: { add: ['fast', 'lightspeed'], remove: ['slow'] },
+				},
+			],
+			[
+				'subscribers.move',
+				{
+					subscriberId: 789,
+					list_link: `${BASE}/accounts/123/lists/456`,
+					enforce_custom_field_mapping: true,
+				},
+			],
+			[
+				'purchases.create',
+				{
+					ad_tracking: 'ebook',
+					currency: 'USD',
+					custom_fields: { apple: 'fuji', pear: 'bosc' },
+					email: 'user@contoso.com',
+					event_note: '123456789',
+					event_time: '2015-07-31T11:36:34-04:00',
+					ip_address: '204.194.222.28',
+					misc_notes: 'ebook',
+					name: 'John Doe',
+					product_name: 'Teddy Bear',
+					tags: ['slow', 'fast', 'lightspeed'],
+					url: 'https://contoso.com/teddy-bear',
+					value: 1,
+					vendor: 'Example',
+				},
+			],
+		];
+		for (const [id, example] of examples) {
+			const parsed = getAWeberInputSchema(id).safeParse({
+				...path,
+				...example,
+			});
+			expect([id, parsed.success, parsed.error?.issues]).toEqual([
+				id,
+				true,
+				undefined,
+			]);
+		}
+	});
+});
+
+describe('errors', () => {
+	afterEach(() => jest.useRealTimers());
+
+	it("retries AWeber's 403 Rate Limit Error after 5, 10 and 20 seconds", async () => {
+		jest.useFakeTimers();
+		respond([403, RATE_LIMIT], [403, RATE_LIMIT], [403, RATE_LIMIT], [200, 7]);
+		const count = op('lists.count')(context(), { accountId: 123 });
+		await jest.advanceTimersByTimeAsync(4_999);
+		expect(sent).toHaveLength(1);
+		await jest.advanceTimersByTimeAsync(1);
+		expect(sent).toHaveLength(2);
+		await jest.advanceTimersByTimeAsync(10_000);
+		expect(sent).toHaveLength(3);
+		await jest.advanceTimersByTimeAsync(20_000);
+		await expect(count).resolves.toBe(7);
+		expect(sent).toHaveLength(4);
+	});
+
+	it('gives up after three retries with the reason and type', async () => {
+		jest.useFakeTimers();
+		respond([403, RATE_LIMIT]);
+		const count = op('lists.count')(context(), { accountId: 123 });
+		const failed = expect(count).rejects.toThrow(
+			'AWeber 403: Rate Limit Error (ForbiddenError)',
+		);
+		await jest.advanceTimersByTimeAsync(35_000);
+		await failed;
+		expect(sent).toHaveLength(4);
+	});
+
+	it('does not retry any other 403', async () => {
+		respond([
+			403,
+			errorBody(
+				'Application not authorized to manage email.',
+				'ForbiddenError',
+				'forbidden',
+			),
+		]);
+		await expect(
+			op('broadcasts.schedule')(context(), {
+				accountId: 123,
+				listId: 456,
+				broadcastId: 3456789,
+				scheduled_for: '2017-11-15T10:46:07-05:00',
+			}),
+		).rejects.toThrow(
+			'AWeber 403: Application not authorized to manage email. (ForbiddenError)',
+		);
+		expect(sent).toHaveLength(1);
+	});
+
+	it("keeps the reason of the reference's 400 and 404 bodies, with ids the call sent redacted", async () => {
+		respond([400, WS_SIZE]);
+		await expect(
+			op('broadcasts.list')(context(), {
+				accountId: 123,
+				listId: 456,
+				status: 'sent',
+			}),
+		).rejects.toThrow(
+			'AWeber 400: Maximum for "ws.size" parameter is 100. (BadRequestError)',
+		);
+		respond([
+			404,
+			errorBody('List id:456 not found', 'ListNotFoundError', 'notfound'),
+		]);
+		await expect(
+			op('broadcasts.list')(context(), {
+				accountId: 123,
+				listId: 456,
+				status: 'sent',
+			}),
+		).rejects.toThrow(
+			'AWeber 404: List id:[REDACTED] not found (ListNotFoundError)',
+		);
+	});
+
+	it("reads the guide's 401 sample and OAuth's error_description body", async () => {
+		respond([
+			401,
+			{
+				error: {
+					status: 401,
+					message: 'Consumer key is invalid.',
+					type: 'UnauthorizedError',
+					documentation_url: 'https://api.aweber.com',
+				},
+			},
+		]);
+		await expect(op('accounts.list')(context(), {})).rejects.toThrow(
+			'AWeber 401: Consumer key is invalid. (UnauthorizedError)',
+		);
+		respond([
+			401,
+			{
+				error: 'invalid_client',
+				error_description: 'public clients MUST NOT include secrets',
+				error_uri: 'https://api.aweber.com',
+			},
+		]);
+		await expect(op('accounts.list')(context(), {})).rejects.toThrow(
+			'AWeber 401: public clients MUST NOT include secrets (invalid_client)',
+		);
+	});
+
+	it('scrubs free text the call sent but keeps enum values and form booleans in the reason (Y49)', async () => {
+		respond([
+			400,
+			errorBody(
+				'Subject "Weekly Recipes" rejected: status must be one of draft, scheduled, sent; click_tracking_enabled must be true or false',
+				'BadRequestError',
+			),
+		]);
+		const failure = op('broadcasts.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			subject: 'Weekly Recipes',
+			body_html: '<p>Hi</p>',
+			body_text: 'Hi',
+			click_tracking_enabled: true,
+			notify_on_send: false,
+		});
+		await expect(failure).rejects.toThrow(
+			'AWeber 400: Subject "[REDACTED]" rejected: status must be one of draft, scheduled, sent; click_tracking_enabled must be true or false (BadRequestError)',
+		);
+		respond([
+			400,
+			errorBody('No broadcasts with status draft', 'BadRequestError'),
+		]);
+		await expect(
+			op('broadcasts.list')(context(), {
+				accountId: 123,
+				listId: 456,
+				status: 'draft',
+			}),
+		).rejects.toThrow(
+			'AWeber 400: No broadcasts with status draft (BadRequestError)',
+		);
+	});
+
+	it('never puts the token or the sent body on the error', async () => {
+		respond([400, errorBody('Missing required argument(s)')]);
+		const error = await op('subscribers.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			email: 'user@contoso.com',
+			name: 'John Doe',
+		}).catch((caught: unknown) => caught);
+		const text = JSON.stringify(error, Object.getOwnPropertyNames(error));
+		expect(text).not.toContain(KEY);
+		expect(text).not.toContain('user@contoso.com');
+		expect(text).not.toContain('John Doe');
+	});
+});

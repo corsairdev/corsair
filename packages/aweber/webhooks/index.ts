@@ -1,0 +1,309 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+	WebhookTenantMatch,
+} from 'corsair/core';
+import { z } from 'zod';
+import { AWEBER_TENANT_LINK, accountUuidOf } from '../auth';
+import type { AWeberContext } from '../index';
+
+// AWeber webhooks (api.aweber.com, "Webhooks"):
+// - Set up on the AWeber app (a callback URL allow-list and the events), then
+//   each connected customer enters a callback URL in their AWeber control
+//   panel. Events: subscriber.added, subscriber.subscribed,
+//   subscriber.unsubscribed.
+// - Every delivery is a batch: `{ account, client_id, callback, data: [{
+//   event, payload }] }`; events that happen close together arrive in one
+//   delivery, so one webhook receives the whole batch.
+// - `AWeber-Signature: sha256=<hex>` is the HMAC-SHA256, keyed by the app's
+//   base64-encoded Verification Key, of
+//   `rstrip('date:' + <Date header> + '\n' + <body>)`; after that check the
+//   `client_id` must be the app's own. AWeber-Delivery-ID names the delivery.
+// - AWeber wants a 2xx quickly and ignores the response body; a non-2xx may be
+//   retried or stop the webhooks.
+
+const SIGNATURE_HEADER = 'aweber-signature';
+const DATE_HEADER = 'date';
+const DELIVERY_HEADER = 'aweber-delivery-id';
+
+export const AWEBER_WEBHOOK_EVENTS = [
+	'subscriber.added',
+	'subscriber.subscribed',
+	'subscriber.unsubscribed',
+] as const;
+
+const EVENT_TYPES = new Set<string>(AWEBER_WEBHOOK_EVENTS);
+
+function header(
+	headers: RawWebhookRequest['headers'],
+	name: string,
+): string | undefined {
+	for (const [field, value] of Object.entries(headers)) {
+		if (field.toLowerCase() !== name) continue;
+		if (typeof value === 'string') return value;
+		if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
+	}
+	return undefined;
+}
+
+/** A matcher gets the raw request (`body`); a handler gets `rawBody` and `payload`. */
+type BodySource = { body?: unknown; rawBody?: string; payload?: unknown };
+
+// `unknown` because a webhook body is untrusted JSON until a schema parses it.
+function bodyOf(request: BodySource): unknown {
+	const value = request.rawBody ?? request.body ?? request.payload;
+	if (typeof value !== 'string') return value;
+	try {
+		return JSON.parse(value);
+	} catch {
+		return undefined;
+	}
+}
+
+// `unknown` because the body is narrowed field by field.
+function fieldOf(body: unknown, name: string): unknown {
+	return typeof body === 'object' && body !== null && !Array.isArray(body)
+		? (body as Record<string, unknown>)[name]
+		: undefined;
+}
+
+/**
+ * The key builder's webhook value: the Verification Key(s) and the app's
+ * client id, as JSON. A bare string (tests, a direct call) is the key alone.
+ */
+export type AWeberWebhookKey = { secret: string; clientId?: string };
+
+export function bindAWeberWebhookKey(key: AWeberWebhookKey): string {
+	return JSON.stringify(key);
+}
+
+export function aweberWebhookKeyOf(value: string): AWeberWebhookKey {
+	if (!value.startsWith('{')) return { secret: value };
+	try {
+		// `unknown` until each field is checked.
+		const parsed = JSON.parse(value) as Record<string, unknown>;
+		return {
+			secret: typeof parsed.secret === 'string' ? parsed.secret : '',
+			...(typeof parsed.clientId === 'string' && parsed.clientId
+				? { clientId: parsed.clientId }
+				: {}),
+		};
+	} catch {
+		return { secret: '' };
+	}
+}
+
+/**
+ * The HMAC keys in a stored secret: base64 Verification Keys as AWeber shows
+ * them, several separated by spaces, commas or new lines (while one replaces
+ * another).
+ */
+export function aweberVerificationKeys(secret: string): Buffer[] {
+	return secret
+		.split(/[\s,]+/)
+		.filter((part) => /^[A-Za-z0-9+/_-]+={0,2}$/.test(part))
+		.map((part) => Buffer.from(part, 'base64'))
+		.filter((key) => key.length > 0);
+}
+
+/** `rstrip` in AWeber's guide: space, tab, LF, CR, VT and FF at the end. */
+function rstrip(text: string): string {
+	return text.replace(/[ \t\n\r\v\f]+$/, '');
+}
+
+/**
+ * Checks `AWeber-Signature` (`sha256=<hex>`) against the HMAC-SHA256 of
+ * `rstrip('date:' + Date + '\n' + body)` keyed by each stored Verification
+ * Key, in constant time.
+ */
+export function verifyAWeberSignature(
+	request: Pick<WebhookRequest, 'headers' | 'rawBody'>,
+	secret: string,
+): boolean {
+	const signature = header(request.headers, SIGNATURE_HEADER)?.trim();
+	const date = header(request.headers, DATE_HEADER);
+	const keys = aweberVerificationKeys(secret ?? '');
+	if (!signature || date === undefined || request.rawBody === undefined) {
+		return false;
+	}
+	const at = signature.indexOf('=');
+	const algorithm = signature.slice(0, at).toLowerCase();
+	const hex = signature.slice(at + 1);
+	if (at < 0 || algorithm !== 'sha256' || !/^[0-9a-f]{64}$/i.test(hex)) {
+		return false;
+	}
+	const expected = Buffer.from(hex, 'hex');
+	const message = rstrip(`date:${date}\n${request.rawBody}`);
+	return keys.some((key) =>
+		timingSafeEqual(
+			expected,
+			createHmac('sha256', key).update(message, 'utf8').digest(),
+		),
+	);
+}
+
+/** A subscriber as AWeber's event payloads show it: a snapshot when AWeber processed the event. */
+export const AWeberWebhookSubscriberSchema = z.looseObject({
+	account: z.string().optional(),
+	ad_tracking: z.string().nullable().optional(),
+	custom_fields: z.record(z.string(), z.string().nullable()).optional(),
+	email: z.string().optional(),
+	id: z.string(),
+	links: z
+		.looseObject({
+			account: z.string().optional(),
+			list: z.string().optional(),
+			subscriber: z.string().optional(),
+		})
+		.optional(),
+	list: z.string().optional(),
+	misc_notes: z.string().nullable().optional(),
+	name: z.string().nullable().optional(),
+	signup_ip: z.string().nullable().optional(),
+	signup_location: z
+		.looseObject({
+			city: z.string().nullable().optional(),
+			country_code: z.string().nullable().optional(),
+			country_name: z.string().nullable().optional(),
+			latitude: z.number().nullable().optional(),
+			longitude: z.number().nullable().optional(),
+			metro_code: z.string().nullable().optional(),
+			postal_code: z.string().nullable().optional(),
+			region_code: z.string().nullable().optional(),
+			region_name: z.string().nullable().optional(),
+		})
+		.nullable()
+		.optional(),
+	status: z
+		.enum(['subscribed', 'unconfirmed', 'unsubscribed', 'deleted'])
+		.optional(),
+	subscribed_at: z.string().nullable().optional(),
+	subscription_method: z.string().nullable().optional(),
+	subscription_url: z.string().nullable().optional(),
+	tags: z.array(z.string()).optional(),
+	unsubscribe_method: z.string().nullable().optional(),
+	unsubscribed_at: z.string().nullable().optional(),
+	verified_at: z.string().nullable().optional(),
+});
+
+export const AWeberWebhookEventSchema = z.object({
+	event: z.enum(AWEBER_WEBHOOK_EVENTS),
+	payload: AWeberWebhookSubscriberSchema,
+});
+
+/** The delivery body AWeber POSTs. */
+export const AWeberWebhookDeliverySchema = z.looseObject({
+	account: z.string().nullable(),
+	client_id: z.string(),
+	callback: z.string(),
+	data: z.array(AWeberWebhookEventSchema),
+});
+
+/** What the webhook hands on: the batch, without the app's client id. */
+export const AWeberWebhookBatchSchema = z.object({
+	/** AWeber-Delivery-ID, when the delivery carried it: the same id means the same delivery. */
+	deliveryId: z.string().optional(),
+	/** The AWeber account's UUID (accounts.get `uuid`). */
+	account: z.string().nullable(),
+	/** The callback (one customer's webhook URL setting) this delivery went to. */
+	callback: z.string(),
+	events: z.array(AWeberWebhookEventSchema),
+});
+
+export type AWeberWebhookBatch = z.output<typeof AWeberWebhookBatchSchema>;
+export type AWeberWebhookEvent = z.output<typeof AWeberWebhookEventSchema>;
+
+/** A body shaped like an AWeber delivery: client id, callback and a list of documented events. */
+function isDelivery(request: BodySource): boolean {
+	const body = bodyOf(request);
+	const data = fieldOf(body, 'data');
+	return (
+		typeof fieldOf(body, 'client_id') === 'string' &&
+		typeof fieldOf(body, 'callback') === 'string' &&
+		Array.isArray(data) &&
+		data.every((item) => {
+			const event = fieldOf(item, 'event');
+			return typeof event === 'string' && EVENT_TYPES.has(event);
+		})
+	);
+}
+
+const subscriberEvents: CorsairWebhook<
+	AWeberContext,
+	unknown,
+	AWeberWebhookBatch
+> = {
+	// Routes on the body: Hub keeps it for retries and replays but drops
+	// `AWeber-Signature` and `Date`.
+	match: (request) => isDelivery(request),
+	handler: async (ctx, request) => {
+		const { secret, clientId } = aweberWebhookKeyOf(ctx.key ?? '');
+		if (
+			request.hubVerified !== true &&
+			!verifyAWeberSignature(request, secret)
+		) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid AWeber signature',
+			};
+		}
+		const parsed = AWeberWebhookDeliverySchema.safeParse(bodyOf(request));
+		if (!parsed.success) {
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid AWeber webhook delivery',
+			};
+		}
+		// AWeber: after the signature, check that `client_id` is your app's.
+		if (clientId && parsed.data.client_id !== clientId) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'AWeber delivery for another app',
+			};
+		}
+		const deliveryId = header(request.headers, DELIVERY_HEADER)?.trim();
+		return {
+			success: true,
+			data: {
+				...(deliveryId ? { deliveryId } : {}),
+				account: parsed.data.account,
+				callback: parsed.data.callback,
+				events: parsed.data.data,
+			},
+		};
+	},
+};
+
+export const aweberWebhooksNested = {
+	subscribers: { events: subscriberEvents },
+};
+
+export const aweberWebhookSchemas = {
+	'subscribers.events': {
+		description:
+			'A batch of AWeber subscriber events (subscriber.added, subscriber.subscribed, subscriber.unsubscribed); each payload is the subscriber as AWeber saw it when it processed the event.',
+		payload: AWeberWebhookBatchSchema,
+	},
+} as const;
+
+/**
+ * Claims an AWeber delivery by its body (`client_id`, `callback`, `data` of
+ * documented events). Hub names the plugin on retries, which carry no
+ * signature header.
+ */
+export function matchAWeberWebhook(request: RawWebhookRequest): boolean {
+	return isDelivery(request);
+}
+
+/** The account a delivery belongs to: `account`, the AWeber account's UUID. */
+export function matchAWeberTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const uuid = accountUuidOf(fieldOf(bodyOf(request), 'account'));
+	return uuid ? { linkType: AWEBER_TENANT_LINK, externalId: uuid } : null;
+}
