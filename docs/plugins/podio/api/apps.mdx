@@ -1,0 +1,993 @@
+---
+title: "Podio API: Apps"
+sidebarTitle: "Apps"
+description: "Podio API reference for Apps: 26 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`apps.activate`
+
+Activate app. Activates a deactivated app. This puts the app back in the app navigator and allows insertion of new items.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.activate({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addField
+
+`apps.addField`
+
+Add new app field. Adds a new field to an app. It changes how every future item in the app is handled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.apps.addField({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `type` | `string` | No | The type of the field (see area for more information) |
+| `config` | `object` | No | The configuration of the field |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  label?: string,
+  description?: string,
+  delta?: number,
+  settings?: any,
+  mapping?: meeting_time | meeting_participants | meeting_agenda | meeting_location,
+  required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`apps.create`
+
+Add new app. Creates a new app on a space.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `space_id` | `number` | No | The id of the space on which the app is placed |
+| `config` | `object` | No | The current configuration of the app |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: standard | meeting | contact,
+  name?: string,
+  item_name?: string,
+  description?: string,
+  usage?: string,
+  external_id?: string,
+  icon?: string,
+  allow_edit?: boolean,
+  default_view?: string,
+  allow_attachments?: boolean,
+  allow_comments?: boolean,
+  silent_creates?: boolean,
+  silent_edits?: boolean,
+  fivestar?: boolean,
+  fivestar_label?: string,
+  approved?: boolean,
+  thumbs?: boolean,
+  thumbs_label?: string,
+  rsvp?: boolean,
+  rsvp_label?: string,
+  yesno?: boolean,
+  yesno_label?: string,
+  tasks?: {
+    text?: string,
+    responsible?: number[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  type?: string,
+  config?: {
+    label?: string,
+    description?: string,
+    delta?: number,
+    settings?: any,
+    mapping?: any,
+    required?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deactivate
+
+`apps.deactivate`
+
+Deactivate app. Deactivates the app with the given id. This removes the app from the app navigator, and disables insertion of new items. It hides the app and its items from everyone in the space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.apps.deactivate({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete app. Deletes the app with the given id. This will delete all items, widgets, filters and shares on the app. This operation is not reversible. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.apps.delete({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteField
+
+`apps.deleteField`
+
+Delete app field. Deletes a field on an app. When deleting a field any new items and updates to existing items will not have this field present. For existing items, the field will still be presented when viewing the item. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.apps.deleteField({ app_id: 26394110, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+| `delete_values` | `boolean` | No | True if the values for the fields should be deleted, false otherwise |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`apps.get`
+
+Get app. Gets the definition of an app and can include configuration and fields. This method will always return the latest revision of the app definition. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.get({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getByLabels
+
+`apps.getByLabels`
+
+Get app by org label, space label and app label. Returns app based on the provided org_label, space_label and app_label. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getByLabels({ org_label: 'acme', space_label: 'sales', app_label: 'deals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_label` | `string` | Yes | — |
+| `space_label` | `string` | Yes | — |
+| `app_label` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getByUrlLabel
+
+`apps.getByUrlLabel`
+
+Get app on space by URL label. Returns the app on the given space with the given URL label.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getByUrlLabel({ space_id: 7413206, url_label: 'deals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `url_label` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getDependencies
+
+`apps.getDependencies`
+
+Get app dependencies. Returns the apps that the given app depends on. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getDependencies({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getField
+
+`apps.getField`
+
+Get app field. Returns a single field from an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getField({ app_id: 26394110, field_or_external_id: 'deal-stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `field_or_external_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getInverseDependencies
+
+`apps.getInverseDependencies`
+
+Get app inverse dependencies. Returns the apps that depend on the given app_id. The input is an app id, and the output is a list of all apps in all workspaces with a field that references the given app. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getInverseDependencies({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSpaceDependencies
+
+`apps.getSpaceDependencies`
+
+Get space app dependencies. Returns all the active apps on the space along with their dependencies. The dependencies are only one level deep.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.getSpaceDependencies({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## install
+
+`apps.install`
+
+Install app. Installs the app with the given id on the space.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.install({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `features` | `string` | No | The features that should be installed with the app. Options are: filters widgetsintegrationformsitemsflowsvotingsIf the value is not given all but the "items" feature will be selected. |
+| `space_id` | `number` | No | The id of the space where the app should be installed. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`apps.list`
+
+Get all apps. Returns all the apps for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_app_ids` | `string` | No | The comma separated list of app_ids to exclude from the returned list. |
+| `exclude_demo` | `boolean` | No | True if apps from demo workspace should be excluded, false otherwise |
+| `limit` | `number` | No | The maximum number of apps to return |
+| `order` | `string` | No | The order to return the apps in.: score: Order by the score of the app for the active user name. Order by the name of the app |
+| `referenceable_in_org` | `string` | No | ID of the Organization to filter apps by. Returns only apps the user can reference in that Organization. |
+| `right` | `string` | No | The right the user must have on the returned apps. |
+| `target_space_id` | `number` | No | The id of the space we prefer the apps to come from. This will usually be the users current workspace. |
+| `text` | `string` | No | Any search term that should either match the name of the app, the name of items in the app or the name of the workspace the app is in. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listBySpace
+
+`apps.listBySpace`
+
+Get apps by space. Returns all the apps on the space that are visible. The apps are sorted by any custom ordering and else by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.listBySpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `include_inactive` | `boolean` | No | True if inactive apps should be included, false otherwise. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listFeatures
+
+`apps.listFeatures`
+
+Get features. Returns the features that the given apps and optionally space includes.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.listFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_ids` | `string` | No | A comma-separated list of app ids from which the features should be extracted |
+| `include_space` | `boolean` | No | True if features from the containing space should be included, false otherwise |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listTop
+
+`apps.listTop`
+
+Get top apps. Returns the top apps for the active user. This is the apps that the user have interacted with the most.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.listTop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_demo` | `boolean` | No | True if apps from demo workspace should be excluded, false otherwise |
+| `limit` | `number` | No | The maximum number of apps to return |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listTopForOrg
+
+`apps.listTopForOrg`
+
+Get top apps for organization. Returns the top apps for the user inside the given organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.listTopForOrg({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## searchIcons
+
+`apps.searchIcons`
+
+Get icon suggestions.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.apps.searchIcons({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Any search term to match. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## update
+
+`apps.update`
+
+Update app. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.apps.update({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `config` | `object` | No | The new configuration of the app if any |
+| `fields` | `object[]` | No | — |
+| `fields_to_delete` | `object[]` | No | The fields that should be deleted in this update |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: standard | meeting,
+  name?: string,
+  item_name?: string,
+  description?: string,
+  usage?: string,
+  external_id?: string,
+  icon?: string,
+  allow_edit?: boolean,
+  default_view?: string,
+  allow_attachments?: boolean,
+  allow_comments?: boolean,
+  silent_creates?: boolean,
+  silent_edits?: boolean,
+  fivestar?: boolean,
+  fivestar_label?: string,
+  approved?: boolean,
+  thumbs?: boolean,
+  thumbs_label?: string,
+  rsvp?: boolean,
+  rsvp_label?: string,
+  yesno?: boolean,
+  yesno_label?: string,
+  tasks?: {
+    text?: string,
+    responsible?: number[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  field_id?: number,
+  type?: string,
+  config?: {
+    label?: string,
+    description?: string,
+    delta?: number,
+    settings?: any,
+    mapping?: meeting_time | meeting_participants | meeting_agenda | meeting_location,
+    required?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="fields_to_delete full type">
+
+```text
+{
+  field_id?: number,
+  delete_values?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDescription
+
+`apps.updateDescription`
+
+Update app description. Updates the app with a new description.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.updateDescription({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `description` | `string` | No | The updated description |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateField
+
+`apps.updateField`
+
+Update an app field. Updates the configuration of an app field. The type of the field cannot be updated, only the configuration. It changes how every future item in the app is handled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.apps.updateField({ app_id: 26394110, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+| `label` | `string` | No | The label of the field, which is what the users will see |
+| `description` | `string` | No | The description of the field, shown to the user when inserting and editing |
+| `delta` | `number` | No | An integer indicating the order of the field compared to other fields. If delta is set to 0, "Always hidden" setting would not be visible |
+| `settings` | `any` | No | The settings of the field which depends on the type of the field (see area for more information) |
+| `mapping` | `meeting_time \| meeting_participants \| meeting_agenda \| meeting_location` | No | The mapping of the field, one of "meeting_time", "meeting_participants", "meeting_agenda" and "meeting_location" |
+| `required` | `boolean` | No | True if the field is required when creating and editing items, false otherwise |
+| `hidden_create_view_edit` | `boolean` | No | True if hidden in create/view/edit mode, False by default |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOrder
+
+`apps.updateOrder`
+
+Update app order. Updates the order of the apps on the space. It should post all the apps from the space in the order required.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.updateOrder({
+	space_id: 7413206,
+	body: [26394110, 26394111, 26394112],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `body` | `number[]` | Yes | The app ids in the new order. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUsage
+
+`apps.updateUsage`
+
+Update app usage instructions. Updates the usage instructions for the app.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.apps.updateUsage({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `usage` | `string` | No | The usage instructions for the app |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateV2
+
+`apps.updateV2`
+
+Update app v2. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.apps.updateV2({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `config` | `object` | No | The new configuration of the app if any |
+| `fields` | `object[]` | No | — |
+| `fields_to_delete` | `object[]` | No | The fields that should be deleted in this update |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: standard | meeting,
+  name?: string,
+  item_name?: string,
+  description?: string,
+  usage?: string,
+  external_id?: string,
+  icon?: string,
+  allow_edit?: boolean,
+  default_view?: string,
+  allow_attachments?: boolean,
+  allow_comments?: boolean,
+  silent_creates?: boolean,
+  silent_edits?: boolean,
+  fivestar?: boolean,
+  fivestar_label?: string,
+  approved?: boolean,
+  thumbs?: boolean,
+  thumbs_label?: string,
+  rsvp?: boolean,
+  rsvp_label?: string,
+  yesno?: boolean,
+  yesno_label?: string,
+  tasks?: {
+    text?: string,
+    responsible?: number[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  field_id?: number,
+  type?: string,
+  config?: {
+    label?: string,
+    description?: string,
+    delta?: number,
+    settings?: any,
+    mapping?: meeting_time | meeting_participants | meeting_agenda | meeting_location,
+    required?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="fields_to_delete full type">
+
+```text
+{
+  field_id?: number,
+  delete_values?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

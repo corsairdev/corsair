@@ -1,0 +1,603 @@
+---
+title: "Podio API: Calendar"
+sidebarTitle: "Calendar"
+description: "Podio API reference for Calendar: 20 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## filterApp
+
+`calendar.filterApp`
+
+Filter app calendar. Returns the calendar for the given app filtered using the item filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.filterApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `date_from` | `string` | No | The date to get events from |
+| `date_to` | `string` | No | The date to get events to |
+| `priority` | `number` | No | The minimum priority of the events to include |
+| `tasks` | `boolean` | No | True if tasks should be included, false otherwise |
+| `view_id` | `number` | No | The id of a view or name of a standard view. "default" can be used for the default view and 0 can be used for the last used view |
+| `filters` | `any` | No | The filters to apply, see the View area for all the options |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getApp
+
+`calendar.getApp`
+
+Get app calendar. Returns the items and tasks that are related to the given app. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `date_from` | `string` | No | The date to return events from |
+| `date_to` | `string` | No | The date to search to |
+| `priority` | `number` | No | The minimum priority for the events to return |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getAppIcal
+
+`calendar.getAppIcal`
+
+Get app calendar as iCal. Returns the app calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getAppIcal({ app_id: 26394110, user_id: 5129873, token: 'a81c2e4f9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+| `token` | `string` | Yes | This path-parameter refers to the user's calendar_code and can be retrieved from the response of 'Get user status' API. |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## getExport
+
+`calendar.getExport`
+
+Get global export. Returns the calendar export set up for the linked account: which external calendar Podio syncs to and what it sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getExport({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getExportByReference
+
+`calendar.getExportByReference`
+
+Get export by ref. Returns the current export for the current linked account and ref.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getExportByReference({ linked_account_id: 77821, ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getGlobal
+
+`calendar.getGlobal`
+
+Get global calendar. Returns all items that the user have access to and all tasks that are assigned to the user. The items and tasks can be filtered by a list of space ids, but tasks without a reference will always be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getGlobal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | The date to return events from |
+| `date_to` | `string` | No | The date to search to |
+| `priority` | `number` | No | The minimum priority for the events to return |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getGlobalIcal
+
+`calendar.getGlobalIcal`
+
+Get global calendar as iCal. Returns the user's global calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getGlobalIcal({ user_id: 5129873, token: 'a81c2e4f9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `token` | `string` | Yes | This path-parameter refers to the user's calendar_code and can be retrieved from the response of 'Get user status' API. |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## getItemFieldIcal
+
+`calendar.getItemFieldIcal`
+
+Get item field calendar as iCal. Returns the calendar for the given date field of the given item in the iCal format.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getItemFieldIcal({ item_id: 2148306524, field_id: 238541176 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `field_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## getLinkedAccount
+
+`calendar.getLinkedAccount`
+
+Get linked account calendar. Returns the events in the primary calendar of the linked account in the given interval.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getLinkedAccount({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `date_from` | `string` | No | The date to return events from |
+| `date_to` | `string` | No | The date to search to |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getPersonalSummary
+
+`calendar.getPersonalSummary`
+
+Get calendar summary for personal. Returns the calendar summary for personal tasks and personal spaces and sub-orgs.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getPersonalSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of events to return in each group |
+| `priority` | `number` | No | The minimum priority for the events to return |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSpace
+
+`calendar.getSpace`
+
+Get space calendar. Returns all items and tasks that the user have access to in the given space. Tasks with reference to other spaces are not returned or tasks with no reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getSpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `date_from` | `string` | No | The date to return events from |
+| `date_to` | `string` | No | The date to search to |
+| `priority` | `number` | No | The minimum priority for the events to return |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getSpaceIcal
+
+`calendar.getSpaceIcal`
+
+Get space calendar as iCal. Returns the space calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getSpaceIcal({ space_id: 7413206, user_id: 5129873, token: 'a81c2e4f9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+| `token` | `string` | Yes | This path-parameter refers to the user's calendar_code and can be retrieved from the response of 'Get user status' API. |
+| `tasks` | `boolean` | No | True if tasks should be included in the calendar, false otherwise |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## getSpaceSummary
+
+`calendar.getSpaceSummary`
+
+Get calendar summary for space. Returns the calendar summary for the given space for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getSpaceSummary({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of events to return in each group |
+| `priority` | `number` | No | The minimum priority for the events to return |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSummary
+
+`calendar.getSummary`
+
+Get calendar summary. Returns the calendar summary for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of events to return in each group |
+| `priority` | `number` | No | The minimum priority for the events to return |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTaskIcal
+
+`calendar.getTaskIcal`
+
+Get task calendar as iCal. Returns the calendar for the given task in the iCal format.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.getTaskIcal({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## listExports
+
+`calendar.listExports`
+
+Get global exports. Returns the exports configured for the global calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.listExports({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any[]`
+
+
+---
+
+## listExportsByReference
+
+`calendar.listExportsByReference`
+
+Get exports by reference. Returns the calendar exports for the given reference. Valid reference types are "app" and "space".
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.calendar.listExportsByReference({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## moveExternalEvent
+
+`calendar.moveExternalEvent`
+
+Move external calendar event. Move event in external calendar linked by linked_account.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.calendar.moveExternalEvent({ linked_account_id: 77821, uid: 'item_2148306524_238541176' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `day_delta` | `number` | No | Int |
+| `minute_delta` | `number` | No | Int |
+| `all_day` | `boolean` | No | True/False |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEvent
+
+`calendar.updateEvent`
+
+Update calendar event. Update the calendar event with the given UID with a new start and end time. All dates and times should be given in the users local timezone.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.calendar.updateEvent({ uid: 'item_2148306524_238541176' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `start_date` | `string` | No | The new date for the start |
+| `start_time` | `string` | No | The new time for the start, if not an all-day event |
+| `end_date` | `string` | No | The new date for the end, if any |
+| `end_time` | `string` | No | The new time for the end, if not an all-day event |
+
+
+
+**Output:** `any`
+
+
+---
+
+## updateExternalEventDuration
+
+`calendar.updateExternalEventDuration`
+
+Update external calendar event duration. Change duration of external event.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.calendar.updateExternalEventDuration({ linked_account_id: 77821, uid: 'item_2148306524_238541176' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `day_delta` | `number` | No | Int |
+| `minute_delta` | `number` | No | Int |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

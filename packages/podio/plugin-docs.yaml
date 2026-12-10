@@ -1,0 +1,871 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Podio's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Podio
+domain: podio.com
+category: projects
+description: "Create, filter and update Podio items, manage apps, tasks, comments, conversations, files, spaces and members, and set up hooks (420 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Podio API keys (a client id and secret) come from podio.com/settings/api. The plugin supports two of Podio's sign-ins:
+
+  - **App authentication** (`api_key`, the default): store the app's **app token** (the app's **Developer** settings in Podio) as `api_key`, with the app's `app_id` and your API key's `client_id` and `client_secret`. The plugin exchanges them at `https://api.podio.com/oauth/token` (`grant_type=app`) and keeps the token until shortly before it expires (8 hours). The token only reaches that one app: operations marked "Works with app authentication" are the ones Podio allows; others answer 403.
+  - **OAuth 2.0** (`oauth_2`): users sign in on Podio's page (`https://podio.com/oauth/authorize`) with your API key; the plugin refreshes the token (8 hours) with the refresh token (28 days). `scopes` narrows the grant (`global:all` by default).
+
+  Rate limits are per user and API key, over a rolling hour: Limit A (250 calls an hour) on operations marked "Rate limit: Limit A", Limit B (1,000) on the rest. Above it Podio answers 420 for every call; the plugin doesn't wait (Podio gives no reset time) and returns Podio's message.
+
+  Booleans in query strings go to Podio as `1`/`0` (its convention for GET parameters); dates are `YYYY-MM-DD` and date-times `YYYY-MM-DD HH:MM:SS` in UTC, except item date fields, which are local.
+
+  Calls that reach people need approval: conversations, comments, status posts, questions, tasks assigned to someone, space invitations, sharing (grants), webforms and App Market shares, hooks, automations (flows) and app changes that affect every item. Deleting items, apps, spaces and files can't be undone.
+
+  Hooks: `hooks.create` registers a URL for app or space events; Podio then calls it with `type=hook.verify` and a `code`, which you confirm with `hooks.validateVerification`. Podio signs nothing, so this plugin has no webhook handlers: point hooks at your own endpoint.
+examples:
+  read:
+    path: items.filter
+    title: Filter the open deals in an app
+    args: {"app_id": 26394110, "filters": {"stage": [2]}, "sort_by": "created_on", "sort_desc": true, "limit": 20}
+  write:
+    path: items.create
+    title: Create an item
+    args: {"app_id": 26394110, "external_id": "CRM-1042", "fields": {"title": "Acme renewal", "stage": 2}}
+apiExamples:
+  actions.get:
+    args: {"action_id": 81320041}
+  appMarket.getShare:
+    args: {"share_id": 2210}
+  appMarket.getShareByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  appMarket.install:
+    args: {"share_id": 2210}
+  appMarket.listCategories:
+    args: {}
+  appMarket.listOrgsWithPrivateShares:
+    args: {}
+  appMarket.listOwnShares:
+    args: {"type": "app"}
+  appMarket.listRecommendedShares:
+    args: {"type": "item", "area": "apps"}
+  appMarket.listSharesByAuthor:
+    args: {"type": "app", "user_id": 5129873}
+  appMarket.listSharesByCategory:
+    args: {"type": "app", "category_id": 12}
+  appMarket.listTopShares:
+    args: {"type": "app"}
+  appMarket.share:
+    args: {}
+  appMarket.unshare:
+    args: {"share_id": 2210}
+  appMarket.updateShare:
+    args: {"share_id": 2210}
+  apps.activate:
+    args: {"app_id": 26394110}
+  apps.addField:
+    args: {"app_id": 26394110}
+  apps.create:
+    args: {}
+  apps.deactivate:
+    args: {"app_id": 26394110}
+  apps.delete:
+    args: {"app_id": 26394110}
+  apps.deleteField:
+    args: {"app_id": 26394110, "field_id": 238541176}
+  apps.get:
+    args: {"app_id": 26394110}
+  apps.getByLabels:
+    args: {"org_label": "acme", "space_label": "sales", "app_label": "deals"}
+  apps.getByUrlLabel:
+    args: {"space_id": 7413206, "url_label": "deals"}
+  apps.getDependencies:
+    args: {"app_id": 26394110}
+  apps.getField:
+    args: {"app_id": 26394110, "field_or_external_id": "deal-stage"}
+  apps.getInverseDependencies:
+    args: {"app_id": 26394110}
+  apps.getSpaceDependencies:
+    args: {"space_id": 7413206}
+  apps.install:
+    args: {"app_id": 26394110}
+  apps.list:
+    args: {}
+  apps.listBySpace:
+    args: {"space_id": 7413206}
+  apps.listFeatures:
+    args: {}
+  apps.listTop:
+    args: {}
+  apps.listTopForOrg:
+    args: {"org_id": 1873402}
+  apps.searchIcons:
+    args: {}
+  apps.update:
+    args: {"app_id": 26394110}
+  apps.updateDescription:
+    args: {"app_id": 26394110}
+  apps.updateField:
+    args: {"app_id": 26394110, "field_id": 238541176}
+  apps.updateOrder:
+    args: {"space_id": 7413206, "body": [26394110, 26394111, 26394112]}
+  apps.updateUsage:
+    args: {"app_id": 26394110}
+  apps.updateV2:
+    args: {"app_id": 26394110}
+  batches.get:
+    args: {"batch_id": 30981172}
+  batches.list:
+    args: {}
+  batches.listRunning:
+    args: {"ref_type": "item", "ref_id": 2148306524, "plugin": "item_export"}
+  calendar.filterApp:
+    args: {"app_id": 26394110}
+  calendar.getApp:
+    args: {"app_id": 26394110}
+  calendar.getAppIcal:
+    args: {"app_id": 26394110, "user_id": 5129873, "token": "a81c2e4f9b"}
+  calendar.getExport:
+    args: {"linked_account_id": 77821}
+  calendar.getExportByReference:
+    args: {"linked_account_id": 77821, "ref_type": "item", "ref_id": 2148306524}
+  calendar.getGlobal:
+    args: {}
+  calendar.getGlobalIcal:
+    args: {"user_id": 5129873, "token": "a81c2e4f9b"}
+  calendar.getItemFieldIcal:
+    args: {"item_id": 2148306524, "field_id": 238541176}
+  calendar.getLinkedAccount:
+    args: {"linked_account_id": 77821}
+  calendar.getPersonalSummary:
+    args: {}
+  calendar.getSpace:
+    args: {"space_id": 7413206}
+  calendar.getSpaceIcal:
+    args: {"space_id": 7413206, "user_id": 5129873, "token": "a81c2e4f9b"}
+  calendar.getSpaceSummary:
+    args: {"space_id": 7413206}
+  calendar.getSummary:
+    args: {}
+  calendar.getTaskIcal:
+    args: {"task_id": 238511734}
+  calendar.listExports:
+    args: {}
+  calendar.listExportsByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  calendar.moveExternalEvent:
+    args: {"linked_account_id": 77821, "uid": "item_2148306524_238541176"}
+  calendar.updateEvent:
+    args: {"uid": "item_2148306524_238541176"}
+  calendar.updateExternalEventDuration:
+    args: {"linked_account_id": 77821, "uid": "item_2148306524_238541176"}
+  comments.create:
+    args: {"type": "item", "id": 2148306524, "value": "Contract signed, sending the invoice today."}
+  comments.delete:
+    args: {"comment_id": 1528730415}
+  comments.get:
+    args: {"comment_id": 1528730415}
+  comments.list:
+    args: {"type": "item", "id": 2148306524}
+  comments.listRevisions:
+    args: {"comment_id": 1528730415}
+  comments.update:
+    args: {"comment_id": 1528730415}
+  contacts.createSpaceContact:
+    args: {"space_id": 7413206}
+  contacts.delete:
+    args: {"profile_ids": "180473201,180473202"}
+  contacts.get:
+    args: {"profile_ids": "180473201,180473202"}
+  contacts.getLinkedAccountContact:
+    args: {"linked_account_id": 77821}
+  contacts.getSpaceTotals:
+    args: {"space_id": 7413206}
+  contacts.getTotals:
+    args: {}
+  contacts.getTotalsV3:
+    args: {}
+  contacts.getUser:
+    args: {"user_id": 5129873}
+  contacts.getUserField:
+    args: {"user_id": 5129873, "key": "phone"}
+  contacts.getVcard:
+    args: {"profile_id": 180473201}
+  contacts.list:
+    args: {}
+  contacts.listByApp:
+    args: {"app_id": 26394110}
+  contacts.listByOrg:
+    args: {"org_id": 1873402}
+  contacts.listBySpace:
+    args: {"space_id": 7413206}
+  contacts.listLinkedAccountContacts:
+    args: {"linked_account_id": 77821}
+  contacts.listSkills:
+    args: {}
+  contacts.update:
+    args: {"profile_id": 180473201, "body": {}}
+  contacts.updateField:
+    args: {"profile_id": 180473201, "key": "phone"}
+  conversations.addParticipants:
+    args: {"conversation_id": 3108276}
+  conversations.addParticipantsV2:
+    args: {"conversation_id": 3108276}
+  conversations.countFlagged:
+    args: {"flag": "starred"}
+  conversations.create:
+    args: {}
+  conversations.createOnObject:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  conversations.createV2:
+    args: {}
+  conversations.get:
+    args: {"conversation_id": 3108276}
+  conversations.getDirect:
+    args: {"user_id": 5129873}
+  conversations.getEvent:
+    args: {"event_id": 4318820}
+  conversations.leave:
+    args: {"conversation_id": 3108276}
+  conversations.list:
+    args: {}
+  conversations.listEvents:
+    args: {"conversation_id": 3108276}
+  conversations.listFlagged:
+    args: {"flag": "starred"}
+  conversations.listOnObject:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  conversations.markAllRead:
+    args: {}
+  conversations.markRead:
+    args: {"conversation_id": 3108276}
+  conversations.markUnread:
+    args: {"conversation_id": 3108276}
+  conversations.reply:
+    args: {"conversation_id": 3108276}
+  conversations.replyV2:
+    args: {"conversation_id": 3108276}
+  conversations.search:
+    args: {}
+  conversations.star:
+    args: {"conversation_id": 3108276}
+  conversations.unstar:
+    args: {"conversation_id": 3108276}
+  devices.installApp:
+    args: {"app_id": 26394110}
+  email.exportContactForReference:
+    args: {"name": "favorite-view", "ref_type": "item", "ref_id": 2148306524}
+  email.exportGlobalContact:
+    args: {"name": "favorite-view"}
+  email.getAppConfig:
+    args: {"app_id": 26394110}
+  email.getContactForReference:
+    args: {"name": "favorite-view", "ref_type": "item", "ref_id": 2148306524}
+  email.getContactForReferenceVcard:
+    args: {"name": "favorite-view", "ref_type": "item", "ref_id": 2148306524}
+  email.getGlobalContact:
+    args: {"name": "favorite-view"}
+  email.getGlobalContactVcard:
+    args: {"name": "favorite-view"}
+  email.getGroups:
+    args: {}
+  email.updateAppConfig:
+    args: {"app_id": 26394110}
+  email.updateGroups:
+    args: {}
+  embeds.create:
+    args: {}
+  files.attach:
+    args: {"file_id": 1638029911}
+  files.copy:
+    args: {"file_id": 1638029911}
+  files.delete:
+    args: {"file_id": 1638029911}
+  files.download:
+    args: {"file_id": 1638029911}
+  files.get:
+    args: {"file_id": 1638029911}
+  files.list:
+    args: {}
+  files.listByApp:
+    args: {"app_id": 26394110}
+  files.listBySpace:
+    args: {"space_id": 7413206}
+  files.listLatestBySpace:
+    args: {"space_id": 7413206}
+  files.listLinkedAccount:
+    args: {"linked_account_id": 77821}
+  files.replace:
+    args: {"file_id": 1638029911}
+  files.update:
+    args: {"file_id": 1638029911}
+  files.upload:
+    args: {"source": {"base64": "JVBERi0xLjQKJcfsj6IK", "filename": "acme-contract.pdf", "contentType": "application/pdf"}, "filename": "acme-contract.pdf"}
+  files.uploadLinkedAccount:
+    args: {"linked_account_id": 77821}
+  flows.create:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  flows.delete:
+    args: {"flow_id": 9214583}
+  flows.get:
+    args: {"flow_id": 9214583}
+  flows.getContext:
+    args: {"flow_id": 9214583}
+  flows.list:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  flows.listAttributes:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  flows.listEffectAttributes:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  flows.update:
+    args: {"flow_id": 9214583}
+  forms.activate:
+    args: {"form_id": 1170355}
+  forms.create:
+    args: {"app_id": 26394110}
+  forms.deactivate:
+    args: {"form_id": 1170355}
+  forms.delete:
+    args: {"form_id": 1170355}
+  forms.get:
+    args: {"form_id": 1170355}
+  forms.list:
+    args: {"app_id": 26394110}
+  forms.update:
+    args: {"form_id": 1170355}
+  friends.remove:
+    args: {"user_ids": "5129873,5129874"}
+  grants.count:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  grants.create:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  grants.getOwn:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  grants.list:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  grants.listOwnOnOrg:
+    args: {"org_id": 1873402}
+  grants.listToUserOnSpace:
+    args: {"space_id": 7413206, "user_id": 5129873}
+  grants.remove:
+    args: {"ref_type": "item", "ref_id": 2148306524, "user_id": 5129873}
+  grants.removeAll:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  grants.update:
+    args: {"ref_type": "item", "ref_id": 2148306524, "user_id": 5129873}
+  hooks.create:
+    args: {"ref_type": "app", "ref_id": 26394110, "url": "https://hooks.acme.com/podio", "type": "item.create"}
+  hooks.delete:
+    args: {"hook_id": 19821744}
+  hooks.list:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  hooks.requestVerification:
+    args: {"hook_id": 19821744}
+  hooks.validateVerification:
+    args: {"hook_id": 19821744, "code": "3f9a1c"}
+  importer.getInfo:
+    args: {"file_id": 1638029911}
+  importer.importItems:
+    args: {"file_id": 1638029911, "app_id": 26394110}
+  importer.importSpaceContacts:
+    args: {"file_id": 1638029911, "space_id": 7413206}
+  importer.preview:
+    args: {"file_id": 1638029911, "row": 1}
+  integrations.create:
+    args: {"app_id": 26394110}
+  integrations.delete:
+    args: {"app_id": 26394110}
+  integrations.get:
+    args: {"app_id": 26394110}
+  integrations.listFields:
+    args: {"app_id": 26394110}
+  integrations.update:
+    args: {"app_id": 26394110}
+  integrations.updateMapping:
+    args: {"app_id": 26394110, "body": {}}
+  items.calculate:
+    args: {"app_id": 26394110}
+  items.clone:
+    args: {"item_id": 2148306524}
+  items.count:
+    args: {"app_id": 26394110}
+  items.create:
+    args: {"app_id": 26394110, "external_id": "CRM-1042", "fields": {"title": "Acme renewal", "deal-value": {"value": 12000, "currency": "USD"}, "stage": 2}}
+  items.delete:
+    args: {"item_id": 2148306524}
+  items.deleteMany:
+    args: {"app_id": 26394110, "item_ids": [2148306524, 2148306525]}
+  items.deleteReference:
+    args: {"item_id": 2148306524}
+  items.export:
+    args: {"app_id": 26394110, "exporter": "xlsx"}
+  items.exportXlsx:
+    args: {"app_id": 26394110}
+  items.filter:
+    args: {"app_id": 26394110, "filters": {"stage": [2]}, "sort_by": "created_on", "sort_desc": true, "limit": 20}
+  items.filterByView:
+    args: {"app_id": 26394110, "view_id": 51840027}
+  items.findReferenceable:
+    args: {"field_id": 238541176}
+  items.get:
+    args: {"item_id": 2148306524}
+  items.getAppValues:
+    args: {"app_id": 26394110}
+  items.getByAppItemId:
+    args: {"app_id": 26394110, "app_item_id": 42}
+  items.getByExternalId:
+    args: {"app_id": 26394110, "external_id": "CRM-1042"}
+  items.getClone:
+    args: {"item_id": 2148306524}
+  items.getFieldRange:
+    args: {"field_id": 238541176}
+  items.getFieldValues:
+    args: {"item_id": 2148306524, "field_id": 238541176}
+  items.getFieldValuesV2:
+    args: {"item_id": 2148306524, "field_or_external_id": "deal-stage"}
+  items.getMeetingUrl:
+    args: {"item_id": 2148306524}
+  items.getRecalcStatus:
+    args: {"item_id": 2148306524, "field_id": 238541176}
+  items.getReferencePreview:
+    args: {"item_id": 2148306524, "field_id": 238541176}
+  items.getRevision:
+    args: {"item_id": 2148306524, "revision": 3}
+  items.getRevisionDiff:
+    args: {"item_id": 2148306524, "revision_from": 2, "revision_to": 3}
+  items.getTopFieldValues:
+    args: {"field_id": 238541176}
+  items.getValues:
+    args: {"item_id": 2148306524}
+  items.getValuesV2:
+    args: {"item_id": 2148306524}
+  items.listReferences:
+    args: {"item_id": 2148306524}
+  items.listReferencesByField:
+    args: {"item_id": 2148306524, "field_id": 238541176}
+  items.listRevisions:
+    args: {"item_id": 2148306524}
+  items.rearrange:
+    args: {"item_id": 2148306524}
+  items.revertRevision:
+    args: {"item_id": 2148306524, "revision": 3}
+  items.revertToRevision:
+    args: {"item_id": 2148306524, "revision": 3}
+  items.setParticipation:
+    args: {"item_id": 2148306524}
+  items.update:
+    args: {"item_id": 2148306524, "fields": {"stage": 3}}
+  items.updateFieldValues:
+    args: {"item_id": 2148306524, "field_or_external_id": "stage", "body": [3]}
+  items.updateValues:
+    args: {"item_id": 2148306524, "body": {"stage": 3}}
+  layouts.delete:
+    args: {"app_id": 26394110, "layout_type": "badge"}
+  layouts.get:
+    args: {"app_id": 26394110, "badge_type": "badge"}
+  layouts.getDefault:
+    args: {"app_id": 26394110, "layout_type": "badge"}
+  layouts.getItemBadge:
+    args: {"item_id": 2148306524, "layout_type": "badge"}
+  layouts.update:
+    args: {"app_id": 26394110, "layout_type": "badge"}
+  linkedAccounts.list:
+    args: {}
+  notifications.countNew:
+    args: {}
+  notifications.get:
+    args: {"notification_id": 7748211003}
+  notifications.getSettings:
+    args: {}
+  notifications.list:
+    args: {}
+  notifications.markAllViewed:
+    args: {}
+  notifications.markUnviewed:
+    args: {"notification_id": 7748211003}
+  notifications.markUnviewedByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  notifications.markViewed:
+    args: {"notification_id": 7748211003}
+  notifications.markViewedByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  notifications.star:
+    args: {"notification_id": 7748211003}
+  notifications.unstar:
+    args: {"notification_id": 7748211003}
+  notifications.updateSettings:
+    args: {}
+  oauth.getScope:
+    args: {}
+  orgs.create:
+    args: {}
+  orgs.createAppStoreProfile:
+    args: {"org_id": 1873402, "body": {}}
+  orgs.deleteAppStoreProfile:
+    args: {"org_id": 1873402}
+  orgs.deleteMemberRole:
+    args: {"org_id": 1873402, "user_id": 5129873}
+  orgs.endMembership:
+    args: {"org_id": 1873402, "user_id": 5129873}
+  orgs.get:
+    args: {"org_id": 1873402}
+  orgs.getAppStoreProfile:
+    args: {"org_id": 1873402}
+  orgs.getByUrl:
+    args: {}
+  orgs.getLoginReport:
+    args: {"org_id": 1873402}
+  orgs.getMember:
+    args: {"org_id": 1873402, "user_id": 5129873}
+  orgs.getSpaceByUrl:
+    args: {"org_id": 1873402, "url": "https://acme.podio.com/sales"}
+  orgs.list:
+    args: {}
+  orgs.listAdminOrgsByEmail:
+    args: {"email": "dana.kim@acme.com"}
+  orgs.listAdmins:
+    args: {"org_id": 1873402}
+  orgs.listAllSpaces:
+    args: {"org_id": 1873402}
+  orgs.listMemberSpaceMemberships:
+    args: {"org_id": 1873402, "user_id": 5129873}
+  orgs.listMembers:
+    args: {"org_id": 1873402}
+  orgs.listShared:
+    args: {"user_id": 5129873}
+  orgs.listSpaces:
+    args: {"org_id": 1873402}
+  orgs.searchMembers:
+    args: {"org_id": 1873402}
+  orgs.update:
+    args: {"org_id": 1873402}
+  orgs.updateAppStoreProfile:
+    args: {"org_id": 1873402, "body": {}}
+  questions.answer:
+    args: {"question_id": 33201}
+  questions.create:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  questions.listAnswers:
+    args: {"question_id": 33201}
+  ratings.add:
+    args: {"ref_type": "item", "ref_id": 2148306524, "rating_type": "like"}
+  ratings.get:
+    args: {"ref_type": "item", "ref_id": 2148306524, "rating_type": "like", "user_id": 5129873}
+  ratings.getLikeCount:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  ratings.getOwn:
+    args: {"ref_type": "item", "ref_id": 2148306524, "rating_type": "like"}
+  ratings.list:
+    args: {"ref_type": "item", "ref_id": 2148306524, "rating_type": "like"}
+  ratings.listAll:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  ratings.listLikedBy:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  ratings.remove:
+    args: {"ref_type": "item", "ref_id": 2148306524, "rating_type": "like"}
+  recurrences.delete:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  recurrences.get:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  recurrences.set:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  references.countAccessibleBy:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  references.get:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  references.listAccessibleBy:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  references.resolveUrl:
+    args: {}
+  references.search:
+    args: {}
+  reminders.delete:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  reminders.get:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  reminders.set:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  reminders.snooze:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  search.byAppInSpace:
+    args: {"app_id": 26394110, "space_id": 7413206}
+  search.global:
+    args: {}
+  search.globalV2:
+    args: {}
+  search.inApp:
+    args: {"app_id": 26394110}
+  search.inAppV2:
+    args: {"app_id": 26394110}
+  search.inOrg:
+    args: {"org_id": 1873402}
+  search.inOrgV2:
+    args: {"org_id": 1873402}
+  search.inSpace:
+    args: {"space_id": 7413206}
+  search.inSpaceV2:
+    args: {"space_id": 7413206}
+  spaceMembers.acceptRequest:
+    args: {"space_id": 7413206, "space_member_request_id": 30551, "body": {}}
+  spaceMembers.add:
+    args: {"space_id": 7413206, "role": "regular", "mails": ["dana.kim@acme.com"], "message": "Join the sales space for the Acme renewal."}
+  spaceMembers.countByType:
+    args: {"space_id": 7413206}
+  spaceMembers.end:
+    args: {"space_id": 7413206, "user_ids": "5129873,5129874"}
+  spaceMembers.get:
+    args: {"space_id": 7413206, "user_id": 5129873}
+  spaceMembers.getV2:
+    args: {"space_id": 7413206, "user_id": 5129873}
+  spaceMembers.join:
+    args: {"space_id": 7413206}
+  spaceMembers.list:
+    args: {"space_id": 7413206}
+  spaceMembers.listByRole:
+    args: {"space_id": 7413206, "role": "regular"}
+  spaceMembers.listV2:
+    args: {"space_id": 7413206}
+  spaceMembers.request:
+    args: {"space_id": 7413206, "body": {}}
+  spaceMembers.update:
+    args: {"space_id": 7413206, "user_ids": "5129873,5129874"}
+  spaces.archive:
+    args: {"space_id": 7413206}
+  spaces.create:
+    args: {}
+  spaces.delete:
+    args: {"space_id": 7413206}
+  spaces.get:
+    args: {"space_id": 7413206}
+  spaces.getAvailableSeats:
+    args: {"space_id": 7413206}
+  spaces.getByOrgAndUrlLabel:
+    args: {"org_id": 1873402, "url_label": "deals"}
+  spaces.getByUrl:
+    args: {}
+  spaces.listAvailable:
+    args: {"org_id": 1873402}
+  spaces.listByOrg:
+    args: {"org_id": 1873402}
+  spaces.listTop:
+    args: {}
+  spaces.restore:
+    args: {"space_id": 7413206}
+  spaces.update:
+    args: {"space_id": 7413206}
+  statuses.create:
+    args: {"space_id": 7413206}
+  statuses.delete:
+    args: {"status_id": 229411883}
+  statuses.get:
+    args: {"status_id": 229411883}
+  statuses.update:
+    args: {"status_id": 229411883}
+  stream.filterApp:
+    args: {"app_id": 26394110}
+  stream.getApp:
+    args: {"app_id": 26394110}
+  stream.getAppV3:
+    args: {"app_id": 26394110}
+  stream.getGlobal:
+    args: {}
+  stream.getGlobalV3:
+    args: {}
+  stream.getObject:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  stream.getObjectEventGroup:
+    args: {"ref_type": "item", "ref_id": 2148306524, "event_id": 4318820}
+  stream.getObjectEventGroupByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524, "data_ref_type": "comment", "data_ref_id": 1528730415}
+  stream.getObjectV3:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  stream.getOrg:
+    args: {"org_id": 1873402}
+  stream.getOrgV3:
+    args: {"org_id": 1873402}
+  stream.getSpace:
+    args: {"space_id": 7413206}
+  stream.getSpaceV3:
+    args: {"space_id": 7413206}
+  stream.getUser:
+    args: {"user_id": 5129873}
+  stream.getUserV3:
+    args: {"user_id": 5129873}
+  stream.listObjectEventGroups:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  subscriptions.get:
+    args: {"subscription_id": 410028741}
+  subscriptions.getByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  subscriptions.listInactive:
+    args: {}
+  subscriptions.subscribe:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  subscriptions.unsubscribe:
+    args: {"subscription_id": 410028741}
+  subscriptions.unsubscribeByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tags.create:
+    args: {"ref_type": "item", "ref_id": 2148306524, "body": ["renewal", "q4"]}
+  tags.listByApp:
+    args: {"app_id": 26394110}
+  tags.listByOrg:
+    args: {"org_id": 1873402}
+  tags.listBySpace:
+    args: {"space_id": 7413206}
+  tags.listTopByApp:
+    args: {"app_id": 26394110}
+  tags.remove:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tags.searchApp:
+    args: {"app_id": 26394110}
+  tags.searchOrg:
+    args: {"org_id": 1873402}
+  tags.searchSpace:
+    args: {"space_id": 7413206}
+  tags.update:
+    args: {"ref_type": "item", "ref_id": 2148306524, "body": ["renewal", "signed"]}
+  tasks.assign:
+    args: {"task_id": 238511734}
+  tasks.complete:
+    args: {"task_id": 238511734}
+  tasks.countByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tasks.create:
+    args: {"text": "Send the signed contract to Acme", "due_date": "2026-12-18", "responsible": 5129873, "ref_type": "item", "ref_id": 2148306524}
+  tasks.createLabel:
+    args: {}
+  tasks.createWithReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tasks.delete:
+    args: {"task_id": 238511734}
+  tasks.deleteLabel:
+    args: {"label_id": 128844}
+  tasks.get:
+    args: {"task_id": 238511734}
+  tasks.getOrgSummary:
+    args: {"org_id": 1873402}
+  tasks.getPersonalSummary:
+    args: {}
+  tasks.getReferenceSummary:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tasks.getSpaceSummary:
+    args: {"space_id": 7413206}
+  tasks.getSummary:
+    args: {}
+  tasks.getTotals:
+    args: {}
+  tasks.getTotalsByTime:
+    args: {"time": "overdue"}
+  tasks.incomplete:
+    args: {"task_id": 238511734}
+  tasks.list:
+    args: {}
+  tasks.listByReference:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  tasks.listLabels:
+    args: {}
+  tasks.rank:
+    args: {"task_id": 238511734}
+  tasks.removeReference:
+    args: {"task_id": 238511734}
+  tasks.update:
+    args: {"task_id": 238511734}
+  tasks.updateDescription:
+    args: {"task_id": 238511734}
+  tasks.updateDue:
+    args: {"task_id": 238511734}
+  tasks.updateLabel:
+    args: {"label_id": 128844}
+  tasks.updateLabels:
+    args: {"task_id": 238511734, "body": [128844, "follow-up"]}
+  tasks.updatePrivate:
+    args: {"task_id": 238511734}
+  tasks.updateReference:
+    args: {"task_id": 238511734}
+  tasks.updateText:
+    args: {"task_id": 238511734}
+  users.deleteProperty:
+    args: {"name": "favorite-view"}
+  users.get:
+    args: {}
+  users.getNotificationSetting:
+    args: {"client_type": "email", "notification_type": "comment"}
+  users.getNotificationSettings:
+    args: {"client_type": "email"}
+  users.getProfile:
+    args: {}
+  users.getProfileField:
+    args: {"key": "phone"}
+  users.getProperty:
+    args: {"name": "favorite-view"}
+  users.getStatus:
+    args: {}
+  users.setProperties:
+    args: {}
+  users.setProperty:
+    args: {"name": "favorite-view", "body": {"view_id": 51840027}}
+  users.updateNotificationSetting:
+    args: {"client_type": "email", "notification_type": "comment"}
+  users.updateNotificationSettings:
+    args: {"client_type": "email", "body": {}}
+  users.updateProfile:
+    args: {"body": {}}
+  users.updateProfileField:
+    args: {"key": "phone"}
+  views.create:
+    args: {"app_id": 26394110}
+  views.delete:
+    args: {"view_id": 51840027}
+  views.get:
+    args: {"app_id": 26394110, "view_id_or_name": "Open deals"}
+  views.list:
+    args: {"app_id": 26394110}
+  views.makeDefault:
+    args: {"view_id": 51840027}
+  views.update:
+    args: {"view_id": 51840027}
+  views.updateLast:
+    args: {"app_id": 26394110}
+  votings.create:
+    args: {"app_id": 26394110, "body": {"kind": "fivestar", "question": "How likely is this deal to close?"}}
+  votings.createAnswer:
+    args: {"voting_id": 40218}
+  votings.delete:
+    args: {"voting_id": 40218}
+  votings.deleteAnswer:
+    args: {"answer_id": 88213}
+  votings.get:
+    args: {"voting_id": 40218}
+  votings.getItemResult:
+    args: {"item_id": 2148306524, "voting_id": 40218}
+  votings.list:
+    args: {"app_id": 26394110}
+  votings.listItemResults:
+    args: {"item_id": 2148306524}
+  votings.listVoters:
+    args: {"item_id": 2148306524, "voting_id": 40218}
+  votings.reorder:
+    args: {"app_id": 26394110, "body": [40219, 40218]}
+  votings.reorderAnswers:
+    args: {"voting_id": 40218, "body": [88214, 88213]}
+  votings.unvote:
+    args: {"item_id": 2148306524, "voting_id": 40218}
+  votings.update:
+    args: {"voting_id": 40218}
+  votings.updateAnswer:
+    args: {"answer_id": 88213}
+  votings.updateMany:
+    args: {"app_id": 26394110, "body": [{"voting_id": 40218, "question": "How likely is this deal to close?"}]}
+  votings.vote:
+    args: {"item_id": 2148306524, "voting_id": 40218}
+  widgets.clone:
+    args: {"widget_id": 1982734}
+  widgets.create:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  widgets.delete:
+    args: {"widget_id": 1982734}
+  widgets.get:
+    args: {"widget_id": 1982734}
+  widgets.list:
+    args: {"ref_type": "item", "ref_id": 2148306524}
+  widgets.update:
+    args: {"widget_id": 1982734}
+  widgets.updateOrder:
+    args: {"ref_type": "space", "ref_id": 7413206, "body": [1982735, 1982734]}

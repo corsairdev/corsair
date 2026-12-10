@@ -1,0 +1,170 @@
+---
+title: "Podio API: References"
+sidebarTitle: "References"
+description: "Podio API reference for References: 5 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countAccessibleBy
+
+`references.countAccessibleBy`
+
+Count user profiles with access to object. Returns the number of other users with access to the given object.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.references.countAccessibleBy({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`references.get`
+
+Get reference. Returns information about the reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.references.get({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `accessor_count` | `boolean` | No | If true, the response will include an "accessor_count" property, the number of users that have access to this object. |
+| `context_id` | `number` | No | The id of the context to check the reference against. |
+| `context_type` | `string` | No | The context type to check the reference against. Currently only supports "app". |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listAccessibleBy
+
+`references.listAccessibleBy`
+
+Get user profiles with access to object. Returns user profiles who have access to an object, either because they have been explicitly granted access to it or because they are members of the object's workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.references.listAccessibleBy({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of profiles to return for each access type |
+| `offset` | `number` | No | The offset into the profiles to return |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## resolveUrl
+
+`references.resolveUrl`
+
+Resolve URL. Resolves the url given in the parameter to a reference. If the URL could not be resolved, status code 404 will be returned. If the user does not have access to the URL, status code 403 will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.references.resolveUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The URL of the reference to resolve |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`references.search`
+
+Search references. Search for references for use in various contexts.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.references.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | The target use of the references: must be one of &#123;"task_reference", "task_responsible", "alert", "conversation", "conversation_presence", "grant", "item_field", "item_created_by", "item_created_via", "item_location", "item_tags", "global_nav", "script_variables", "apps", "invite", "extension", "spaces", "flow_app_dependencies" |
+| `giphys` | `any` | No | , "hash_tag", "search_in" and "search_by" |
+| `target_params` | `object` | No | Any target-specific extra parameters |
+| `text` | `string` | No | The text to search for (optional) |
+| `limit` | `number` | No | The maximum number of results to return (optional) |
+
+<AccordionGroup>
+<Accordion title="target_params full type">
+
+```text
+{
+  field_id?: number,
+  not_item_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any[]`
+
+
+---
+
