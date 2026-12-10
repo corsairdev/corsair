@@ -5,6 +5,7 @@ import {
 	withoutRequestData,
 } from './client';
 import { plainSentValues } from './endpoints/openapi-schema';
+import { LINKS_TOO_DEEP, withoutAnyLinkCredentials } from './links';
 
 function failed(
 	request: ConstructorParameters<typeof ApiError>[0],
@@ -232,5 +233,41 @@ describe("numbers and the vendor's own words (Y97, Y98)", () => {
 		);
 		expect(sent).toEqual(expect.arrayContaining(['USD', 'CAN']));
 		expect(sent).not.toContain('ABC');
+	});
+});
+
+describe('selector values and deep links (Y101)', () => {
+	const schema = {
+		type: 'object',
+		properties: {
+			include: { type: 'string' },
+			customerName: { type: 'string' },
+		},
+	};
+
+	it('keeps field names sent under a selector key, and scrubs free text there', () => {
+		expect(plainSentValues(schema, { include: 'Lines,Details' })).toEqual([
+			'Lines,Details',
+		]);
+		expect(
+			plainSentValues(schema, { include: '-createdAt,dueDate:asc' }),
+		).toEqual(['-createdAt,dueDate:asc']);
+		expect(plainSentValues(schema, { include: 'Dana Rivera' })).toEqual([]);
+	});
+
+	it('scrubs a selector value that also went out in another field', () => {
+		expect(
+			plainSentValues(schema, { include: 'Rivera', customerName: 'Rivera' }),
+		).toEqual([]);
+	});
+
+	it('leaves out a value nested past the link check, never passing it through', () => {
+		let nested: unknown = {
+			link: 'https://files.example.org/a.pdf?X-Amz-Signature=abc123',
+		};
+		for (let level = 0; level < 40; level++) nested = { inner: nested };
+		const checked = JSON.stringify(withoutAnyLinkCredentials(nested));
+		expect(checked).not.toContain('X-Amz-Signature');
+		expect(checked).toContain(LINKS_TOO_DEEP);
 	});
 });
