@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { avalaraEndpointMeta } from './endpoints/catalog';
-import { avalaraOperations } from './endpoints/manifest';
 
 // AvaTax errors keep their code and message and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,22 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	avalaraOperations
-		.filter(
-			(operation) =>
-				avalaraEndpointMeta[operation.id as keyof typeof avalaraEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+/**
+ * POST routes a 5xx may be sent again on (Y61, Y67): lookups sent as POST,
+ * where a second send changes nothing. Retry safety is its own list, not the
+ * risk level: a POST that starts a job, sends or charges is never retried.
+ */
+const RETRY_SAFE_POSTS: ReadonlySet<string> = new Set([
+	'POST /api/v2/companies/{companyId}/items/internal/bySystemCode/{systemCode}',
+	'POST /api/v2/companies/{companyId}/customrules/validate',
+	'POST /api/v2/companies/{companyId}/customrules/definitions/template',
+]);
 
-function isRead(error: Error): boolean {
+function isRetrySafe(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
 	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return RETRY_SAFE_POSTS.has(`${method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {
@@ -87,10 +85,10 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
+		// Only GETs and the listed lookups are retried: a write may already have happened, and
 		// Avalara documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			isRetrySafe(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

@@ -11,7 +11,12 @@
  * - Audit records (`accounts.audit`) lose `referenceAuthorization` ("reserved
  *   for Avalara internal usage"), and calls to routes that carry passwords or
  *   keys lose their request and response bodies.
+ * - Y66: every other audited `requestBody` / `responseBody` is the call's JSON
+ *   as a string, so it is parsed, given the same masks and link cleanup, and
+ *   written back: a customer's taxpayer ID or a CertExpress `requestLink`
+ *   inside it doesn't come back whole.
  */
+import { withoutAnyLinkCredentials } from './links';
 
 /** Fields that hold a full taxpayer ID number. */
 const TAX_ID_KEYS = new Set(['taxpayerIdNumber', 'taxPayerIdNumber', 'tin']);
@@ -20,6 +25,13 @@ const TAX_ID_KEYS = new Set(['taxpayerIdNumber', 'taxPayerIdNumber', 'tin']);
 const SECRET_ROUTE =
 	/password|licensekey|ecommercetoken|registrar|provisioning|firmclientlinkage/i;
 
+/** Fields that carry another call's body as a string (AuditModel). */
+const JSON_STRING_KEYS = new Set(['requestBody', 'responseBody']);
+
+/** What a body that looks like JSON but doesn't parse (cut short) becomes. */
+export const AVALARA_UNPARSED_BODY =
+	'[left out: not complete JSON, so it could not be masked]';
+
 /** How deep an answer is walked; AvaTax nests a few levels at most. */
 const MAX_DEPTH = 12;
 
@@ -27,6 +39,23 @@ const MAX_DEPTH = 12;
 export function maskAvalaraTaxId(value: string): string {
 	const compact = value.replace(/[\s-]/g, '');
 	return compact.length > 4 ? `****${compact.slice(-4)}` : '****';
+}
+
+/**
+ * A body kept as a string: "This value is returned as a string regardless of
+ * whether it's JSON". Text that isn't JSON stays as it is.
+ */
+function maskJsonString(text: string, depth: number): string {
+	const start = text.trimStart()[0];
+	if (start !== '{' && start !== '[') return text;
+	// `unknown` because the body is another call's untrusted JSON.
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		return AVALARA_UNPARSED_BODY;
+	}
+	return JSON.stringify(withoutAnyLinkCredentials(walk(parsed, depth + 1)));
 }
 
 // `unknown` because answers are untrusted provider JSON until the output schema parses them.
@@ -45,6 +74,10 @@ function walk(value: unknown, depth: number): unknown {
 	for (const [key, field] of Object.entries(record)) {
 		if (key === 'requestLink' || key === 'referenceAuthorization') continue;
 		if (secretCall && (key === 'requestBody' || key === 'responseBody')) {
+			continue;
+		}
+		if (JSON_STRING_KEYS.has(key) && typeof field === 'string') {
+			result[key] = maskJsonString(field, depth);
 			continue;
 		}
 		result[key] =

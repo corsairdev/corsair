@@ -2,6 +2,7 @@ import { ApiError } from 'corsair/http';
 import {
 	AVALARA_RATE_LIMIT_CONFIG,
 	avalaraRetryWaitMs,
+	isSecretKey,
 	withoutRequestData,
 } from './client';
 
@@ -169,5 +170,32 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 			'Not Found',
 		);
 		expect(avalaraRetryWaitMs(notFound, 1)).toBeUndefined();
+	});
+});
+
+describe('secret-looking keys (Y78)', () => {
+	it('match whole key words only', () => {
+		for (const key of [
+			'password',
+			'accountNumber',
+			'routing_number',
+			'apiKey',
+			'access_token',
+			'otp_code',
+			'phone',
+			'contactEmail',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, true]);
+		}
+		for (const key of [
+			'max_tokens',
+			'pageNumber',
+			'country_code',
+			'keyword',
+			'invoiceNumber',
+			'photo',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, false]);
+		}
 	});
 });

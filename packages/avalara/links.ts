@@ -12,9 +12,9 @@ export const AVALARA_KEEP_LINKS: ReadonlySet<string> = new Set<string>([
 	'items.getProductImage',
 ]);
 
-/** Query parameters that sign or authorize a link. */
+/** Query parameters that sign or authorize a link (an Azure Functions `code`, a receiver's `secret` too). */
 const SIGNING_PARAM =
-	/^(x-amz-.*|x-goog-.*|sig|signature|token|access_token|access_key|accesskey|apikey|api_key|key-pair-id|policy|se|sp|sv|sr|st|skoid|sktid|skt|ske|sks|skv)$/i;
+	/^(x-amz-.*|x-goog-.*|sig|signature|token|access_token|access_key|accesskey|apikey|api_key|key-pair-id|policy|se|sp|sv|sr|st|skoid|sktid|skt|ske|sks|skv|secret|code)$/i;
 
 /** How deep an answer is walked. */
 const MAX_DEPTH = 16;

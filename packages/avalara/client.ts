@@ -322,6 +322,12 @@ export const AVALARA_MAX_RETRIES = 3;
 export const AVALARA_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
+ * The longest one call waits in all its retries together (Y64): a call
+ * that blocks for minutes looks hung, so past this the error goes back.
+ */
+export const AVALARA_MAX_TOTAL_RETRY_WAIT_MS = 60_000;
+
+/**
  * The wait before retrying a failed call, or undefined when it must not be
  * retried: not a 429, out of retries, a wait past a minute.
  */
@@ -368,6 +374,7 @@ export async function makeAvalaraRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -378,7 +385,11 @@ export async function makeAvalaraRequest(
 				error instanceof ApiError
 					? avalaraRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (
+				wait !== undefined &&
+				waited + wait <= AVALARA_MAX_TOTAL_RETRY_WAIT_MS
+			) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -649,9 +660,56 @@ export function avalaraErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/** Words that make a key secret or personal wherever they stand in it. */
+const SECRET_WORDS = new Set([
+	'password',
+	'passcode',
+	'passphrase',
+	'secret',
+	'credential',
+	'credentials',
+	'otp',
+	'pin',
+	'cvv',
+	'cvc',
+	'ssn',
+	'signature',
+	'phone',
+	'email',
+	'address',
+]);
+
+/** `key`, `token`, `code` and `number` are secret only after one of these words. */
+const SECRET_PAIRS: Record<string, RegExp> = {
+	key: /^(?:api|access|private|secret|signing|security|client|session|dev|app|auth|license)$/,
+	token: /^(?:api|access|refresh|bearer|id|auth|session|app|pan|card)$/,
+	code: /^(?:otp|mfa|verification|auth|security|sms|access|pin)$/,
+	number:
+		/^(?:account|routing|card|tax|phone|iban|ssn|passport|license|social)$/,
+};
+
+/**
+ * Numbers under keys like these (a phone number, a code) are scrubbed at any size. Y78: a key
+ * is split into words (`accountNumber`, `account_number`), so `max_tokens`, `pageNumber`,
+ * `country_code` and `keyword` stay ordinary keys.
+ */
+export function isSecretKey(key: string): boolean {
+	const words = key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+	const last = words[words.length - 1] ?? '';
+	if (words.length === 1 && /^(?:pass|token|key|code|to|from)$/.test(last)) {
+		return true;
+	}
+	if (words.some((word) => SECRET_WORDS.has(word))) return true;
+	const before = words[words.length - 2];
+	return before !== undefined && (SECRET_PAIRS[last]?.test(before) ?? false);
+}
+
+/** Keys whose values are ids (`id`, `vendorId`, `ids`, `vendor_id`): short ones are scrubbed too. */
+const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -670,11 +728,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		depth: number,
 		secret: boolean,
 		sentBody = false,
+		identifier = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// Y49: under 3 characters only in an id field; elsewhere a value like
+			// `US` or `in` would erase the vendor's own words.
+			if ((value.length >= 3 || identifier) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -686,11 +747,15 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			(secret || sentBody || Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
+			if ((text.length >= 3 || identifier || secret) && !found.has(text)) {
+				found.set(text, true);
+			}
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) {
+				visit(item, depth + 1, secret, sentBody, identifier);
+			}
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
@@ -707,13 +772,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || isSecretKey(key),
+					sentBody,
+					identifier || IDENTIFIER_KEY.test(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	visit(request.path, 0, true, false, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -730,6 +801,9 @@ function escapeRegExp(text: string): string {
  */
 const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** The vendor's own addresses (support@, help@...), kept in its error text (Y49). */
+const VENDOR_ADDRESS = /@(?:[A-Za-z0-9-]+\.)*avalara\.com$/i;
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
@@ -760,6 +834,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
+			if (pattern === EMAIL && VENDOR_ADDRESS.test(match[0])) continue;
 			const at = match.index ?? 0;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),

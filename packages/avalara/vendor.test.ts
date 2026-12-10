@@ -15,10 +15,11 @@ import {
 } from './client';
 import { createAvalaraOperation } from './endpoints';
 import { avalaraEndpointMeta } from './endpoints/catalog';
+import { errorHandlers } from './error-handlers';
 import type { AvalaraContext } from './index';
 import { avalara } from './index';
 import { withoutAnyLinkCredentials, withoutLinkCredentials } from './links';
-import { maskAvalaraAnswer } from './mask';
+import { AVALARA_UNPARSED_BODY, maskAvalaraAnswer } from './mask';
 
 const KEY = 'A1B2C3D4E5F60718';
 const ACCOUNT_ID = '2001234567';
@@ -371,6 +372,37 @@ describe('error reasons (Y10, Y30)', () => {
 		expect(message).toContain("Document type 'SalesOrder' cannot be fetched");
 		expect(message).not.toContain('HARBOR-7781');
 	});
+
+	it('keeps every word of the reason except the company code it sent (Y79)', async () => {
+		// `SalesOrder` is sent and is a word of AvaTax's sentence (an enum value, kept, Y49);
+		// only the company code may go.
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: 'InvalidDocumentTypeToFetch',
+						message:
+							"Document type 'SalesOrder' cannot be fetched for company HARBOR-7781.",
+						target: 'IncorrectData',
+					},
+				},
+			],
+		]);
+		const error = await failure(
+			createAvalaraOperation('transactions.getByCodeAndType')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{
+					companyCode: 'HARBOR-7781',
+					transactionCode: 'INV-1042',
+					documentType: 'SalesOrder',
+				} as never,
+			),
+		);
+		expect(error.message).toBe(
+			"Avalara 400: InvalidDocumentTypeToFetch: Document type 'SalesOrder' cannot be fetched for company [REDACTED]. (target IncorrectData)",
+		);
+	});
 });
 
 describe('input errors keep zod reasons (Y47)', () => {
@@ -547,6 +579,65 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 		});
 		expect(audit.value[1]?.requestBody).toBe('{"code":"INV-1042"}');
 	});
+
+	it('masks the JSON that audited calls carry as strings (Y66)', () => {
+		// AuditModel: "The entire response body ... returned as a string regardless of whether
+		// it's JSON". A CertExpress invitation answer holds the `requestLink`; a customer body
+		// holds the full taxpayer ID.
+		const invite = JSON.stringify({
+			status: 'Ready',
+			invitation: {
+				id: 41,
+				companyId: 12345,
+				recipient: 'ap@paperlessband.org',
+				customerCode: 'CUST-1042',
+				requestLink: 'https://app.certexpress.com/?s=6a3f9e1c2b7d',
+			},
+		});
+		const customer = JSON.stringify({
+			customerCode: 'CUST-1042',
+			name: 'Paperless Band',
+			taxpayerIdNumber: '12-3456789',
+		});
+		const audit = maskAvalaraAnswer('accounts.audit', {
+			value: [
+				{
+					requestUrl:
+						'/api/v2/companies/12345/customers/CUST-1042/certexpressinvites',
+					requestBody: '{"recipient":"ap@paperlessband.org"}',
+					responseBody: `[${invite}]`,
+				},
+				{
+					requestUrl: '/api/v2/companies/12345/customers',
+					requestBody: `[${customer}]`,
+					responseBody: '{"customerCode": "CUST-1042", "taxpayerIdNum',
+				},
+				{ requestUrl: '/api/v2/utilities/ping', responseBody: 'OK' },
+			],
+		}) as { value: Array<Record<string, string>> };
+		const [inviteRow, customerRow, pingRow] = audit.value;
+		expect(JSON.parse(inviteRow?.responseBody ?? '')).toEqual([
+			{
+				status: 'Ready',
+				invitation: {
+					id: 41,
+					companyId: 12345,
+					recipient: 'ap@paperlessband.org',
+					customerCode: 'CUST-1042',
+				},
+			},
+		]);
+		expect(JSON.parse(customerRow?.requestBody ?? '')).toEqual([
+			{
+				customerCode: 'CUST-1042',
+				name: 'Paperless Band',
+				taxpayerIdNumber: '****6789',
+			},
+		]);
+		// Cut short, so it can't be masked: left out rather than returned whole.
+		expect(customerRow?.responseBody).toBe(AVALARA_UNPARSED_BODY);
+		expect(pingRow?.responseBody).toBe('OK');
+	});
 });
 
 describe('risk levels', () => {
@@ -561,6 +652,85 @@ describe('risk levels', () => {
 		['addresses.resolveMany', 'read'],
 	] as const)('%s is %s', (id, risk) => {
 		expect(avalaraEndpointMeta[id].riskLevel).toBe(risk);
+	});
+});
+
+describe('retries (Y61, Y64, Y67)', () => {
+	// Only the status and the route matter to the handler.
+	const serverError = (method: string, url: string) =>
+		new ApiError(
+			{ method: method as 'GET', url },
+			{
+				url: `https://sandbox-rest.avatax.com${url}`,
+				ok: false,
+				status: 503,
+				statusText: 'Service Unavailable',
+				body: undefined,
+			},
+			'Service Unavailable',
+		);
+
+	it('resends a 5xx only on GETs and on lookups listed as retry-safe', async () => {
+		const retries = async (method: string, url: string) =>
+			(await errorHandlers.SERVER_ERROR.handler(serverError(method, url)))
+				.maxRetries;
+		expect(await retries('GET', '/api/v2/companies/{id}')).toBe(2);
+		expect(
+			await retries(
+				'POST',
+				'/api/v2/companies/{companyId}/customrules/validate',
+			),
+		).toBe(2);
+		// Rated read, but an outside lookup that may count as usage, or a build: sent once.
+		for (const url of [
+			'/api/v2/addresses/resolve',
+			'/api/v2/companies/{companyId}/vatnumbers/validate',
+			'/api/v2/pointofsaledata/build',
+			'/api/v2/companies/{companyCode}/variance',
+		]) {
+			expect([url, await retries('POST', url)]).toEqual([url, 0]);
+		}
+		expect(await retries('POST', '/api/v2/transactions/create')).toBe(0);
+	});
+
+	it('gives up once the retries would wait more than 60 s in all (Y64)', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		try {
+			let calls = 0;
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+				calls += 1;
+				return new Response(
+					JSON.stringify({
+						error: {
+							code: 'RateLimitExceededError',
+							message:
+								'The request has exceeded the maximum number of concurrent transactions.',
+							target: 'Unknown',
+						},
+					}),
+					{
+						status: 429,
+						headers: {
+							'content-type': 'application/json',
+							'retry-after': '40',
+						},
+					},
+				);
+			});
+			const failure = createAvalaraOperation('companies.get')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{ id: 12345 } as never,
+			);
+			failure.catch(() => undefined);
+			await jest.advanceTimersByTimeAsync(40_000);
+			await expect(failure).rejects.toThrow('RateLimitExceededError');
+			// 40 s waited once; a second 40 s wait would pass 60 s in all.
+			expect(calls).toBe(2);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });
 
