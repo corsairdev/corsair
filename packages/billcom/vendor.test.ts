@@ -370,7 +370,7 @@ describe('developer-key sessions (webhooks API)', () => {
 					organizationId: ORG_ID,
 					status: { enabled: true, actor: 'CLIENT' },
 					events: [{ type: 'bill.created', version: '1' }],
-					notificationUrl: 'https://hooks.corsair.dev/billcom',
+					notificationUrl: 'https://hooks.harborcoffee.co/billcom',
 					createdTime: '2026-12-10T23:25:27.127+00:00',
 					securityKey: 'sk-one-time-8c2f4e6a1b3d',
 				},
@@ -398,7 +398,7 @@ describe('developer-key sessions (webhooks API)', () => {
 				name: 'Bill events',
 				status: { enabled: true },
 				events: [{ type: 'bill.created', version: '1' }],
-				notificationUrl: 'https://hooks.corsair.dev/billcom',
+				notificationUrl: 'https://hooks.harborcoffee.co/billcom',
 			},
 		);
 		expect(sent[1]?.method).toBe('POST');
@@ -1016,7 +1016,7 @@ describe('idempotency keys (Y70)', () => {
 				name: 'Bill events',
 				status: { enabled: true },
 				events: [{ type: 'bill.created', version: '1' }],
-				notificationUrl: 'https://hooks.corsair.dev/billcom',
+				notificationUrl: 'https://hooks.harborcoffee.co/billcom',
 				...(idempotencyKey ? { idempotencyKey } : {}),
 			},
 		);
@@ -1060,7 +1060,7 @@ describe('idempotency keys (Y70)', () => {
 					organizationId: ORG_ID,
 					status: { enabled: true, actor: 'CLIENT' },
 					events: [{ type: 'bill.created', version: '1' }],
-					notificationUrl: 'https://hooks.corsair.dev/billcom',
+					notificationUrl: 'https://hooks.harborcoffee.co/billcom',
 					createdTime: '2026-12-10T23:25:27.127+00:00',
 					securityKey: 'sk-one-time-1a2b3c4d5e6f',
 				},
