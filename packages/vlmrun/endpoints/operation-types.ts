@@ -1496,8 +1496,6 @@ export type VlmRunOperationInputs = {
 	};
 	'files.get': {
 		file_id: string;
-		/** Whether to generate a public URL for the file */
-		generate_public_url?: boolean;
 	};
 	'files.list': {
 		/** Number of items to skip */
@@ -1763,6 +1761,9 @@ export type VlmRunGatewayChatCompletionResponse = {
 		prompt_tokens?: number | null;
 		completion_tokens?: number | null;
 		total_tokens?: number | null;
+		cost?: number | null;
+		prompt_tokens_details?: Record<string, VlmRunJsonValue> | null;
+		completion_tokens_details?: Record<string, VlmRunJsonValue> | null;
 	} | null;
 };
 

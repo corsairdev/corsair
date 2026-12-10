@@ -295,8 +295,7 @@ export const vlmrunEndpointMeta = {
 	},
 	'files.get': {
 		riskLevel: 'read',
-		description:
-			'Get file metadata by its file ID. The response omits the signed link.',
+		description: 'Get file metadata by ID with public URL generation disabled.',
 	},
 	'files.list': {
 		riskLevel: 'read',

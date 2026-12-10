@@ -273,21 +273,15 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
-		if (
-			id === 'artifacts.download' &&
-			Boolean(valid.session_id) === Boolean(valid.execution_id)
-		) {
-			throw new Error(
-				'Provide exactly one of session_id or execution_id to download an artifact',
-			);
-		}
+
 		const fields = vlmrunInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
-		const query: Record<string, unknown> = {};
+		const query: Record<string, unknown> =
+			id === 'files.get' ? { generate_public_url: false } : {};
 		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;

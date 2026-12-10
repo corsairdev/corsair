@@ -39,7 +39,7 @@ pnpm add @corsair-dev/vlmrun
 | `files.createUploadUrl` | `vlmrun.api.files.createUploadUrl` | `destructive` | Generate a presigned URL for file upload. |
 | `files.delete` | `vlmrun.api.files.delete` | `destructive` | Delete a file by ID. Only available for Pro and Enterprise users. |
 | `files.findByHash` | `vlmrun.api.files.findByHash` | `read` | Look up file metadata by its hash. |
-| `files.get` | `vlmrun.api.files.get` | `read` | Get file metadata by its file ID. The response omits the signed link. |
+| `files.get` | `vlmrun.api.files.get` | `read` | Get file metadata by ID with public URL generation disabled. |
 | `files.list` | `vlmrun.api.files.list` | `read` | List the account’s uploaded files using skip and limit. The response omits signed links. |
 | `files.upload` | `vlmrun.api.files.upload` | `destructive` | Upload a file. The request uses your VLM Run organization key. |
 | `files.verifyUpload` | `vlmrun.api.files.verifyUpload` | `read` | Verify an upload and read the file metadata. The response omits the signed link. |

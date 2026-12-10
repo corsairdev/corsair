@@ -219,7 +219,8 @@ export async function withCappedRateLimitWaits<T>(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
 				) ||
-				attempt >= rateLimit.maxRetries
+				attempt >= rateLimit.maxRetries ||
+				isPlanQuotaError(error)
 			) {
 				throw error;
 			}
@@ -230,6 +231,20 @@ export async function withCappedRateLimitWaits<T>(
 			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	}
+}
+
+function isPlanQuotaError(error: ApiError): boolean {
+	if (error.status !== 429 || !error.body || typeof error.body !== 'object')
+		return false;
+	const body = error.body as Record<string, unknown>;
+	const message =
+		textOf(body.detail) ?? textOf(body.error) ?? textOf(body.message);
+	return (
+		message !== undefined &&
+		/\b(?:daily|monthly)\s+(?:quota|limit)\b|\b(?:quota|limit)\b.{0,40}\b(?:this|per) (?:day|month)\b/i.test(
+			message,
+		)
+	);
 }
 
 const REDACTED = '[REDACTED]';
@@ -394,7 +409,13 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
@@ -462,8 +483,19 @@ type SentString = { text: string; wholeWord: boolean };
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
+	const mapFields = new Set([
+		'questions',
+		'metadata',
+		'json_schema',
+		'input_schema',
+	]);
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		callerMap = false,
+	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -494,7 +526,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				if (callerMap) visit(key, depth + 1, false);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+					mapFields.has(key),
+				);
 			}
 		}
 	};
@@ -538,9 +576,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || field === 'type'
-					? child
-					: scrubSent(child, sent, depth + 1),
+				field === 'type' ? child : scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

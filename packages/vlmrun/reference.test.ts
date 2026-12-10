@@ -281,3 +281,32 @@ it('rejects a malformed Gateway chat choices field', async () => {
 		}),
 	).rejects.toThrow('did not match its documented schema');
 });
+
+it('requests file metadata with link generation explicitly disabled', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			file_id: 'file_abc123',
+			public_url: 'https://example.com/signed-file',
+		}),
+	);
+	const file = await api().files.get({ file_id: 'file_abc123' });
+	const url = new URL(String(fetch.mock.calls[0]?.[0]));
+	expect(url.pathname).toBe('/v1/files/file_abc123');
+	expect(url.searchParams.get('generate_public_url')).toBe('false');
+	expect(file).not.toHaveProperty('public_url');
+});
+
+it('rejects multiple artifact IDs and missing file-based skill metadata', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api().artifacts.download({
+			session_id: 'session_123',
+			execution_id: 'exec_123',
+			object_id: 'obj_123',
+		}),
+	).rejects.toThrow('Supply exactly one');
+	await expect(api().skills.create({ file_id: 'file_abc123' })).rejects.toThrow(
+		'Required with file_id',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});

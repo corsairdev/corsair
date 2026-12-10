@@ -518,6 +518,22 @@ export function vlmrunOperationFor(id: string): VlmRunOperationDefinition {
 
 function buildInputSchema(operation: VlmRunOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'skills.create') {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input) || typeof input.file_id !== 'string') return;
+			for (const field of ['name', 'description'] as const) {
+				const value = input[field];
+				if (typeof value !== 'string' || !value.trim()) {
+					context.addIssue({
+						code: 'custom',
+						path: [field],
+						message: 'Required with file_id',
+					});
+				}
+			}
+		});
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

@@ -93,3 +93,42 @@ describe('contact details in errors', () => {
 		expect(JSON.stringify(clean.body)).toContain('x@y');
 	});
 });
+
+it('returns an exhausted daily quota without attempting another request', async () => {
+	const error = failed(429, undefined, { detail: 'daily limit reached' });
+	const send = jest.fn().mockRejectedValue(error);
+	await expect(withCappedRateLimitWaits(send, rateLimit)).rejects.toBe(error);
+	expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('scrubs decision question IDs in provider error locations', () => {
+	const label = 'customer-reference-117';
+	const source = failed(422, undefined, {
+		detail: [
+			{
+				loc: ['body', 'questions', label],
+				msg: 'Invalid question',
+				type: 'value_error',
+			},
+		],
+	});
+	const error = new ApiError(
+		{
+			...source.request,
+			body: {
+				questions: { [label]: { type: 'text', prompt: 'Summarize this' } },
+			},
+		},
+		{
+			url: source.url,
+			status: source.status,
+			statusText: source.statusText,
+			body: source.body,
+			ok: false,
+		},
+		source.message,
+	);
+	const clean = withoutRequestData(error);
+	expect(clean.message).toContain('questions.[REDACTED]: Invalid question');
+	expect(JSON.stringify(clean.body)).not.toContain(label);
+});
