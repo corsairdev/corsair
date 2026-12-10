@@ -1,0 +1,1749 @@
+---
+title: "Attentive API reference"
+sidebarTitle: "API"
+description: "API reference for the Attentive plugin in Corsair: every `attentive.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attributes
+
+### get
+
+`attributes.get`
+
+Make a call to this endpoint to retrieve all custom attribute data associated with a user. You can query this endpoint by either phone or email. Note: You must include a single query parameter, phone or email. Including both will result in a 400 error.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.attributes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | A user’s phone number in E.164 format. The '+' sign in the phone number must be encoded in the URL query parameter as '%2B' |
+| `email` | `string` | No | A user's email |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`attributes.set`
+
+Make a call to this endpoint for any attribute-based data. There are no limits to the amount of custom attributes that can be created. Note that you can create net-new properties with this API, however, it cannot be used to create new values for an existing UI-created property name. If a property name is created through the Attentive platform, all possible property values must also be defined in the platform. For example, if a property has possible values of "Adult, Teen, Children's", those are the only values that will be accepted through the API. This does not apply for properties with the type "Custom input", for example: Full Name. Also, please note that the API does not support arrays. For example, attempting to pass an array such as '["chicago", "new york"]' for an attribute like 'favorite_city' will result in a 400 error. Note : The maximum length for an attribute name is 200 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.attributes.set({
+	properties: { 'Favorite color': 'blue', 'Loyalty tier': 'gold' },
+	user: { phone: '+13115552368', email: 'jane.doe@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object` | Yes | Any metadata associated with the attribute. Object keys are expected to be strings. Object values can be any type. The key will be assigned a type corresponding to the type seen of the first value. For example, if 'Age' is passed with the first value of '24', 'Age' will be typed as a 'Number'. There is no need to pass strings in double quotes. Both object keys and object values are case sensitive. "Favorite color" and "Favorite Color" would be considered different custom attributes. |
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string,
+  externalIdentifiers?: {
+    clientUserId?: string,
+    customIdentifiers?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+## Bulk Jobs
+
+### get
+
+`bulkJobs.get`
+
+Checks the status of a bulk ingestion job identified by bulkJobId. This endpoint returns the current state of the job (`IN_PROGRESS`, `NEEDS_REVIEW`, `COMPLETED`, or `CANCELLED`) along with the total record count and, once the job has completed successfully, a link to download the results. If the job has completed successfully, the response includes a downloadable link to a `.jsonl` (JSON Lines) file containing a record of each request and its corresponding response. User's can audit results or process downstream outcomes of the bulk operation. You can fetch requests up to 2 weeks old. Scopes Required: No Additional scopes required. Default Rate Limit: 100 requests per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.bulkJobs.get({ bulkJobId: 'bj_01HK153X00VZ1K15Z3HYC0QGPN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkJobId` | `string` | Yes | id of the bulk job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkJobId` | `string \| null` | No | A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch. |
+| `status` | `string \| null` | No | The current state of the batch job. Typical values are: `IN_PROGRESS` – The job has been accepted and its records are being processed. `COMPLETED` – The job finished successfully. The `url` field contains a link to download the results. `NEEDS_REVIEW` and `CANCELLED` are rare but possible values. |
+| `totalRecords` | `number \| null` | No | The total number of records included in the batch job. This represents the full count of items submitted for processing, regardless of whether they ultimately succeeded or failed. |
+| `url` | `string \| null` | No | A direct URL to download the results of the batch job, when available. This field is typically populated once the job has completed successfully. The file will contain per-record results in a JSON Lines (.jsonl) file. |
+
+
+
+---
+
+## Coupons
+
+### addCodes
+
+`coupons.addCodes`
+
+Note: Once the offer(s) has been created, please reach out to an Attentive team member to enable this API feature for you Make a call to this asynchronous endpoint to create new discount codes in an existing offer. Validation rules Maximum of 200,000 discount codes per request. distributionStart must be before distributionStop, in UTC ISO format (e.g., 2023-02-14T21:29:25Z). Date ranges must not overlap with ranges from previous uploads to the same offer. Uploading to an existing range is allowed. All uploads in an offer must use the same distribution type. If previous uploads include expiration dates, new uploads must also include them, and vice versa. The offer (coupon pool) must exist and belong to your account. Sync behavior Check the status on the offer to monitor progress. If it still says SYNCING, the uploads may not be ready yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.coupons.addCodes({
+	'coupon-pool-id': 12345,
+	codes: ['SPRING-10-7KQ2', 'SPRING-10-9TX4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon-pool-id` | `number` | Yes | The ID created under "Create an Offer" |
+| `codes` | `string[]` | Yes | List of the discount code values. Number of discount codes must be between 0 and 200,000. |
+| `distributionStart` | `string` | No | Timestamp at which point the discount codes become valid for distribution within Attentive messages. Must be in valid UTC ISO format e.g. 2023-03-04T21:29:25Z. If null, the discount codes never expire. |
+| `distributionStop` | `string` | No | Timestamp at which point the discount codes become invalid for distribution within Attentive messages. Must be in valid UTC ISO format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+## Events
+
+### addToCart
+
+`events.addToCart`
+
+Make a call to this endpoint when a user adds a product to their shopping cart. Records an add to cart; cart-abandonment journeys can text the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.events.addToCart({
+	items: [{
+		productId: 'AB12345',
+		productVariantId: 'CD12345',
+		productImage: 'http://my.cdn.com/products/new-product.png',
+		productUrl: 'http://my-store.com/products/shirts/my-shirt',
+		name: 'T-Shirt',
+		price: [{ value: 19.99, currency: 'USD' }],
+		quantity: 1,
+	}],
+	occurredAt: '2021-03-30T14:38:29+0000',
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of items added to cart. |
+| `occurredAt` | `string` | No | Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called. |
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productId: string,
+  productVariantId: string,
+  productImage?: string,
+  productUrl?: string,
+  name?: string,
+  price: {
+    value: number,
+    currency?: string
+  }[],
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string,
+  externalIdentifiers?: {
+    clientUserId?: string,
+    customIdentifiers?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+### custom
+
+`events.custom`
+
+Make a call to this endpoint for any event-based data representing user actions. Records a custom event for a person; journeys triggered by it send them messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.events.custom({
+	type: 'Order Shipped',
+	externalEventId: '37fb97a9-6cfd-4983-bd65-68d104d53b70',
+	occurredAt: '2021-03-30T14:38:29.000Z',
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The type of event. This name is case sensitive. "Order shipped" and "Order Shipped" would be considered different event types. The Custom Event type cannot any of the following special characters: double quote "; single quote '; parentheses ( ); curly braces &#123; &#125;; square brackets [ ]; backslash \\; vertical bar \|; commas ,. |
+| `properties` | `object` | No | Any metadata associated with the event. Object keys are expected to be strings, and cannot contain any of the following special characters: double quote "; curly braces &#123; &#125;; square brackets [ ]; backslash \\; vertical bar \|. Object values can be any type. Note that both object keys and object values are case sensitive. For example, "deliverydate" and "DeliveryDate" would be considered different event properties. Notes: Lists and nested objects can only be used with email messages. Lists and nested objects are not currently supported for SMS. When attempting to access double or deeper nested lists in a Custom Events journey message, nested lists are not available for easy selection in the "Insert Variable" dropdown modal. You can manually write out the path to access the nested list as a variable, which can then be resolved in a message using Liquid loops. If the Liquid is written correctly, the nested Liquid list will validate correctly in both the Real Subscriber Preview and in sent messages. Note: nested objects are accessible via the "Insert Variable" modal today, but nested lists are not. For URLs that are provided as a value, Attentive will automatically shorten the link with your brand's link shortener. For example, https://mysite.com/. Note that Attentive can only shorten URLs that are 1,024 characters or fewer. Custom events must be triggered using the same custom app that originally created them. There is a maximum of 200 object keys per custom event type. While payloads larger than this will be saved, not all keys will be available for use in Journeys and macros. |
+| `externalEventId` | `string` | No | A unique identifier representing this specific event. A UUID is recommended. |
+| `occurredAt` | `string` | No | Timestamp of when the action occurred in [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8) with required UTC offset. If the timestamp is older than 12 hours, it will not trigger any relevant Journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called. |
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  mediaUrl?: string
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string,
+  externalIdentifiers?: {
+    clientUserId?: string,
+    customIdentifiers?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+### productView
+
+`events.productView`
+
+Make a call to this endpoint when a user views a product. Records a product view; browse-abandonment journeys can text the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.events.productView({
+	items: [{
+		productId: 'AB12345',
+		productVariantId: 'CD12345',
+		productImage: 'http://my.cdn.com/products/new-product.png',
+		productUrl: 'http://my-store.com/products/shirts/my-shirt',
+		name: 'T-Shirt',
+		price: [{ value: 19.99, currency: 'USD' }],
+		quantity: 1,
+	}],
+	occurredAt: '2021-03-30T14:38:29+0000',
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of items viewed. |
+| `occurredAt` | `string` | No | Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called. |
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productId: string,
+  productVariantId: string,
+  productImage?: string,
+  productUrl?: string,
+  name?: string,
+  price: {
+    value: number,
+    currency?: string
+  }[],
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string,
+  externalIdentifiers?: {
+    clientUserId?: string,
+    customIdentifiers?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+### purchase
+
+`events.purchase`
+
+Make a call to this endpoint when a user generates an order or purchase. Records a purchase; post-purchase journeys can text the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.events.purchase({
+	items: [{
+		productId: 'AB12345',
+		productVariantId: 'CD12345',
+		productImage: 'http://my.cdn.com/products/new-product.png',
+		productUrl: 'http://my-store.com/products/shirts/my-shirt',
+		name: 'T-Shirt',
+		price: [{ value: 19.99, currency: 'USD' }],
+		quantity: 1,
+	}],
+	salesChannel: { channelType: 'WEB' },
+	occurredAt: '2021-03-30T14:38:29+0000',
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of items purchased. |
+| `orderId` | `string` | No | — |
+| `salesChannel` | `object` | No | — |
+| `occurredAt` | `string` | No | Timestamp of when the action occurred in [ISO 8601 format](https://xml2rfc.tools.ietf.org/public/rfc/html/rfc3339.html#date.and.time.format.examples). If the timestamp is older than 12 hours, it will not trigger any relevant journeys. If no timestamp is provided, it is assumed the event occurred when the endpoint is called. |
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. Phone, email, or an external identifier (clientUserId or another custom identifier) are required |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productId: string,
+  productVariantId: string,
+  productImage?: string,
+  productUrl?: string,
+  name?: string,
+  price: {
+    value: number,
+    currency?: string
+  }[],
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="salesChannel full type">
+
+```text
+{
+  channelType?: WEB | IOS_APP | ANDROID_APP | IN_STORE | PHONE | OTHER | ""
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string,
+  externalIdentifiers?: {
+    clientUserId?: string,
+    customIdentifiers?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+## Identity
+
+### addIdentifiers
+
+`identity.addIdentifiers`
+
+Make a call to this endpoint to associate a client user identifier or custom identifier(s) with other identifiers. A client user or custom identifier needs to be accompanied by at least one other identifier of the following types: phone, email, shopify id, klaviyo id, client user identifier, or custom identifier.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.identity.addIdentifiers({ email: 'jane.doe@example.com', clientUserId: 'cust-58291' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | Phone number used to associate a client user identifier or custom identifier(s) with a user. [E.164 format](https://en.wikipedia.org/wiki/E.164) is required. |
+| `email` | `string` | No | Email used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit. |
+| `shopifyId` | `string` | No | Shopify Id used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit. |
+| `klaviyoId` | `string` | No | Klaviyo Id used to associate a client user identifier or custom identifier(s) with a user. There is a 100 character limit. |
+| `clientUserId` | `string` | No | Client user identifier to be associated with a user through a phone, email, shopify id, klaviyo id, or custom identifier. This is a freeform field and can accept any string input. Please do NOT put shopify ids or klaviyo ids here, there are dedicated fields for those identifiers. There is a 100 character limit. |
+| `customIdentifiers` | `object[]` | No | Custom identifier(s) to be associated with a user through a phone, email, shopify id, klaviyo id, client user identifier, or another custom identifier. There is a 100 character limit. |
+
+<AccordionGroup>
+<Accordion title="customIdentifiers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+## Me
+
+### get
+
+`me.get`
+
+Make a call to this endpoint to test your unique token that you generate in the Attentive product.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationName` | `string \| null` | No | The application name. |
+| `attentiveDomainName` | `string \| null` | No | The Attentive domain name. |
+| `companyName` | `string \| null` | No | The company name in the Attentive platform. |
+| `contactEmail` | `string \| null` | No | The contact email associated with the application. |
+| `companyId` | `string \| null` | No | The installer company ID |
+
+
+
+---
+
+### getV2
+
+`me.getV2`
+
+Make a call to this endpoint to test your unique token that you generate in the Attentive product.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.me.getV2({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationName` | `string \| null` | No | The application name. |
+| `attentiveDomainName` | `string \| null` | No | The Attentive domain name. |
+| `companyName` | `string \| null` | No | The company name in the Attentive platform. |
+| `contactEmail` | `string \| null` | No | The contact email associated with the application. |
+| `companyId` | `string \| null` | No | The installer company ID |
+
+
+
+---
+
+## Privacy
+
+### createDeleteRequest
+
+`privacy.createDeleteRequest`
+
+Make a call to this endpoint to create a new privacy deletion request. This will delete a subscriber within thirty days, provided the call was successful. Use the GET endpoint with the id returned to confirm deletion. Deletes a subscriber and their data within 30 days; it can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.attentive.api.privacy.createDeleteRequest({ subjectEmail: 'jane.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectEmail` | `string` | No | Email of a subscriber. Only required if __subjectPhone__ is empty. |
+| `subjectPhone` | `string` | No | Phone of a subscriber. Only required if __subjectEmail__ is empty. |
+| `requestMsg` | `string` | No | An optional message for an audit trail. |
+| `clientUserId` | `string` | No | ClientUserId of a subscriber. Only required if __subjectEmail__ and __subjectPhone__ is empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the privacy request. |
+| `processed` | `boolean \| null` | No | Status of the request. |
+| `type` | `string \| null` | No | Type of the request. |
+| `subjectEmail` | `string \| null` | No | Email of a subscriber. |
+| `subjectPhone` | `string \| null` | No | Phone of a subscriber. |
+| `requestMsg` | `string \| null` | No | An optional message for an audit trail. |
+| `requestDateTime` | `string \| null` | No | Timestamp of when the request was made. |
+| `processingStartDateTime` | `string \| null` | No | Timestamp of when processing of the request began. |
+| `processingEndDateTime` | `string \| null` | No | Timestamp of when processing of the request completed. |
+
+
+
+---
+
+### getDeleteRequest
+
+`privacy.getDeleteRequest`
+
+Gets a privacy (CCPA) deletion request and whether it has been processed.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.privacy.getDeleteRequest({ id: 'f7a2c91e3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Alphanumeric ID of the request to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the privacy request. |
+| `processed` | `boolean \| null` | No | Status of the request. |
+| `type` | `string \| null` | No | Type of the request. |
+| `subjectEmail` | `string \| null` | No | Email of a subscriber. |
+| `subjectPhone` | `string \| null` | No | Phone of a subscriber. |
+| `requestMsg` | `string \| null` | No | An optional message for an audit trail. |
+| `requestDateTime` | `string \| null` | No | Timestamp of when the request was made. |
+| `processingStartDateTime` | `string \| null` | No | Timestamp of when processing of the request began. |
+| `processingEndDateTime` | `string \| null` | No | Timestamp of when processing of the request completed. |
+
+
+
+---
+
+## Product Catalog
+
+### getUpload
+
+`productCatalog.getUpload`
+
+Gets one product catalog upload: its workflow state (initialized, validating, validated, completed) and any validation errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.productCatalog.getUpload({ uploadId: 'f2a1c3d4-5b6e-4f70-8a9b-0c1d2e3f4a5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string` | Yes | The upload ID returned from a previous call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| null` | No | The identifier for this product catalog upload |
+| `status` | `string \| null` | No | The workflow state the product catalog upload is in. Workflow is `initialized` -&gt; `validating` -&gt; `validated` -&gt; `completed`. The ideal end state is to reach `completed` without any validation errors. This indicates Attentive ingested everything in your upload. |
+| `errors` | `object[] \| null` | No | The format validation errors that were thrown. We show up to 10 errors for every validation type to reduce noise. |
+| `productsReceived` | `number \| null` | No | The number of products we've so far seen for validation in your upload |
+| `productsProcessed` | `number \| null` | No | The number of products we've successfully validated in your upload |
+| `lastUpdated` | `string \| null` | No | When Attentive has last updated the status and stats |
+| `expires` | `string \| null` | No | When this catalog upload will no longer be available |
+| `uploadUrl` | `string \| null` | No | The pre-signed URL to upload your product catalog to |
+| `validateOnly` | `boolean \| null` | No | Flag for avoiding saving the data. If set to `true`, the data will not be saved by Attentive. Useful for testing the validation |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorType?: string | null,
+  errorMessage?: string | null,
+  lineNum?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listUploads
+
+`productCatalog.listUploads`
+
+Make a call to this endpoint to list recent catalog uploads with their statuses to gain visibility into the ingestion workflow in order of creation. See the POST of this endpoint for details. `Expires` indicates how long you can wait before uploading the product catalog file. If the catalog upload expires, then we will no longer process the file that you upload and you will need to initiate a new catalog upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.productCatalog.listUploads({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uploadId?: string | null,
+  status?: string | null,
+  errors?: {
+    errorType?: string | null,
+    errorMessage?: string | null,
+    lineNum?: number | null
+  }[] | null,
+  productsReceived?: number | null,
+  productsProcessed?: number | null,
+  lastUpdated?: string | null,
+  expires?: string | null,
+  uploadUrl?: string | null,
+  validateOnly?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Segments
+
+### addMembers
+
+`segments.addMembers`
+
+Add members to a segment in bulk. This endpoint accepts 1 to 10,000 members per request. Members are identified by email, phone number, and/or client user ID. The request is validated, queued for asynchronous processing, and a unique batch job ID is returned for tracking the status. Request Limits: Minimum: 1 member per request. Maximum: 10,000 members per request. Each individual record must not exceed 1 MiB (1,048,576 bytes); oversized records are rejected with a `413` in the job results and are not processed. At least one identifier (email, phone, or clientUserId) required per member. Processing: Jobs are processed asynchronously. Use the batch job ID to check status via `GET /v2/bulk/job/{bulkJobId}`. Results available as downloadable `.jsonl` file when completed. Scopes Required: [segments:all] Default Rate Limit: 100 requests per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.segments.addMembers({
+	externalId: 'loyalty_gold_2025',
+	members: [{ email: 'customer1@example.com', phone: '+14155551234' }, { email: 'customer2@example.com', clientUserId: 'user-abc-123' }, { phone: '+14155555678', clientUserId: 'user-xyz-789' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The external ID of the segment. This is the client-provided unique identifier for the segment, as defined when creating the segment via the Segment API. |
+| `members` | `object[]` | Yes | Array of segment members to add or remove. Each member must have at least one identifier (email, phone, or clientUserId). Minimum 1 member, maximum 10,000 members per request. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email?: string,
+  phone?: string,
+  clientUserId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming that the bulk job was successfully submitted. |
+| `batchJobId` | `string \| null` | No | A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch. |
+
+
+
+---
+
+### archive
+
+`segments.archive`
+
+Archives (soft deletes) a segment by external ID. The segment will no longer be visible in list operations but can be restored if needed. Scopes Required: [segments:Write] Default Rate Limit: 100 requests per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.segments.archive({ externalId: 'loyalty_gold_2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | External ID of the segment to archive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+### clear
+
+`segments.clear`
+
+Removes all members from a segment identified by its external ID. This operation is asynchronous — the response indicates that the clear request has been accepted for processing. Only segments created via the Public API can be cleared using this endpoint. Scopes Required: [segments:Write] Default Rate Limit: 100 requests per second. Removes every member from the segment; it can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.attentive.api.segments.clear({ externalId: 'loyalty_gold_2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | External ID of the segment whose members should be cleared |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the request. `ACCEPTED` indicates the clear members request was received and will be processed asynchronously. |
+| `message` | `string \| null` | No | A human-readable message about the request status |
+
+
+
+---
+
+### create
+
+`segments.create`
+
+Creates a new empty segment with the specified name and optional description. Scopes Required: [segments:Write] Default Rate Limit: 100 requests per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.segments.create({ name: 'Loyalty Gold Members', description: 'Customers with gold loyalty status', externalId: 'SEG_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the segment. Cannot be empty or whitespace only. Leading and trailing whitespace will be trimmed. |
+| `description` | `string` | No | Optional description of the segment. If not provided, defaults to "Manual Segment Upload Public API V2". When provided, cannot be empty or whitespace only and must be at least 2 characters. Leading and trailing whitespace will be trimmed. |
+| `externalId` | `string` | No | Auto generated if not supplied. Optional externalId set on the segment. Cannot be empty or whitespace only. Leading and trailing whitespace will be trimmed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | The external segment ID (client-facing identifier) |
+| `name` | `string \| null` | No | The name of the segment |
+| `description` | `string \| null` | No | The description of the segment |
+
+
+
+---
+
+### get
+
+`segments.get`
+
+Retrieves segment details by external ID. Scopes Required: [segments:Read OR segments:Write] Default Rate Limit: 100 requests per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.segments.get({ externalId: 'loyalty_gold_2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | External ID of the segment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | The external segment ID (client-facing identifier) |
+| `name` | `string \| null` | No | The name of the segment |
+| `description` | `string \| null` | No | The description of the segment |
+| `created` | `string \| null` | No | When the segment was created (ISO 8601 format) |
+| `updated` | `string \| null` | No | When the segment was last updated (ISO 8601 format) |
+
+
+
+---
+
+### getClearStatus
+
+`segments.getClearStatus`
+
+Returns the status of the most recent clear-segment operation for the segment identified by its external ID. The response includes the processing status, timestamps, and a failure reason if applicable. Only segments created via the Public API can be queried using this endpoint. Scopes Required: [segments:Read] Default Rate Limit: 100 requests per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.segments.getClearStatus({ externalId: 'loyalty_gold_2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | External ID of the segment to check clear status for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the most recent clear-segment operation. `RUNNING` indicates the operation is still in progress. `COMPLETED` indicates the operation finished successfully. `FAILED` indicates the operation encountered an error. `NOT_FOUND` indicates no clear operation has been performed for this segment. |
+| `startedAt` | `string \| null` | No | The timestamp when the clear operation started processing |
+| `completedAt` | `string \| null` | No | The timestamp when the clear operation finished. Only present when status is COMPLETED or FAILED. |
+| `failureReason` | `string \| null` | No | A description of why the clear operation failed. Only present when status is FAILED. |
+
+
+
+---
+
+### list
+
+`segments.list`
+
+Lists segments with optional filtering by name, external ID, or update timestamp. Scopes Required: [segments:Read OR segments:Write] Default Rate Limit: 100 requests per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter by segment name (partial match). Cannot be empty or whitespace only. |
+| `externalId` | `string` | No | Filter by external ID. Cannot be empty or whitespace only. |
+| `updatedSince` | `string` | No | Filter by segments updated since this timestamp (ISO 8601 format) |
+| `cursor` | `string` | No | Pagination cursor from previous response. Cannot be empty or whitespace only. |
+| `limit` | `number` | No | Maximum number of results to return (default 20, max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | Cursor for pagination (null if no more results) |
+| `hasMore` | `boolean \| null` | No | Whether there are more results available |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  externalId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeMembers
+
+`segments.removeMembers`
+
+Remove members from a segment in bulk. This endpoint accepts 1 to 10,000 members per request. Members are identified by email, phone number, and/or client user ID. The request is validated, queued for asynchronous processing, and a unique batch job ID is returned for tracking the status. Request Limits: Minimum: 1 member per request. Maximum: 10,000 members per request. At least one identifier (email, phone, or clientUserId) required per member. Processing: Jobs are processed asynchronously. Use the batch job ID to check status via `GET /v2/bulk/job/{bulkJobId}`. Results available as downloadable `.jsonl` file when completed. Scopes Required: [segments:all] Default Rate Limit: 100 requests per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.segments.removeMembers({
+	externalId: 'loyalty_gold_2025',
+	members: [{ email: 'former.customer1@example.com', phone: '+14155551234' }, { email: 'former.customer2@example.com', clientUserId: 'user-def-456' }, { phone: '+14155559999', clientUserId: 'user-ghi-789' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The external ID of the segment. This is the client-provided unique identifier for the segment, as defined when creating the segment via the Segment API. |
+| `members` | `object[]` | Yes | Array of segment members to add or remove. Each member must have at least one identifier (email, phone, or clientUserId). Minimum 1 member, maximum 10,000 members per request. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email?: string,
+  phone?: string,
+  clientUserId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming that the bulk job was successfully submitted. |
+| `batchJobId` | `string \| null` | No | A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch. |
+
+
+
+---
+
+### update
+
+`segments.update`
+
+Partially updates an existing segment. Only provided fields will be updated. Scopes Required: [segments:Write] Default Rate Limit: 100 requests per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.attentive.api.segments.update({ externalId: 'loyalty_gold_2025', name: 'Loyalty Gold Members Updated', description: 'Updated description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | External ID of the segment |
+| `name` | `string` | No | The name of the segment. If provided, cannot be empty or whitespace only and must be at most 240 characters. Leading and trailing whitespace will be trimmed. At least one field (name or description) must be provided for PATCH. |
+| `description` | `string` | No | The description of the segment. If provided, cannot be empty or whitespace only, must be at least 2 characters, and at most 500 characters. Leading and trailing whitespace will be trimmed. At least one field (name or description) must be provided for PATCH. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| null` | No | The external segment ID (client-facing identifier) |
+| `name` | `string \| null` | No | The name of the segment |
+| `description` | `string \| null` | No | The description of the segment |
+| `created` | `string \| null` | No | When the segment was created (ISO 8601 format) |
+| `updated` | `string \| null` | No | When the segment was last updated (ISO 8601 format) |
+
+
+
+---
+
+## Subscriptions
+
+### get
+
+`subscriptions.get`
+
+Make a call to this endpoint to list all subscription types and channels a user is subscribed to. You can query for a subscriber using either their phone number or email. One of the query parameters is required in order to look up a subscriber. As an example, you can use this endpoint to check if a subscriber is eligible to receive SMS or email campaigns, and then send them a message based on that eligibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.subscriptions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | A user's phone number we use to fetch subscription eligibility. |
+| `email` | `string` | No | A user's email we use to fetch subscription eligibility. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionEligibilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptionEligibilities full type">
+
+```text
+{
+  subscription?: {
+    type?: string | null,
+    channel?: string | null
+  } | null,
+  eligibility?: {
+    isEligible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`subscriptions.subscribe`
+
+Make a call to this endpoint to opt-in a user to a subscription. Notes: A legal disclosure is required when a user is opted-in programmatically. For marketing messages, required [legal language](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/) must be included. For transactional messages, you must include a [transactional opt-in unit](https://docs.attentivemobile.com/pages/legal-docs/legal-transactional/). By default, if a subscription already exists, it will try and record the attempt to create the subscription again. For TEXT subscriptions, this will result in a message being sent to the person indicating that they are already subscribed. Requests to opt-in subscribers must either contain a) a sign-up source id or b) both a locale and a subscription type. The unique identifier of a sign-up source can be found in the Sign-up Units tab of the Attentive platform in the ID column. If this value is provided in the request, then this sign-up unit will be used for opting in the user in the request. Callers of this endpoint have the option to omit `signUpSourceId` and, instead, provide both a `locale` and a `subscriptionType` (see below for field details). Given the locale and subscription type, Attentive will resolve any matching API opt-in units. To opt-in a user to a subscription without a `signUpSourceId` and exclusively based on locale and subscription type, there must be exactly one API sign-up unit that matches the provided locale and subscription type. Conversely, requests that contain a locale and a subscription type that do not have a corresponding sign-up unit or that have multiple matching sign-up units will receive a `400` response and will not opt a user into a subscription. For users in either France or Italy, in accordance with compliance updates documented [here](https://help.attentive.com/hc/en-us/articles/51464632390804-France-Email-Privacy-Compliance-Update), we set an email pixel tracking; consent attribute as part of opting in an email subscriber. This is set by default when the locale of a subscriber is in France or Italy. We expose the capability in this endpoint to set this consent on behalf of the user via the `pixelTrackingConsent` parameter. This is a boolean parameter which when provided indicates whether or not a subscriber has consented to email pixel tracking. When this endpoint is called with `pixelTrackingConsent = true` and an email on the `UserDto`, the email subscription will be created with that tracking consent, visible in subscriber attributes. If it is not passed in at all the consent defaults to false. NOTE: This parameter will only be honored if it is passed in with a `signUpSourceId`, otherwise we will not save the attribute. Phone numbers must be submitted in [e164 format](https://en.wikipedia.org/wiki/E.164). valid examples: `+19148440001`, `+442071838750`, `+551155256325`; invalid examples: `19148440001`, `+1---914---844---0001`, `1 () 914 844 0001`. Opts a person in to SMS or email; Attentive texts them the legal opt-in or welcome message, so the call needs approval. A legal disclosure is required where they signed up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.subscriptions.subscribe({
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+	locale: { language: 'en', country: 'US' },
+	subscriptionType: 'MARKETING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. |
+| `signUpSourceId` | `string` | No | The unique identifier of the sign-up source. This can be found in the Sign-up Units tab of the Attentive platform in the ID column for any API sign-up method. This field is required if locale is not present. Or, you can contact our White Glove team (whiteglove@attentivemobile.com) or your Client Strategy Manager at Attentive to request a sign-up source for either marketing or transactional opt-ins. Our team will review API opt-in units with [compliance in mind](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/). |
+| `externalIdentifiers` | `object` | No | External Identifiers for a user |
+| `locale` | `object` | No | — |
+| `subscriptionType` | `MARKETING \| TRANSACTIONAL` | No | — |
+| `singleOptIn` | `boolean` | No | Opt in subscriber silently (do not send a Reply Y to subscribe text). NOTE: This property is disabled (set to false) by default. We strongly recommend maintaining the standard double opt-in flow, as it serves important legal and compliance purposes. If you want to enable single opt-in, we encourage you to speak with your dedicated Client Strategy Manager (CSM) or our White Glove team (whiteglove@attentivemobile.com) before you enable it. If this property is set to true, subscribers will be added without receiving the initial “Reply Y” confirmation text message. This setting bypasses only the “Reply Y” message. The mandatory legal message will still be sent. |
+| `pixelTrackingConsent` | `boolean` | No | Explicitly set subscriber pixel tracking consent. This is implemented in accordance with compliance requirements in France and Italy. French and Italian subscribers have to explicitly opt in to email pixel tracking, so this parameter allows third party developers to create a subscription with the tracking consent set. NOTE: This property is false by default. Will only be set to true if explicitly passed in. It will also only be honored if it is passed in alongside a signupSourceId. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="externalIdentifiers full type">
+
+```text
+{
+  clientUserId?: string,
+  shopifyId?: string,
+  klaviyoId?: string,
+  customIdentifiers?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  language?: string,
+  country?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. |
+| `externalIdentifiers` | `object \| null` | No | External Identifiers for a user |
+| `subscriptionResponses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalIdentifiers full type">
+
+```text
+{
+  clientUserId?: string | null,
+  shopifyId?: string | null,
+  klaviyoId?: string | null,
+  customIdentifiers?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptionResponses full type">
+
+```text
+{
+  subscription?: {
+    type?: string | null,
+    channel?: string | null
+  } | null,
+  subscriptionCreationStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unsubscribe
+
+`subscriptions.unsubscribe`
+
+Make a call to this endpoint to unsubscribe a user from a subscription type or channel. If no subscriptions are present in the request, the user is unsubscribed from all subscriptions. If subscriptions are present in the request, the user is unsubscribed from the requested type or channel combination. By default, if a subscription exists, but the user is already unsubscribed, it records the attempt to unsubscribe the subscription again. For TEXT subscriptions, a message is sent to the person indicating that they are unsubscribed. For the user object, the email data point determines which email subscriptions a user has and the phone data point determines which text (or sms) subscriptions a user has. Passing in an email does not locate, nor unsubscribe, a user from any sms subscriptions. Similarly, passing in a phone does not locate, nor unsubscribe, a user from any email subscriptions. Opts a person out of the subscription types or channels named (all of them when none are); Attentive can't opt them back in without new consent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.attentive.api.subscriptions.unsubscribe({
+	user: { phone: '+13115552368', email: 'test@gmail.com' },
+	subscriptions: [{ type: 'MARKETING', channel: 'TEXT' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. |
+| `subscriptions` | `object[]` | No | — |
+| `notification` | `object` | No | Optional notification properties to override |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  type?: MARKETING | TRANSACTIONAL | CHECKOUT_ABANDONED | CONTACT,
+  channel?: TEXT | EMAIL
+}[]
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  language?: string,
+  disabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User associated with the action. Note that this is a visitor to the site and does not need to be actively subscribed to Attentive. |
+| `subscriptionResponses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptionResponses full type">
+
+```text
+{
+  subscription?: {
+    type?: string | null,
+    channel?: string | null
+  } | null,
+  subscriptionUnsubscribeStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### bulkUpsert
+
+`users.bulkUpsert`
+
+This endpoint allows clients to submit multiple user attribute updates in bulk, accepting up to 256 payloads per request. Each request is validated, and a unique batch ID is returned for tracking the status of the batch. Each individual record must not exceed 1 MiB (1,048,576 bytes). Records that exceed this limit are rejected with a `413` in the job results and are not processed. Scopes Required: [attributes:all, subscriptions:all] Default Rate Limit: 100 requests per second. Creates or updates up to 256 people with attributes and subscriptions; subscribing them sends opt-in messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.users.bulkUpsert({
+	users: [{
+		identifiers: { email: 'jane.doe@example.com' },
+		attributes: { firstName: 'Jane', lastName: 'Doe' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | No | Array of user attribute records to submit (up to 256 users). |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  attributes?: {
+    firstName?: string,
+    lastName?: string,
+    demographic?: {
+      language?: string,
+      dateOfBirth?: string,
+      age?: number,
+      organization?: string,
+      title?: string,
+      website?: string
+    },
+    location?: {
+      address1?: string,
+      address2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      latitude?: string,
+      longitude?: string,
+      country?: string,
+      region?: string,
+      timezone?: string
+    },
+    locale?: {
+      language?: string,
+      country?: string
+    },
+    custom?: Record<string, any>
+  },
+  subscriptions?: {
+    signUpSourceId: string,
+    channel: TEXT | EMAIL,
+    singleOptIn?: boolean
+  }[],
+  identifiers?: {
+    email?: string,
+    phone?: string,
+    shopifyId?: string,
+    klaviyoId?: string,
+    clientUserId?: string,
+    customIdentifiers?: {
+      key: string,
+      value: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming that the bulk job was successfully submitted. |
+| `batchJobId` | `string \| null` | No | A unique identifier representing the submitted batch job. Use this ID to query the job's status, retrieve results, or diagnose any errors related to the job. This ID is returned upon successful job submission and required for all follow-up actions related to the batch. |
+
+
+
+---
+
+### upsert
+
+`users.upsert`
+
+Creates or updates a single user record, including associated attributes, subscriptions, and identifiers. If a user with the provided identifiers already exists, their information will be updated; otherwise, a new user will be created. There is a limit of 100 of custom attributes that can be created. If intending to update an existing attribute, the name of the key must match the name of the existing attribute. If an existing attribute does not exist, a new attribute will be created with the given key as the name. Attributes with enumerated values must have a value that matches an existing enum value; new enum values will not be created. Attempting to pass custom attributes as an array or a map such as `["New York City]` or `{"favorite city": "Boston"}` will result in a 400 error. Default Rate Limit: 150 requests per second. Creates or updates a person with attributes, subscriptions and identifiers; subscribing them sends the opt-in message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.users.upsert({
+	attributes: { firstName: 'John', lastName: 'Doe' },
+	subscriptions: [{ channel: 'TEXT', signUpSourceId: '1234567' }, { channel: 'EMAIL', signUpSourceId: '1234567' }],
+	identifiers: { email: 'john.doe@example.com', phone: '+15551234567' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | Personal details about the user. These attributes will take priority over custom properties. All fields are considered optional. |
+| `subscriptions` | `object[]` | No | An array of subscription details, defining how the user prefers to receive communications. You can subscribe a user to multiple channels (TEXT and EMAIL) in a single request by including separate subscription objects for each channel. Each subscription object represents one channel subscription. Notes: A legal disclosure is required when a user is opted-in programmatically. For marketing messages, required [legal language](https://docs.attentivemobile.com/pages/legal-docs/legal-disclosure-language/) must be included. For transactional messages, you must include a [transactional opt-in unit](https://docs.attentivemobile.com/pages/legal-docs/legal-transactional/). By default, if a subscription already exists, it will try and record the attempt to create the subscription again. For TEXT subscriptions, this may result in a message being sent to the person indicating that they are already subscribed. Requests to opt-in subscribers must contain a sign-up source id. The unique identifier of a sign-up source can be found in the Sign-up Units tab of the Attentive platform in the ID column. If this value is provided in the request, then this sign-up unit will be used for opting in the user in the request. Phone numbers must be submitted in [e164 format](https://en.wikipedia.org/wiki/E.164). valid examples: `+19148440001`, `+442071838750`, `+551155256325`; invalid examples: `19148440001`, `+1---914---844---0001`, `1 () 914 844 0001`. |
+| `identifiers` | `object` | No | Contains various identifiers used to uniquely identify the user. Notes: Sending duplicate values could lead to unintentionally bridging users together. Don't use customIdentifiers to send attributes (e.g., first name, last name). To send those types of attributes, add to the attributes payload. Avoid sending null values or empty strings. If you don't have a valid identifier, you should omit the field from the payload. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  demographic?: {
+    language?: string,
+    dateOfBirth?: string,
+    age?: number,
+    organization?: string,
+    title?: string,
+    website?: string
+  },
+  location?: {
+    address1?: string,
+    address2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    latitude?: string,
+    longitude?: string,
+    country?: string,
+    region?: string,
+    timezone?: string
+  },
+  locale?: {
+    language?: string,
+    country?: string
+  },
+  custom?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  signUpSourceId: string,
+  channel: TEXT | EMAIL,
+  singleOptIn?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string,
+  phone?: string,
+  shopifyId?: string,
+  klaviyoId?: string,
+  clientUserId?: string,
+  customIdentifiers?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates whether the request was successful. |
+| `message` | `string \| null` | No | A message with the result of the request. |
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Make an API call to this endpoint to subscribe to a webhook. Events are a collection of strings of the following types: `sms.subscribed`; `sms.sent`; `sms.message_link_click`; `email.subscribed`; `email.unsubscribed`; `email.message_link_click`; `email.opened`; `custom_attribute.set`. Event types are case sensitive. All events included will be sent to the URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.webhooks.create({
+	url: 'https://example.com/webhooks',
+	events: ['sms.sent', 'phone.subscribed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The destination url of the webhook |
+| `events` | `string[]` | No | The list of events this webhook is subscribed to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the installed webhook |
+| `url` | `string \| null` | No | The destination url of the webhook |
+| `events` | `string[] \| null` | No | The list of events this webhook is subscribed to |
+| `type` | `string \| null` | No | The type of webhook; can be either `INSTALLED` or `CREATOR` |
+| `disabledAt` | `string \| null` | No | (optional) Date (YYYY-MM-DD hh:mm:ss) of when the webhook was deleted if it was deleted |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Make an API call to this endpoint to remove a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.webhooks.delete({ webhookId: 'd4c3b2a1-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | id of the webhook to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Attentive accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+Make an API call to this endpoint to list existing webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.attentive.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  type?: string | null,
+  events?: string[] | null,
+  companyId?: string | null,
+  disabledAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Make an API call to this endpoint to update a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.attentive.api.webhooks.update({
+	webhookId: 'd4c3b2a1-0000-4000-8000-000000000001',
+	url: 'https://example.com/attentive-hooks',
+	events: ['sms.subscribed', 'sms.unsubscribed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The id of the webhook to update |
+| `url` | `string` | No | The destination url of the webhook |
+| `events` | `string[]` | No | The list of events this webhook is subscribed to |
+| `disabled` | `boolean` | No | (optional) Disable the webhook endpoint if set to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the installed webhook |
+| `url` | `string \| null` | No | The destination url of the webhook |
+| `events` | `string[] \| null` | No | The list of events this webhook is subscribed to |
+| `type` | `string \| null` | No | The type of webhook; can be either `INSTALLED` or `CREATOR` |
+| `disabledAt` | `string \| null` | No | (optional) Date (YYYY-MM-DD hh:mm:ss) of when the webhook was deleted if it was deleted |
+
+
+
+---
