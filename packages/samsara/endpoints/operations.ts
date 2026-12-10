@@ -95,6 +95,17 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 	}
 }
 
+/** No body at all: `undefined`, `null`, blank text or zero bytes. */
+// `unknown` because the answer is untrusted until it is decoded.
+function isEmptyAnswer(value: unknown): boolean {
+	return (
+		value === undefined ||
+		value === null ||
+		(typeof value === 'string' && value.trim() === '') ||
+		(isBinaryResponse(value) && value.bytes.byteLength === 0)
+	);
+}
+
 // `unknown` because the value came from core's binary transport.
 function isBinaryResponse(value: unknown): value is BinaryResponse {
 	return (
@@ -279,6 +290,10 @@ export function createSamsaraOperation<Id extends SamsaraOperationId>(
 				answer === EMPTY ? { success: true } : { success: true, body: answer };
 		} else {
 			let result = await makeSamsaraRequest(ctx, request);
+			if (isEmptyAnswer(result)) {
+				// An empty 2xx is success on every route, reads included (Y105).
+				return { success: true } as unknown as SamsaraOperationOutputs[Id];
+			}
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Samsara answer.
 			if (

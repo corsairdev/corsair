@@ -438,9 +438,13 @@ export function samsaraErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
+/**
+ * Key words whose values are secret or contact details: short values and
+ * numbers under them are scrubbed too. Matched on whole words of the key
+ * (`keyWords`), so `country_code`, `line_number` or `zipcode` stay plain (Y78).
+ */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/(?:^|_)(?:pass|password|passcode|passphrase|secret|secrets|token|tokens|credential|credentials|otp|pin|phone|mobile|fax|email|emails|address|addresses|to|from|cc|bcc|signature)(?:_|$)|(?:^|_)(?:api|access|private|secret|signing|client|license|licence)_key(?:_|$)|^key$|(?:^|_)(?:verification|auth|security|otp|mfa|one_time)_code(?:_|$)/;
 
 /** `taxIdNumber` or `filters[tax_id]` -> `tax_id_number` / `filters_tax_id`: one word per part. */
 function keyWords(key: string): string {
@@ -459,14 +463,15 @@ const IDENTIFIER_KEY = /(?:^|_)(?:ids?|uuid|key)$/;
  * any secret (Y100).
  */
 const PERSONAL_KEY =
-	/(?:^|_)(?:ssn|tax|tin|ein|abn|vat|dob|birth|birthday|passport|national|license|licence|bank|routing|iban|swift|identifier|exempt\w*)(?:_|$)/;
+	/(?:^|_)(?:ssn|tax|tin|ein|abn|vat|dob|birth|birthday|passport|national|license|licence|bank|routing|iban|swift|identifier|card|exempt\w*)(?:_|$)/;
 /** Coordinates, amounts and readings are never scrubbed as numbers: "40,000" stays readable (Y98). */
 const MEASURE_KEY =
 	/(?:^|_)(?:lat|lng|lon|latitude|longitude|amount|price|cost|total|quantity|qty|percent|percentage|rate|hours?|minutes?|seconds?|duration|count|size|limit|page|budget|balance|weight|height|width|length|speed|distance|odometer|fuel|temperature|value|offset|meters?|miles?|ms)(?:_|$)/;
 
 /** A key whose values are secret or personal: short ones and numbers are scrubbed too. */
 function isSecretKey(name: string): boolean {
-	return SECRET_KEY.test(name) || PERSONAL_KEY.test(keyWords(name));
+	const words = keyWords(name);
+	return SECRET_KEY.test(words) || PERSONAL_KEY.test(words);
 }
 
 type SentString = { text: string; wholeWord: boolean };
@@ -486,7 +491,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
-				value.length > 0 &&
+				/[\p{L}\p{N}]/u.test(value) &&
 				(value.length >= 3 || secret) &&
 				!found.has(value)
 			) {
@@ -611,7 +616,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		if (!item.text) continue;
+		// A value with no letter or digit (' ', '-', '""') would match all over the message (Y106).
+		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
