@@ -1,4 +1,5 @@
 import type { CorsairPermission } from '../../db';
+import type { RevokeOutcome } from '../auth/revoke';
 import type { AuthTypes } from '../constants';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -12,6 +13,9 @@ export type Tenant = {
 		accountId: string;
 		ref?: string;
 		label?: string;
+		name?: string;
+		note?: string;
+		isDefault?: boolean;
 		hasCredentials: boolean;
 	}>;
 	connectedPlugins: string[];
@@ -114,10 +118,50 @@ export type DisconnectInput = {
 	tenantId?: string;
 	/** Remove only this account (row id, provider id or label); omit for all. */
 	account?: string;
+	/**
+	 * Also end the grant at the provider, where the plugin has a revocation
+	 * endpoint (`oauthConfig.revokeUrl`, or one core knows, as Google's). Skipped
+	 * while another account in the tenant is, or could be, the same login. Only
+	 * the tenant is checked: a caller whose tenants or deployments can share a
+	 * login checks those first. Best effort: the result counts how it went.
+	 */
+	revoke?: boolean;
+};
+
+export type UpdateAccountInput = {
+	plugin: string;
+	tenantId?: string;
+	/** Which account: row id, provider id, label, name or short name. */
+	account: string;
+	/** A name `{ as }` picks it by ("work"); null or "" clears it. Up to 60 characters. */
+	name?: string | null;
+	/** What agents should know when choosing it; null or "" clears it. Up to 280 characters. */
+	note?: string | null;
+	/** true: calls naming no account go here (the others stop being default). false: no longer. */
+	default?: boolean;
+};
+
+export type UpdateAccountResult = {
+	ok: true;
+	account: {
+		id: string;
+		ref?: string;
+		label?: string;
+		name?: string;
+		note?: string;
+		isDefault?: boolean;
+	};
 };
 
 export type DisconnectResult = {
 	ok: true;
 	/** `true` if a stored connection was removed; `false` if there was none. */
 	disconnected: boolean;
+	/**
+	 * With `revoke: true` on a plugin that can revoke: per removed account,
+	 * whether the provider ended the grant (`revoked`), it was left because
+	 * another account here is signed in as the same login (`shared`), the
+	 * provider refused or didn't answer (`failed`), or no token was stored (`noToken`).
+	 */
+	revoke?: RevokeOutcome;
 };
