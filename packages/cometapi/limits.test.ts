@@ -54,6 +54,26 @@ describe('rate-limit waits', () => {
 		expect(send).toHaveBeenCalledTimes(2);
 	});
 
+	it('stops when successive Retry-After values exceed the total budget', async () => {
+		jest.useFakeTimers();
+		try {
+			const nextError = failed(429, 30_001);
+			const send = jest
+				.fn()
+				.mockRejectedValueOnce(failed(429, 30_000))
+				.mockRejectedValueOnce(nextError);
+			const rejection = expect(
+				withCappedRateLimitWaits(send, rateLimit),
+			).rejects.toBe(nextError);
+			await jest.advanceTimersByTimeAsync(30_000);
+			await rejection;
+			expect(send).toHaveBeenCalledTimes(2);
+			expect(jest.getTimerCount()).toBe(0);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
 	it('stops after maxRetries and never retries another status', async () => {
 		const limited = jest.fn().mockRejectedValue(failed(429));
 		await expect(

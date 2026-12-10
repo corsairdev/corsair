@@ -363,7 +363,7 @@ export const cometapiEndpointMeta = {
 	'chat.create': {
 		riskLevel: 'destructive',
 		description:
-			'Input and output tokens are billed at the selected model rate. Cap the generated tokens with max_completion_tokens. The n parameter multiplies generation. A timed-out request may still be charged. Check usage.get.',
+			'Generate a chat completion for a list of messages. Input and output tokens are billed at the selected model rate. Cap the generated tokens with max_completion_tokens. The n parameter multiplies generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'embeddings.create': {
 		riskLevel: 'destructive',
@@ -453,7 +453,7 @@ export const cometapiEndpointMeta = {
 	'klingImages.getOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Get the status and result of a Kling Omni Image task by `task_id`. Use the `task_id` returned by `POST /kling/v1/images/omni-image`. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Get the status and result of a Kling Omni Image task by `task_id`. Use the `task_id` returned by `POST /kling/v1/images/omni-image`. The result may contain provider download URLs.',
 	},
 	'klingModelRoutes.controlMotion': {
 		riskLevel: 'destructive',
@@ -478,12 +478,12 @@ export const cometapiEndpointMeta = {
 	'klingModelRoutes.get': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve the status and outputs for a task created through a Kling model route by its task ID. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Retrieve the status and outputs for a task created through a Kling model route by its task ID. The result may contain provider download URLs.',
 	},
 	'klingTasks.get': {
 		riskLevel: 'destructive',
 		description:
-			'Get a Kling task by operation group, action and task ID. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Get a Kling task by operation group, action and task ID. The result may contain provider download URLs.',
 	},
 	'klingVideos.addSelection': {
 		riskLevel: 'destructive',
@@ -548,7 +548,7 @@ export const cometapiEndpointMeta = {
 	'klingVideos.getOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI GET /kling/v1/videos/omni-video/{task_id} to get Kling Omni video task status and results by task_id. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Use CometAPI GET /kling/v1/videos/omni-video/{task_id} to get Kling Omni video task status and results by task_id. The result may contain provider download URLs.',
 	},
 	'klingVideos.identifyFace': {
 		riskLevel: 'destructive',
@@ -598,12 +598,12 @@ export const cometapiEndpointMeta = {
 	'replicate.getPrediction': {
 		riskLevel: 'destructive',
 		description:
-			'Use the prediction id returned by the create endpoint. Stop polling when status is succeeded, failed, or canceled. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Use the prediction id returned by the create endpoint. Stop polling when status is succeeded, failed, or canceled. The result may contain provider download URLs.',
 	},
 	'responses.create': {
 		riskLevel: 'destructive',
 		description:
-			'Input and output tokens are billed at the model rate. Use max_output_tokens to cap generation. A timed-out request may still be charged. Check usage.get.',
+			'Generate a response from text or multimodal input with the Responses API. Input and output tokens are billed at the model rate. Use max_output_tokens to cap generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'runway.animateCharacter': {
 		riskLevel: 'destructive',
@@ -686,9 +686,9 @@ export const cometapiEndpointMeta = {
 			'Retrieve usage, quota, expiration, and model-limit details for the CometAPI API key sent in the bearer Authorization header.',
 	},
 	'videos.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download the finished video from the shared videos API as bytes. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Download the finished video from the shared videos API as bytes.',
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',
@@ -697,7 +697,6 @@ export const cometapiEndpointMeta = {
 	},
 	'videos.get': {
 		riskLevel: 'destructive',
-		description:
-			'Get the status of a video task from the shared videos API. The selected model charges per generation or second. Check usage.get for the balance.',
+		description: 'Get the status of a video task from the shared videos API.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof cometapiEndpointsNested>;

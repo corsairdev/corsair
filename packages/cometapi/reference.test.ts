@@ -248,7 +248,7 @@ it('accepts documented free-form chat content parts', async () => {
 	});
 });
 
-it('redacts caller-defined metadata keys from validation locations', async () => {
+it('preserves complete metadata validation locations', async () => {
 	const privateField = 'private-customer-reference';
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(
@@ -272,13 +272,11 @@ it('redacts caller-defined metadata keys from validation locations', async () =>
 		}),
 	).rejects.toMatchObject({
 		status: 422,
-		message: expect.stringContaining(
-			'metadata.[REDACTED]: Invalid metadata key',
-		),
+		message: `CometApi 422: metadata.${privateField}: Invalid metadata key`,
 		body: {
 			detail: [
 				{
-					loc: ['body', 'metadata', '[REDACTED]'],
+					loc: ['body', 'metadata', privateField],
 					msg: 'Invalid metadata key',
 					type: 'value_error',
 				},
@@ -513,4 +511,26 @@ it('rejects oversized Seedance audio before making the metered request', async (
 		}),
 	).rejects.toThrow('15 MB limit');
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('preserves the token limit and model identifier in the complete error', async () => {
+	const message = 'max_tokens: 64000 > 32000 for model gpt-4.1';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { message, code: 'invalid_request_error', param: 'max_tokens' },
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().chat.create({
+			model: 'gpt-4.1',
+			max_tokens: 64000,
+			messages: [{ role: 'user', content: 'Hello' }],
+		}),
+	).rejects.toHaveProperty(
+		'message',
+		`CometApi 400: ${message} (invalid_request_error)`,
+	);
 });
