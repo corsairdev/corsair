@@ -192,7 +192,113 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "description": "Filter templates by exact name.",
+            "description": "Filter by name. Use a comma-separated list for any of several names or /pattern/flags for a regular expression.",
+            "x-corsair-in": "query"
+          },
+          "filters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["eq", "ne", "gt", "gte", "lt", "lte"],
+                      "description": "Comparison against a single value."
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["in", "notIn"],
+                      "description": "Match any of the supplied values or exclude all of them."
+                    },
+                    "value": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[^,]+$"
+                      }
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["exists", "missing"],
+                      "description": "Match the presence or absence of the field."
+                    }
+                  },
+                  "required": ["field", "operator"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["regex"],
+                      "description": "Match the documented /pattern/flags form."
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^/.+/[gimsuy]*$"
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": "Documint comparison, membership, existence and regex filters.",
             "x-corsair-in": "query"
           }
         }

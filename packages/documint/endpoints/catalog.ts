@@ -32,7 +32,7 @@ export const documintEndpointMeta = {
 	'documents.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview. Active merges use one plan merge.',
+			'Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview.',
 	},
 	'templates.delete': {
 		riskLevel: 'destructive',
@@ -47,7 +47,7 @@ export const documintEndpointMeta = {
 	'templates.list': {
 		riskLevel: 'read',
 		description:
-			'List templates for the authenticated account, with optional pagination, sorting and field selection.',
+			'List templates for the authenticated account, with pagination, sorting, field selection and comparison, membership, existence or regex filters.',
 	},
 	'templates.update': {
 		riskLevel: 'destructive',

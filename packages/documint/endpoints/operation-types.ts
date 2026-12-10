@@ -22,6 +22,16 @@ export const DOCUMINT_OPERATION_IDS = [
 
 export type DocumintOperationId = (typeof DOCUMINT_OPERATION_IDS)[number];
 
+export type DocumintTemplateFilter = { field: string } & (
+	| {
+			operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte';
+			value: string | number | boolean;
+	  }
+	| { operator: 'in' | 'notIn'; value: string[] }
+	| { operator: 'exists' | 'missing' }
+	| { operator: 'regex'; value: string }
+);
+
 export type DocumintOperationInputs = {
 	'documents.create': {
 		/** The Documint template ID. */
@@ -52,8 +62,10 @@ export type DocumintOperationInputs = {
 		sort?: string;
 		/** Comma-separated fields to include. Prefix a field with - to exclude it. */
 		select?: string;
-		/** Filter templates by exact name. */
+		/** Filter by name, a comma-separated list of names, or /pattern/flags. */
 		name?: string;
+		/** Comparison, membership, existence and regex filters. */
+		filters?: DocumintTemplateFilter[];
 	};
 	'templates.update': {
 		/** The Documint template ID. */

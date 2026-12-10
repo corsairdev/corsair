@@ -14,7 +14,7 @@ description: "API reference for the Documint plugin in Corsair: every `documint.
 
 `documents.create`
 
-Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview. Active merges use one plan merge.
+Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview.
 
 **Risk:** `destructive`
 
@@ -129,7 +129,7 @@ await corsair.documint.api.templates.get({ id: '5f861bf738f0eb0017f70ba1' });
 
 `templates.list`
 
-List templates for the authenticated account, with optional pagination, sorting and field selection.
+List templates for the authenticated account, with pagination, sorting, field selection and comparison, membership, existence or regex filters.
 
 **Risk:** `read`
 
@@ -145,7 +145,34 @@ await corsair.documint.api.templates.list({});
 | `limit` | `number` | No | Number of templates per page. Defaults to 100. |
 | `sort` | `string` | No | Comma-separated field names. Prefix a field with - to sort descending. |
 | `select` | `string` | No | Comma-separated fields to include. Prefix a field with - to exclude it. |
-| `name` | `string` | No | Filter templates by exact name. |
+| `name` | `string` | No | Filter by name. Use a comma-separated list for any of several names or /pattern/flags for a regular expression. |
+| `filters` | `object[]` | No | Documint comparison, membership, existence and regex filters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: string,
+    operator: eq | ne | gt | gte | lt | lte,
+    value: string | number | boolean
+  } | {
+    field: string,
+    operator: in | notIn,
+    value: string[]
+  } | {
+    field: string,
+    operator: exists | missing
+  } | {
+    field: string,
+    operator: regex,
+    value: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

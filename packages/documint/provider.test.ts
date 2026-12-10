@@ -216,3 +216,46 @@ it('scrubs merge values under names that also appear in API schemas or queries',
 		}),
 	).rejects.toThrow('Rejected [REDACTED], [REDACTED] and [REDACTED]');
 });
+
+it('sends the documented template filter operators without escaping them as query keys', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(examples['templates.list']));
+	await accountApi().templates.list({
+		page: 2,
+		name: '/.*test.*/ig',
+		filters: [
+			{ field: 'createdAt', operator: 'lt', value: '2025-01-01' },
+			{ field: 'updatedAt', operator: 'gte', value: '2024-01-01' },
+			{ field: 'name', operator: 'notIn', value: ['Draft & Notes', 'Test'] },
+			{ field: 'description', operator: 'missing' },
+			{ field: 'name', operator: 'regex', value: '/^(Sales|Legal)$/i' },
+		],
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api.documint.me/1/templates?page=2&name=%2F.*test.*%2Fig&createdAt<2025-01-01&updatedAt>=2024-01-01&name!=Draft%20%26%20Notes,Test&!description&name=%2F%5E(Sales%7CLegal)%24%2Fi',
+	);
+});
+
+it('scrubs echoed template filter data without erasing the filter field', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'INVALID_FILTER',
+				message: 'Filter name rejects private-contract.',
+				status: 'error',
+			},
+			{ status: 400 },
+		),
+	);
+	const error: unknown = await accountApi()
+		.templates.list({
+			filters: [{ field: 'name', operator: 'ne', value: 'private-contract' }],
+		})
+		.catch((failure: unknown) => failure);
+	expect(error).toHaveProperty(
+		'message',
+		'Documint 400: Filter name rejects [REDACTED]. (INVALID_FILTER)',
+	);
+	expect(JSON.stringify(error)).not.toContain('private-contract');
+});

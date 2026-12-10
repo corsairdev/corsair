@@ -6,6 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { documintDefinitions, documintOperations } from './endpoints/manifest';
+import type { DocumintTemplateFilter } from './endpoints/operation-types';
 
 /**
  * Documint's HTTP API (https://documenter.getpostman.com/view/11741160/TVK5cLxQ). Every route takes the account's API key in
@@ -71,7 +72,6 @@ export type DocumintRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	timeoutMs?: number;
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else Documint's own. */
@@ -102,14 +102,14 @@ export function baseUrlOf(ctx: DocumintCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
+function configFor(base: string, key: string) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		ENCODE_PATH: encodeDocumintPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? DOCUMINT_DEFAULT_TIMEOUT_MS),
+		TIMEOUT: DOCUMINT_DEFAULT_TIMEOUT_MS,
 		HEADERS: {
 			Accept: 'application/json',
 			api_key: `${key}`,
@@ -134,6 +134,28 @@ function mediaTypeFor(options: DocumintRequest): string | undefined {
 	return 'application/json';
 }
 
+const templateFilterOperators = {
+	eq: '=',
+	ne: '!=',
+	gt: '>',
+	gte: '>=',
+	lt: '<',
+	lte: '<=',
+	in: '=',
+	notIn: '!=',
+	regex: '=',
+} as const;
+
+function encodeTemplateFilter(filter: DocumintTemplateFilter): string {
+	const field = encodeURIComponent(filter.field);
+	if (!('value' in filter))
+		return filter.operator === 'missing' ? `!${field}` : field;
+	const value = Array.isArray(filter.value)
+		? filter.value.map(encodeURIComponent).join(',')
+		: encodeURIComponent(String(filter.value));
+	return `${field}${templateFilterOperators[filter.operator]}${value}`;
+}
+
 /**
  * Sends one Documint call through core's transport (a 429 is retried by
  * withCappedRateLimitWaits) and raises `ApiError` with the status.
@@ -146,12 +168,25 @@ export async function makeDocumintRequest(
 		throw new AuthMissingError('documint', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, ctx.key);
+	const filters = options.query?.filters as
+		| DocumintTemplateFilter[]
+		| undefined;
+	let url = options.path;
+	if (filters?.length) {
+		const controls = Object.entries(options.query ?? {})
+			.filter(([name]) => name !== 'filters')
+			.map(
+				([name, value]) =>
+					`${encodeURIComponent(name)}=${encodeURIComponent(String(value))}`,
+			);
+		url = `${url}?${[...controls, ...filters.map(encodeTemplateFilter)].join('&')}`;
+	}
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
-		url: options.path,
+		url,
 		path: options.pathParameters,
-		query: options.query,
+		query: filters?.length ? undefined : options.query,
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
@@ -168,7 +203,7 @@ export async function makeDocumintRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, ctx.key, base, options.query);
 		}
 		throw error;
 	}
@@ -321,10 +356,16 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = DOCUMINT_API_BASE,
+	query = error.request.query,
 ): ApiError {
+	const route = error.request.url.split('?', 1)[0] ?? error.request.url;
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
+		...sentStrings({
+			...error.request,
+			query,
+			url: route,
+		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
@@ -334,14 +375,15 @@ export function withoutRequestData(
 	return new ApiError(
 		{
 			...error.request,
+			url: route,
 			body: error.request.body === undefined ? undefined : REDACTED,
 			formData: undefined,
 			headers: undefined,
 			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
+			query: redactedValues(query),
 		},
 		{
-			url: routeUrl(error.url, error.request.url, base),
+			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
 			statusText,
@@ -450,8 +492,30 @@ const WHOLE_WORD_BELOW = 6;
  * like these (a password, a token, a code, a phone number), where every
  * length counts.
  */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+function isSensitiveEchoField(field: string): boolean {
+	const name = field
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.replace(/[- ]/g, '_')
+		.toLowerCase();
+	return /(?:^|_)(?:password|passphrase|passcode|secret|token|key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
+		name,
+	);
+}
+
+function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
+	return (
+		[
+			'model',
+			'models',
+			'field',
+			'field_name',
+			'operator',
+			'output_format',
+			'voice_language',
+		].includes(field) &&
+		schema.some((node) => Object.hasOwn(recordOf(node.properties) ?? {}, field))
+	);
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -494,7 +558,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		]),
 	);
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
+		if (text.length >= (secret ? 1 : 3) && !found.has(text)) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
 		}
 	};
@@ -539,7 +603,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					typeof entry === 'string' ? entry : entry.name,
 					child,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secret || isSensitiveEchoField(key),
 				);
 			});
 			return;
@@ -548,13 +612,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		const fields = recordOf(value);
 		if (!fields) return;
 		for (const [key, inner] of Object.entries(fields)) {
+			if (!secret && isDiagnosticControl(key, nodes)) continue;
 			if (callerMap) add(key, false, true);
 			const child = nodes.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || isSensitiveEchoField(key),
+				false,
+			);
 		}
 	};
 
@@ -573,7 +644,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.headers, root, 0, true);
 	const { sort: _sort, select: _select, ...query } = request.query ?? {};
 	visit(query, root, 0, false);
-	visit(request.path, root, 0, true);
+	for (const [key, value] of Object.entries(request.path ?? {})) {
+		if (!isDiagnosticControl(key, root)) visit(value, [], 0, true);
+	}
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
 
@@ -610,7 +683,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				field,
 				field === 'loc' || field === 'type'
 					? child
-					: scrubSent(child, sent, depth + 1),
+					: field === 'loc' && Array.isArray(child)
+						? child
+						: scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
