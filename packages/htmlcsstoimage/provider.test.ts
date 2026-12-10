@@ -479,3 +479,30 @@ it('redacts values under schema-shaped template inputs without losing the suppor
 		'Invalid render for [REDACTED] reference ID example-reference',
 	);
 });
+
+it('keeps the source page in recording lists and removes the media and status URLs', async () => {
+	const page = {
+		recordings: [
+			{
+				id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b',
+				created_at: '2026-11-16T15:03:58Z',
+				status: 'ready',
+				status_entered_at: '2026-11-16T15:04:12Z',
+				attempt_count: 1,
+				url: 'https://example.com/source',
+				recording_url:
+					'https://example.com/video.mp4?signature=mock-signed-url',
+				status_url: 'https://hcti.io/v1/recordings/example/status',
+			},
+		],
+		next_page_token: '',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(page));
+	const result = await api().recordings.list({});
+	expect(result.recordings?.[0]).toMatchObject({
+		url: 'https://example.com/source',
+		status: 'ready',
+	});
+	expect(result.recordings?.[0]).not.toHaveProperty('recording_url');
+	expect(result.recordings?.[0]).not.toHaveProperty('status_url');
+});

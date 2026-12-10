@@ -76,8 +76,8 @@ export function sanitizeHtmlCssToImageResponse(
 		id.startsWith('webhooks.') && id !== 'webhooks.sendTest';
 	return scrub(value, (name, path, child) => {
 		if (mediaReads.has(id) && mediaLinks.has(name)) {
-			if (path.length === 1 && ['images', 'recordings'].includes(path[0] ?? ''))
-				return true;
+			if (path.length === 1 && path[0] === 'images') return true;
+			if (path.length === 1 && path[0] === 'recordings') return name !== 'url';
 			// A recording detail uses url for the source webpage, and recording_url for the output.
 			if (path.length === 0 && name !== 'url') return true;
 			if (

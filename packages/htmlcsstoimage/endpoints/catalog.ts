@@ -364,7 +364,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'recordings.renderFormat': {
 		riskLevel: 'destructive',
 		description:
-			'Request a recording as MP4, WebM or GIF. A deferred recording starts when the file is first requested and can spend credits.',
+			'Retrieve a recording using its original output.format (MP4, WebM or GIF). A deferred recording starts when the file is first requested and can spend credits.',
 	},
 	'recordings.store': {
 		riskLevel: 'destructive',

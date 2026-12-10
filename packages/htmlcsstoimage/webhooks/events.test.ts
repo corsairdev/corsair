@@ -5,6 +5,7 @@ import { createTestDatabase } from 'corsair/tests';
 import { htmlcsstoimage } from '../index';
 import { eventDefinitions } from './event-definitions';
 import fixtures from './event-examples.json';
+import { verifyHtmlCssToImageSignature } from './index';
 
 const keyFor = (tenant: string) => Buffer.from(`mock-hcti-signing-${tenant}`);
 const secretFor = (tenant: string) =>
@@ -201,4 +202,28 @@ it('masks Open Graph header values for two signing secrets on the same tenant', 
 	expect(JSON.stringify(after.mock.calls.map((call) => call[1]))).not.toMatch(
 		/mock-(created|old|updated)-token/,
 	);
+});
+
+// Symmetric signing fixture from the Standard Webhooks JavaScript test suite.
+it('verifies the published Standard Webhooks signature', () => {
+	const timestamp = '1614265330';
+	const now = jest.spyOn(Date, 'now').mockReturnValue(Number(timestamp) * 1000);
+	try {
+		expect(
+			verifyHtmlCssToImageSignature(
+				{
+					headers: {
+						'webhook-id': 'msg_p5jXN8AQM9LWM0D4loKWxJek',
+						'webhook-timestamp': timestamp,
+						'webhook-signature':
+							'v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=',
+					},
+					rawBody: '{"test": 2432232314}',
+				},
+				'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw',
+			),
+		).toBe(true);
+	} finally {
+		now.mockRestore();
+	}
 });

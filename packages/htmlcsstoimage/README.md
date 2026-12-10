@@ -51,7 +51,7 @@ pnpm add @corsair-dev/htmlcsstoimage
 | `recordings.deleteBatch` | `htmlcsstoimage.api.recordings.deleteBatch` | `destructive` | Permanently delete up to 25 recordings and purge their CDN copies. |
 | `recordings.get` | `htmlcsstoimage.api.recordings.get` | `read` | Read one recording’s capture settings, status and usage metadata. Use recordings.renderFormat with the recording ID to retrieve bytes. |
 | `recordings.list` | `htmlcsstoimage.api.recordings.list` | `read` | List recordings and their statuses using the page token returned by the preceding request. |
-| `recordings.renderFormat` | `htmlcsstoimage.api.recordings.renderFormat` | `destructive` | Request a recording as MP4, WebM or GIF. A deferred recording starts when the file is first requested and can spend credits. |
+| `recordings.renderFormat` | `htmlcsstoimage.api.recordings.renderFormat` | `destructive` | Retrieve a recording using its original output.format (MP4, WebM or GIF). A deferred recording starts when the file is first requested and can spend credits. |
 | `recordings.status` | `htmlcsstoimage.api.recordings.status` | `read` | Check the current state of a recording. A pending recording can return HTTP 202 with the same status object. |
 | `recordings.store` | `htmlcsstoimage.api.recordings.store` | `destructive` | Store a recording at its configured destination. This starts a deferred recording and can spend recording credits. Poll recordings.status for completion. |
 | `storage.create` | `htmlcsstoimage.api.storage.create` | `destructive` | Tests the connection before saving. Enabled destinations require a successful write test. Explicitly disabled destinations may be saved after a failed test; the response includes the test result. Secret access keys are never returned. |
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/htmlcsstoimage
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key. Use the dashboard API ID and key as `apiId:apiKey` or the base64 encoding of that pair. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
