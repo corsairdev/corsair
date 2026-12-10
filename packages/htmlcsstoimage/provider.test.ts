@@ -506,3 +506,14 @@ it('keeps the source page in recording lists and removes the media and status UR
 	expect(result.recordings?.[0]).not.toHaveProperty('recording_url');
 	expect(result.recordings?.[0]).not.toHaveProperty('status_url');
 });
+
+it('preserves the requested recording format in the complete error', async () => {
+	const message =
+		'This recording was captured as mp4. Request mp4 instead of gif.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
+	await expect(
+		api().recordings.renderFormat({ id: 'fixture-recording-1', format: 'gif' }),
+	).rejects.toHaveProperty('message', `HtmlCssToImage 400: ${message}`);
+});

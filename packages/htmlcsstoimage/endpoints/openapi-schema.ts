@@ -651,22 +651,13 @@ export const htmlcsstoimageOutputSchemas = lazyRecord(
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type HtmlCssToImageFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type HtmlCssToImageFieldLocation = 'path' | 'query' | 'body';
 
 export type HtmlCssToImageInputField = {
 	name: string;
 	in: HtmlCssToImageFieldLocation;
 	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
 	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value. */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly HtmlCssToImageInputField[]>();
@@ -690,16 +681,7 @@ export function htmlcsstoimageInputFields(
 		return {
 			name,
 			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
+			wire: name,
 		};
 	});
 	fieldCache.set(id, fields);

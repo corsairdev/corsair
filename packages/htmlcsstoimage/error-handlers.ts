@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { htmlcsstoimageEndpointMeta } from './endpoints/catalog';
-import { htmlcsstoimageOperations } from './endpoints/manifest';
 
 // A 429 on generation indicates plan quota. Management operations use per-minute limits.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,19 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	htmlcsstoimageOperations
-		.filter(
-			(operation) =>
-				htmlcsstoimageEndpointMeta[
-					operation.id as keyof typeof htmlcsstoimageEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+// The first access to a render can start billable work.
+const billableRenders = new Set([
+	'/v1/image/{id}',
+	'/v1/image/{id}.{format}',
+	'/v1/recording/{id}.{format}',
+]);
 
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+function canRetryServerFailure(error: Error): boolean {
+	return (
+		error instanceof ApiError &&
+		error.request.method === 'GET' &&
+		!billableRenders.has(error.request.url)
+	);
 }
 
 export const errorHandlers = {
@@ -90,7 +85,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// HtmlCssToImage documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},
