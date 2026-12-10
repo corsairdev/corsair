@@ -3,6 +3,7 @@ import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { billcom } from './index';
+import { withBillcomSigningKey } from './webhooks/keys';
 
 // Two tenants share one webhook endpoint (as on Hub). Each tenant stores the
 // securityKey of its own subscription (`<subscriptionId>=<securityKey>`), and a
@@ -80,7 +81,7 @@ async function twoTenants() {
 		const scoped = corsair.withTenant(tenantId);
 		await scoped.billcom.keys.issue_new_dek();
 		await scoped.billcom.keys.set_webhook_signature(
-			`${tenant.subscriptionId}=${tenant.key}`,
+			withBillcomSigningKey('', tenant.subscriptionId, tenant.key),
 		);
 		// The routing id a delivery names (metadata.organizationId), stored the way
 		// the connect page stores it, so the real tenant lookup runs (Y53).

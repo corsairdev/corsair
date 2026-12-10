@@ -2,36 +2,65 @@
  * BILL signs each subscription's notifications with that subscription's own
  * `securityKey`, returned once when the subscription is created and again
  * when it is rotated. The plugin keeps them in the account's
- * `webhook_signature` value, one word per subscription:
- * `<subscriptionId>=<securityKey>`. A bare word (no subscription id) is a key
- * set by hand, tried for any subscription.
+ * `webhook_signature` value as JSON:
+ * `{"billcomSigningKeys":1,"bySubscription":{"<subscriptionId>":"<securityKey>"},"any":[]}`.
+ * Any other value is one key set by hand, used whole (never split on spaces
+ * or commas, Y90) and tried for any subscription.
  */
 
-/** BILL subscription ids are UUID-shaped (`f6d06930-e3e2-4509-be37-4dbda29efc6i`). */
-const SUBSCRIPTION_WORD =
-	/^([0-9a-z]{8}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{12})=(.+)$/i;
+/** Marks the JSON form the plugin writes. */
+const FORMAT = 'billcomSigningKeys';
 
 export type BillcomSigningKeys = {
-	/** Keys by subscription id. */
+	/** Keys by subscription id (lowercase). */
 	bySubscription: Map<string, string>;
-	/** Keys stored without a subscription id. */
+	/** Keys set by hand, without a subscription id. */
 	any: string[];
 };
+
+// `unknown` because the stored value is parsed before it is trusted.
+function stringsOf(value: unknown): string[] {
+	return Array.isArray(value)
+		? value.filter(
+				(item): item is string => typeof item === 'string' && item !== '',
+			)
+		: [];
+}
 
 export function parseBillcomSigningKeys(
 	stored: string | null | undefined,
 ): BillcomSigningKeys {
 	const bySubscription = new Map<string, string>();
-	const any: string[] = [];
-	for (const word of (stored ?? '').split(/\s+/).filter(Boolean)) {
-		const match = SUBSCRIPTION_WORD.exec(word);
-		if (match?.[1] && match[2]) {
-			bySubscription.set(match[1].toLowerCase(), match[2]);
-		} else {
-			any.push(word);
+	const text = (stored ?? '').trim();
+	if (text === '') return { bySubscription, any: [] };
+	if (text.startsWith('{')) {
+		try {
+			// `unknown` because the stored value is checked field by field below.
+			const parsed = JSON.parse(text) as Record<string, unknown>;
+			if (parsed && typeof parsed === 'object' && parsed[FORMAT] === 1) {
+				const keys = parsed.bySubscription;
+				if (keys && typeof keys === 'object' && !Array.isArray(keys)) {
+					for (const [id, key] of Object.entries(keys)) {
+						if (typeof key === 'string' && key !== '') {
+							bySubscription.set(id.toLowerCase(), key);
+						}
+					}
+				}
+				return { bySubscription, any: stringsOf(parsed.any) };
+			}
+		} catch {
+			// Not the plugin's JSON: a key set by hand that starts with `{`.
 		}
 	}
-	return { bySubscription, any };
+	return { bySubscription, any: [text] };
+}
+
+function serialize(keys: BillcomSigningKeys): string {
+	return JSON.stringify({
+		[FORMAT]: 1,
+		bySubscription: Object.fromEntries(keys.bySubscription),
+		any: keys.any,
+	});
 }
 
 /**
@@ -57,15 +86,12 @@ export function withBillcomSigningKey(
 	subscriptionId: string,
 	securityKey: string,
 ): string {
-	if (/\s/.test(securityKey) || /\s/.test(subscriptionId)) {
-		throw new Error('BILL securityKey or subscription id holds whitespace');
+	if (securityKey === '' || subscriptionId === '') {
+		throw new Error('BILL securityKey or subscription id is empty');
 	}
-	const id = subscriptionId.toLowerCase();
-	const kept = (stored ?? '')
-		.split(/\s+/)
-		.filter(Boolean)
-		.filter((word) => SUBSCRIPTION_WORD.exec(word)?.[1]?.toLowerCase() !== id);
-	return [...kept, `${subscriptionId}=${securityKey}`].join(' ');
+	const keys = parseBillcomSigningKeys(stored);
+	keys.bySubscription.set(subscriptionId.toLowerCase(), securityKey);
+	return serialize(keys);
 }
 
 /** The stored value without `subscriptionId`'s key (after the subscription is deleted). */
@@ -73,10 +99,7 @@ export function withoutBillcomSigningKey(
 	stored: string | null | undefined,
 	subscriptionId: string,
 ): string {
-	const id = subscriptionId.toLowerCase();
-	return (stored ?? '')
-		.split(/\s+/)
-		.filter(Boolean)
-		.filter((word) => SUBSCRIPTION_WORD.exec(word)?.[1]?.toLowerCase() !== id)
-		.join(' ');
+	const keys = parseBillcomSigningKeys(stored);
+	keys.bySubscription.delete(subscriptionId.toLowerCase());
+	return serialize(keys);
 }

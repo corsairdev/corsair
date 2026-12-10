@@ -7,6 +7,10 @@ import {
 	matchBillcomTenant,
 	matchBillcomWebhook,
 } from './webhooks';
+import {
+	parseBillcomSigningKeys,
+	withBillcomSigningKey,
+} from './webhooks/keys';
 
 // BILL's "Test with BILL webhook security" page: each subscription has a one-time
 // securityKey; x-bill-sha-signature is the base64 HMAC-SHA256 of the minified JSON body,
@@ -73,7 +77,11 @@ function hubRetryHeaders(body: string, key: string): Record<string, string> {
 	);
 }
 
-const STORED = `${SUB_A}=${KEY_A} ${SUB_B}=${KEY_B}`;
+const STORED = withBillcomSigningKey(
+	withBillcomSigningKey('', SUB_A, KEY_A),
+	SUB_B,
+	KEY_B,
+);
 
 function corsair(secret = STORED) {
 	return createCorsair({ plugins: [billcom({ webhookSecret: secret })] });
@@ -235,6 +243,45 @@ describe('notifications through processWebhook', () => {
 		expect(result).toMatchObject({
 			action: 'subscription.test',
 			response: { success: true },
+		});
+	});
+});
+
+describe('stored keys are used whole (Y90)', () => {
+	// A key set by hand that holds a space or a comma is one key, never split.
+	const HAND_SET = 'sk-hand set, 4e6a1b3d';
+
+	it('verifies with a hand-set key that holds a space and a comma', async () => {
+		const result = await processWebhook(
+			corsair(HAND_SET),
+			signed(BILL_CREATED, HAND_SET),
+			BILL_CREATED,
+		);
+		expect(result).toMatchObject({
+			action: 'bill.created',
+			response: { success: true },
+		});
+	});
+
+	it('refuses a signature made with one piece of that key', async () => {
+		for (const piece of ['sk-hand', 'set,', '4e6a1b3d']) {
+			const result = await processWebhook(
+				corsair(HAND_SET),
+				signed(BILL_CREATED, piece),
+				BILL_CREATED,
+			);
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+		}
+	});
+
+	it('keeps a stored securityKey with a space whole', () => {
+		const stored = withBillcomSigningKey(HAND_SET, SUB_A, 'sk a b');
+		expect(parseBillcomSigningKeys(stored)).toEqual({
+			bySubscription: new Map([[SUB_A, 'sk a b']]),
+			any: [HAND_SET],
 		});
 	});
 });

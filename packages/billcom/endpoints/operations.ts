@@ -27,6 +27,7 @@ import type { BillcomContext } from '../index';
 import { BILLCOM_KEEP_LINKS, withoutAnyLinkCredentials } from '../links';
 import { maskBillcomAnswer } from '../mask';
 import {
+	parseBillcomSigningKeys,
 	withBillcomSigningKey,
 	withoutBillcomSigningKey,
 } from '../webhooks/keys';
@@ -107,8 +108,8 @@ async function bytesOf(value: unknown) {
 /**
  * BILL returns a subscription's `securityKey` once (create, and rotate). It
  * signs that subscription's notifications, so it is a secret: the plugin
- * stores it on the account (`webhook_signature`, as
- * `<subscriptionId>=<securityKey>`) for the webhook check and answers
+ * stores it on the account (`webhook_signature`, by subscription id,
+ * webhooks/keys.ts) for the webhook check and answers
  * `securityKeyStored` instead (X71).
  */
 async function takeSecurityKey(
@@ -160,7 +161,11 @@ async function forgetSecurityKey(
 		const current = await tryGetStoredKey(() =>
 			ctx.keys.get_webhook_signature(),
 		);
-		if (current?.includes(`${subscriptionId}=`)) {
+		if (
+			parseBillcomSigningKeys(current).bySubscription.has(
+				subscriptionId.toLowerCase(),
+			)
+		) {
 			await ctx.keys.set_webhook_signature(
 				withoutBillcomSigningKey(current, subscriptionId),
 			);
@@ -310,6 +315,27 @@ function withIdempotencyKey<Id extends BillcomOperationId>(
 }
 
 /**
+ * Y90: a write BILL answered with a 2xx has landed. When its answer is not
+ * the documented shape (no body, a body where none is documented, an HTML
+ * page, other fields), it comes back as it came, masked, with a note: never as
+ * an error, which would invite the agent to send the write again. Core hands
+ * back a success without its exact code, so the status is `2xx`.
+ */
+function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever BILL sent.
+	answer: unknown,
+): unknown {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `BILL answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
+	};
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -440,32 +466,52 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// Y90: a write answered with a 2xx has landed (landedWrite).
+		const write = operation.method !== 'GET';
+		let unexpected: string | undefined;
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeBillcomRequest(callCtx, request),
-			);
-			if (answer !== EMPTY) {
+			const raw = await makeBillcomRequest(callCtx, request);
+			// `unknown` because the body is untrusted until it is decoded.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!write) throw error;
+				unexpected = 'a body that is not JSON';
+				answer = isBinaryResponse(raw)
+					? new TextDecoder().decode(raw.bytes)
+					: raw;
+			}
+			if (answer === EMPTY) {
+				response = { success: true };
+			} else if (write) {
+				unexpected ??= 'a body, where the route is documented without one';
+				response = answer;
+			} else {
 				throw new Error(
 					`BILL ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
 			const result = await makeBillcomRequest(callCtx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a BILL answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`BILL ${id} answered with an HTML page, not JSON`);
+				if (!write) {
+					throw new Error(`BILL ${id} answered with an HTML page, not JSON`);
+				}
+				unexpected = 'an HTML page, not JSON';
+			} else if (result === undefined) {
+				if (!write) {
+					throw new Error(`BILL ${id} answered without a valid JSON body`);
+				}
+				unexpected = 'no JSON body';
 			}
-			if (result === undefined) {
-				throw new Error(`BILL ${id} answered without a valid JSON body`);
-			}
-			response = result;
+			response = result === undefined ? null : result;
 		}
 
 		// Bank, routing and tax numbers are masked (mask.ts); a security key is
@@ -490,6 +536,23 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getBillcomOutputSchema(id).safeParse(response);
+		if (write && (unexpected !== undefined || !parsedOutput.success)) {
+			await logEventFromContext(
+				ctx,
+				'billcom.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// The write landed: its answer comes back as it came (Y90).
+			return landedWrite(
+				id,
+				unexpected ??
+					(parsedOutput.success
+						? 'not the documented shape'
+						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+				response,
+			) as BillcomOperationOutputs[Id];
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`BILL ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

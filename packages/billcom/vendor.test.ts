@@ -11,6 +11,10 @@ import { billcomEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { BillcomContext } from './index';
 import { billcom } from './index';
+import {
+	parseBillcomSigningKeys,
+	withBillcomSigningKey,
+} from './webhooks/keys';
 
 const CLIENT_ID = 'devapp-7f3c2a91d7e4';
 const CLIENT_SECRET = 'cs-4b7e1d9c2a6f8053e1d7a9b2';
@@ -249,7 +253,11 @@ describe('writes and deletes', () => {
 			username: 'ap@harborcoffee.co',
 			password: 'correct horse battery',
 			organization_id: ORG_ID,
-			webhook_signature: `${SUBSCRIPTION_ID}=key-a 0b6f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70=key-b`,
+			webhook_signature: withBillcomSigningKey(
+				withBillcomSigningKey('', SUBSCRIPTION_ID, 'key-a'),
+				'0b6f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70',
+				'key-b',
+			),
 		};
 		const keys = keysOf(stored);
 		const key = await keyBuilder(
@@ -269,9 +277,12 @@ describe('writes and deletes', () => {
 			`https://gateway.prod.bill.com/connect-events/v3/subscriptions/${SUBSCRIPTION_ID}`,
 		);
 		expect(answer).toEqual({ success: true });
-		expect(stored.webhook_signature).toBe(
-			'0b6f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70=key-b',
-		);
+		expect(parseBillcomSigningKeys(stored.webhook_signature)).toEqual({
+			bySubscription: new Map([
+				['0b6f2c1e-7d4a-4c9e-9f3b-5a8e1d2c4b70', 'key-b'],
+			]),
+			any: [],
+		});
 	});
 });
 
@@ -411,9 +422,10 @@ describe('developer-key sessions (webhooks API)', () => {
 		expect(answer.idempotencyKey).toBe(
 			sent[1]?.headers.get('x-idempotent-key'),
 		);
-		expect(stored.webhook_signature).toBe(
-			`hand-set-key ${SUBSCRIPTION_ID}=sk-one-time-8c2f4e6a1b3d`,
-		);
+		expect(parseBillcomSigningKeys(stored.webhook_signature)).toEqual({
+			bySubscription: new Map([[SUBSCRIPTION_ID, 'sk-one-time-8c2f4e6a1b3d']]),
+			any: ['hand-set-key'],
+		});
 	});
 });
 
