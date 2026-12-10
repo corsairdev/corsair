@@ -258,6 +258,35 @@ export function withoutSecretFields(value: unknown, depth = 0): unknown {
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
+/** The POST routes that only read. */
+const GETRESPONSE_POST_READS: ReadonlySet<string> = new Set([
+	'searchContacts.search',
+]);
+
+/** A 2xx body as text (an undocumented answer), when it came back as bytes. */
+// `unknown` because the value is whatever core's transport returned.
+function bodyText(value: unknown): unknown {
+	return isBinaryResponse(value)
+		? new TextDecoder().decode(value.bytes)
+		: value;
+}
+
+/**
+ * What a write GetResponse accepted (2xx) returns when the answer isn't the
+ * documented one: done, why, and the answer as it came (long text cut).
+ */
+// `unknown` because the answer is whatever GetResponse sent.
+export function landedWrite(id: string, problem: string, answer: unknown) {
+	return {
+		done: true,
+		note: `GetResponse accepted ${id} (2xx), but ${problem}. It has happened: don't send it again.`,
+		answer:
+			typeof answer === 'string' && answer.length > 2000
+				? `${answer.slice(0, 2000)}...`
+				: (answer ?? null),
+	};
+}
+
 /**
  * The body of a route the spec documents as JSON or no body at all, read as
  * bytes: nothing (or whitespace) is a bodiless success, anything else must
@@ -353,6 +382,22 @@ function sentElsewhere(
 }
 
 /**
+ * The values the plugin filled in from the spec's defaults (fields the caller
+ * left out): not the caller's data, so never scrubbed from a reason (Y98).
+ */
+// `unknown` because the raw input is whatever the caller passed.
+function filledDefaults(input: unknown, data: object): string[] {
+	const given = typeof input === 'object' && input !== null ? input : {};
+	return Object.entries(data)
+		.filter(
+			([name, value]) =>
+				!(name in given) &&
+				(typeof value === 'string' || typeof value === 'number'),
+		)
+		.map(([, value]) => String(value));
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
@@ -406,6 +451,7 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			plain: [
 				...getresponsePlainValues(id),
+				...filledDefaults(input, parsedInput.data),
 				// `fields` names answer fields: GetResponse's words, unless the same
 				// text also went out as a value, which keeps it scrubbed.
 				...(typeof query.fields === 'string' &&
@@ -427,6 +473,12 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// A write GetResponse answered with a 2xx has happened: an answer it
+		// doesn't document comes back as it is, with a note, never as an error
+		// that would make the agent send it again (Y90). A read (a GET or the
+		// POST search) with such an answer is an error.
+		const wrote = operation.method !== 'GET' && !GETRESPONSE_POST_READS.has(id);
+		let landed: string | undefined;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			// customReports.downloadFile is no GetResponse route: it reads the
@@ -445,19 +497,27 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			});
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: any body there (JSON or not) means the route did
-			// something other than documented, so it throws instead of counting
-			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeGetResponseRequest(ctx, request),
-			);
-			if (answer !== EMPTY) {
+			// is still read: on a read it means the route did something other
+			// than documented, so it throws.
+			const raw = await makeGetResponseRequest(ctx, request);
+			// `unknown` because the body is whatever GetResponse sent.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!wrote) throw error;
+				answer = bodyText(raw);
+			}
+			if (answer === EMPTY) {
+				response = { success: true };
+			} else if (wrote) {
+				response = answer;
+				landed = 'it answered with a body; the route is documented without one';
+			} else {
 				throw new Error(
 					`GetResponse ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
 			const paged = isGetResponsePagedOperation(id)
 				? await makeGetResponsePagedRequest(ctx, request)
@@ -467,25 +527,32 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 				: await makeGetResponseRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a GetResponse answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(
-					`GetResponse ${id} answered with an HTML page, not JSON`,
-				);
-			}
-			if (result === undefined) {
-				throw new Error(`GetResponse ${id} answered without a valid JSON body`);
+			const html =
+				typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
+			if (html || result === undefined) {
+				const problem = html
+					? 'answered with an HTML page, not JSON'
+					: 'answered without a valid JSON body';
+				if (!wrote) throw new Error(`GetResponse ${id} ${problem}`);
+				landed = `it ${problem}`;
 			}
 			// A header-paged list keeps GetResponse's totals next to the page.
 			response = paged ? { items: result, ...paged.page } : result;
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getGetResponseOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			throw new Error(
-				`GetResponse ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
-			);
+		if (landed === undefined) {
+			// The output schema is built from the documented response; a read whose
+			// body doesn't match it is an error, never replaced with a default.
+			const parsedOutput = getGetResponseOutputSchema(id).safeParse(response);
+			if (parsedOutput.success) {
+				response = parsedOutput.data;
+			} else if (wrote) {
+				landed = `its answer did not match the documented schema (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`;
+			} else {
+				throw new Error(
+					`GetResponse ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				);
+			}
 		}
 
 		// Inputs and results hold contact emails, names, IP addresses and activity: log only which operation ran.
@@ -495,10 +562,11 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			{ operationId: id },
 			'completed',
 		);
+		// A body on a route documented without one is filtered like a JSON answer.
+		const answer =
+			operation.response === 'file' ? response : withoutSecretFields(response);
 		return (
-			operation.response === 'json'
-				? withoutSecretFields(parsedOutput.data)
-				: parsedOutput.data
+			landed === undefined ? answer : landedWrite(id, landed, answer)
 		) as GetResponseOutputs[Id];
 	};
 }

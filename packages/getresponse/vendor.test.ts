@@ -1238,3 +1238,159 @@ describe('GetResponse error scrub (Y49, review 4)', () => {
 		);
 	});
 });
+
+describe('GetResponse rules Y90, Y94, Y97, Y98', () => {
+	const TAG = {
+		tagId: 'vBd5',
+		href: 'https://api.getresponse.com/v3/tags/vBd5',
+		name: 'webinar_attendee',
+		color: '',
+		createdAt: '2024-07-20T06:24:14+0000',
+	};
+	// The API reference's "Refresh Token flow" error, word for word.
+	const EXPIRED = {
+		httpStatus: 401,
+		code: 1014,
+		codeDescription: 'Problem during authentication process, check headers!',
+		message: 'The access token provided is expired',
+		moreInfo: 'https://apidocs.getresponse.com/v3/errors/1014',
+		context: { sentToken: 'oauth-access-token-1f9' },
+	};
+
+	function oauth(refresh?: () => Promise<string>): GetResponseContext {
+		return {
+			...context(
+				bindGetResponseCredential({
+					key: 'oauth-access-token-1f9',
+					auth: 'oauth_2',
+					environment: 'getresponse',
+				}),
+			),
+			_refreshAuth: refresh,
+		} as unknown as GetResponseContext;
+	}
+
+	/** A reply that is not JSON (a proxy or login page). */
+	function respondText(status: number, text: string, contentType: string) {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			const request = input instanceof Request ? input : undefined;
+			sent.push({
+				url: new URL(String(request?.url ?? input)),
+				method: String(init?.method ?? request?.method ?? 'GET'),
+				headers: new Headers(init?.headers ?? request?.headers),
+				body: init?.body,
+			});
+			return new Response(text, {
+				status,
+				headers: { 'content-type': contentType },
+			});
+		});
+	}
+
+	it('refreshes an expired OAuth token once and sends a write again (Y94)', async () => {
+		respond([401, EXPIRED], [201, TAG]);
+		const refresh = jest.fn(async () => 'oauth-access-token-2c7');
+		await expect(
+			createGetResponseOperation('tags.create')(oauth(refresh), {
+				name: 'webinar_attendee',
+			}),
+		).resolves.toMatchObject({ tagId: 'vBd5' });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent.map((call) => call.method)).toEqual(['POST', 'POST']);
+		expect(sent.map((call) => call.headers.get('authorization'))).toEqual([
+			'Bearer oauth-access-token-1f9',
+			'Bearer oauth-access-token-2c7',
+		]);
+	});
+
+	it('refreshes at most once a call, and never for an API key (Y94)', async () => {
+		respond([401, EXPIRED]);
+		const refresh = jest.fn(async () => 'oauth-access-token-2c7');
+		const error = await createGetResponseOperation('tags.create')(
+			oauth(refresh),
+			{ name: 'webinar_attendee' },
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(401);
+		expect((error as ApiError).message).not.toContain('oauth-access-token');
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent).toHaveLength(2);
+
+		jest.restoreAllMocks();
+		sent = [];
+		respond([401, EXPIRED]);
+		const apiKeyRefresh = jest.fn(async () => 'never');
+		await expect(
+			createGetResponseOperation('tags.create')(
+				{
+					...context(),
+					_refreshAuth: apiKeyRefresh,
+				} as unknown as GetResponseContext,
+				{ name: 'webinar_attendee' },
+			),
+		).rejects.toBeInstanceOf(ApiError);
+		expect(apiKeyRefresh).not.toHaveBeenCalled();
+		expect(sent).toHaveLength(1);
+	});
+
+	it('returns a write GetResponse accepted with an undocumented answer as done; a read still fails (Y90)', async () => {
+		respondText(201, '<!doctype html><p>Saved</p>', 'text/html');
+		await expect(
+			createGetResponseOperation('tags.create')(context(), {
+				name: 'webinar_attendee',
+			}),
+		).resolves.toMatchObject({
+			done: true,
+			note: "GetResponse accepted tags.create (2xx), but it answered with an HTML page, not JSON. It has happened: don't send it again.",
+		});
+		jest.restoreAllMocks();
+		// contacts.create is documented as 202 with no body.
+		respond([202, { contactId: 'pV3r' }]);
+		await expect(
+			createGetResponseOperation('contacts.create')(context(), {
+				email: 'john.doe@contoso.com',
+				campaign: { campaignId: 'V' },
+			}),
+		).resolves.toMatchObject({
+			done: true,
+			note: expect.stringContaining(
+				'it answered with a body; the route is documented without one',
+			),
+			answer: { contactId: 'pV3r' },
+		});
+		jest.restoreAllMocks();
+		respondText(200, '<html>login</html>', 'text/html');
+		await expect(
+			createGetResponseOperation('accounts.get')(context(), {}),
+		).rejects.toThrow(
+			'GetResponse accounts.get answered with an HTML page, not JSON',
+		);
+	});
+
+	it("keeps GetResponse's support address and a plain number sent in the reason (Y97, Y98)", () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/tags',
+					body: { name: 'support', limit: 4000 },
+				},
+				{
+					url: 'https://api.getresponse.com/v3/tags',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						message:
+							'Tag support is over the 4000 tag limit: write to support@getresponse.com or see https://support.getresponse.com',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Tag [REDACTED] is over the 4000 tag limit: write to support@getresponse.com or see https://support.getresponse.com',
+		);
+	});
+});

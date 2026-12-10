@@ -240,7 +240,11 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = getresponseOperations.find(
-			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+			// A read: a write that landed returns its answer instead (Y90).
+			(o) =>
+				o.method === 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);

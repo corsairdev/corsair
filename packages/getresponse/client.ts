@@ -48,6 +48,8 @@ export type GetResponseCallContext = {
 	key: string;
 	tenantId?: string;
 	options: { environment?: string; domain?: string };
+	/** Core's OAuth refresh: the new access token (Y94). */
+	_refreshAuth?: () => Promise<string>;
 };
 
 /**
@@ -301,9 +303,11 @@ export async function makeGetResponseRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('getresponse', 'api_key');
 	}
-	const credential = credentialOf(ctx);
+	let credential = credentialOf(ctx);
 	const base = baseUrlOf(credential);
-	const config = configFor(base, credential);
+	let config = configFor(base, credential);
+	// Y94: one refresh per call (core's own 401 retry is for reads only).
+	let refreshed = false;
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -324,6 +328,22 @@ export async function makeGetResponseRequest(
 					: GETRESPONSE_RATE_LIMIT_CONFIG,
 			});
 		} catch (error) {
+			// GetResponse: "You need to refresh your access token if you receive
+			// this error message as a response to your request" (401, code 1014),
+			// on any route. A 401 means the call didn't happen, so an OAuth call is
+			// sent once more with the refreshed token, writes included (Y94).
+			if (
+				error instanceof ApiError &&
+				error.status === 401 &&
+				credential.auth === 'oauth_2' &&
+				!refreshed &&
+				typeof ctx._refreshAuth === 'function'
+			) {
+				refreshed = true;
+				credential = { ...credential, key: await ctx._refreshAuth() };
+				config = configFor(base, credential);
+				continue;
+			}
 			const wait =
 				// A single-attempt route (a daily quota) is never retried here either.
 				error instanceof ApiError && !options.singleAttempt
@@ -936,12 +956,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only when it was sent as an id or a secret: an
+		// amount, a coordinate or a page size is part of the reason (Y98).
+		if (typeof value === 'number' && secret) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -1025,6 +1042,15 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
+ * The vendor's own addresses (getresponse.com hosts and emails, a support address)
+ * in a reason are never the caller's data: a sent value inside one doesn't
+ * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
+ * path or query after it is scrubbed as usual.
+ */
+const VENDOR_ADDRESS =
+	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*getresponse\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
+
+/**
  * Marks every sent string and every UNSENT match on the text as it came
  * back, then replaces each run of overlapping marks once, with the label of
  * its outermost mark. A sent value that holds an email still matches in
@@ -1065,10 +1091,20 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
+	// The vendor's own addresses stay whole (Y97).
+	const vendorSpans = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter(
+			(mark) =>
+				!vendorSpans.some(
+					(span) => mark.start < span.end && mark.end > span.start,
+				),
+		)
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;
