@@ -706,6 +706,33 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/** `taxIdNumber` or `filters[tax_id]` -> `tax_id_number` / `filters_tax_id`: one word per part. */
+function keyWords(key: string): string {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.replace(/[^A-Za-z0-9]+/g, '_')
+		.replace(/^_+|_+$/g, '')
+		.toLowerCase();
+}
+/** A number under a key like these is an identifier the caller chose (a record id), scrubbed when quoted back (Y98). */
+const IDENTIFIER_KEY = /(?:^|_)(?:ids?|uuid|key)$/;
+/**
+ * Personal identifiers, found by what the reference says the field holds (tax
+ * and business register ids, birth dates, passport, national id, licence, bank
+ * and routing numbers): short values and numbers under them are scrubbed like
+ * any secret (Y100).
+ */
+const PERSONAL_KEY =
+	/(?:^|_)(?:ssn|tax|tin|ein|abn|vat|dob|birth|birthday|passport|national|license|licence|bank|routing|iban|swift|identifier|exempt\w*)(?:_|$)/;
+/** Coordinates, amounts and readings are never scrubbed as numbers: "40,000" stays readable (Y98). */
+const MEASURE_KEY =
+	/(?:^|_)(?:lat|lng|lon|latitude|longitude|amount|price|cost|total|quantity|qty|percent|percentage|rate|hours?|minutes?|seconds?|duration|count|size|limit|page|budget|balance|weight|height|width|length|speed|distance|odometer|fuel|temperature|value|offset|meters?|miles?|ms)(?:_|$)/;
+
+/** A key whose values are secret or personal: short ones and numbers are scrubbed too. */
+function isSecretKey(name: string): boolean {
+	return SECRET_KEY.test(name) || PERSONAL_KEY.test(keyWords(name));
+}
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -718,12 +745,7 @@ type SentString = { text: string; wholeWord: boolean };
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (
-		value: unknown,
-		depth: number,
-		secret: boolean,
-		sentBody = false,
-	) => {
+	const visit = (value: unknown, depth: number, secret: boolean, key = '') => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -736,41 +758,40 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret ||
-				(sentBody && Math.abs(value) >= 100) ||
-				Math.abs(value) >= 10_000)
-		) {
-			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
+		// A number is scrubbed only where the caller sent it as an identifier (a
+		// record id, a phone number) or under a secret key; coordinates, amounts and
+		// page sizes stay readable (Y98).
+		if (typeof value === 'number') {
+			const words = keyWords(key);
+			if (IDENTIFIER_KEY.test(words) || (secret && !MEASURE_KEY.test(words))) {
+				const text = String(value);
+				if (!found.has(text)) found.set(text, true);
+			}
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret, key);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string')
-					visit(entry, depth + 1, secret, sentBody);
+			value.forEach((entry, name) => {
+				const hidden = secret || isSecretKey(name);
+				if (typeof entry === 'string') visit(entry, depth + 1, hidden, name);
 				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret, sentBody);
+					visit(entry.name, depth + 1, hidden, name);
 				}
 			});
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
-			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+			for (const [name, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || isSecretKey(name), name);
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -788,7 +809,7 @@ function escapeRegExp(text: string): string {
  * long run of letters with no `@` is scanned once, not from every position.
  */
 const EMAIL =
-	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?!procore\.com\b)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
@@ -810,12 +831,50 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
+ * Procore's own support addresses and host names in its error text. They are
+ * set aside before the scrub runs, so a caller who sent the vendor's name or
+ * domain doesn't turn "support@procore.com" into "support@[REDACTED]" (Y97).
+ * A person's address at that domain is still masked.
+ */
+const VENDOR_OWN =
+	/[A-Za-z0-9._%+-]*support@procore\.com\b|(?<![@A-Za-z0-9.-])(?:[A-Za-z0-9-]+\.)*procore\.com\b/gi;
+
+type Span = { start: number; end: number };
+
+/** The parts of each mark outside the vendor's own text. */
+function outsideVendorOwn<T extends Span>(marks: T[], own: Span[]): T[] {
+	if (own.length === 0) return marks;
+	return marks.flatMap((mark) => {
+		let pieces: T[] = [mark];
+		for (const range of own) {
+			pieces = pieces.flatMap((piece) =>
+				piece.end <= range.start || piece.start >= range.end
+					? [piece]
+					: [
+							...(piece.start < range.start
+								? [{ ...piece, end: range.start }]
+								: []),
+							...(range.end < piece.end
+								? [{ ...piece, start: range.end }]
+								: []),
+						],
+			);
+		}
+		return pieces;
+	});
+}
+
+/**
  * Marks every sent string and every UNSENT match on the text as it came
  * back, then replaces each run of overlapping marks once, with the label of
  * its outermost mark. A sent value that holds an email still matches in
  * full, and an email that holds a sent value still goes whole.
  */
 function scrubText(text: string, sent: SentString[]): string {
+	const own = [...text.matchAll(VENDOR_OWN)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
@@ -849,7 +908,7 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
+	const [first, ...rest] = outsideVendorOwn(marks, own).sort(
 		(a, b) => a.start - b.start || b.end - a.end,
 	);
 	if (!first) return text;

@@ -899,7 +899,6 @@ export const PROCORE_OPERATION_IDS = [
 	'coordinationIssueRecycleBin.getIn',
 	'coordinationIssueRecycleBin.listIn',
 	'coordinationIssueRecycleBin.restoreFrom',
-	'coordinationIssueRecycleBin.search',
 	'coordinationIssueStatusChanges.listHistoryFor',
 	'coordinationIssueStatusTotals.getCountBy',
 	'coordinationIssueStatuses.listAvailableStatusTransitions',
@@ -924,7 +923,6 @@ export const PROCORE_OPERATION_IDS = [
 	'coordinationIssues.list',
 	'coordinationIssues.listForProjectRestV20',
 	'coordinationIssues.restoreSoftDeletedRestV20',
-	'coordinationIssues.search',
 	'coordinationIssues.update',
 	'coordinationIssues.updateRestV20',
 	'coordinationIssuesWorkflowIssues.delete',
@@ -1670,7 +1668,6 @@ export const PROCORE_OPERATION_IDS = [
 	'materials.getDetailsAttachmentsFor',
 	'materials.getDetailsById',
 	'materials.getRelatedDocumentsFor',
-	'materials.getWithNameUnitMeasure',
 	'materials.list',
 	'materials.listAvailableResourceTypesInSystem',
 	'materials.listConfigurableColumnsFor',
@@ -2910,7 +2907,6 @@ export const PROCORE_OPERATION_IDS = [
 	'workOrderContracts.sync',
 	'workOrderContracts.update',
 	'workflowBulkReplaceRequests.create',
-	'workflowBulkReplaceRequests.downloadErrorsCsv',
 	'workflowBulkReplaceRequests.get',
 	'workflowBulkReplaceRequests.list',
 	'workflowBulkReplaceRequests.stopTemporary',
@@ -3052,7 +3048,7 @@ export type ProcoreApplicationCriteria2Input = {
 };
 
 /** Attachments associated with this response */
-export type ProcoreAttachments10Input = {
+export type ProcoreAttachments11Input = {
 	/** List of Procore Store file IDs */
 	prostore_file_ids?: Array<string>;
 	/** List of drawing revision IDs */
@@ -4023,7 +4019,7 @@ export type ProcoreCoordinationIssue3Input = {
 };
 
 /** Update payload attributes. When the request uses a nested body, this object appears under `coordination_issue`; when using a **flat** body, these properties are at the **root** of the JSON (same keys). Updates are applied with `CoordinationIssues::Public::UpdateService` (subject to validations).… */
-export type ProcoreCoordinationIssue5Input = {
+export type ProcoreCoordinationIssue7Input = {
 	project_id?: string;
 	company_id?: string;
 	title?: string;
@@ -4045,7 +4041,7 @@ export type ProcoreCoordinationIssue5Input = {
 	attachment_upload_uuids?: Array<string>;
 	/** Replaces the full watcher list. Pass user ids to set as watchers — existing watchers not in the list are removed, new ids are added. Pass an empty array to remove all watchers. */
 	watcher_ids?: Array<number>;
-	origin?: ProcoreOrigin5Input;
+	origin?: ProcoreOrigin6Input;
 };
 
 /** Cost Code object */
@@ -4456,7 +4452,7 @@ export type ProcoreEquipment6Input = {
 		Percent: number;
 		datetime: string;
 	};
-	Location?: ProcoreLocation3Input;
+	Location?: ProcoreLocation4Input;
 	CumulativeActiveRegenerationHours?: {
 		Hour: number;
 		datetime: string;
@@ -5105,7 +5101,7 @@ export type ProcoreListTemplateInput = {
 	trade_id?: number;
 };
 
-export type ProcoreLocation3Input = {
+export type ProcoreLocation4Input = {
 	Latitude: number;
 	Longitude: number;
 	Altitude: number;
@@ -5114,7 +5110,7 @@ export type ProcoreLocation3Input = {
 };
 
 /** Drawing placement metadata for the location. */
-export type ProcoreLocationDrawingMetadata2Input = {
+export type ProcoreLocationDrawingMetadata3Input = {
 	/** ID of the associated drawing revision. */
 	drawing_revision_id?: number;
 	/** Horizontal position on the drawing, from 0 to 1. */
@@ -5381,7 +5377,7 @@ export type ProcoreOriginInput = {
 };
 
 /** Optional origin metadata stored with the issue when created or updated. */
-export type ProcoreOrigin5Input = {
+export type ProcoreOrigin6Input = {
 	origin_id?: string;
 	origin_type?: string;
 	deep_link_url?: string;
@@ -5850,7 +5846,7 @@ export type ProcoreResponseInput = {
 	selected_response_option_id: string;
 	/** A note about this response */
 	comment?: string;
-	attachments: ProcoreAttachments10Input;
+	attachments: ProcoreAttachments11Input;
 };
 
 export type ProcoreRfqQuoteInput = {
@@ -6801,7 +6797,7 @@ export type ProcoreAccidentLog = {
 		deleted?: boolean | null;
 	} | null;
 	custom_fields?: ProcoreCustomFields | null;
-	attachments?: Array<ProcoreAttachments3> | null;
+	attachments?: Array<ProcoreAttachments4> | null;
 };
 
 export type ProcoreAction = {
@@ -7197,7 +7193,7 @@ export type ProcoreActualProductionQuantity = {
 	date?: string | null;
 	approval_status?: string | null;
 	rejection_reason?: string | null;
-	attachments?: Array<ProcoreAttachments2> | null;
+	attachments?: Array<ProcoreAttachments3> | null;
 };
 
 export type ProcoreActualProductionQuantity2 = {
@@ -7836,7 +7832,16 @@ export type ProcoreAttachments = {
 	viewable_url?: string | null;
 };
 
-export type ProcoreAttachments2 = {
+export type ProcoreAttachments10 = {
+	id?: string | null;
+	name?: string | null;
+	url?: string | null;
+	type?: string | null;
+	url_expires_at?: number | null;
+	status?: string | null;
+};
+
+export type ProcoreAttachments3 = {
 	id?: number | null;
 	name?: string | null;
 	url?: string | null;
@@ -7849,7 +7854,7 @@ export type ProcoreAttachments2 = {
 	thumbnail_url?: string | null;
 };
 
-export type ProcoreAttachments3 = {
+export type ProcoreAttachments4 = {
 	id?: number | null;
 	content_type?: string | null;
 	name?: string | null;
@@ -7860,7 +7865,7 @@ export type ProcoreAttachments3 = {
 	viewable_url?: string | null;
 };
 
-export type ProcoreAttachments4 = {
+export type ProcoreAttachments5 = {
 	id?: number | null;
 	url?: string | null;
 	filename?: string | null;
@@ -7870,7 +7875,7 @@ export type ProcoreAttachments4 = {
 	viewer_url?: string | null;
 };
 
-export type ProcoreAttachments5 = {
+export type ProcoreAttachments6 = {
 	id?: number | null;
 	name?: string | null;
 	url?: string | null;
@@ -7882,7 +7887,7 @@ export type ProcoreAttachments5 = {
 	attached_to_item_type?: string | null;
 };
 
-export type ProcoreAttachments7 = {
+export type ProcoreAttachments8 = {
 	id?: string | null;
 	file_name?: string | null;
 	attachment_file_id?: string | null;
@@ -7898,7 +7903,7 @@ export type ProcoreAttachments7 = {
 	attachment_level?: string | null;
 };
 
-export type ProcoreAttachments8 = {
+export type ProcoreAttachments9 = {
 	id?: string | null;
 	name?: string | null;
 	mime_type?: string | null;
@@ -7907,15 +7912,6 @@ export type ProcoreAttachments8 = {
 	url_expires_at?: number | null;
 	status?: string | null;
 	uploaded_at?: string | null;
-};
-
-export type ProcoreAttachments9 = {
-	id?: string | null;
-	name?: string | null;
-	url?: string | null;
-	type?: string | null;
-	url_expires_at?: number | null;
-	status?: string | null;
 };
 
 export type ProcoreAttributeKeyFromColumnsApi = {
@@ -8867,7 +8863,7 @@ export type ProcoreCallLog = {
 		deleted?: boolean | null;
 	} | null;
 	custom_fields?: ProcoreCustomFields | null;
-	attachments?: Array<ProcoreAttachments3> | null;
+	attachments?: Array<ProcoreAttachments4> | null;
 };
 
 export type ProcoreCamera = {
@@ -11472,12 +11468,12 @@ export type ProcoreCoordinationIssue2 = {
 	custom_fields?: ProcoreCustomFields2 | null;
 };
 
-export type ProcoreCoordinationIssue4 = {
+export type ProcoreCoordinationIssue6 = {
 	data?: ProcoreData88 | null;
 };
 
 export type ProcoreCoordinationIssueDocumentSnapshot = {
-	data?: ProcoreDocumentSnapshots2 | null;
+	data?: ProcoreDocumentSnapshots3 | null;
 };
 
 export type ProcoreCoordinationIssueType = {
@@ -12078,7 +12074,7 @@ export type ProcoreCustomFields2 = {
 	} | null;
 };
 
-export type ProcoreCustomFields3 = {
+export type ProcoreCustomFields4 = {
 	"custom_field_%{custom_field_string_definition_id}"?: {
 		data_type?: string | null;
 		value?: string | null;
@@ -12107,7 +12103,7 @@ export type ProcoreCustomFields3 = {
 	} | null;
 };
 
-export type ProcoreCustomFields4 = {
+export type ProcoreCustomFields5 = {
 	"custom_field_%{custom_field_string_definition_id}"?: {
 		data_type?: string | null;
 		value?: string | null;
@@ -12138,14 +12134,14 @@ export type ProcoreCustomFields4 = {
 	} | null;
 };
 
-export type ProcoreCustomFields5 = {
+export type ProcoreCustomFields6 = {
 	id?: string | null;
 	name?: string | null;
 	data_type?: string | null;
 	value?: string | null;
 };
 
-export type ProcoreCustomFields6 = {
+export type ProcoreCustomFields7 = {
 	"custom_field_%{custom_field_string_definition_id}"?: {
 		data_type?: string | null;
 		value?: string | null;
@@ -12392,7 +12388,7 @@ export type ProcoreData102 = {
 
 export type ProcoreData103 = {
 	id?: string | null;
-	attachments?: Array<ProcoreAttachments8> | null;
+	attachments?: Array<ProcoreAttachments9> | null;
 };
 
 export type ProcoreData104 = {
@@ -12464,7 +12460,7 @@ export type ProcoreData106 = {
 };
 
 export type ProcoreData107 = {
-	attachments?: Array<ProcoreAttachments9> | null;
+	attachments?: Array<ProcoreAttachments10> | null;
 };
 
 export type ProcoreData108 = {
@@ -13882,7 +13878,7 @@ export type ProcoreData14 = {
 	linkable?: boolean | null;
 	has_children?: boolean | null;
 	children_count?: number | null;
-	attachments?: Array<ProcoreAttachments7> | null;
+	attachments?: Array<ProcoreAttachments8> | null;
 };
 
 export type ProcoreData140 = {
@@ -14128,7 +14124,7 @@ export type ProcoreData147 = {
 };
 
 export type ProcoreData148 = {
-	custom_fields?: ProcoreCustomFields6 | null;
+	custom_fields?: ProcoreCustomFields7 | null;
 	architect?: {
 		id?: string | null;
 		name?: string | null;
@@ -14297,7 +14293,7 @@ export type ProcoreData156 = {
 export type ProcoreData157 = {
 	status_code?: number | null;
 	data?: ProcoreData156 | null;
-	error?: ProcoreError3 | null;
+	error?: ProcoreError4 | null;
 };
 
 export type ProcoreData158 = {
@@ -14307,13 +14303,13 @@ export type ProcoreData158 = {
 		expired_rate_value_count?: number | null;
 		cascaded_project_count?: number | null;
 	} | null;
-	error?: ProcoreError4 | null;
+	error?: ProcoreError5 | null;
 };
 
 export type ProcoreData159 = {
 	status_code?: number | null;
 	data?: Array<ProcoreData156> | null;
-	error?: ProcoreError4 | null;
+	error?: ProcoreError5 | null;
 };
 
 export type ProcoreData16 = {
@@ -14563,7 +14559,7 @@ export type ProcoreData167 = {
 		days_late?: number | null;
 	} | null;
 	permissions?: ProcorePermissions | null;
-	"custom_field_%{custom_field_definition_id}"?: ProcoreCustomFields6 | null;
+	"custom_field_%{custom_field_definition_id}"?: ProcoreCustomFields7 | null;
 };
 
 export type ProcoreData168 = {
@@ -14761,7 +14757,7 @@ export type ProcoreData178 = {
 	id?: string | null;
 	valid?: boolean | null;
 	default?: boolean | null;
-	template?: ProcoreTemplate | null;
+	template?: ProcoreTemplate2 | null;
 };
 
 export type ProcoreData179 = {
@@ -15739,7 +15735,7 @@ export type ProcoreData40 = {
 		has_children_files?: boolean | null;
 		has_children_folders?: boolean | null;
 	} | null;
-	custom_fields?: ProcoreCustomFields4 | null;
+	custom_fields?: ProcoreCustomFields5 | null;
 };
 
 export type ProcoreData41 = {
@@ -15893,7 +15889,7 @@ export type ProcoreData45 = {
 } | null;
 
 export type ProcoreData46 = {
-	custom_fields?: Array<ProcoreCustomFields5> | null;
+	custom_fields?: Array<ProcoreCustomFields6> | null;
 } | null;
 
 export type ProcoreData47 = {
@@ -16186,7 +16182,7 @@ export type ProcoreData62 = {
 		has_children_files?: boolean | null;
 		has_children_folders?: boolean | null;
 	} | null;
-	custom_fields?: ProcoreCustomFields4 | null;
+	custom_fields?: ProcoreCustomFields5 | null;
 };
 
 export type ProcoreData63 = {
@@ -16382,7 +16378,7 @@ export type ProcoreData73 = {
 	id?: string | null;
 	plan_item_assignees?: Array<ProcorePlanItemAssignees2> | null;
 	created_at?: string | null;
-	custom_fields?: ProcoreCustomFields6 | null;
+	custom_fields?: ProcoreCustomFields7 | null;
 	description?: string | null;
 	due_at?: string | null;
 	holding_type?: string | null;
@@ -16408,7 +16404,7 @@ export type ProcoreData73 = {
 export type ProcoreData74 = {
 	id?: string | null;
 	created_at?: string | null;
-	custom_fields?: ProcoreCustomFields6 | null;
+	custom_fields?: ProcoreCustomFields7 | null;
 	description?: string | null;
 	due_at?: string | null;
 	holding_type?: string | null;
@@ -16718,7 +16714,7 @@ export type ProcoreData83 = {
 };
 
 export type ProcoreData84 = {
-	custom_fields?: ProcoreCustomFields6 | null;
+	custom_fields?: ProcoreCustomFields7 | null;
 	prostore_file_ids?: Array<number> | null;
 	vendor?: {
 		id?: string | null;
@@ -16851,7 +16847,7 @@ export type ProcoreData88 = {
 	linked_procore_items?: Array<Record<string, ProcoreJsonValue>> | null;
 	linked_observation_items?: Array<Record<string, ProcoreJsonValue>> | null;
 	document_container_metadata?: Record<string, ProcoreJsonValue> | null;
-	document_snapshots?: Array<ProcoreDocumentSnapshots2> | null;
+	document_snapshots?: Array<ProcoreDocumentSnapshots3> | null;
 	custom_fields?: Record<string, ProcoreJsonValue> | null;
 	permissions?: {
 		can_edit?: boolean | null;
@@ -16977,7 +16973,7 @@ export type ProcoreData90 = {
 		content_type?: string | null;
 		url?: string | null;
 	}> | null;
-	document_snapshots?: Array<ProcoreDocumentSnapshots3> | null;
+	document_snapshots?: Array<ProcoreDocumentSnapshots4> | null;
 	linked_procore_items?: Array<{
 		id?: string | null;
 		coordination_issue_id?: string | null;
@@ -16995,7 +16991,7 @@ export type ProcoreData90 = {
 		id?: string | null;
 		name?: string | null;
 	}> | null;
-	document_container_metadata?: ProcoreDocumentContainerMetadata2 | null;
+	document_container_metadata?: ProcoreDocumentContainerMetadata3 | null;
 	drawing_markup_preview_images?: Array<{
 		id?: string | null;
 		drawing_revision_id?: string | null;
@@ -17463,14 +17459,14 @@ export type ProcoreDetails = {
 	created_at?: string | null;
 };
 
-export type ProcoreDetails2 = {
+export type ProcoreDetails3 = {
 	code?: string | null;
 	message?: string | null;
 	source?: string | null;
 	meta?: ProcoreMeta | null;
 };
 
-export type ProcoreDetails3 = {
+export type ProcoreDetails4 = {
 	name?: string | null;
 	terminated_at?: string | null;
 	terminated_by?: {
@@ -17482,7 +17478,7 @@ export type ProcoreDetails3 = {
 	terminate_result?: Record<string, ProcoreJsonValue> | null;
 };
 
-export type ProcoreDetails4 = {
+export type ProcoreDetails5 = {
 	title?: string | null;
 	subtitle?: string | null;
 	icon?: string | null;
@@ -17503,7 +17499,7 @@ export type ProcoreDetails4 = {
 	}> | null;
 };
 
-export type ProcoreDetails5 = {
+export type ProcoreDetails6 = {
 	id?: string | null;
 	uuid?: string | null;
 	name?: string | null;
@@ -17546,7 +17542,7 @@ export type ProcoreDetails5 = {
 	assignee_updates?: Array<ProcoreAssigneeUpdates> | null;
 };
 
-export type ProcoreDetails6 = {
+export type ProcoreDetails7 = {
 	id?: string | null;
 	uuid?: string | null;
 	name?: string | null;
@@ -17557,7 +17553,7 @@ export type ProcoreDetails6 = {
 	status?: string | null;
 };
 
-export type ProcoreDetails7 = {
+export type ProcoreDetails8 = {
 	id?: string | null;
 	uuid?: string | null;
 	name?: string | null;
@@ -17740,7 +17736,7 @@ export type ProcoreDocument4 = {
 	}>) | null;
 };
 
-export type ProcoreDocumentContainerMetadata2 = {
+export type ProcoreDocumentContainerMetadata3 = {
 	id?: string | null;
 	document_container_id?: string | null;
 	document_revision_id?: string | null;
@@ -17780,7 +17776,7 @@ export type ProcoreDocumentSnapshots = {
 	} | null;
 };
 
-export type ProcoreDocumentSnapshots2 = {
+export type ProcoreDocumentSnapshots3 = {
 	id?: string | null;
 	document_container_id?: string | null;
 	document_name?: string | null;
@@ -17797,7 +17793,7 @@ export type ProcoreDocumentSnapshots2 = {
 	} | null;
 };
 
-export type ProcoreDocumentSnapshots3 = {
+export type ProcoreDocumentSnapshots4 = {
 	id?: string | null;
 	document_container_id?: string | null;
 	document_name?: string | null;
@@ -17860,7 +17856,7 @@ export type ProcoreDrawing = {
 	} | null;
 	status?: string | null;
 	order_in_drawing?: number | null;
-	custom_fields?: ProcoreCustomFields3 | null;
+	custom_fields?: ProcoreCustomFields4 | null;
 };
 
 export type ProcoreDrawing2 = {
@@ -18479,13 +18475,13 @@ export type ProcoreEquipmentTimecardEntry = {
 	data?: ProcoreData5 | null;
 };
 
-export type ProcoreError3 = {
+export type ProcoreError4 = {
 	code?: string | null;
 	message?: string | null;
-	details?: Array<ProcoreDetails2> | null;
+	details?: Array<ProcoreDetails3> | null;
 };
 
-export type ProcoreError4 = {
+export type ProcoreError5 = {
 	code?: string | null;
 	message?: string | null;
 	details?: Array<{
@@ -18590,7 +18586,7 @@ export type ProcoreEvents = {
 	} | null;
 	icon?: string | null;
 	temporary?: boolean | null;
-	details?: Array<ProcoreDetails4> | null;
+	details?: Array<ProcoreDetails5> | null;
 };
 
 export type ProcoreExchangeRates = {
@@ -19175,22 +19171,22 @@ export type ProcoreGroup2 = {
 
 export type ProcoreHistory = {
 	type?: string | null;
-	details?: ProcoreDetails3 | null;
+	details?: ProcoreDetails4 | null;
 };
 
 export type ProcoreHistory2 = {
 	type?: string | null;
-	details?: ProcoreDetails5 | null;
+	details?: ProcoreDetails6 | null;
 };
 
 export type ProcoreHistory3 = {
 	type?: string | null;
-	details?: ProcoreDetails6 | null;
+	details?: ProcoreDetails7 | null;
 };
 
 export type ProcoreHistory4 = {
 	type?: string | null;
-	details?: ProcoreDetails7 | null;
+	details?: ProcoreDetails8 | null;
 };
 
 export type ProcoreHistory5 = {
@@ -20441,7 +20437,7 @@ export type ProcoreLocation = {
 	location_drawing_metadata?: ProcoreLocationDrawingMetadata | null;
 } | null;
 
-export type ProcoreLocation2 = {
+export type ProcoreLocation3 = {
 	id?: number | null;
 	name?: string | null;
 	node_name?: string | null;
@@ -21023,7 +21019,7 @@ export type ProcoreNotesLog = {
 		deleted_at?: string | null;
 		deleted?: boolean | null;
 	} | null;
-	attachments?: Array<ProcoreAttachments3> | null;
+	attachments?: Array<ProcoreAttachments4> | null;
 	vendor?: {
 		id?: number | null;
 		name?: string | null;
@@ -21045,7 +21041,7 @@ export type ProcoreObservation = {
 	date_notified?: string | null;
 	due_date?: string | null;
 	personal?: boolean | null;
-	origin?: ProcoreOrigin2 | null;
+	origin?: ProcoreOrigin3 | null;
 	assignee?: {
 		id?: number | null;
 		name?: string | null;
@@ -21124,13 +21120,13 @@ export type ProcoreObservation2 = {
 	current_drawing_revision_ids?: Array<number> | null;
 	drawing_revisions?: Array<number> | null;
 	drawing_ids?: Array<number> | null;
-	origin?: ProcoreOrigin3 | null;
+	origin?: ProcoreOrigin4 | null;
 	viewpoint?: ProcoreViewpoint | null;
 	attachments?: Array<({
 		attached_to_item_id?: string | null;
 		attached_to_item_type?: string | null;
 		viewer_url?: string | null;
-	} | ProcoreAttachments2)> | null;
+	} | ProcoreAttachments3)> | null;
 	assignee?: {
 		id?: number | null;
 		name?: string | null;
@@ -21163,7 +21159,7 @@ export type ProcoreObservation2 = {
 		} | null;
 	} | null;
 	specification_section?: ProcoreSpecificationSection2 | null;
-	location?: ProcoreLocation2 | null;
+	location?: ProcoreLocation3 | null;
 	trade?: {
 		id?: number | null;
 		name?: string | null;
@@ -21186,7 +21182,7 @@ export type ProcoreObservation4 = {
 	created_at?: string | null;
 	updated_at?: string | null;
 	created_by_name?: string | null;
-	attachments?: Array<(ProcoreAttachments2 | {
+	attachments?: Array<(ProcoreAttachments3 | {
 		attached_to_item_id?: string | null;
 		attached_to_item_type?: string | null;
 		viewer_url?: string | null;
@@ -21225,7 +21221,7 @@ export type ProcoreObservation5 = {
 	current_drawing_revision_ids?: Array<number> | null;
 	drawing_revisions?: Array<number> | null;
 	drawing_ids?: Array<number> | null;
-	origin?: ProcoreOrigin4 | null;
+	origin?: ProcoreOrigin5 | null;
 	attachments?: Array<{
 		id?: number | null;
 		name?: string | null;
@@ -21376,17 +21372,17 @@ export type ProcoreOffice4 = {
 	} | null;
 };
 
-export type ProcoreOrigin2 = {
+export type ProcoreOrigin3 = {
 	type?: string | null;
 	payload?: ProcorePayload3 | null;
 } | null;
 
-export type ProcoreOrigin3 = {
+export type ProcoreOrigin4 = {
 	type?: string | null;
 	payload?: ProcorePayload4 | null;
 };
 
-export type ProcoreOrigin4 = {
+export type ProcoreOrigin5 = {
 	type?: string | null;
 	payload?: ProcorePayload3 | null;
 };
@@ -22599,7 +22595,7 @@ export type ProcoreProductivityLog = {
 		can_delete?: boolean | null;
 		can_delete_related_items?: boolean | null;
 	} | null;
-	attachments?: Array<ProcoreAttachments3> | null;
+	attachments?: Array<ProcoreAttachments4> | null;
 };
 
 export type ProcoreProgram = {
@@ -23475,7 +23471,7 @@ export type ProcorePunchItem2 = {
 	} | null;
 	assignments?: Array<ProcoreAssignments3> | null;
 	rich_text_description?: string | null;
-	attachments?: Array<ProcoreAttachments4> | null;
+	attachments?: Array<ProcoreAttachments5> | null;
 	images?: Array<{
 		id?: number | null;
 		url?: string | null;
@@ -23506,7 +23502,7 @@ export type ProcorePunchItemAssignment = {
 		name?: string | null;
 		company_name?: string | null;
 	} | null;
-	attachments?: Array<ProcoreAttachments4> | null;
+	attachments?: Array<ProcoreAttachments5> | null;
 	vendor?: {
 		id?: number | null;
 		name?: string | null;
@@ -23764,7 +23760,7 @@ export type ProcoreQuestions = {
 	plain_text_body?: string | null;
 	rich_text_body?: string | null;
 	created_by?: string | null;
-	attachments?: Array<ProcoreAttachments5> | null;
+	attachments?: Array<ProcoreAttachments6> | null;
 	answers?: Array<ProcoreAnswers> | null;
 };
 
@@ -25900,7 +25896,7 @@ export type ProcoreTaxProjectCode = {
 	} & ProcoreData168> | null;
 };
 
-export type ProcoreTemplate = {
+export type ProcoreTemplate2 = {
 	id?: string | null;
 	name?: string | null;
 	last_published_version_id?: string | null;
@@ -41089,10 +41085,6 @@ export type ProcoreOperationInputs = {
 		/** Unique identifier for the project. */
 		project_id: number;
 	};
-	'coordinationIssueRecycleBin.search': {
-		/** The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. */
-		company_id?: number;
-	};
 	'coordinationIssueStatusChanges.listHistoryFor': {
 		/** The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. */
 		company_id?: number;
@@ -41353,7 +41345,7 @@ export type ProcoreOperationInputs = {
 		attachment_upload_uuids?: Array<string>;
 		/** User ids to add as watchers on the new coordination issue. */
 		watcher_ids?: Array<number>;
-		origin?: ProcoreOrigin5Input;
+		origin?: ProcoreOrigin6Input;
 		/** Optional inline document snapshot to create with the issue. The `snapshot_upload_uuid` references a previously uploaded file; a `ProstoreFile` is created from it and linked to the new snapshot. */
 		document_snapshot?: {
 			/** UUID of the previously uploaded snapshot file. */
@@ -41542,10 +41534,6 @@ export type ProcoreOperationInputs = {
 		/** ID of the soft-deleted coordination issue to restore */
 		id: string;
 	};
-	'coordinationIssues.search': {
-		/** The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. */
-		company_id?: number;
-	};
 	'coordinationIssues.update': {
 		/** The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. */
 		company_id?: number;
@@ -41596,7 +41584,7 @@ export type ProcoreOperationInputs = {
 		project_id: string;
 		/** Coordination Issue ID (numeric) */
 		id: string;
-		coordination_issue?: ProcoreCoordinationIssue5Input;
+		coordination_issue?: ProcoreCoordinationIssue7Input;
 		title?: string;
 		description?: string;
 		creation_source?: string;
@@ -41616,7 +41604,7 @@ export type ProcoreOperationInputs = {
 		attachment_upload_uuids?: Array<string>;
 		/** Replaces the full watcher list. Pass user ids to set as watchers — existing watchers not in the list are removed, new ids are added. Pass an empty array to remove all watchers. */
 		watcher_ids?: Array<number>;
-		origin?: ProcoreOrigin5Input;
+		origin?: ProcoreOrigin6Input;
 	};
 	'coordinationIssuesWorkflowIssues.delete': {
 		/** Unique identifier for the company. */
@@ -52130,7 +52118,7 @@ export type ProcoreOperationInputs = {
 			parent_id?: number;
 			/** Unique code for the location within the project. */
 			code?: string | null;
-			location_drawing_metadata?: ProcoreLocationDrawingMetadata2Input;
+			location_drawing_metadata?: ProcoreLocationDrawingMetadata3Input;
 		};
 	};
 	'locations.deleteForProject': {
@@ -52212,7 +52200,7 @@ export type ProcoreOperationInputs = {
 			parent_id?: number;
 			/** Unique code for the location within the project. */
 			code?: string | null;
-			location_drawing_metadata?: ProcoreLocationDrawingMetadata2Input;
+			location_drawing_metadata?: ProcoreLocationDrawingMetadata3Input;
 		};
 	};
 	'lookaheadTasks.create': {
@@ -53433,16 +53421,6 @@ export type ProcoreOperationInputs = {
 			/** The search term */
 			search?: string;
 		};
-	};
-	'materials.getWithNameUnitMeasure': {
-		/** The page number */
-		page?: number;
-		/** The page size between 1 and 100. */
-		per_page?: number;
-		/** The company identifier */
-		company_id: string;
-		/** The project identifier */
-		project_id: string;
 	};
 	'materials.list': {
 		/** Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). */
@@ -72707,12 +72685,6 @@ export type ProcoreOperationInputs = {
 			sub_type?: string;
 		}>;
 	};
-	'workflowBulkReplaceRequests.downloadErrorsCsv': {
-		/** Unique identifier for the company. */
-		company_id: string;
-		/** Unique identifier for the workflow bulk replace request. */
-		id: string;
-	};
 	'workflowBulkReplaceRequests.get': {
 		/** Unique identifier for the company. */
 		company_id: string;
@@ -77007,7 +76979,7 @@ export type ProcoreOperationOutputs = {
 				id?: string | null;
 			} | null;
 		}> | Array<ProcoreData83 & {
-			custom_fields?: ProcoreCustomFields6 | null;
+			custom_fields?: ProcoreCustomFields7 | null;
 			vendor?: {
 				id?: string | null;
 				name?: string | null;
@@ -78588,7 +78560,7 @@ export type ProcoreOperationOutputs = {
 		success: true;
 	};
 	'coordinationIssueDocumentSnapshots.listForRestV20': {
-		data?: Array<ProcoreDocumentSnapshots2> | null;
+		data?: Array<ProcoreDocumentSnapshots3> | null;
 	};
 	'coordinationIssueDocumentSnapshots.updateOnRestV20': ProcoreCoordinationIssueDocumentSnapshot;
 	'coordinationIssueExport.download': (string) | { /** Procore accepted the call; it answered with no body. */ success: true; };
@@ -78668,7 +78640,6 @@ export type ProcoreOperationOutputs = {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
 	};
-	'coordinationIssueRecycleBin.search': Array<ProcoreCoordinationIssue & ProcoreCoordinationIssue2>;
 	'coordinationIssueStatusChanges.listHistoryFor': ProcorePage<Array<ProcoreDetails>>;
 	'coordinationIssueStatusTotals.getCountBy': {
 		open_count?: number | null;
@@ -78815,7 +78786,7 @@ export type ProcoreOperationOutputs = {
 		} | null;
 	};
 	'coordinationIssues.create': ProcoreCoordinationIssue & ProcoreCoordinationIssue2;
-	'coordinationIssues.createRestV20': ProcoreCoordinationIssue4;
+	'coordinationIssues.createRestV20': ProcoreCoordinationIssue6;
 	'coordinationIssues.delete': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
@@ -78825,17 +78796,16 @@ export type ProcoreOperationOutputs = {
 		success: true;
 	};
 	'coordinationIssues.get': ProcoreCoordinationIssue & ProcoreCoordinationIssue2;
-	'coordinationIssues.getRestV20': ProcoreCoordinationIssue4;
+	'coordinationIssues.getRestV20': ProcoreCoordinationIssue6;
 	'coordinationIssues.list': ProcorePage<Array<ProcoreCoordinationIssue & ProcoreCoordinationIssue2>>;
 	'coordinationIssues.listForProjectRestV20': ProcorePage<({
 		data?: Array<ProcoreData88> | null;
 	} | {
 		data?: Array<number> | null;
 	})>;
-	'coordinationIssues.restoreSoftDeletedRestV20': ProcoreCoordinationIssue4;
-	'coordinationIssues.search': Array<ProcoreCoordinationIssue & ProcoreCoordinationIssue2>;
+	'coordinationIssues.restoreSoftDeletedRestV20': ProcoreCoordinationIssue6;
 	'coordinationIssues.update': ProcoreCoordinationIssue & ProcoreCoordinationIssue2;
-	'coordinationIssues.updateRestV20': ProcoreCoordinationIssue4;
+	'coordinationIssues.updateRestV20': ProcoreCoordinationIssue6;
 	'coordinationIssuesWorkflowIssues.delete': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
@@ -80280,7 +80250,7 @@ export type ProcoreOperationOutputs = {
 			id?: number | null;
 		} | null;
 		ordered_revision_ids?: Array<number> | null;
-		custom_fields?: ProcoreCustomFields3 | null;
+		custom_fields?: ProcoreCustomFields4 | null;
 	};
 	'drawings.updateSet': ProcoreDrawing2;
 	'dumpsterLogs.create': ProcoreDumpsterLog;
@@ -80551,7 +80521,7 @@ export type ProcoreOperationOutputs = {
 			wbs_code_id?: string | null;
 			origin_data?: string | null;
 			origin_id?: string | null;
-			custom_fields?: ProcoreCustomFields6 | null;
+			custom_fields?: ProcoreCustomFields7 | null;
 			timesheet?: {
 				id?: string | null;
 				date?: string | null;
@@ -82673,14 +82643,6 @@ export type ProcoreOperationOutputs = {
 		}) | null;
 	};
 	'materials.getRelatedDocumentsFor': ProcorePage<ProcoreDefect3>;
-	'materials.getWithNameUnitMeasure': ProcorePage<{
-		data?: Array<{
-			id?: string | null;
-			name?: string | null;
-			description?: string | null;
-			uom_name?: string | null;
-		}> | null;
-	}>;
 	'materials.list': ProcorePage<{
 		data?: ({
 			item?: {
@@ -84265,7 +84227,7 @@ export type ProcoreOperationOutputs = {
 				id?: string | null;
 			} | null;
 		}> | Array<ProcoreData146 & {
-			custom_fields?: ProcoreCustomFields6 | null;
+			custom_fields?: ProcoreCustomFields7 | null;
 			architect?: {
 				id?: string | null;
 				name?: string | null;
@@ -86692,7 +86654,7 @@ export type ProcoreOperationOutputs = {
 	'rateValues.removeOverridesForIndividualForProject': ProcoreRateValue5;
 	'rateValues.removeOverridesForMultipleColumnsFor': ProcoreRateValue5;
 	'receipts.addAttachmentToResource': {
-		data?: ProcoreAttachments9 | null;
+		data?: ProcoreAttachments10 | null;
 	};
 	'receipts.addAttachmentsToResource': ProcoreAdjustment8;
 	'receipts.addLineItemToDraft': ProcoreReceipt2;
@@ -90167,13 +90129,6 @@ export type ProcoreOperationOutputs = {
 			bulk_replace_request_id?: string | null;
 			operation_id?: string | null;
 		} | null;
-	};
-	'workflowBulkReplaceRequests.downloadErrorsCsv': {
-		data?: ({
-			message?: string | null;
-		} | Array<{
-			message?: string | null;
-		}>) | null;
 	};
 	'workflowBulkReplaceRequests.get': {
 		data?: {

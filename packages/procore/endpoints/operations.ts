@@ -322,6 +322,30 @@ export function groupedQuery(
 	return query;
 }
 
+/** Writes that act on every record their filter matches; each needs one of these inputs set (Y92). */
+const FILTER_REQUIRED: Record<string, readonly string[]> = {
+	'codes.assignAttributeItemsToWbs': ['filters', 'body_filters'],
+	'codes.unassignAttributeItemsFromWbs': ['filters'],
+	'context.deleteByQueryParameters': [
+		'context_type',
+		'context_type_id',
+		'sub_context_type',
+		'sub_context_type_id',
+		'scope_type',
+		'scope_id',
+	],
+};
+
+/** A filter value that narrows something: not empty, not only empty lists or objects. */
+// `unknown` because a filter is any validated input value.
+function hasFilterValue(value: unknown): boolean {
+	if (value === undefined || value === null || value === '') return false;
+	if (Array.isArray(value)) return value.some(hasFilterValue);
+	if (typeof value === 'object')
+		return Object.values(value).some(hasFilterValue);
+	return true;
+}
+
 /** Routes Procore serves without the Procore-Company-Id header (the user and the companies they can reach). */
 const COMPANY_OPTIONAL = new Set(['/rest/v1.0/me', '/rest/v1.0/companies']);
 
@@ -422,6 +446,19 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 					}
 					break;
 			}
+		}
+		// A write that acts on whatever its filter matches needs a filter: Procore
+		// ignores an empty one, so the write would reach every record (Y92).
+		const filterNames = FILTER_REQUIRED[id];
+		if (
+			filterNames &&
+			!filterNames.some((name) =>
+				hasFilterValue((parsedInput.data as Record<string, unknown>)[name]),
+			)
+		) {
+			throw new Error(
+				`Procore ${id} needs a filter (${filterNames.join(', ')}): without one it acts on every record`,
+			);
 		}
 		// Procore needs the company on every call (developers.procore.com/documentation/tutorial-mpz):
 		// the call's own company_id (path, query or body), else the account's stored company.

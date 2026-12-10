@@ -13,7 +13,7 @@ import {
 import { PROCORE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = procoreOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 2939;
+const OPERATION_COUNT = 2935;
 
 describe('procore-manifest.json', () => {
 	it('matches the manifest schema', () => {

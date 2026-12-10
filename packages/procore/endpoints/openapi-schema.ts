@@ -131,6 +131,36 @@ function requiredAlternatives(list: unknown): string[][] {
 	);
 }
 
+/** Keys an allOf member can carry without adding a shape of its own (Y95). */
+const ANNOTATION_KEYS = new Set([
+	'required',
+	'readOnly',
+	'writeOnly',
+	'description',
+	'title',
+	'example',
+	'examples',
+	'deprecated',
+	'externalDocs',
+]);
+
+// `unknown` because an allOf member is raw provider JSON Schema.
+function isAnnotationOnly(member: unknown): boolean {
+	return (
+		isRecord(member) &&
+		Object.keys(member).every((key) => ANNOTATION_KEYS.has(key))
+	);
+}
+
+// `unknown` because an allOf member is raw provider JSON Schema.
+function requiredOf(member: unknown): string[] {
+	if (!isRecord(member) || !Array.isArray(member.required)) return [];
+	return member.required.filter(
+		// `unknown` because required entries are parsed from provider JSON.
+		(name: unknown): name is string => typeof name === 'string',
+	);
+}
+
 // `unknown` is necessary because a reference resolves to a provider schema document.
 function resolve(value: unknown): unknown {
 	let current = value;
@@ -330,6 +360,21 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
+		// A member that carries only `required`, `readOnly` or a description folds
+		// into the others, so its required list and the unknown-key check hold (Y95).
+		const annotations = value.allOf.filter(isAnnotationOnly);
+		if (annotations.length > 0) {
+			const members = value.allOf.filter((member) => !isAnnotationOnly(member));
+			const required = [
+				...(Array.isArray(value.required) ? value.required : []),
+				...annotations.flatMap(requiredOf),
+			];
+			return schemaFromOpenApi(
+				{ ...value, allOf: members.length > 0 ? members : undefined, required },
+				mode,
+				cache,
+			);
+		}
 		const merged = mergeAllOf(value.allOf);
 		const schema = merged
 			? schemaFromOpenApi(

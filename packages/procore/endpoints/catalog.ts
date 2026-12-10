@@ -1376,7 +1376,6 @@ export const procoreEndpointsNested = {
 		getIn: op('coordinationIssueRecycleBin.getIn'),
 		listIn: op('coordinationIssueRecycleBin.listIn'),
 		restoreFrom: op('coordinationIssueRecycleBin.restoreFrom'),
-		search: op('coordinationIssueRecycleBin.search'),
 	},
 	coordinationIssueStatusChanges: {
 		listHistoryFor: op('coordinationIssueStatusChanges.listHistoryFor'),
@@ -1415,7 +1414,6 @@ export const procoreEndpointsNested = {
 		list: op('coordinationIssues.list'),
 		listForProjectRestV20: op('coordinationIssues.listForProjectRestV20'),
 		restoreSoftDeletedRestV20: op('coordinationIssues.restoreSoftDeletedRestV20'),
-		search: op('coordinationIssues.search'),
 		update: op('coordinationIssues.update'),
 		updateRestV20: op('coordinationIssues.updateRestV20'),
 	},
@@ -2419,7 +2417,6 @@ export const procoreEndpointsNested = {
 		getDetailsAttachmentsFor: op('materials.getDetailsAttachmentsFor'),
 		getDetailsById: op('materials.getDetailsById'),
 		getRelatedDocumentsFor: op('materials.getRelatedDocumentsFor'),
-		getWithNameUnitMeasure: op('materials.getWithNameUnitMeasure'),
 		list: op('materials.list'),
 		listAvailableResourceTypesInSystem: op('materials.listAvailableResourceTypesInSystem'),
 		listConfigurableColumnsFor: op('materials.listConfigurableColumnsFor'),
@@ -4183,7 +4180,6 @@ export const procoreEndpointsNested = {
 	},
 	workflowBulkReplaceRequests: {
 		create: op('workflowBulkReplaceRequests.create'),
-		downloadErrorsCsv: op('workflowBulkReplaceRequests.downloadErrorsCsv'),
 		get: op('workflowBulkReplaceRequests.get'),
 		list: op('workflowBulkReplaceRequests.list'),
 		stopTemporary: op('workflowBulkReplaceRequests.stopTemporary'),
@@ -5136,7 +5132,6 @@ export const procoreEndpointSchemas = {
 	'coordinationIssueRecycleBin.getIn': procoreSchemaEntry('coordinationIssueRecycleBin.getIn'),
 	'coordinationIssueRecycleBin.listIn': procoreSchemaEntry('coordinationIssueRecycleBin.listIn'),
 	'coordinationIssueRecycleBin.restoreFrom': procoreSchemaEntry('coordinationIssueRecycleBin.restoreFrom'),
-	'coordinationIssueRecycleBin.search': procoreSchemaEntry('coordinationIssueRecycleBin.search'),
 	'coordinationIssueStatusChanges.listHistoryFor': procoreSchemaEntry('coordinationIssueStatusChanges.listHistoryFor'),
 	'coordinationIssueStatusTotals.getCountBy': procoreSchemaEntry('coordinationIssueStatusTotals.getCountBy'),
 	'coordinationIssueStatuses.listAvailableStatusTransitions': procoreSchemaEntry('coordinationIssueStatuses.listAvailableStatusTransitions'),
@@ -5161,7 +5156,6 @@ export const procoreEndpointSchemas = {
 	'coordinationIssues.list': procoreSchemaEntry('coordinationIssues.list'),
 	'coordinationIssues.listForProjectRestV20': procoreSchemaEntry('coordinationIssues.listForProjectRestV20'),
 	'coordinationIssues.restoreSoftDeletedRestV20': procoreSchemaEntry('coordinationIssues.restoreSoftDeletedRestV20'),
-	'coordinationIssues.search': procoreSchemaEntry('coordinationIssues.search'),
 	'coordinationIssues.update': procoreSchemaEntry('coordinationIssues.update'),
 	'coordinationIssues.updateRestV20': procoreSchemaEntry('coordinationIssues.updateRestV20'),
 	'coordinationIssuesWorkflowIssues.delete': procoreSchemaEntry('coordinationIssuesWorkflowIssues.delete'),
@@ -5907,7 +5901,6 @@ export const procoreEndpointSchemas = {
 	'materials.getDetailsAttachmentsFor': procoreSchemaEntry('materials.getDetailsAttachmentsFor'),
 	'materials.getDetailsById': procoreSchemaEntry('materials.getDetailsById'),
 	'materials.getRelatedDocumentsFor': procoreSchemaEntry('materials.getRelatedDocumentsFor'),
-	'materials.getWithNameUnitMeasure': procoreSchemaEntry('materials.getWithNameUnitMeasure'),
 	'materials.list': procoreSchemaEntry('materials.list'),
 	'materials.listAvailableResourceTypesInSystem': procoreSchemaEntry('materials.listAvailableResourceTypesInSystem'),
 	'materials.listConfigurableColumnsFor': procoreSchemaEntry('materials.listConfigurableColumnsFor'),
@@ -7147,7 +7140,6 @@ export const procoreEndpointSchemas = {
 	'workOrderContracts.sync': procoreSchemaEntry('workOrderContracts.sync'),
 	'workOrderContracts.update': procoreSchemaEntry('workOrderContracts.update'),
 	'workflowBulkReplaceRequests.create': procoreSchemaEntry('workflowBulkReplaceRequests.create'),
-	'workflowBulkReplaceRequests.downloadErrorsCsv': procoreSchemaEntry('workflowBulkReplaceRequests.downloadErrorsCsv'),
 	'workflowBulkReplaceRequests.get': procoreSchemaEntry('workflowBulkReplaceRequests.get'),
 	'workflowBulkReplaceRequests.list': procoreSchemaEntry('workflowBulkReplaceRequests.list'),
 	'workflowBulkReplaceRequests.stopTemporary': procoreSchemaEntry('workflowBulkReplaceRequests.stopTemporary'),
@@ -9203,8 +9195,8 @@ export const procoreEndpointMeta = {
 		description: "List Closeout Requirements. Returns the project's closeout requirements, newest first unless sort is given. Requirements created in the same request keep the order they were sent in. Procore marks this endpoint beta.",
 	},
 	'codes.assignAttributeItemsToWbs': {
-		riskLevel: 'write',
-		description: "Assign attribute items to WBS codes. Assigns attribute items to budget codes (WBS codes). `filters.id` lists the WBS code ids, from List WBS Codes. Leaving out `filters.id` assigns the items to every budget code in the project, including inactive ones. Each assignment replaces the code's current item for that attribute, so send at most one item for each attribute. An item id that is not found in the project returns 422. Returns 204 with no body. Needs Admin on the Project Admin tool, or the Manage WBS Codes granular permission.",
+		riskLevel: 'destructive',
+		description: "Assign attribute items to WBS codes. Assigns attribute items to budget codes (WBS codes). `filters.id` lists the WBS code ids, from List WBS Codes. Leaving out `filters.id` assigns the items to every budget code in the project, including inactive ones. Each assignment replaces the code's current item for that attribute, so send at most one item for each attribute. An item id that is not found in the project returns 422. Returns 204 with no body. Needs Admin on the Project Admin tool, or the Manage WBS Codes granular permission. Needs approval: it assigns the attribute items to every WBS code its filter matches (the plugin refuses an empty filter).",
 	},
 	'codes.bulkCreateWbs': {
 		riskLevel: 'write',
@@ -9240,7 +9232,7 @@ export const procoreEndpointMeta = {
 	},
 	'codes.unassignAttributeItemsFromWbs': {
 		riskLevel: 'destructive',
-		description: "Unassign the Attribute Items from the Wbs Codes. Project-level: takes the project id.",
+		description: "Unassign the Attribute Items from the Wbs Codes. Project-level: takes the project id. Needs approval: it unassigns attribute items from every WBS code its filter matches (the plugin refuses an empty filter).",
 	},
 	'codes.updateWbs': {
 		riskLevel: 'write',
@@ -10491,7 +10483,7 @@ export const procoreEndpointMeta = {
 	},
 	'context.deleteByQueryParameters': {
 		riskLevel: 'destructive',
-		description: "Delete context by query parameters. Delete a context and all its associated layers, groups, and markups by query parameters.",
+		description: "Delete context by query parameters. Delete a context and all its associated layers, groups, and markups by query parameters. Needs approval: it deletes every context its query matches (the plugin refuses a call with no filter).",
 	},
 	'context.deleteCompanyLevelById': {
 		riskLevel: 'destructive',
@@ -10737,10 +10729,6 @@ export const procoreEndpointMeta = {
 		riskLevel: 'destructive',
 		description: "Restore Coordination Issue from Recycle Bin. Project-level: takes the project id. Needs approval: its action (restore) notifies people, moves money, changes access or removes data.",
 	},
-	'coordinationIssueRecycleBin.search': {
-		riskLevel: 'destructive',
-		description: "List Coordination Issues in Recycle Bin (POST). Lists deleted Coordination Issues in the recycle bin via POST. Use when query parameters would exceed URL length limits. Needs approval: its action (recycle) notifies people, moves money, changes access or removes data.",
-	},
 	'coordinationIssueStatusChanges.listHistoryFor': {
 		riskLevel: 'read',
 		description: "List status change history for a Coordination Issue. This endpoint returns the status change history for the specified CoordinationIssue. The status change history is sorted by most recent first.",
@@ -10836,10 +10824,6 @@ export const procoreEndpointMeta = {
 	'coordinationIssues.restoreSoftDeletedRestV20': {
 		riskLevel: 'destructive',
 		description: "Restore a soft-deleted coordination issue (REST v2.0). Restores a soft-deleted coordination issue and all associated records (recursive restore). The issue becomes active again and will appear in the standard index listing. Requires `update_deleted_coordination_issue` permission. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
-	},
-	'coordinationIssues.search': {
-		riskLevel: 'write',
-		description: "List Coordination Issues (POST). Lists Coordination Issues via POST. Use when query parameters would exceed URL length limits (e.g. large filter sets).",
 	},
 	'coordinationIssues.update': {
 		riskLevel: 'destructive',
@@ -11514,8 +11498,8 @@ export const procoreEndpointMeta = {
 		description: "Bulk Download Document Uploads. Download multiple Document Uploads. Procore marks this endpoint beta.",
 	},
 	'documentUploads.bulkUpdate': {
-		riskLevel: 'write',
-		description: "Bulk Update Document Uploads. Update multiple Document Uploads. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Bulk Update Document Uploads. Update multiple Document Uploads. Procore marks this endpoint beta. Needs approval: `update_all_document_uploads: true` updates every document upload in the project.",
 	},
 	'documentUploads.download': {
 		riskLevel: 'read',
@@ -13820,10 +13804,6 @@ export const procoreEndpointMeta = {
 	'materials.getRelatedDocumentsFor': {
 		riskLevel: 'read',
 		description: "Gets related documents for a material. Returns a list of documents related to a specific material, such as needs, purchase orders, shipments, receipts, and defects.",
-	},
-	'materials.getWithNameUnitMeasure': {
-		riskLevel: 'read',
-		description: "Gets materials with name and unit of measure. Name matching is case sensitive and exact.",
 	},
 	'materials.list': {
 		riskLevel: 'read',
@@ -18782,10 +18762,6 @@ export const procoreEndpointMeta = {
 	'workflowBulkReplaceRequests.create': {
 		riskLevel: 'write',
 		description: "Create Workflow Bulk Replace Request. Creates a new workflows bulk replace request to replace assignees across workflow instances.",
-	},
-	'workflowBulkReplaceRequests.downloadErrorsCsv': {
-		riskLevel: 'read',
-		description: "Download Bulk Replace Request Errors CSV. Downloads a CSV of the errors recorded for a bulk replace request, with one row per project or company, tool, error type, and error message. Requests with no recorded errors return a JSON message instead of a CSV.",
 	},
 	'workflowBulkReplaceRequests.get': {
 		riskLevel: 'read',

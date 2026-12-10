@@ -12,15 +12,18 @@ Part of the [Procore API reference](/plugins/procore/api), which lists every ope
 
 `codes.assignAttributeItemsToWbs`
 
-Assign attribute items to WBS codes. Assigns attribute items to budget codes (WBS codes). `filters.id` lists the WBS code ids, from List WBS Codes. Leaving out `filters.id` assigns the items to every budget code in the project, including inactive ones. Each assignment replaces the code's current item for that attribute, so send at most one item for each attribute. An item id that is not found in the project returns 422. Returns 204 with no body. Needs Admin on the Project Admin tool, or the Manage WBS Codes granular permission.
+Assign attribute items to WBS codes. Assigns attribute items to budget codes (WBS codes). `filters.id` lists the WBS code ids, from List WBS Codes. Leaving out `filters.id` assigns the items to every budget code in the project, including inactive ones. Each assignment replaces the code's current item for that attribute, so send at most one item for each attribute. An item id that is not found in the project returns 422. Returns 204 with no body. Needs Admin on the Project Admin tool, or the Manage WBS Codes granular permission. Needs approval: it assigns the attribute items to every WBS code its filter matches (the plugin refuses an empty filter).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.codes.assignAttributeItemsToWbs({
 	company_id: '8',
 	project_id: '6778',
 	attribute_item_ids: ['106223'],
+	filters: {
+		id: ['2670495558'],
+	},
 });
 ```
 
@@ -695,12 +698,18 @@ await corsair.procore.api.codes.listWbsIds({ company_id: '8', project_id: '6778'
 
 `codes.unassignAttributeItemsFromWbs`
 
-Unassign the Attribute Items from the Wbs Codes. Project-level: takes the project id.
+Unassign the Attribute Items from the Wbs Codes. Project-level: takes the project id. Needs approval: it unassigns attribute items from every WBS code its filter matches (the plugin refuses an empty filter).
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.procore.api.codes.unassignAttributeItemsFromWbs({ company_id: '8', project_id: '6778' });
+await corsair.procore.api.codes.unassignAttributeItemsFromWbs({
+	company_id: '8',
+	project_id: '6778',
+	filters: {
+		id: ['2670495558'],
+	},
+});
 ```
 
 **Input**
