@@ -31,7 +31,7 @@ function InitialFallback({
 	return (
 		<span
 			className={cn(
-				'inline-flex shrink-0 items-center justify-center rounded-sm font-[family-name:var(--font-body)] font-semibold text-primary-foreground',
+				'inline-flex shrink-0 items-center justify-center rounded-sm font-[family-name:var(--font-body)] font-semibold text-white',
 				className,
 			)}
 			style={{
@@ -47,6 +47,7 @@ function InitialFallback({
 	);
 }
 
+// The tile stays white in both themes: vendor icons are drawn for white (as AppLogo's are).
 export function IntegrationLogo({
 	id,
 	displayName,
@@ -74,7 +75,7 @@ export function IntegrationLogo({
 	return (
 		<span
 			className={cn(
-				'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm border border-foreground/8 bg-card',
+				'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm border border-foreground/8 bg-white',
 				className,
 			)}
 			style={{ width: size, height: size }}

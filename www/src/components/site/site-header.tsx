@@ -8,7 +8,7 @@ export function SiteHeader() {
 	return (
 		<header className="topbar">
 			<div className="wrap">
-				<Link className="brand" href="/">
+				<Link className="brand" href="/" aria-label="Corsair home">
 					<Mark />
 					<Wordmark />
 				</Link>

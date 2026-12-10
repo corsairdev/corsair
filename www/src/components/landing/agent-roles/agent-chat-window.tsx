@@ -355,7 +355,7 @@ export function AgentChatWindow({
 				<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
 					<EditorSketch />
 					<div className="flex min-w-0 flex-col bg-[var(--board)]">
-						<p className="border-b border-white/5 px-4 py-2.5 text-[12px] text-primary-foreground/60 sm:px-6">
+						<p className="border-b border-white/5 px-4 py-2.5 text-[12px] text-white/60 sm:px-6">
 							Agent
 						</p>
 						{chat}
