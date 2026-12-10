@@ -103,26 +103,8 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 }
 
 /**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
- */
-// `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) =>
-			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
-		);
-	}
-	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
-	return value;
-}
-
-/**
  * One endpoint per manifest operation. The caller passes one flat object;
- * each named field goes to the path, query string or a header as the spec
+ * each named field goes to the path, query string or body as the collection
  * says, and everything else is the request body.
  */
 export function createDocumintOperation<Id extends DocumintOperationId>(
@@ -141,13 +123,9 @@ export function createDocumintOperation<Id extends DocumintOperationId>(
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		const fields = documintInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
-
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
 		for (const field of fields) {
@@ -162,13 +140,10 @@ export function createDocumintOperation<Id extends DocumintOperationId>(
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
-					pathParameters[field.wire] = String(value);
-					break;
-				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					pathParameters[field.name] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.name] = value;
 					break;
 			}
 		}
@@ -178,19 +153,15 @@ export function createDocumintOperation<Id extends DocumintOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
-			headers,
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
 			...(operation.emptyOk ? { responseType: 'binary' as const } : {}),
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+			if (value !== undefined) body[name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

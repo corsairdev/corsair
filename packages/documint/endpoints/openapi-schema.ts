@@ -1,4 +1,3 @@
-import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	DocumintOpenApiSchema,
@@ -25,11 +24,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  * array, object) are still checked.
  */
 type SchemaMode = 'request' | 'response';
-
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const DocumintFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
 
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
@@ -270,9 +264,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? DocumintFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -463,7 +455,7 @@ export function documintOperationFor(id: string): DocumintOperationDefinition {
 
 function buildInputSchema(operation: DocumintOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
+	// With no body every field is a path or query parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
 		? schema.strict()
@@ -544,22 +536,11 @@ export const documintOutputSchemas = lazyRecord(getDocumintOutputSchema);
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type DocumintFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type DocumintFieldLocation = 'path' | 'query' | 'body' | 'rawBody';
 
 export type DocumintInputField = {
 	name: string;
 	in: DocumintFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly DocumintInputField[]>();
@@ -578,32 +559,11 @@ export function documintInputFields(id: string): readonly DocumintInputField[] {
 			typeof record['x-corsair-in'] === 'string'
 				? (record['x-corsair-in'] as DocumintFieldLocation)
 				: 'body';
-		return {
-			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-		};
+		return { name, in: location };
 	});
 	fieldCache.set(id, fields);
 	return fields;
 }
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
 
 export const MASKED_KEY = '<key>';
 

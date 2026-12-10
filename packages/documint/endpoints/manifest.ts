@@ -32,12 +32,6 @@ const OperationSchema = z
 		emptyOk: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
-		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
-		serverSetFields: z.array(z.string()).optional(),
-		/** A route the vendor is slow to answer: its own request timeout. */
-		timeoutMs: z.number().int().positive().optional(),
-		/** A route the vendor marks deprecated but still serves. */
-		deprecated: z.literal(true).optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

@@ -5,8 +5,7 @@ import type {
 	DocumintOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`documents.create.create`, `invoices.list`).
+// Inputs and outputs of each Documint operation.
 
 export type DocumintEndpointInputs = DocumintOperationInputs;
 export type DocumintEndpointOutputs = DocumintOperationOutputs;

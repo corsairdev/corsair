@@ -72,8 +72,7 @@ describe('documint-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -97,8 +96,9 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		for (const operation of documintOperations) {
-			if (operation.request !== 'none') continue;
+		for (const operation of documintOperations.filter(
+			(item) => item.request === 'none',
+		)) {
 			const schema = getDocumintInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
 				expect(schema.safeParse({}).success).toBe(false);
@@ -113,13 +113,15 @@ describe('schemas', () => {
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of documintOperations) {
-			if (operation.response !== 'json') continue;
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (documintDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
+			expect(resolved).toMatchObject({
+				type: 'object',
+				properties: expect.any(Object),
+			});
 			const parsed = getDocumintOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
