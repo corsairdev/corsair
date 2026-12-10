@@ -544,18 +544,24 @@ describe('error scrub of sent values', () => {
 		},
 	);
 
-	it('masks a sent access code (secret-named, any length)', async () => {
-		vendorError('Access code 42 is wrong.');
-		await expect(
-			api().workflows.run({
-				workflow_name: 'example-workflow',
-				input_variables: { access_code: '42' },
-			}),
-		).rejects.toHaveProperty(
-			'message',
-			'PromptLayer 400: Access code [REDACTED] is wrong.',
-		);
-	});
+	it.each([
+		['access_code', '42'],
+		['accessCode', 123456],
+	])(
+		'masks a sent %s (secret-named, any length, numbers too)',
+		async (field, code) => {
+			vendorError(`Invalid access code ${code}`);
+			await expect(
+				api().workflows.run({
+					workflow_name: 'example-workflow',
+					input_variables: { [field]: code },
+				}),
+			).rejects.toHaveProperty(
+				'message',
+				'PromptLayer 400: Invalid access code [REDACTED]',
+			);
+		},
+	);
 
 	it('keeps the support address when the docs example sends "support" (Y97)', async () => {
 		vendorError('Variable not found: write to support@promptlayer.com.', 404);
