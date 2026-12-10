@@ -511,6 +511,30 @@ describe('account key manager scope', () => {
 		expect(err.code).toBe('account_not_found');
 	});
 
+	test('a scope follows a binding another consumer of the same client set while it looked up', async () => {
+		await seedInboxes();
+		// Empty when this lookup starts; the entity resolver binds "pranay" to team@
+		// while it is in flight (a concurrent first use after team@ was relabelled).
+		let reads = 0;
+		const binding = {
+			get ref() {
+				return reads++ === 0 ? undefined : 'team@corsair.dev';
+			},
+			set ref(_: string | undefined) {},
+		};
+		const m = createAccountKeyManager({
+			authType: 'oauth_2',
+			integrationName: 'gmail',
+			tenantId: 't1',
+			kek: KEK,
+			database: t.database,
+			account: { ref: 'pranay', binding },
+		});
+		await m.set_access_token('tok-x');
+		expect(await storedToken('k-team')).toBe('tok-x');
+		expect(await storedToken('k-work')).toBeUndefined();
+	});
+
 	test("account scope by provider id writes and reads that account's token only", async () => {
 		const m = km({ ref: 'new@x.com' });
 		await m.set_access_token('tok-new');
