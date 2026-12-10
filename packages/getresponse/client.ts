@@ -308,6 +308,7 @@ export async function makeGetResponseRequest(
 	let config = configFor(base, credential);
 	// Y94: one refresh per call (core's own 401 retry is for reads only).
 	let refreshed = false;
+	const usedKeys = [credential.key];
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -341,6 +342,7 @@ export async function makeGetResponseRequest(
 			) {
 				refreshed = true;
 				credential = { ...credential, key: await ctx._refreshAuth() };
+				usedKeys.push(credential.key);
 				config = configFor(base, credential);
 				continue;
 			}
@@ -358,7 +360,7 @@ export async function makeGetResponseRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, credential.key, base, options.plain);
+				throw withoutRequestData(error, usedKeys, base, options.plain);
 			}
 			throw error;
 		}
@@ -445,9 +447,11 @@ export async function makeGetResponsePagedRequest(
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('GetResponse paging headers are read on GET routes only');
 	}
-	const credential = credentialOf(ctx);
+	let credential = credentialOf(ctx);
 	const base = baseUrlOf(credential);
-	const config = configFor(base, credential);
+	let config = configFor(base, credential);
+	const usedKeys = [credential.key];
+	let refreshed = false;
 	const url = getresponseRequestUrl(base, options);
 	const requestOptions: ApiRequestOptions = {
 		method: 'GET',
@@ -475,6 +479,19 @@ export async function makeGetResponsePagedRequest(
 			if (totalPages !== undefined) page.totalPages = totalPages;
 			if (totalCount !== undefined) page.totalCount = totalCount;
 			return { body, page };
+		}
+		// GetResponse's 401 (code 1014) asks for a refresh on any route (Y94).
+		if (
+			response.status === 401 &&
+			credential.auth === 'oauth_2' &&
+			!refreshed &&
+			typeof ctx._refreshAuth === 'function'
+		) {
+			refreshed = true;
+			credential = { ...credential, key: await ctx._refreshAuth() };
+			usedKeys.push(credential.key);
+			config = configFor(base, credential);
+			continue;
 		}
 		const reset = headerCount(response.headers, 'X-RateLimit-Reset');
 		const error = new ApiError(
@@ -507,7 +524,7 @@ export async function makeGetResponsePagedRequest(
 			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}
-		throw withoutRequestData(error, credential.key, base, options.plain);
+		throw withoutRequestData(error, usedKeys, base, options.plain);
 	}
 }
 
@@ -528,14 +545,20 @@ const MAX_ERROR_DEPTH = 6;
  */
 export function withoutRequestData(
 	error: ApiError,
-	key?: string,
+	key?: string | readonly string[],
 	base: string = GETRESPONSE_API_BASE,
 	plain: readonly string[] = [],
 ): ApiError {
 	const vendorWords = new Set(plain);
 	const credentials = credentialStrings(error.request);
-	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+	const keys = typeof key === 'string' ? [key] : (key ?? []);
+	const sent: SentString[] = [
+		...keys
+			.filter((text) => text)
+			.map((text) => ({ text, wholeWord: false, credential: true as const })),
+		...[...credentials]
+			.filter((text) => !/[\p{L}\p{N}]/u.test(text))
+			.map((text) => ({ text, wholeWord: false, credential: true as const })),
 		...sentStrings(error.request).filter(
 			(item) => credentials.has(item.text) || !vendorWords.has(item.text),
 		),
@@ -916,7 +939,7 @@ function isScrubbedName(key: string): boolean {
 /** Keys that name an id (`id`, `contact_id`, `contactId`, `listIds`): short values there are still scrubbed. */
 const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
 
-type SentString = { text: string; wholeWord: boolean };
+type SentString = { text: string; wholeWord: boolean; credential?: true };
 
 /** Headers every call sends the same way: not values the caller chose. */
 const TRANSPORT_HEADERS = new Set([
@@ -927,8 +950,38 @@ const TRANSPORT_HEADERS = new Set([
 ]);
 
 /**
- * The values of a sent link's key parameters (`secret`, `token`, `sig`,
- * `key`, `code`, `auth`, any credential name), as sent and percent-encoded.
+ * Link words that make a query parameter a key (Y50): GetResponse lets a
+ * callback URL carry any parameter name ("The parameter value and the name
+ * can be anything you want"). A name is a key when it is a credential's name,
+ * as for fields (`webhook_secret`, `access_token`, `apiKey`, `password`), or
+ * one of its words is `sig`, `auth` or `hmac`, or it is `key` or Azure
+ * Functions' `code` alone, or a signed link's `X-Amz-*`. Whole words only:
+ * `keyword`, `design`, `author`, `signup` and `passive` stay (Y78).
+ */
+const LINK_KEY_WORDS: ReadonlySet<string> = new Set(['sig', 'auth', 'hmac']);
+
+/** Whether a query parameter name (percent-encoded or not) names a key. */
+export function isLinkKeyName(name: string): boolean {
+	let decoded = name;
+	try {
+		decoded = decodeURIComponent(name.replaceAll('+', ' '));
+	} catch {
+		// A malformed escape stays as written.
+	}
+	const words = nameWords(decoded);
+	const whole = words.join('');
+	return (
+		isSecretName(decoded) ||
+		words.some((word) => LINK_KEY_WORDS.has(word)) ||
+		whole === 'key' ||
+		whole === 'code' ||
+		(words[0] === 'x' && words[1] === 'amz')
+	);
+}
+
+/**
+ * The values of a sent link's key parameters (`isLinkKeyName`: `secret`,
+ * `token`, `x_auth`, `sig`, `key`, `code`), as sent and percent-encoded.
  * Anything that isn't an http(s) link has none.
  */
 function linkKeyValues(value: string): string[] {
@@ -941,12 +994,7 @@ function linkKeyValues(value: string): string[] {
 	}
 	const keys: string[] = [];
 	for (const [name, key] of url.searchParams) {
-		if (
-			!key ||
-			!(isSecretName(name) || /^(?:key|sig|code|auth)$/i.test(name))
-		) {
-			continue;
-		}
+		if (!key || !isLinkKeyName(name)) continue;
 		keys.push(key);
 		const encoded = encodeURIComponent(key);
 		if (encoded !== key) keys.push(encoded);
@@ -1094,7 +1142,8 @@ const VENDOR_ADDRESS =
  * full, and an email that holds a sent value still goes whole.
  */
 function scrubText(text: string, sent: SentString[]): string {
-	const marks: { start: number; end: number; label: string }[] = [];
+	const marks: { start: number; end: number; label: string; sent?: true }[] =
+		[];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
@@ -1109,7 +1158,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		// An empty string matches at every index: the loops below would never end
 		// or would mark every word boundary (Y91). A value with no letter or digit
 		// (a space, '-', '""') matches all over the reason too (Y106).
-		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
+		// A credential is scrubbed whatever it holds.
+		if (!item.text || (!item.credential && !/[\p{L}\p{N}]/u.test(item.text)))
+			continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -1117,7 +1168,12 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
-				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+				marks.push({
+					start: at,
+					end: at + match[0].length,
+					label: REDACTED,
+					sent: true,
+				});
 			}
 			continue;
 		}
@@ -1126,7 +1182,12 @@ function scrubText(text: string, sent: SentString[]): string {
 			at !== -1;
 			at = text.indexOf(item.text, at + item.text.length)
 		) {
-			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+			marks.push({
+				start: at,
+				end: at + item.text.length,
+				label: REDACTED,
+				sent: true,
+			});
 		}
 	}
 	// The vendor's own addresses stay whole (Y97): a mark inside one goes, a
@@ -1140,7 +1201,11 @@ function scrubText(text: string, sent: SentString[]): string {
 		.filter(
 			(mark) =>
 				!vendorSpans.some(
-					(span) => mark.start >= span.start && mark.end <= span.end,
+					(span) =>
+						mark.start >= span.start &&
+						mark.end <= span.end &&
+						// The caller sent the whole address: it is theirs, not GetResponse's.
+						!(mark.sent && mark.start === span.start && mark.end === span.end),
 				),
 		)
 		.sort((a, b) => a.start - b.start || b.end - a.end);

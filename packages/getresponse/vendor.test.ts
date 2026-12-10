@@ -1688,3 +1688,126 @@ describe('GetResponse review 6 (12-10)', () => {
 		});
 	});
 });
+
+describe('CodeRabbit round 3 (12-10, ship mode)', () => {
+	const TAG = {
+		tagId: 'vBd5',
+		href: 'https://api.getresponse.com/v3/tags/vBd5',
+		name: 'webinar_attendee',
+		color: '',
+		createdAt: '2024-07-20T06:24:14+0000',
+	};
+	const EXPIRED = {
+		httpStatus: 401,
+		code: 1014,
+		codeDescription: 'Problem during authentication process, check headers!',
+		message: 'The access token provided is expired',
+		moreInfo: 'https://apidocs.getresponse.com/v3/errors/1014',
+		context: { sentToken: 'oauth-access-token-1f9' },
+	};
+
+	function oauth(refresh?: () => Promise<string>): GetResponseContext {
+		return {
+			...context(
+				bindGetResponseCredential({
+					key: 'oauth-access-token-1f9',
+					auth: 'oauth_2',
+					environment: 'getresponse',
+				}),
+			),
+			_refreshAuth: refresh,
+		} as unknown as GetResponseContext;
+	}
+
+	function rejected(body: unknown, message: string, status = 400) {
+		return new ApiError(
+			{ method: 'POST', url: '/contacts', body },
+			{
+				url: 'https://api.getresponse.com/v3/contacts',
+				ok: false,
+				status,
+				statusText: 'Bad Request',
+				body: { message },
+			},
+			'Bad Request',
+		);
+	}
+
+	afterEach(() => jest.restoreAllMocks());
+
+	it('refreshes a paged OAuth read once on a 401 and sends it again with the Bearer header', async () => {
+		respond([401, EXPIRED], [200, [TAG]]);
+		const refresh = jest.fn(async () => 'oauth-access-token-2c7');
+		await expect(
+			createGetResponseOperation('tags.list')(oauth(refresh), {}),
+		).resolves.toMatchObject({
+			items: [expect.objectContaining({ tagId: 'vBd5' })],
+		});
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent.map((call) => call.headers.get('authorization'))).toEqual([
+			'Bearer oauth-access-token-1f9',
+			'Bearer oauth-access-token-2c7',
+		]);
+		expect(sent.map((call) => call.headers.get('x-auth-token'))).toEqual([
+			null,
+			null,
+		]);
+	});
+
+	it('scrubs the token a refresh replaced from the error body, paged or not', async () => {
+		for (const [id, args] of [
+			['tags.create', { name: 'webinar_attendee' }],
+			['tags.list', {}],
+		] as const) {
+			jest.restoreAllMocks();
+			respond([401, EXPIRED]);
+			const error = (await createGetResponseOperation(id)(
+				oauth(async () => 'oauth-access-token-2c7'),
+				args,
+			).catch((caught: unknown) => caught)) as ApiError;
+			expect(error).toBeInstanceOf(ApiError);
+			expect(JSON.stringify(error.body)).not.toContain('oauth-access-token');
+			expect(error.message).not.toContain('oauth-access-token');
+		}
+	});
+
+	it('scrubs an `x_auth` value echoed apart from its callback URL, as the answer does', () => {
+		const error = withoutRequestData(
+			rejected(
+				{ url: 'https://hooks.contoso.com/gr?tenantId=acme&x_auth=Zq81mNpQ' },
+				'Callback refused: x_auth Zq81mNpQ is not allowed for tenantId acme',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Callback refused: x_auth [REDACTED] is not allowed for tenantId acme',
+		);
+	});
+
+	it('scrubs a credential of punctuation only, and keeps any other such value (Y106)', () => {
+		const error = withoutRequestData(
+			rejected(
+				{ password: '-_-!', name: '---' },
+				'Password -_-! is too weak and name --- is invalid',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Password [REDACTED] is too weak and name --- is invalid',
+		);
+	});
+
+	it("masks a sent email on a GetResponse domain, and keeps GetResponse's own address", () => {
+		const error = withoutRequestData(
+			rejected(
+				{ email: 'jane@getresponse.com' },
+				'Contact jane@getresponse.com already added; ask support@getresponse.com',
+				409,
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 409: Contact [REDACTED] already added; ask support@getresponse.com',
+		);
+	});
+});

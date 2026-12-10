@@ -6,10 +6,9 @@ import type { GetResponseRequest } from '../client';
 import {
 	downloadGetResponseReportFile,
 	GETRESPONSE_UPLOAD_MAX_BYTES,
-	isSecretName,
+	isLinkKeyName,
 	makeGetResponsePagedRequest,
 	makeGetResponseRequest,
-	nameWords,
 } from '../client';
 import type { GetResponseContext } from '../index';
 import type { GetResponseOperationDefinition } from './manifest';
@@ -197,36 +196,6 @@ export function fileNameFor(id: string, contentType?: string | null): string {
  * reads that return those messages stay reads (X6).
  */
 const SECRET_FIELDS: ReadonlySet<string> = new Set(['dataSourceToken']);
-
-/**
- * Link words that make a query parameter a key (Y50): GetResponse lets a
- * callback URL carry any parameter name ("The parameter value and the name
- * can be anything you want"). A name is a key when it is a credential's name,
- * as for fields (`webhook_secret`, `access_token`, `apiKey`, `password`), or
- * one of its words is `sig`, `auth` or `hmac`, or it is `key` or Azure
- * Functions' `code` alone, or a signed link's `X-Amz-*`. Whole words only:
- * `keyword`, `design`, `author`, `signup` and `passive` stay (Y78).
- */
-const LINK_KEY_WORDS: ReadonlySet<string> = new Set(['sig', 'auth', 'hmac']);
-
-/** Whether a query parameter name (percent-encoded or not) names a key. */
-function isLinkKeyName(name: string): boolean {
-	let decoded = name;
-	try {
-		decoded = decodeURIComponent(name.replaceAll('+', ' '));
-	} catch {
-		// A malformed escape stays as written.
-	}
-	const words = nameWords(decoded);
-	const whole = words.join('');
-	return (
-		isSecretName(decoded) ||
-		words.some((word) => LINK_KEY_WORDS.has(word)) ||
-		whole === 'key' ||
-		whole === 'code' ||
-		(words[0] === 'x' && words[1] === 'amz')
-	);
-}
 
 /**
  * A whole http(s) link with the values of its key parameters replaced. The
