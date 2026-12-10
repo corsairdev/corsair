@@ -200,7 +200,7 @@ export function createTipaltiTokenResolver() {
 			token?: string;
 		}
 	>();
-	/** Drops a token Tipalti refused (401 or 403), so the next call mints a new one (Y63). */
+	/** Drops a token Tipalti answered 401 to, so the next call mints a new one (Y63). */
 	function forget(accessToken: string) {
 		for (const [slot, entry] of cache) {
 			if (entry.token === accessToken) cache.delete(slot);
@@ -308,11 +308,11 @@ const MISSING =
 const tipaltiTokens = createTipaltiTokenResolver();
 
 /**
- * A token Tipalti refused (revoked, or the app's secret rotated) leaves the
- * cache, so the next call mints a new one instead of reusing it until it
- * expires (Y63). Tipalti's reference lists "401 Unauthorized" and "403
- * Forbidden" with no further meaning, so both drop the token: a new one costs
- * one exchange.
+ * A token Tipalti answered 401 to ("Client authentication failed": revoked,
+ * or the app's secret rotated) leaves the cache, so the next call mints a new
+ * one instead of reusing it until it expires (Y63). A 403 keeps it: "insufficient
+ * permissions ... OAuth 2.0 scope is missing" (HTTP status codes), which a new
+ * token for the same scope doesn't fix.
  */
 export function forgetTipaltiToken(accessToken: string): void {
 	tipaltiTokens.forget(accessToken);

@@ -206,7 +206,7 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(TIPALTI_API_BASE);
 		expect(
 			baseUrlOf({

@@ -217,10 +217,7 @@ export async function makeTipaltiRequest(
 				continue;
 			}
 			// Y63: a refused token is minted again on the next call.
-			if (
-				error instanceof ApiError &&
-				(error.status === 401 || error.status === 403)
-			) {
+			if (error instanceof ApiError && error.status === 401) {
 				forgetTipaltiToken(credential.accessToken);
 			}
 			if (error instanceof ApiError) {

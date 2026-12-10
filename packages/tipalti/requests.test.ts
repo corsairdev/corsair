@@ -385,7 +385,8 @@ describe('the token exchange (client credentials)', () => {
 	it('mints a new token after Tipalti refuses the cached one (Y63)', async () => {
 		respond(
 			{ body: { access_token: 'at-revoked', expires_in: 3600 } },
-			{ status: 401, body: undefined },
+			// Tipalti documents no 401 body ("Client authentication failed").
+			{ status: 401, body: {} },
 			{ body: { access_token: 'at-fresh', expires_in: 3600 } },
 		);
 		const plugin = tipalti();
@@ -409,6 +410,29 @@ describe('the token exchange (client credentials)', () => {
 			'/api/v1/payees',
 			'/connect/token',
 		]);
+	});
+
+	it('keeps the token on a 403, a missing scope a new token would not fix (Y63)', async () => {
+		respond(
+			{ body: { access_token: 'at-kept', expires_in: 3600 } },
+			{ status: 403, body: {} },
+		);
+		const plugin = tipalti();
+		const build = () =>
+			keyBuilder(plugin)(
+				{
+					tenantId: 'forbidden',
+					meteredOperationId: 'payees.list',
+					keys: stored(null, 'forbidden'),
+				},
+				'endpoint',
+			);
+		const first = await build();
+		await expect(
+			createTipaltiOperation('payees.list')(context(first), {}),
+		).rejects.toThrow('Tipalti 403');
+		expect(JSON.parse(await build()).accessToken).toBe('at-kept');
+		expect(sent).toHaveLength(2);
 	});
 
 	it('names the missing scope and keeps the client secret out of the message', async () => {
