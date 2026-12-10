@@ -238,9 +238,48 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const schemas = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		let schema = unionOf(schemas);
+		const discriminator = value['x-corsair-discriminator'];
+		if (!strict && typeof discriminator === 'string') {
+			const byTag = new Map<string, z.ZodType>();
+			for (const [index, member] of members.entries()) {
+				const decoded = resolve(member);
+				const props = isRecord(decoded) ? decoded.properties : undefined;
+				const tag = isRecord(props) ? props[discriminator] : undefined;
+				const label =
+					isRecord(tag) && Array.isArray(tag.enum) && tag.enum.length === 1
+						? tag.enum[0]
+						: undefined;
+				const branch = schemas[index];
+				if (typeof label === 'string' && branch) byTag.set(label, branch);
+			}
+			schema = schema.superRefine((data, ctx) => {
+				const tag = isRecord(data) ? data[discriminator] : undefined;
+				if (
+					typeof tag !== 'string' ||
+					!isRecord(data) ||
+					!Array.isArray(data.results)
+				) {
+					ctx.addIssue({
+						code: 'custom',
+						message: 'Expected a result type and array',
+					});
+					return;
+				}
+				const parsed = byTag.get(tag)?.safeParse(data);
+				if (parsed && !parsed.success) {
+					for (const issue of parsed.error.issues)
+						ctx.addIssue({
+							code: 'custom',
+							path: issue.path,
+							message: issue.message,
+						});
+				}
+			});
+		}
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}

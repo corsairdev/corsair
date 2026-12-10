@@ -86,6 +86,26 @@ function errorDetails(
 	return { body: { detail, type }, reason };
 }
 
+function timeoutFor(route: string, input: Record<string, unknown>): number {
+	switch (route) {
+		case '/v1/scouting-report':
+		case '/v1/talent-flow':
+			return 150_000;
+		case '/v1/talent-flow/rivals':
+			return 270_000;
+		case '/v1/contact-details/premium-phone/sync':
+			return input.patience === 'MAXIMUM' ? 630_000 : 150_000;
+		case '/v1/contact-details/reveal':
+			return (
+				(typeof input.timeBudgetMs === 'number'
+					? input.timeBudgetMs
+					: 600_000) + 30_000
+			);
+		default:
+			return 90_000;
+	}
+}
+
 export async function sendFiberAi(
 	key: string,
 	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
@@ -108,7 +128,7 @@ export async function sendFiberAi(
 	});
 	if (body) headers.set('Content-Type', 'application/json');
 	for (let attempt = 0; ; attempt++) {
-		const signal = AbortSignal.timeout(90_000);
+		const signal = AbortSignal.timeout(timeoutFor(route, input));
 		const response = await fetch(url, {
 			method,
 			headers,

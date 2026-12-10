@@ -605,7 +605,7 @@ await corsair.fiberai.api.savedSearch.createSavedSearch({
           strategy: preset-region,
           region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
         } | null,
-… 5,315 more lines. The plugin package's TypeScript types have the full type.
+… 5,539 more lines. The plugin package's TypeScript types have the full type.
 ```
 </Accordion>
 </AccordionGroup>
@@ -2331,7 +2331,7 @@ await corsair.fiberai.api.savedSearch.getCurrentProfilesInSavedSearch({ savedSea
 
 Get the latest saved search run for a specific saved search. No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.getLatestSavedSearchRun({ savedSearchId: 'ss_1a2b3c4d' });
@@ -4398,7 +4398,7 @@ await corsair.fiberai.api.savedSearch.getSavedSearch({ savedSearchId: 'ss_1a2b3c
 
 Get all details for a specific saved search run. No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.getSavedSearchRun({ savedSearchRunId: 'ssr_5e6f7g8h' });
@@ -5403,7 +5403,7 @@ await corsair.fiberai.api.savedSearch.getSavedSearchRun({ savedSearchRunId: 'ssr
 
 Get the companies found for a specific saved search run. No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.getSavedSearchRunCompanies({ savedSearchRunId: 'ssr_5e6f7g8h' });
@@ -6557,7 +6557,7 @@ await corsair.fiberai.api.savedSearch.getSavedSearchRunCompanies({ savedSearchRu
 
 Get the profiles found for a specific saved search run. No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.getSavedSearchRunProfiles({ savedSearchRunId: 'ssr_5e6f7g8h' });
@@ -6954,7 +6954,7 @@ await corsair.fiberai.api.savedSearch.getSavedSearchRunProfiles({ savedSearchRun
 
 Returns the execution status and metadata for a saved search run, including start time, completion time (if finished), and current status (NOT_STARTED, PROCESSING, COMPLETED, or FAILED). No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.getSavedSearchRunStatus({ savedSearchRunId: 'ssr_5e6f7g8h' });
@@ -7182,7 +7182,7 @@ await corsair.fiberai.api.savedSearch.listSavedSearch({});
 
 List saved search runs. No credits charged.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.fiberai.api.savedSearch.listSavedSearchRuns({ savedSearchId: 'ss_1a2b3c4d' });
@@ -8626,222 +8626,60 @@ await corsair.fiberai.api.savedSearch.updateSavedSearch({ id: 'ss_1a2b3c4d', nam
         noneOf?: string[] | null
       } | null,
       school?: {
-        $ref?: any
-      } | null,
-      years?: {
-        startedSchoolAt?: {
-          strategy: absolute,
-          range?: {
-            lowerBound?: string | null,
-            upperBound?: string | null
-          } | null
-        } | {
-          strategy: relative,
-          window?: {
-            method: lastN,
-            period: day | week | month | quarter | year,
-            quantity: number
-          } | {
-            method: within,
-            period: day | week | month | quarter | year,
-            lowerBound?: number | null,
-            upperBound?: number | null
-          } | {
-            method: calendar,
-            which: current | previous,
-            period: day | week | month | quarter | year
-          } | null
+        exact?: {
+          anyOf?: (
+            {
+              identifier: domain,
+              domain: string
+            } | {
+              identifier: linkedin-url,
+              linkedin_url: string
+            } | {
+              identifier: linkedin-org-id,
+              org_id: string
+            } | {
+              identifier: advanced,
+              linkedin_id?: string | null,
+              li_org_id: string,
+              preferred_name?: string | null,
+              names?: string[] | null,
+              linkedin_primary_slug?: string | null,
+              domains?: string[] | null,
+              logo_url?: string | null,
+              source?: csv | null
+            }
+          )[] | null,
+          noneOf?: (
+            {
+              identifier: domain,
+              domain: string
+            } | {
+              identifier: linkedin-url,
+              linkedin_url: string
+            } | {
+              identifier: linkedin-org-id,
+              org_id: string
+            } | {
+              identifier: advanced,
+              linkedin_id?: string | null,
+              li_org_id: string,
+              preferred_name?: string | null,
+              names?: string[] | null,
+              linkedin_primary_slug?: string | null,
+              domains?: string[] | null,
+              logo_url?: string | null,
+              source?: csv | null
+            }
+          )[] | null
         } | null,
-        finishedSchoolAt?: {
-          strategy: absolute,
-          range?: {
-            lowerBound?: string | null,
-            upperBound?: string | null
-          } | null
-        } | {
-          strategy: relative,
-          window?: {
-            method: lastN,
-            period: day | week | month | quarter | year,
-            quantity: number
-          } | {
-            method: within,
-            period: day | week | month | quarter | year,
-            lowerBound?: number | null,
-            upperBound?: number | null
-          } | {
-            method: calendar,
-            which: current | previous,
-            period: day | week | month | quarter | year
-          } | null
-        } | null,
-        isCurrentlyStudent?: boolean | null
-      } | null
-    }[] | null,
-    allOf?: {
-      keywords?: {
-        anyOf?: string[] | null,
-        noneOf?: string[] | null
-      } | null,
-      degree?: {
-        method: text,
-        criteria: {
+        nameKeywords?: {
           anyOf?: string[] | null,
           noneOf?: string[] | null
-        }
-      } | {
-        method: level,
-        criteria: {
-          anyOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null,
-          noneOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null
-        }
-      } | null,
-      fieldOfStudy?: {
-        anyOf?: string[] | null,
-        noneOf?: string[] | null
-      } | null,
-      school?: {
-        $ref?: any
-      } | null,
-      years?: {
-        startedSchoolAt?: {
-          strategy: absolute,
-          range?: {
-            lowerBound?: string | null,
-            upperBound?: string | null
-          } | null
-        } | {
-          strategy: relative,
-          window?: {
-            method: lastN,
-            period: day | week | month | quarter | year,
-            quantity: number
-          } | {
-            method: within,
-            period: day | week | month | quarter | year,
-            lowerBound?: number | null,
-            upperBound?: number | null
-          } | {
-            method: calendar,
-            which: current | previous,
-            period: day | week | month | quarter | year
-          } | null
         } | null,
-        finishedSchoolAt?: {
-          strategy: absolute,
-          range?: {
-            lowerBound?: string | null,
-            upperBound?: string | null
-          } | null
-        } | {
-          strategy: relative,
-          window?: {
-            method: lastN,
-            period: day | week | month | quarter | year,
-            quantity: number
-          } | {
-            method: within,
-            period: day | week | month | quarter | year,
-            lowerBound?: number | null,
-            upperBound?: number | null
-          } | {
-            method: calendar,
-            which: current | previous,
-            period: day | week | month | quarter | year
-          } | null
-        } | null,
-        isCurrentlyStudent?: boolean | null
-      } | null
-    }[] | null
-  } | null,
-  jobStatus?: {
-    status: currently-employed
-  } | {
-    status: previously-employed,
-    leftAt?: {
-      strategy: absolute,
-      range?: {
-        lowerBound?: string | null,
-        upperBound?: string | null
-      } | null
-    } | {
-      strategy: relative,
-      window?: {
-        method: lastN,
-        period: day | week | month | quarter | year,
-        quantity: number
-      } | {
-        method: within,
-        period: day | week | month | quarter | year,
-        lowerBound?: number | null,
-        upperBound?: number | null
-      } | {
-        method: calendar,
-        which: current | previous,
-        period: day | week | month | quarter | year
-      } | null
-    } | null
-  } | {
-    status: ever-employed
-  } | null,
-  timeZone?: {
-    anyOf: {
-      strategy: {
-        mode: midpoint-with-buffer,
-        midpointTimeZoneName: string,
-        maxMinutesWestward: number,
-        maxMinutesEastward: number,
-        includePartialYearMatches: boolean
-      }
-    }[]
-  } | null,
-  pastJobText?: {
-    joiner: and | or,
-    criteria: {
-      field: title | summary | anywhere,
-      rule: includes | excludes,
-      text?: string | null
-    }[]
-  } | null,
-  fuzzyName?: {
-    anyOf: {
-      name: string
-    }[]
-  } | null,
-  companyMatchMode?: {
-    mode: strict
-  } | {
-    mode: loose
-  } | null,
-  yearsOfExperience?: {
-    lowerBound?: number | null,
-    upperBound?: number | null
-  } | null,
-  jobTitleV3?: {
-    anyOf?: (
-      {
-        type: plain,
-        term: string,
-        exact?: boolean | null,
-        mode?: normal | prefix | phrase | null,
-        stemming?: boolean | null
-      } | {
-        type: functional,
-        keywords?: string[] | null,
-        seniority: (senior | staff | principal | lead | manager | head | director | vp | svp | c-suite)[]
-      } | {
-        type: cartesian,
-        keywordArrays: string[][]
-      }
-    )[] | null,
-    allOf?: (
-      {
-        type: plain,
-        term: string,
-        exact?: boolean | null,
-        mode?: normal | prefix | phrase | null,
-        stemming?: boolean | null
-… 608 more lines. The plugin package's TypeScript types have the full type.
+        properties?: {
+          country?: {
+            anyOf?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null,
+… 882 more lines. The plugin package's TypeScript types have the full type.
 ```
 </Accordion>
 </AccordionGroup>
@@ -8934,4 +8772,3 @@ await corsair.fiberai.api.savedSearch.updateSavedSearch({ id: 'ss_1a2b3c4d', nam
 
 
 ---
-

@@ -7570,8 +7570,34 @@ export type FiberAiSalaries5efa0227Input = {
 	} | null;
 } | null;
 
+type FiberAiSchoolIdentifier =
+	| { identifier: 'domain'; domain: string }
+	| { identifier: 'linkedin-url'; linkedin_url: string }
+	| { identifier: 'linkedin-org-id'; org_id: string }
+	| {
+			identifier: 'advanced';
+			li_org_id: string;
+			linkedin_id?: string | null;
+			preferred_name?: string | null;
+			names?: Array<string> | null;
+			linkedin_primary_slug?: string | null;
+			domains?: Array<string> | null;
+			logo_url?: string | null;
+			source?: 'csv' | null;
+	  };
+
 export type FiberAiSchool1ac681baInput = {
-	$ref?: FiberAiJsonValue;
+	exact?: {
+		anyOf?: Array<FiberAiSchoolIdentifier> | null;
+		noneOf?: Array<FiberAiSchoolIdentifier> | null;
+	} | null;
+	nameKeywords?: {
+		anyOf?: Array<string> | null;
+		noneOf?: Array<string> | null;
+	} | null;
+	properties?: {
+		country?: FiberAiSearchparams4b26e636Input['country3LetterCode'];
+	} | null;
 } | null;
 
 /** Requires at least one identifier: LinkedIn school ID, LinkedIn URL, or website domain to uniquely identify the school. */

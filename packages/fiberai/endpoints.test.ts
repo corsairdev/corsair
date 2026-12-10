@@ -155,3 +155,47 @@ const liveKey = process.env.FIBER_API_KEY;
 		'output',
 	);
 });
+
+it('uses the documented analysis window when fetching talent flow rivals', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const body = {
+		company: {
+			identifier: 'linkedinUrl' as const,
+			value: 'https://www.linkedin.com/company/google',
+		},
+		dateRange: {},
+	};
+	mock.mockImplementationOnce(
+		wire('POST', '/v1/talent-flow/rivals', { output: {} }, body),
+	);
+	await api.companyInfo.getTalentFlowRivals(body);
+	expect(timeout).toHaveBeenCalledWith(270_000);
+});
+
+it('sends a school filter on a stealth founders search', async () => {
+	const body = {
+		stealthConfig: { mode: 'in-stealth' as const },
+		searchParams: {
+			educationV2: {
+				anyOf: [
+					{
+						school: {
+							exact: {
+								anyOf: [
+									{ identifier: 'domain' as const, domain: 'harvard.edu' },
+								],
+							},
+						},
+					},
+				],
+			},
+		},
+	};
+	mock.mockImplementationOnce(
+		wire('POST', '/v1/stealth-founders/search', { output: { data: [] } }, body),
+	);
+	await expect(api.stealth.stealthFoundersSearch(body)).resolves.toHaveProperty(
+		'output.data',
+		[],
+	);
+});

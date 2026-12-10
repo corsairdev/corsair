@@ -27,6 +27,7 @@ import {
 	fiberaiWebhookSchemas,
 	fiberaiWebhooksNested,
 	matchFiberAiWebhook,
+	protectFiberAiWebhookHooks,
 } from './webhooks';
 
 export type FiberAiPluginOptions = {
@@ -110,7 +111,7 @@ export function fiberai<const T extends FiberAiPluginOptions>(
 		hooks: options.hooks,
 		endpoints: fiberaiEndpointsNested,
 		webhooks: fiberaiWebhooksNested,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectFiberAiWebhookHooks(options.webhookHooks),
 		webhookSchemas: fiberaiWebhookSchemas,
 		authConfig: fiberaiAuthConfig,
 		endpointMeta: fiberaiEndpointMeta,

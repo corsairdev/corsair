@@ -7,7 +7,7 @@ import type {
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import { sanitizeResponse } from '../client';
-import type { FiberAiContext } from '../index';
+import type { FiberAiContext, InternalFiberAiPlugin } from '../index';
 import events from '../webhook-fixtures.json';
 
 export function verifyFiberAiWebhook(
@@ -97,4 +97,24 @@ export function matchFiberAiWebhook(request: RawWebhookRequest) {
 		Boolean(firstString([request.headers['svix-signature']])) &&
 		isFiberPayload(request)
 	);
+}
+
+type Hooks = InternalFiberAiPlugin['webhookHooks'];
+
+export function protectFiberAiWebhookHooks(hooks: Hooks): Hooks {
+	const received = hooks?.events?.received;
+	const before = received?.before;
+	if (!before) return hooks;
+	return {
+		events: {
+			received: {
+				...received,
+				before(ctx, request) {
+					if (request.hubVerified || verifyFiberAiWebhook(request, ctx.key))
+						return before(ctx, request);
+					return { ctx, args: request, continue: true };
+				},
+			},
+		},
+	};
 }

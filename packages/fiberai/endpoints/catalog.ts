@@ -697,7 +697,7 @@ export const fiberaiEndpointMeta = {
 			'Purchase additional credits for your organization. Saved-card purchases cost $20.00 per 1,000 credits on a subscription, or $30.00 per 1,000 credits on a pay-as-you-go plan. A one-time payment authorization charges the pay-as-you-go rate. This endpoint immediately charges real money. Confirm with a human operator before calling it from an agent. No credits charged.',
 	},
 	'account.getAutoTopupSettings': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Get the organization's auto top-up configuration. When configured is false, no auto top-up settings exist yet. No credits charged.",
 	},
@@ -736,7 +736,7 @@ export const fiberaiEndpointMeta = {
 			'Parses a natural language query into structured search parameters without executing the search.\n\nUse the returned `suggestedAction` to determine your next step:\n- `combinedSearch`: pass `parsedParams.companySearchParams` and `parsedParams.profileSearchParams` to POST /v1/combined-search/paginated\n- `companySearch`: pass `parsedParams.companySearchParams` to POST /v1/company-search\n- `profileSearch`: pass `parsedParams.profileSearchParams` to POST /v1/combined-search/paginated (with only profileConfig)\n- `personLookup`: use the `parsedParams.persons` array with POST /v1/person-lookup/enrich (one call per person)\n- `companyLookup`: use the `parsedParams.companies` array with POST /v1/company-lookup/enrich (one call per company)\n- `none`: query could not be interpreted\n\nAlternatively, use POST /v1/nlp-search/run to parse and execute in a single call. 2 credits per request.',
 	},
 	'agenticSearch.slushieRun': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Takes free-form text (e.g., 'Senior Product Managers at Series A FinTech startups in New York') and returns matching companies or people. The API determines the result type based on query interpretation — company-specific queries return companies, everything else returns people. Supports cursor-based pagination via a single pageToken. Fixed costs per request (first page only):\n• 2 credits for AI search interpretation\n\nVariable costs per result:\n• 1 credits per company returned\n• 1 credits per profile returned.",
 	},
@@ -777,9 +777,9 @@ export const fiberaiEndpointMeta = {
 			"List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged.",
 	},
 	'audiences.buildAudience': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credits per company and 1 credits per profile found.',
+			'Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credit per company and 1 credit per profile found. Review the saved audience size before starting because Fiber bills by the results it saves.',
 	},
 	'audiences.createAudience': {
 		riskLevel: 'write',
@@ -848,12 +848,12 @@ export const fiberaiEndpointMeta = {
 			'Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. No credits charged.',
 	},
 	'companyInfo.bulkCompanyLogos': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Get logo URLs for a list of companies. Max 10,000 companies can be looked up at a time. You are charged only for logos found. 0.33 credits per company logo found.',
 	},
 	'companyInfo.companyLogo': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Get the logo for a single company. Accepts a LinkedIn company URL, slug, numeric organization ID, or domain — the format is auto-detected. You are charged only when a logo is found. 0.33 credits per company logo found.',
 	},
@@ -888,7 +888,7 @@ export const fiberaiEndpointMeta = {
 			'Download a ranked company list edition (for example the most recent Fortune 500), including rank, domain, financials, and headcount for every company. Optionally restrict the download to an inclusive rank range. 1 credit per company returned.',
 	},
 	'companyInfo.pollDepthChart': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Retrieves the employee breakdown started by the `depth-chart/start` endpoint. Pass the report ID you received when you started the report. Returns the current status and, once complete, numerical counts of employees grouped by department, seniority, or both, plus a printable markdown summary in tabular format — useful for CLI output or for LLMs building reports. Returns summary stats per bucket, not the individual people in each bucket. No credits charged.',
 	},
@@ -1038,12 +1038,12 @@ export const fiberaiEndpointMeta = {
 			'Get a comprehensive list of all available time zones with geographic information, current time data, and UTC offset ranges. Useful for populating time zone filters in search requests. No credits charged.',
 	},
 	'exclusions.addCompaniesToExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Add companies to a company exclusion list. No credits charged.',
 	},
 	'exclusions.addProspectsToExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Add prospects to a prospect exclusion list. No credits charged.',
 	},
@@ -1066,11 +1066,11 @@ export const fiberaiEndpointMeta = {
 			"Create a prospect exclusion list from an audience's prospects. No credits charged.",
 	},
 	'exclusions.deleteCompanyExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Delete a company exclusion list. No credits charged.',
 	},
 	'exclusions.deleteProspectExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Delete a prospect exclusion list. No credits charged.',
 	},
 	'exclusions.getCompanyExclusionLists': {
@@ -1092,19 +1092,19 @@ export const fiberaiEndpointMeta = {
 		description: 'Get prospect exclusion lists. No credits charged.',
 	},
 	'exclusions.removeCompanyFromExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Remove a company from a company exclusion list. No credits charged.',
 	},
 	'exclusions.removeProspectFromExclusionList': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Remove a prospect from a prospect exclusion list. No credits charged.',
 	},
 	'jobChanges.addProfilesToList': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Add profiles to the job change list whose job changes you want to track. Note: we automatically remove 404 profiles from the list. Once the upload starts, you can use /job-changes/get-list to track the upload progress. 1 credit per per profile tracked.',
+			'Add profiles to the job change list whose job changes you want to track. Note: we automatically remove 404 profiles from the list. Once the upload starts, you can use /job-changes/get-list to track the upload progress. 1 credit per profile tracked. A call accepts up to 25 profiles and can charge up to 25 credits at the published rate.',
 	},
 	'jobChanges.createJobChangeList': {
 		riskLevel: 'write',
@@ -1112,12 +1112,12 @@ export const fiberaiEndpointMeta = {
 			'Create a new job changes list to monitor when tracked prospects change jobs. No credits charged.',
 	},
 	'jobChanges.deleteJobChangeList': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Deletes a job changes list. This will remove the list and stop tracking job changes for prospects in this list. No credits charged.',
 	},
 	'jobChanges.deleteProfilesFromJobChangeList': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Remove profiles from a job changes tracking list. No credits charged.',
 	},
@@ -1136,27 +1136,27 @@ export const fiberaiEndpointMeta = {
 			'Get current state of all profiles from the list. Returns basic info for each profile. No credits charged.',
 	},
 	'jobChanges.updateJobChangeList': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update the name or active status of a job changes list. No credits charged.',
 	},
 	'kitchenSink.kitchenSinkBulkCompany': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search for many companies using a variety of parameters such as LinkedIn slug, LinkedIn URL, name, etc. Returns complete company data if found. 2 credits per company lookup.',
 	},
 	'kitchenSink.kitchenSinkBulkProfile': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search for many people using a variety of parameters such as LinkedIn slug, LinkedIn URL, or current company information. Returns profile data for each person if found. Providing more information per person (e.g. name + company + LinkedIn) improves match accuracy. Pay per person: 2 credits per lookup, plus 2 additional credits when the liveFetch flag is set.',
 	},
 	'kitchenSink.kitchenSinkCompany': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search for a company using a variety of parameters such as LinkedIn slug, LinkedIn URL, name, etc. Returns complete company data if found. 2 credits per company lookup.',
 	},
 	'kitchenSink.kitchenSinkProfile': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Search for a person using a variety of parameters such as LinkedIn slug, LinkedIn URL, email, or current company information. Returns profile data for the person if found. Providing more information (e.g. name + company + LinkedIn) improves match accuracy. Pay per person: 2 credits per lookup, plus 2 additional credits when the liveFetch flag is set.',
 	},
@@ -1191,17 +1191,17 @@ export const fiberaiEndpointMeta = {
 			"Poll a lookalike run for progress. Results appear as the run completes; poll until status is 'done' or 'failed'. No credits charged.",
 	},
 	'lookalikes.lookalikesBulkStart': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Find companies similar to the ones you list, grouped by the patterns in it. Runs take a few minutes — poll /lookalikes/bulk/poll for progress and results. 0.2 credits per lookalike found.',
 	},
 	'lookalikes.lookalikesSingle': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Find companies similar to one company, in a single request: give it a domain and get back similar companies, best first. Built for per-row use, such as an enrichment column in a spreadsheet tool: send `{"domain": "example.com"}` and read `output.results`, or pass `limit` for fewer companies. The best matches come first, with scores and a reason. You are charged only for the companies returned. For a whole list of companies, grouped by the patterns in it, start a lookalike run instead. 0.2 credits per lookalike found.',
 	},
 	'profileInfo.bulkProfilePic': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Get profile pics for a list of profiles. Max 10,000 profiles can be looked up at a time. You are charged only for profile pics found. 0.33 credits per profile pic found.',
 	},
@@ -1241,7 +1241,7 @@ export const fiberaiEndpointMeta = {
 			'Get current profiles found for a specific saved search. No credits charged.',
 	},
 	'savedSearch.getLatestSavedSearchRun': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Get the latest saved search run for a specific saved search. No credits charged.',
 	},
@@ -1251,22 +1251,22 @@ export const fiberaiEndpointMeta = {
 			'Get all details for a specific saved search. No credits charged.',
 	},
 	'savedSearch.getSavedSearchRun': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Get all details for a specific saved search run. No credits charged.',
 	},
 	'savedSearch.getSavedSearchRunCompanies': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Get the companies found for a specific saved search run. No credits charged.',
 	},
 	'savedSearch.getSavedSearchRunProfiles': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Get the profiles found for a specific saved search run. No credits charged.',
 	},
 	'savedSearch.getSavedSearchRunStatus': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Returns the execution status and metadata for a saved search run, including start time, completion time (if finished), and current status (NOT_STARTED, PROCESSING, COMPLETED, or FAILED). No credits charged.',
 	},
@@ -1275,7 +1275,7 @@ export const fiberaiEndpointMeta = {
 		description: 'List saved searches. No credits charged.',
 	},
 	'savedSearch.listSavedSearchRuns': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List saved search runs. No credits charged.',
 	},
 	'savedSearch.manuallySpawnSavedSearchRun': {
@@ -1438,7 +1438,7 @@ export const fiberaiEndpointMeta = {
 			'List the person identifiers on a tracker list that failed to resolve to a profile, plus the number of identifiers still being resolved in the background. personCount on the list response only reflects identifiers that resolved — use this endpoint to reconcile the identifiers you sent against that count. No credits charged.',
 	},
 	'tracker.previewTrackerSignal': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Returns an example signal payload for a given rule configuration. No side effects — nothing is created or dispatched. Free to call. Useful for understanding signal shapes before creating rules. No credits charged.',
 	},
@@ -1495,7 +1495,7 @@ export const fiberaiEndpointMeta = {
 			'Search for companies, schools/universities, and investors by name. Supports partial inputs, which can enable typeaheads in your UI. 1 credit per request.',
 	},
 	'typeaheads.jobTitleRewrite': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Expand a job title into synonyms and related variations. Useful for broadening job title searches to improve yield. 1 credit per request.',
 	},
@@ -1510,7 +1510,7 @@ export const fiberaiEndpointMeta = {
 			'Search for professional skills by name. Supports prefix and partial matches with relevance-based ranking. Useful for building autocomplete in search UIs. No credits charged.',
 	},
 	'validation.emailBounceDetection': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Checks if a given email is likely to bounce using a waterfall of strategies. Works for catch-all email addresses, which are increasingly common yet hard for other APIs to validate. 1 credit per email validation.',
 	},

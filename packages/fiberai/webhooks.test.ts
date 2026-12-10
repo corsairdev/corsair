@@ -77,3 +77,31 @@ it('requires the signing secret that belongs to the callback tenant', async () =
 		processWebhook(corsair, headers(raw, other), raw, { tenantId: 'b' }),
 	).resolves.toMatchObject({ response: { success: true } });
 });
+
+it('requires verification before invoking configured hooks', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			fiberai({
+				webhookSecret: wrapped(secret),
+				webhookHooks: { events: { received: { before, after } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(fixtures[0]?.example);
+	await expect(
+		processWebhook(corsair, headers(raw, other), raw),
+	).resolves.toMatchObject({ response: { statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, headers(raw), raw),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).toHaveBeenCalledTimes(1);
+});
