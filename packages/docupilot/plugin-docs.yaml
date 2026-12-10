@@ -30,7 +30,7 @@ apiExamples:
   wordAddIn.listPromptSuggestions:
     args: {"title": "Order confirmation", "main_headings": "Order details\nPayment summary"}
   batches.cancel:
-    args: {"id": 1, "template_id": 1}
+    args: {"template_id": 1, "id": 7, "workspaceId": "workspace_123"}
   batches.get:
     args: {"id": 1, "template_id": 1}
   batches.getDraft:
@@ -42,7 +42,7 @@ apiExamples:
   contentBlocks.copy:
     args: {"id": "1", "key": "example", "name": "Customer orders"}
   contentBlocks.create:
-    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}, "key": "example", "name": "Customer orders"}
+    args: {"file": {"base64": "PGRpdj5BbGwgcHJpY2VzIGluY2x1ZGUgYXBwbGljYWJsZSB0YXguPC9kaXY+", "filename": "payment-terms.html", "contentType": "text/html"}, "key": "payment-terms", "name": "Payment terms"}
   contentBlocks.delete:
     args: {"id": "1"}
   contentBlocks.download:
@@ -110,7 +110,7 @@ apiExamples:
   envelopeDocuments.preview:
     args: {"document_id": "1", "id": "1"}
   envelopeDocuments.update:
-    args: {"envelope_id": "1", "id": "1"}
+    args: {"envelope_id": "1", "id": "2", "order": 1}
   envelopeRecipients.create:
     args: {"envelope_id": "1", "email_address": "ada@example.com", "order": 1}
   envelopeRecipients.delete:
@@ -146,7 +146,7 @@ apiExamples:
   envelopes.restore:
     args: {"id": "1"}
   envelopes.send:
-    args: {"id": "1"}
+    args: {"id": "1", "use_default_reminders": true}
   envelopes.sendCopy:
     args: {"id": "1", "emails": ["ada@example.com"]}
   envelopes.sendReminder:
@@ -154,7 +154,7 @@ apiExamples:
   envelopes.trash:
     args: {"id": "1"}
   envelopes.update:
-    args: {"id": "1"}
+    args: {"id": "1", "reminder_frequency": 3}
   extensions.get:
     args: {"extension_unique": "extension_456", "workspace_unique": "workspace_123"}
   extensions.run:
@@ -164,7 +164,7 @@ apiExamples:
   files.convert:
     args: {"file": {"type": "docx", "url": "https://example.com/order.docx"}, "output_file_name": "Order.pdf", "output_type": "pdf"}
   files.transformPdf:
-    args: {"inputs": [{"file_url": "https://example.com/order.pdf", "id": "order"}], "operations": [{"type": "append", "input": "order"}], "output_file_name": "Order packet.pdf"}
+    args: {"inputs": [{"id": "pdf1", "file_url": "https://example.com/input-1.pdf"}, {"id": "pdf2", "file_url": "https://example.com/input-2.pdf"}], "operations": [{"id": "build-base", "type": "compose", "sources": [{"input": "pdf1", "pages": "1-3"}, {"input": "pdf2", "pages": "all"}]}, {"id": "rotate-pages", "type": "rotate", "target": "current", "pages": "1-2", "angle": 90}, {"id": "add-page-numbers", "type": "page_number", "target": "current", "pages": "all", "format": "Page {n} of {total}", "position": "bottom-center"}], "output_file_name": "processed.pdf"}
   folders.create:
     args: {"name": "Customer orders"}
   folders.delete:
@@ -182,9 +182,9 @@ apiExamples:
   history.listMerges:
     args: {}
   history.retryDelivery:
-    args: {"id": "1", "created_file_name": "example", "data": {}, "data_expired": true, "delivery_type": "example", "document_expired": true, "mode": "example", "status": "pending"}
+    args: {"id": "1", "created_file_name": "order-confirmation.pdf", "data": {"order_number": "ORD-1001"}, "data_expired": false, "delivery_type": "email", "document_expired": false, "mode": "api", "status": "error"}
   mergeLinks.create:
-    args: {"template_id": 1}
+    args: {"template_id": 1, "workspaceId": "workspace_123"}
   mergeLinks.delete:
     args: {"id": "1", "template_id": 1}
   mergeLinks.list:
@@ -214,7 +214,7 @@ apiExamples:
   templates.copy:
     args: {"id": "1", "folder": 1, "title": "Order confirmation"}
   templates.create:
-    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}, "output_type": "html", "title": "Order confirmation"}
+    args: {"file": {"base64": "PGh0bWw+PGJvZHk+PGgxPk9yZGVyIGNvbmZpcm1hdGlvbjwvaDE+PC9ib2R5PjwvaHRtbD4=", "filename": "order-confirmation.html", "contentType": "text/html"}, "output_type": "html", "title": "Order confirmation"}
   templates.delete:
     args: {"id": "1"}
   templates.download:

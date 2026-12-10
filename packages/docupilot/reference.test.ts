@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import type { DocupilotPluginOptions } from './index';
 import { docupilot } from './index';
+import transform from './transform-example.json';
 
 const key = 'ZG9jdXBpbG90LXRlc3Q6Y3JlZGVudGlhbA==';
 const api = () =>
@@ -392,4 +393,29 @@ it('checks batch row spend before sending the literal trigger call', async () =>
 		delimiter: ',',
 		mapping: { order_number: 'order_id' },
 	});
+});
+
+it('sends the spec’s compose, rotate and page-number example unchanged', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json({
+			file_url: 'https://example.com/processed.pdf',
+			file_name: 'processed.pdf',
+		}),
+	);
+	await expect(
+		api().files.transformPdf({
+			...transform,
+			operations: transform.operations.map((operation) =>
+				Object.fromEntries(
+					Object.entries(operation).filter(([, value]) => value !== undefined),
+				),
+			),
+			response_type: 'url',
+			test: true,
+		}),
+	).resolves.toMatchObject({ file_name: 'processed.pdf' });
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api-us1.docupilot.app/dashboard/api/v2/pdf/transform/?response_type=url&test=true',
+	);
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(transform);
 });

@@ -8,8 +8,7 @@ import type {
 	DocupilotOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`batches.cancel.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type DocupilotEndpointInputs = DocupilotOperationInputs;
 export type DocupilotEndpointOutputs = DocupilotOperationOutputs;

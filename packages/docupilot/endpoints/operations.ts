@@ -137,7 +137,7 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const resolved = await bytesOf(item);
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -409,7 +409,6 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 			...(operation.response === 'empty' || operation.fileTypes?.length
 				? { responseType: 'binary' as const }
 				: {}),
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
